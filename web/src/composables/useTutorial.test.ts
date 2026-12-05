@@ -101,6 +101,19 @@ describe('useTutorial', () => {
     expect(tutorial.note.value).toBe('place')
   })
 
+  it('shows no moving note on a page with no picture', async () => {
+    textPage.value = true
+    await begin()
+    await enter("Elior's Cottage")
+    questsOpen.value = true
+    await nextTick()
+    useGameStore().exits = { south: 'Vegetable Field' }
+    await play('take bread')
+    expect(tutorial.note.value).toBeNull()
+    await enter('Vegetable Field')
+    expect(tutorial.note.value).toBe('save')
+  })
+
   it('does not start when it is switched off', async () => {
     appStorage.setItem('retroquest_tutorial', 'off')
     await begin()

@@ -138,7 +138,7 @@ function area(id: string): string[] {
   ]
 }
 
-/** The area ids of the picture that are Tab stops under the note of `step`; null for none. */
+/** The area ids of the picture that are Tab stops under the note of `step`. */
 export function tutorialStops(step: TutorialStep): readonly string[] | 'all' {
   if (step === 'look') return 'all'
   if (step === 'talk') return [VOICE]

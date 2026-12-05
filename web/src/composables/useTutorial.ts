@@ -77,11 +77,7 @@ export function useTutorial(context: TutorialContext): Tutorial {
 
   /** Whether the room and screen are the moment of `due`'s note. */
   function moment(due: TutorialStep): boolean {
-    if (
-      context.textPage() &&
-      (due === 'look' || due === 'talk' || due === 'take')
-    )
-      return false
+    if (context.textPage() && isPictureStep(due)) return false
     switch (due) {
       case 'look':
       case 'place':

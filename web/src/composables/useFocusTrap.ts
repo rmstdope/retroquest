@@ -46,7 +46,8 @@ export function useFocusTrap(root: Ref<HTMLElement | null>) {
     const last = items[items.length - 1]
     const active = document.activeElement
     const outside =
-      active === root.value || !items.includes(active as HTMLElement)
+      active === root.value ||
+      (!root.value.contains(active) && !items.includes(active as HTMLElement))
     if (event.shiftKey && (active === first || outside)) {
       event.preventDefault()
       last.focus()

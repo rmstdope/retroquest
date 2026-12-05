@@ -11,8 +11,9 @@ import type { PictureSize } from '@/lantern/roomMotionScene'
  * placed person, thing and piece of scenery, and after them one over each
  * open way out, in the layer the marks and names are drawn in, so it
  * drifts with the picture. The buttons are for the pointer and the finger:
- * they are not Tab stops (a player at the keyboard has F1 and the typing
- * box) except those `tabStops` names while a tutorial note shows, and taking focus shows nothing, neither a box nor a mark, since the
+ * they are not Tab stops (a player at the keyboard has F1 and the typing box)
+ * except those `tabStops` names while a tutorial note shows, and taking focus
+ * shows nothing, neither a box nor a mark, since the
  * names come in only when the player moves over the picture, taps it or presses a key. They read
  * their thing's name as a menu opener; where one thing lies on another the
  * smaller lies over, so a press goes to it. A press says which thing and where

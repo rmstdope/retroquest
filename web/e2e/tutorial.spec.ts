@@ -65,6 +65,16 @@ for (const screen of [
     await expect(note(page)).toContainText('Tutorial · looking')
     await expect(page.locator('.lq-tutorial-ring')).toHaveCount(1)
     await shot('1-looking')
+    // Talk is shown but shut, so the Dream cannot end early.
+    await page.locator('.lq-area-name[data-area-name="dream-voice"]').click()
+    await expect(page.locator('[data-ring-action="talk"]')).toHaveAttribute(
+      'inert',
+      '',
+    )
+    await expect(
+      page.locator('[data-ring-action="examine"]'),
+    ).not.toHaveAttribute('inert')
+    await page.keyboard.press('Escape')
     await pressThing(page, 'scenery-the-dream-man', 'examine')
 
     await expect(note(page)).toContainText('Tutorial · the place name')
