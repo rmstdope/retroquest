@@ -295,7 +295,8 @@ export async function enterCommand(page: Page, command: string): Promise<void> {
     const phone = await page.evaluate(
       () => matchMedia('(hover: none) and (pointer: coarse)').matches,
     )
-    if (!phone) await input.waitFor({ state: 'visible', timeout: 2000 })
+    // The box can be seconds late on a busy runner (rq-p5w8): wait as long as any assertion.
+    if (!phone) await expect(input).toBeVisible()
   }
   if (await input.isVisible()) {
     await input.fill(command)
