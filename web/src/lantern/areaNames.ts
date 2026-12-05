@@ -57,22 +57,53 @@ const MARGIN = 3
 const STEP = 12
 const RINGS = 40
 
+/** The side of the square that stands for a thing kept in view from outside it, in px. */
+const EDGE_SIZE = 44
+
+/** A square at the edge of `view` nearest to where `box` of the picture would be. */
+function edgeRect(box: AreaBox, view: PictureSize, picture: PictureSize): Rect {
+  const scale = Math.max(
+    view.width / picture.width,
+    view.height / picture.height,
+  )
+  const centre = (size: number, drawn: number, at: number): number =>
+    (size - drawn) / 2 + at * drawn
+  const held = (at: number, size: number): number =>
+    Math.min(Math.max(at - EDGE_SIZE / 2, 0), Math.max(0, size - EDGE_SIZE))
+  return {
+    x: held(
+      centre(view.width, picture.width * scale, box.x + box.width / 2),
+      view.width,
+    ),
+    y: held(
+      centre(view.height, picture.height * scale, box.y + box.height / 2),
+      view.height,
+    ),
+    w: EDGE_SIZE,
+    h: EDGE_SIZE,
+  }
+}
+
 /**
  * The things that have a placed box and are in view of `view` (the stage, which
  * shows the `picture` trimmed to fill it), each with the middle of the part in
- * view as its mark, and the studio's mark point beside it when one was chosen. A thing with no box, or wholly out of view, is left out.
+ * view as its mark, and the studio's mark point beside it when one was chosen. A thing with no box, or wholly out of view, is left out, unless `keep` names
+ * one that is out of view: it then stands at the view's nearest edge.
  */
 export function placeNames(
   things: readonly AreaThing[],
   boxes: Readonly<Record<string, AreaBox>>,
   view: PictureSize,
   picture: PictureSize,
+  keep: readonly string[] = [],
 ): PlacedName[] {
   const placed: PlacedName[] = []
   for (const thing of things) {
     const box = boxes[thing.areaId]
     if (!box) continue
-    const rect = boxRect(box, view, picture)
+    const rect =
+      boxRect(box, view, picture) ??
+      (keep.includes(thing.areaId) ? edgeRect(box, view, picture) : null)
     if (!rect) continue
     placed.push({
       ...thing,

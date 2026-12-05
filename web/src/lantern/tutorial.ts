@@ -1,0 +1,316 @@
+/**
+ * The newcomer's tutorial, as data: the seven notes in the order they come
+ * (items and spells are another part's), their words, what stays open and what
+ * is ringed under each one, which keys do nothing while one shows, and which
+ * command ends which note. Pure: the state lives in `useTutorial`, the
+ * dimming in `tutorialGate`.
+ *
+ * Things and ways out are named by the ids of their areas in the room's
+ * picture (`roomAreas`), so no act class is imported.
+ */
+import type { TutorialGate } from './tutorialGate'
+
+/** A note of the tutorial, in the order they come. */
+export type TutorialStep =
+  'look' | 'place' | 'talk' | 'quests' | 'take' | 'move' | 'save'
+
+/** The order of the notes. */
+export const TUTORIAL_STEPS: readonly TutorialStep[] = [
+  'look',
+  'place',
+  'talk',
+  'quests',
+  'take',
+  'move',
+  'save',
+]
+
+/** The room the tutorial starts in, as the engine names it. */
+export const DREAM_ROOM = 'The Dream'
+/** The room Elior wakes in, as the engine names it. */
+export const COTTAGE_ROOM = "Elior's Cottage"
+
+/** The stored on/off choice; anything but `off` is on. */
+export const TUTORIAL_STORAGE_KEY = 'retroquest_tutorial'
+/** The stored value that turns the tutorial off. */
+export const TUTORIAL_OFF = 'off'
+
+/** The one action on every note that ends the tutorial for this game. */
+export const TURN_OFF_LABEL = 'Turn off tutorial'
+/** Closes the note that only explains. */
+export const GOT_IT_LABEL = 'Got it'
+/** Shown for a moment after a note turns the tutorial off. */
+export const TURNED_OFF_LINE =
+  'Tutorial turned off. You can turn it back on in Settings.'
+
+/** What the notes' words and what they point at depend on. */
+export interface TutorialScreen {
+  /** A laptop or a phone on its side: Quests and Map are inside the menu. */
+  wide: boolean
+  /** A phone: no typing box. */
+  phone: boolean
+  /** The menu is open. */
+  menu: boolean
+  /** The Map's window is open. */
+  map: boolean
+}
+
+/** The heading and words of a note. */
+export interface TutorialWords {
+  /** The small heading ("Tutorial · …"). */
+  heading: string
+  /** What the note says. */
+  text: string
+}
+
+/** The heading and words of the note of `step` on this screen. */
+export function tutorialWords(
+  step: TutorialStep,
+  screen: Pick<TutorialScreen, 'wide' | 'phone'>,
+): TutorialWords {
+  const note = (what: string, text: string): TutorialWords => ({
+    heading: `Tutorial · ${what}`,
+    text,
+  })
+  switch (step) {
+    case 'look':
+      return note(
+        'looking',
+        'Press anything in the picture to see what you can do with it. ' +
+          'Try the man in the cloak.',
+      )
+    case 'place':
+      return note(
+        'the place name',
+        'Press the place name at the top to look around again, search, ' +
+          'rest, or ask for a hint when you are not sure what to do.',
+      )
+    case 'talk':
+      return note(
+        'talking',
+        'Someone is calling you. Press the voice and choose Talk.',
+      )
+    case 'quests':
+      return note(
+        'quests',
+        screen.wide
+          ? 'You have a quest. Open the menu at the top and press Quests ' +
+              'to see what you are working on.'
+          : 'You have a quest. Press Quests to see what you are working on.',
+      )
+    case 'take':
+      return note(
+        'taking',
+        'Some things can be carried. Press the bread and choose Take. ' +
+          'What you carry goes in your Bag.',
+      )
+    case 'move':
+      return note(
+        'moving',
+        'The way out is open. The amber names in the picture are the ways ' +
+          'out: press one to go there. ' +
+          (screen.wide
+            ? 'The Map, in the menu at the top, shows every place you can go.'
+            : 'The Map shows every place you can go.'),
+      )
+    case 'save':
+      return note(
+        'saving and settings',
+        'Save your game from the menu at the top. Settings are there too.' +
+          (screen.phone
+            ? ''
+            : ' Anything you can press, you can also type: press F1.'),
+      )
+  }
+}
+
+const MAN = 'scenery-the-dream-man'
+const VOICE = 'dream-voice'
+const BREAD = 'bread'
+const WAYS = ['exit-south', 'exit-east']
+
+/** The selectors of a thing or way out of the picture: its button, mark and name. */
+function area(id: string): string[] {
+  return [
+    `[data-area-press="${id}"]`,
+    `[data-area-mark="${id}"]`,
+    `[data-area-name="${id}"]`,
+  ]
+}
+
+/** The area ids of the picture that are Tab stops under the note of `step`; null for none. */
+export function tutorialStops(step: TutorialStep): readonly string[] | 'all' {
+  if (step === 'look') return 'all'
+  if (step === 'talk') return [VOICE]
+  if (step === 'take') return [BREAD]
+  if (step === 'move') return WAYS
+  return []
+}
+
+/** Whether the note of `step` is about the picture, whose names then stay up. */
+export function isPictureStep(step: TutorialStep): boolean {
+  return (
+    step === 'look' || step === 'talk' || step === 'take' || step === 'move'
+  )
+}
+
+/** Always open under every note: the note, reading the story on, and closing a panel. */
+const ALWAYS_OPEN: readonly string[] = [
+  '.lq-tutorial',
+  '.lq-sr-only',
+  '[data-testid="hold-ring"]',
+  '[data-testid="arrival-on-picture"]',
+  '.lq-interlude-layer',
+  '.lq-more-below',
+  '.lq-words-hide',
+  '.lq-paper-tab',
+  '.lq-dialog-close',
+  '.lq-dialog-scrim',
+  '.lq-drawer-close',
+  // The Story tab closes a section; on the story itself it is no open thing.
+  '[data-section="story"]:not([aria-current])',
+]
+
+/** The story and the speech: dimmed, but they still read on when pressed. */
+const READ_ON: readonly string[] = ['.lq-story-wrap', '.lq-speech-zone']
+
+/** The menu button, the tab or the menu entry that leads to `entry` on this screen, and whether it is inside the menu. */
+function wayTo(entry: 'quests' | 'map', screen: TutorialScreen): string[] {
+  if (!screen.wide) return [`[data-section="${entry}"]`]
+  return screen.menu ? [`[data-entry="${entry}"]`] : ['[data-button="menu"]']
+}
+
+/** Whether the menu button is what the note of `step` rings: Escape may then open the menu. */
+export function ringsMenuButton(
+  step: TutorialStep,
+  screen: Pick<TutorialScreen, 'wide'>,
+): boolean {
+  return (
+    step === 'save' || (screen.wide && (step === 'quests' || step === 'move'))
+  )
+}
+
+/** What is open (and read-only) under the note of `step`. */
+export function tutorialGate(
+  step: TutorialStep,
+  screen: TutorialScreen,
+): TutorialGate {
+  const open = [...ALWAYS_OPEN]
+  switch (step) {
+    case 'look':
+      open.push(
+        '[data-area-press]',
+        '[data-area-mark]',
+        '[data-area-name]',
+        '[data-ring-action="examine"]',
+      )
+      break
+    case 'place':
+      open.push('.lq-name-btn', '.lq-pills')
+      break
+    case 'talk':
+      open.push(...area(VOICE), '[data-ring-action="talk"]')
+      break
+    case 'quests':
+      open.push(...wayTo('quests', screen))
+      break
+    case 'take':
+      open.push(...area(BREAD), '[data-ring-action="take"]')
+      break
+    case 'move':
+      open.push(...WAYS.flatMap(area))
+      // The Map's own window, and the tall screen's Map section, are open whole.
+      if (screen.map) open.push('.lq-dialog-layer')
+      open.push(...wayTo('map', screen), '.lq-compass')
+      break
+    case 'save':
+      // The whole menu, and all it opens.
+      open.push(
+        '[data-button="menu"]',
+        '.lq-dialog-layer',
+        '.lq-drawer',
+        '.lq-story-drawer',
+        '.lq-phone-section',
+        '.lq-section-view',
+        '.lq-compass',
+      )
+      break
+  }
+  return { open, read: [...READ_ON] }
+}
+
+/** What the note of `step` puts a glowing ring around. */
+export function tutorialRings(
+  step: TutorialStep,
+  screen: TutorialScreen,
+): string[] {
+  const press = (id: string): string => `[data-area-press="${id}"]`
+  switch (step) {
+    case 'look':
+      return [press(MAN)]
+    case 'place':
+      return ['.lq-name-btn']
+    case 'talk':
+      return [press(VOICE)]
+    case 'quests':
+      return wayTo('quests', screen)
+    case 'take':
+      return [press(BREAD)]
+    case 'move':
+      // The ways by their amber names, which the words speak of.
+      return screen.map
+        ? []
+        : [
+            ...WAYS.map((id) => `[data-area-name="${id}"]`),
+            ...wayTo('map', screen),
+          ]
+    case 'save':
+      return screen.menu ? [] : ['[data-button="menu"]']
+  }
+}
+
+/**
+ * Whether `key` does nothing while the note of `step` is up (`step` null:
+ * between notes). F1 does nothing as long as the tutorial runs; Q works only
+ * under the quests note and M only under the moving note; Escape opens the
+ * menu only while the menu button is ringed (closing a panel is not asked
+ * here: the panel takes its own Escape).
+ */
+export function tutorialBlocksKey(
+  key: string,
+  step: TutorialStep | null,
+  screen: Pick<TutorialScreen, 'wide'>,
+): boolean {
+  if (key === 'F1') return true
+  if (step === null) return false
+  switch (key.toLowerCase()) {
+    case 'j':
+    case 'b':
+    case 'f2':
+      return true
+    case 'q':
+      return step !== 'quests'
+    case 'm':
+      return step !== 'move'
+    case 'escape':
+      return !ringsMenuButton(step, screen)
+    default:
+      return false
+  }
+}
+
+/** Whether the command a turn played does what the note of `step` asks. */
+export function commandEnds(step: TutorialStep, command: string): boolean {
+  const patterns: Partial<Record<TutorialStep, RegExp>> = {
+    look: /^examine\b/i,
+    place: /^(look|search|rest|hint)$/i,
+    talk: /^(talk|say)\b/i,
+    take: /^take\b/i,
+  }
+  return patterns[step]?.test(command.trim()) ?? false
+}
+
+/** The note after `step`; null after the last. */
+export function stepAfter(step: TutorialStep): TutorialStep | null {
+  return TUTORIAL_STEPS[TUTORIAL_STEPS.indexOf(step) + 1] ?? null
+}

@@ -11,8 +11,8 @@ import type { PictureSize } from '@/lantern/roomMotionScene'
  * placed person, thing and piece of scenery, and after them one over each
  * open way out, in the layer the marks and names are drawn in, so it
  * drifts with the picture. The buttons are for the pointer and the finger:
- * they are never Tab stops (a player at the keyboard has F1 and the typing
- * box), and taking focus shows nothing, neither a box nor a mark, since the
+ * they are not Tab stops (a player at the keyboard has F1 and the typing
+ * box) except those `tabStops` names while a tutorial note shows, and taking focus shows nothing, neither a box nor a mark, since the
  * names come in only when the player moves over the picture, taps it or presses a key. They read
  * their thing's name as a menu opener; where one thing lies on another the
  * smaller lies over, so a press goes to it. A press says which thing and where
@@ -29,6 +29,10 @@ const props = defineProps<{
   things: AreaThing[]
   boxes: Record<string, AreaBox>
   pictureSize: PictureSize
+  /** The area ids that are Tab stops for now (a tutorial note's), or `all`. */
+  tabStops?: readonly string[] | 'all'
+  /** The area ids shown at the picture's edge when the crop cuts them off. */
+  keepInView?: readonly string[]
 }>()
 const emit = defineEmits<{
   press: [thing: AreaThing, at: { x: number; y: number }]
@@ -58,6 +62,7 @@ const stops = computed(() => {
     props.boxes,
     view.value,
     props.pictureSize,
+    props.keepInView,
   )
   const bySize = [...placed].sort(
     (a, b) => b.rect.w * b.rect.h - a.rect.w * a.rect.h,
@@ -104,7 +109,9 @@ function onClick(entry: PlacedName, event: MouseEvent): void {
       :data-way="stop.entry.kind === 'exit' ? stop.entry.direction : undefined"
       :aria-label="labelOf(stop.entry)"
       :aria-haspopup="stop.entry.kind === 'exit' ? undefined : 'menu'"
-      tabindex="-1"
+      :tabindex="
+        tabStops === 'all' || tabStops?.includes(stop.entry.areaId) ? 0 : -1
+      "
       :style="{
         left: `${stop.entry.rect.x}px`,
         top: `${stop.entry.rect.y}px`,

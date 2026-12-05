@@ -54,6 +54,7 @@ const sections = computed(() => [
         'lq-dipped': !!s.flight && flights.dipped === s.flight,
       }"
       :data-flight-target="s.flight"
+      :data-section="s.id"
       :aria-current="current === s.id ? 'page' : undefined"
       @click="choose(s.id)"
     >

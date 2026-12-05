@@ -110,7 +110,7 @@ function stops(): HTMLElement[] {
     ...(scope?.querySelectorAll<HTMLElement>(
       opened.value ? '[role="menuitem"]' : '.lq-ring-coin',
     ) ?? []),
-  ]
+  ].filter((stop) => !stop.hasAttribute('inert'))
 }
 
 /** Run an action: a command goes out at once, one that takes the subject in hand says so, others open their fan. */

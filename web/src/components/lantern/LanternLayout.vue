@@ -52,6 +52,19 @@ import { useUiSounds } from '@/composables/useUiSounds'
 import { useSizeWatch } from '@/composables/useSizeWatch'
 import { useActMusic } from '@/composables/useActMusic'
 import { useFocusTrap } from '@/composables/useFocusTrap'
+import { useTutorial } from '@/composables/useTutorial'
+import {
+  isPictureStep,
+  tutorialBlocksKey,
+  tutorialGate,
+  tutorialRings,
+  tutorialStops,
+  tutorialWords,
+  type TutorialScreen,
+} from '@/lantern/tutorial'
+import { applyGate } from '@/lantern/tutorialGate'
+import TutorialNote from './TutorialNote.vue'
+import TutorialRings from './TutorialRings.vue'
 import { provideFocusReturn } from '@/composables/useFocusReturn'
 import { useFullscreen } from '@/composables/useFullscreen'
 import { nameActions, type NameAction } from '@/lantern/nameActions'
@@ -216,6 +229,10 @@ import type { SaveSlot } from '@/types/bridge'
  * and changes scene partway (`sceneBlock`), before the narrator's last
  * paragraph on the sides: when the narrator reaches it, or, unnarrated, once
  * the lines before it are read; a speaker's line after it comes in the new room.
+ * A new game started from the title page runs the newcomer's tutorial
+ * (`useTutorial`): while a note shows (`TutorialNote`, `TutorialRings`),
+ * everything it does not point at is dimmed and shut (`applyGate`), keys are
+ * taken as `tutorialBlocksKey` says, and F1 waits until the tutorial ends.
  */
 const game = useGameStore()
 const settings = useSettingsStore()
@@ -312,7 +329,10 @@ const pictured = ref(false)
 /** A keyboard can type here: every screen but a phone (touch, small), which plays by pointing only. */
 const canType = computed(() => !phone.value)
 /** The typing box (F1 brings it up and hides it): hidden whenever a game begins. */
-const commandBox = useCommandBox(canType, () => dialogOpen())
+const commandBox = useCommandBox(
+  canType,
+  () => tutorial.active.value || dialogOpen(),
+)
 const typingOpen = commandBox.open
 /** Whether the start-of-game note about F1 is up. */
 const f1NoteShown = ref(false)
@@ -508,9 +528,16 @@ function goWay(direction: string): void {
  */
 function onPicturePress(event: MouseEvent): void {
   if (!(event.target instanceof Element)) return
-  if (!event.target.closest('.lq-stage-picture')) return
+  const onPicture = !!event.target.closest('.lq-stage-picture')
+  // Under the moving note the painting is shut, but its ways are still pressed.
+  if (
+    !onPicture &&
+    !(tutorialNote.value === 'move' && event.target === stageEl.value)
+  )
+    return
   tapOnPicture()
   const way = wayPressed(event)
+  if (!onPicture && way === null) return
   pressOn('picture', { way: way !== null }, way)
 }
 
@@ -707,6 +734,7 @@ const namesRelayout = computed(() =>
     laptop.value,
     game.roomAreas.things.length,
     settings.textSize,
+    tutorialNote.value,
   ].join('|'),
 )
 
@@ -728,6 +756,7 @@ function onBeltKey(event: KeyboardEvent): void {
   if (event.defaultPrevented || event.repeat) return
   if (event.ctrlKey || event.metaKey || event.altKey) return
   if (!staged.value || dialogOpen() || ring.value || game.ending) return
+  if (tutorialBlocks(event.key)) return
   const target = event.target instanceof Element ? event.target : null
   if (target?.closest('input, textarea, select, [contenteditable]')) return
   event.preventDefault()
@@ -2395,6 +2424,7 @@ function onJourneyKey(event: KeyboardEvent): void {
   if (target?.closest('input, textarea, select, [contenteditable]')) return
   if (ring.value || game.ending || game.showModal || game.showTitle) return
   if (game.quitAsked || game.shownQuest || nameMenu.value) return
+  if (tutorialBlocks(event.key)) return
   if (gameDialog.value === 'map' && kind === 'map') {
     event.preventDefault()
     void closeGameDialog()
@@ -2530,10 +2560,11 @@ function onMenuKey(event: KeyboardEvent): void {
   if (event.ctrlKey || event.metaKey || event.altKey) return
   if (event.key === 'F2') {
     event.preventDefault()
-    void openFeedback()
+    if (!tutorialBlocks(event.key)) void openFeedback()
     return
   }
   if (event.key === 'Escape') {
+    if (tutorialBlocks(event.key)) return
     if (
       game.ending ||
       turnPage.value ||
@@ -2704,7 +2735,7 @@ function actionsOf(name: HTMLElement): NameAction[] {
  * click).
  */
 function openNameMenu(name: HTMLElement, pointer = false): void {
-  if (!game.acceptInput) return
+  if (!game.acceptInput || tutorialNote.value) return
   const actions = actionsOf(name)
   if (!actions.length) return
   const box = name.getBoundingClientRect()
@@ -2748,7 +2779,7 @@ function onNameKeydown(event: KeyboardEvent): void {
 // Names in the story are Tab stops (see useNameStops) while they have a menu.
 const { sync: syncNameStops } = useNameStops(mainEl, {
   wide: () => staged.value,
-  reachable: (name) => actionsOf(name).length > 0,
+  reachable: (name) => !tutorialNote.value && actionsOf(name).length > 0,
 })
 watch(
   () => [
@@ -2797,11 +2828,113 @@ function onStoryClick(event: MouseEvent): void {
 
 const chapterPage = ref<InstanceType<typeof ChapterPage> | null>(null)
 
+// --- The newcomer's tutorial (see `useTutorial`) ---
+const tutorial = useTutorial({
+  covered: () =>
+    game.showTitle ||
+    game.showModal ||
+    !!game.ending ||
+    passage.phase !== 'idle' ||
+    // A change of scene and words told on the picture take the note down until they are over.
+    scene.turn !== null ||
+    scene.phase !== 'idle' ||
+    !!speech.sceneChange ||
+    arrival.active ||
+    arrival.holding,
+  settled: () =>
+    game.acceptInput &&
+    !game.quitAsked &&
+    !feedback.open &&
+    !game.groupHeld('place') &&
+    !game.groupHeld('picture'),
+  clear: () =>
+    section.value === 'story' &&
+    !drawerTab.value &&
+    !gameDialog.value &&
+    !ring.value &&
+    !nameMenu.value &&
+    !game.shownQuest,
+  textPage: () => textPage.value,
+  questsOpen: () => drawerTab.value === 'quests' || section.value === 'quests',
+})
+const tutorialNote = tutorial.note
+const tutorialScreen = computed<TutorialScreen>(() => ({
+  wide: wide.value,
+  phone: !canType.value,
+  menu: gameDialog.value === 'menu',
+  map: gameDialog.value === 'map',
+}))
+/** What the note showing says, or null. */
+const noteWords = computed(() =>
+  tutorialNote.value
+    ? tutorialWords(tutorialNote.value, tutorialScreen.value)
+    : null,
+)
+/** What the note showing puts a ring around. */
+const noteRings = computed(() =>
+  tutorialNote.value
+    ? tutorialRings(tutorialNote.value, tutorialScreen.value)
+    : [],
+)
+/** The things of the picture a keyboard can Tab to under the note. */
+const noteStops = computed(() =>
+  tutorialNote.value ? tutorialStops(tutorialNote.value) : [],
+)
+/** The ways out the moving note speaks of, shown even where the screen's crop cuts them off. */
+const noteKept = computed(() =>
+  tutorialNote.value === 'move'
+    ? game.roomAreas.things
+        .filter((thing) => thing.kind === 'exit')
+        .map((thing) => thing.areaId)
+    : [],
+)
+/** Whether the note keeps the picture's names up (its words speak of them). */
+const noteNames = computed(
+  () => !!tutorialNote.value && isPictureStep(tutorialNote.value),
+)
+/** Whether a key does nothing because of the tutorial. */
+function tutorialBlocks(key: string): boolean {
+  return (
+    tutorial.active.value &&
+    tutorialBlocksKey(key, tutorialNote.value, tutorialScreen.value)
+  )
+}
+/** F1 and F2 are the browser's own keys: taken, so they do nothing at all. */
+function onTutorialKey(event: KeyboardEvent): void {
+  if ((event.key === 'F1' || event.key === 'F2') && tutorialBlocks(event.key))
+    event.preventDefault()
+}
+onMounted(() => window.addEventListener('keydown', onTutorialKey, true))
+onUnmounted(() => window.removeEventListener('keydown', onTutorialKey, true))
+let releaseGate: (() => void) | null = null
+watch(
+  () =>
+    tutorialNote.value
+      ? JSON.stringify(tutorialGate(tutorialNote.value, tutorialScreen.value))
+      : null,
+  () => {
+    releaseGate?.()
+    releaseGate = null
+    if (tutorialNote.value && rootEl.value)
+      releaseGate = applyGate(
+        rootEl.value,
+        tutorialGate(tutorialNote.value, tutorialScreen.value),
+      )
+  },
+  { flush: 'post' },
+)
+onUnmounted(() => releaseGate?.())
+// Names in the story are no Tab stops while a note shows.
+watch(tutorialNote, () => void nextTick(syncNameStops))
+
 /** Leave the title page for the first act's chapter page. */
 function startGame(): void {
+  tutorial.begin()
   // The title fades out and the intro rises; focus lands once it is up.
   game.startFromTitle(() => {
     focusPopUp()
+    // The tutorial tells of typing itself; without it, keyboard players hear of F1 here.
+    if (tutorial.active.value) return
     // A new game: tell keyboard players about F1 once its opening pop-up is read.
     if (game.showModal) f1NotePending = true
     else showF1Note()
@@ -2999,6 +3132,7 @@ watch(namesBlocked, (blocked) => {
           data-lq-obstacle="keep-clear"
           title="Menu"
           aria-label="Menu"
+          data-button="menu"
           @click="openGameDialog('menu')"
         >
           ☰
@@ -3106,7 +3240,9 @@ watch(namesBlocked, (blocked) => {
                 :things="game.roomAreas.things"
                 :boxes="game.roomAreas.boxes"
                 :picture-size="game.roomPictureSize ?? DEFAULT_PICTURE_SIZE"
-                :showing="namesUp && !beltDrag.drag.value"
+                :showing="
+                  (namesUp || (noteNames && !ring)) && !beltDrag.drag.value
+                "
                 :dragging="beltDrag.drag.value !== null"
                 :drag-over="dragOverArea"
                 :pointer="
@@ -3116,6 +3252,7 @@ watch(namesBlocked, (blocked) => {
                 "
                 :foot-cover="footCover"
                 :ring-open="ring !== null"
+                :keep-in-view="noteKept"
                 :relayout="namesRelayout"
                 @pointing="pointingWay = $event"
                 @press="onAreaPress"
@@ -3124,6 +3261,8 @@ watch(namesBlocked, (blocked) => {
                 :things="game.roomAreas.things"
                 :boxes="game.roomAreas.boxes"
                 :picture-size="game.roomPictureSize ?? DEFAULT_PICTURE_SIZE"
+                :tab-stops="noteStops"
+                :keep-in-view="noteKept"
                 @press="onAreaPress"
               />
             </StagePicture>
@@ -3398,6 +3537,21 @@ watch(namesBlocked, (blocked) => {
               />
             </template>
           </template>
+          <!-- Inside the main, so the picture's names keep clear of the note. -->
+          <TutorialRings
+            v-if="tutorialNote"
+            :targets="noteRings"
+            :root="rootEl"
+          />
+          <TutorialNote
+            :words="noteWords"
+            :turned-off="tutorial.turnedOff.value"
+            :got-it="tutorialNote === 'save'"
+            :left="wide && (gameDialog === 'menu' || gameDialog === 'map')"
+            :above-tabs="phoneStage"
+            @off="tutorial.turnOff()"
+            @got="tutorial.gotIt()"
+          />
         </main>
 
         <SectionNav

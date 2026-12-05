@@ -527,3 +527,14 @@ body {
   outline: 3px solid var(--lq-ring);
   outline-offset: 3px;
 }
+
+/* Under a tutorial note, everything it does not point at is dimmed (`tutorialGate`). */
+[data-tutorial-dim] {
+  filter: brightness(0.42);
+}
+/* Dark words on a light pane barely darken: there, dimmed things fade. */
+.lq-dialog-panel [data-tutorial-dim],
+.lq-nav [data-tutorial-dim] {
+  filter: none;
+  opacity: 0.36;
+}
