@@ -5,6 +5,8 @@ import { createPinia, setActivePinia } from 'pinia'
 import LanternLayout from './LanternLayout.vue'
 import { useBridge } from '@/composables/useBridge'
 import { useGameStore } from '@/stores/useGameStore'
+import { useTutorialSwitchStore } from '@/stores/useTutorialSwitchStore'
+import { appStorage } from '@/storage/appStorage'
 import { useArrivalStore } from '@/stores/useArrivalStore'
 import { useSceneStore } from '@/stores/useSceneStore'
 import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
@@ -29,6 +31,7 @@ describe('LanternLayout: the tutorial', () => {
   let w: VueWrapper
 
   beforeEach(() => {
+    appStorage.removeItem('retroquest_tutorial')
     setActivePinia(createPinia())
     // jsdom plays no sound.
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
@@ -151,10 +154,31 @@ describe('LanternLayout: the tutorial', () => {
     await newGame(true)
     await w.get('.lq-tutorial-off').trigger('click')
     await flushPromises()
-    expect(note()).toContain('Tutorial turned off.')
+    expect(note()).toBe('')
+    expect(document.querySelector('.lq-toast')?.textContent).toContain(
+      'Tutorial turned off. You can turn it back on in Settings.',
+    )
+    expect(useTutorialSwitchStore().on).toBe(false)
     expect(document.querySelector('[data-tutorial-dim]')).toBeNull()
     expect(document.querySelector('[inert]')).toBeNull()
     await press('F1')
     expect(document.querySelector('.lq-type-input')).not.toBeNull()
+  })
+
+  it('tells the settings that a game turned off mid-way waits for the next one', async () => {
+    await newGame(true)
+    await w.get('.lq-tutorial-off').trigger('click')
+    await flushPromises()
+    useTutorialSwitchStore().on = true
+    await w.get('[data-button="menu"]').trigger('click')
+    await settle()
+    await w
+      .findAll('.lq-menu-entry')
+      .find((entry) => entry.text().includes('Settings'))!
+      .trigger('click')
+    await flushPromises()
+    expect(
+      document.querySelector('[data-stop="tutorial"]')?.textContent,
+    ).toContain('From your next new game')
   })
 })

@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { effectScope, nextTick, ref, type Ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useGameStore, type Turn } from '@/stores/useGameStore'
+import { useTutorialSwitchStore } from '@/stores/useTutorialSwitchStore'
 import { appStorage } from '@/storage/appStorage'
 import { TURNED_OFF_MS, useTutorial, type Tutorial } from './useTutorial'
 
@@ -15,6 +16,7 @@ describe('useTutorial', () => {
   let turnId = 0
 
   beforeEach(() => {
+    appStorage.removeItem('retroquest_tutorial')
     setActivePinia(createPinia())
     settled = ref(true)
     clear = ref(true)
@@ -115,21 +117,58 @@ describe('useTutorial', () => {
   })
 
   it('does not start when it is switched off', async () => {
-    appStorage.setItem('retroquest_tutorial', 'off')
+    useTutorialSwitchStore().on = false
     await begin()
     expect(tutorial.active.value).toBe(false)
     expect(tutorial.note.value).toBeNull()
   })
 
-  it('turns off from a note, saying so for a moment', async () => {
-    vi.useFakeTimers()
+  it('turns off from a note: switches the setting off and says so', async () => {
     await begin()
     tutorial.turnOff()
     expect(tutorial.note.value).toBeNull()
-    expect(tutorial.turnedOff.value).toBe(true)
-    vi.advanceTimersByTime(TURNED_OFF_MS)
-    expect(tutorial.turnedOff.value).toBe(false)
-    vi.useRealTimers()
+    expect(tutorial.active.value).toBe(false)
+    expect(useTutorialSwitchStore().on).toBe(false)
+    expect(tutorial.waiting.value).toBe(true)
+    expect(useGameStore().notice).toMatchObject({
+      text: 'Tutorial turned off. You can turn it back on in Settings.',
+      ms: TURNED_OFF_MS,
+    })
+  })
+
+  it('ends at once, silently, when switched off, and stays ended when switched on', async () => {
+    await begin()
+    expect(tutorial.waiting.value).toBe(false)
+    useTutorialSwitchStore().on = false
+    expect(tutorial.active.value).toBe(false)
+    expect(useGameStore().notice).toBeNull()
+    useTutorialSwitchStore().on = true
+    await nextTick()
+    expect(tutorial.active.value).toBe(false)
+    expect(tutorial.note.value).toBeNull()
+    expect(tutorial.waiting.value).toBe(true)
+    await begin()
+    expect(tutorial.waiting.value).toBe(false)
+    expect(tutorial.note.value).toBe('look')
+  })
+
+  it('does not wait for a new game once the tutorial has run to its end', async () => {
+    await begin()
+    tutorial.gotIt()
+    expect(tutorial.waiting.value).toBe(false)
+    expect(useTutorialSwitchStore().on).toBe(true)
+  })
+
+  it('has its lessons again in a loaded save, as far as the switch is on', async () => {
+    await begin()
+    useTutorialSwitchStore().on = false
+    useTutorialSwitchStore().on = true
+    useGameStore().loadNumber++
+    expect(tutorial.waiting.value).toBe(false)
+    useTutorialSwitchStore().on = false
+    useGameStore().loadNumber++
+    expect(tutorial.waiting.value).toBe(true)
+    expect(tutorial.note.value).toBeNull()
   })
 
   it('ends when a saved game is loaded', async () => {
