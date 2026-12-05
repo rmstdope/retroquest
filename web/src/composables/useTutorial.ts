@@ -145,7 +145,7 @@ export function useTutorial(context: TutorialContext): Tutorial {
   /** Whether what the player did counts for `step`: its note is up, or it has none to show here. */
   function counts(): boolean {
     return (
-      appeared.value === step.value ||
+      note.value === step.value ||
       (context.textPage() && isPictureStep(step.value))
     )
   }

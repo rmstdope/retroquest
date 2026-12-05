@@ -508,8 +508,8 @@ watch(phase, async () => {
 /** Focus the first picture; the stud of the list showing when none is carried or all are shut (a tutorial note). `quiet` as for `focusPicture`. */
 async function focusBelt(quiet = false): Promise<void> {
   await nextTick()
-  const first = tiles()[0]
-  if (first && !first.closest('[inert]')) return focusPicture(undefined, quiet)
+  const open = tiles().find((tile) => !tile.closest('[inert]'))
+  if (open) return focusPicture(open.dataset.beltPic, quiet)
   root.value
     ?.querySelector<HTMLElement>(`[data-belt-switch="${belt.list}"]`)
     ?.focus()

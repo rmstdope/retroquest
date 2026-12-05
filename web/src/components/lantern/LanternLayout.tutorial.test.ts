@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import LanternLayout from './LanternLayout.vue'
+import BeltOfPictures from './BeltOfPictures.vue'
+import DragGhost from './DragGhost.vue'
 import { useBridge } from '@/composables/useBridge'
 import { useGameStore } from '@/stores/useGameStore'
 import { useTutorialSwitchStore } from '@/stores/useTutorialSwitchStore'
@@ -220,8 +222,19 @@ describe('LanternLayout: the tutorial', () => {
     await press('b')
     await press('b')
     expect(belt.list).toBe('bag')
+    // A drag would be Use with… by another way.
+    const strap = w.findComponent(BeltOfPictures)
+    strap.vm.$emit('lift', strap.vm.pictureFor('item:bread'), {
+      x: 10,
+      y: 10,
+      pointerType: 'mouse',
+    })
+    await flushPromises()
+    expect(w.findComponent(DragGhost).exists()).toBe(false)
     await gotIt()
     expect(note()).toBe('')
+    // Folded again: the spell note unfolds it on the Spells.
+    belt.putAway()
 
     for (const text of [
       'use lantern',
@@ -231,12 +244,13 @@ describe('LanternLayout: the tutorial', () => {
     ])
       await command(text)
     await noteUp('Tutorial · spells')
-    expect(belt.list).toBe('bag')
+    expect(belt.away).toBe(false)
+    expect(belt.list).toBe('spells')
+    expect(shut(picture('spell:revive'))).toBe(false)
+    belt.show('bag')
+    await settle()
     expect(shut('[data-belt-switch="spells"]')).toBe(false)
     expect(shut(picture('item:bread'))).toBe(true)
-    belt.show('spells')
-    await settle()
-    expect(shut(picture('spell:revive'))).toBe(false)
     await gotIt()
     expect(note()).toContain('Tutorial · moving')
   }, 40_000)

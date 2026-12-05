@@ -334,7 +334,7 @@ export function tutorialRings(
 /**
  * Whether `key` does nothing while the note of `step` is up (`step` null:
  * between notes). F1 does nothing as long as the tutorial runs; Q works only
- * under the quests note and M only under the moving note; Escape opens the
+ * under the quests note and M only under the moving note;
  * B, the strap's key, works only under a lesson; Escape opens the
  * menu only while the menu button is ringed (closing a panel is not asked
  * here: the panel takes its own Escape).
