@@ -1,0 +1,135 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where does &quot;Tutorial turned off&quot; show, and for how long? · Turning the tutorial off in one step, and back on in Settings</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>.fr{display:inline-block;vertical-align:top;margin:0 14px 18px 0;width:250px}
+.ph{width:250px;height:420px;border-radius:16px;position:relative;overflow:hidden;font:12px Georgia,serif;color:#eee;background:linear-gradient(180deg,#3a2c22,#5a4330 50%,#2e241c)}
+.top{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center}
+.rt{font-weight:bold;font-size:13px}
+.ic{display:flex;gap:3px}.ic span{background:#1d2228;border-radius:9px;padding:2px 6px;font:10px system-ui;color:#e8b04a}
+.tabs{position:absolute;bottom:0;left:0;right:0;height:30px;background:#14171b;display:flex;justify-content:space-around;align-items:center;font:10px system-ui;color:#aaa}
+.thing{position:absolute;background:#2a2320;border-radius:20px 20px 4px 4px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.set{position:absolute;inset:36px 10px 40px;background:rgba(29,34,40,.97);border:1px solid #3a4048;border-radius:12px;padding:10px 12px;font:11px system-ui;color:#ddd;overflow:hidden}
+.set .ey{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#e8b04a}
+.set .tt{font:bold 15px Georgia,serif;margin:0 0 6px}
+.set h4{margin:8px 0 2px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#9aa3ad;font-weight:600}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #333}
+.r small{display:block;color:#9aa3ad;font-size:10px;margin-top:1px}
+.r.hi{outline:2px dashed #e8b04a;outline-offset:2px;border-radius:4px}
+.sw{flex:none;width:30px;height:16px;border-radius:8px;background:#555;position:relative}
+.sw:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#ddd}
+.sw.on{background:#e8b04a}.sw.on:after{left:16px}
+.ch{flex:none;font-size:10px;color:#e8b04a}
+.cap{font:12px system-ui;color:#444;margin-top:6px;line-height:1.4}.cap b{display:block;color:#111}
+.toast{position:absolute;font:11px system-ui;color:#eee;background:#14171b;border:1px solid #e8b04a;border-radius:10px;padding:7px 10px;line-height:1.35}
+.card{position:absolute;left:8px;right:8px;bottom:38px;background:#6b4423;border:1px solid #c79a5b;border-radius:8px;padding:7px 9px;color:#f6e7cc}
+.k{font:9px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#e8c58a}
+.card p{margin:3px 0 5px}
+.b{display:flex;justify-content:space-between;align-items:center;font:10px system-ui}.b span{color:#e8c58a;text-decoration:underline}
+.ring{position:absolute;border:2px solid #e8b04a;border-radius:50%;box-shadow:0 0 10px #e8b04a}</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">Turning the tutorial off in one step, and back on in Settings</div>
+<h1 class="ux-heading">Where does &quot;Tutorial turned off&quot; show, and for how long?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — Top corner, like Game saved<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — Over the middle of the picture</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — Top corner, like Game saved<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">a two-line message in a place used to one short line</p>
+<p class="ux-why">Recommended: the game already says Game saved there; the same place reads as the same kind of passing notice and covers nothing the player needs</p>
+</div>
+<div class="ux-draw">
+<div class="fr"><div class="ph"><div class="top"><span class="rt">Elior&#39;s Cottage ▾</span><span class="ic"><span>Journal</span><span>✎</span><span>≡</span></span></div><div class="thing" style="left:150px;top:110px;width:50px;height:140px"></div><div class="toast" style="top:40px;right:10px;max-width:170px">Tutorial turned off. You can turn it back on in Settings.</div><div class="tabs"><span>Story</span><span>Bag</span><span>Spells</span><span>Quests</span><span>Map</span></div></div><div class="cap"><b>After Turn off tutorial</b>The note is gone. The message shows in the top corner for about 4 seconds, then fades. Play is open at once; nothing waits for it.</div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — Over the middle of the picture</h2>
+<p class="ux-cost">covers the picture just as the player is free to press it</p>
+</div>
+<div class="ux-draw">
+<div class="fr"><div class="ph"><div class="top"><span class="rt">Elior&#39;s Cottage ▾</span><span class="ic"><span>Journal</span><span>✎</span><span>≡</span></span></div><div class="thing" style="left:150px;top:110px;width:50px;height:140px"></div><div class="toast" style="top:170px;left:24px;right:24px;text-align:center">Tutorial turned off.<br>You can turn it back on in Settings.</div><div class="tabs"><span>Story</span><span>Bag</span><span>Spells</span><span>Quests</span><span>Map</span></div></div><div class="cap"><b>After Turn off tutorial</b>As the family's first outline drew it: centred, for about 4 seconds.</div></div>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
