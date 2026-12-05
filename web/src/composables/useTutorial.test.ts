@@ -12,6 +12,8 @@ describe('useTutorial', () => {
   let clear: Ref<boolean>
   let questsOpen: Ref<boolean>
   let textPage: Ref<boolean>
+  let ready: Ref<boolean>
+  let appeared: string[]
   let tutorial: Tutorial
   let turnId = 0
 
@@ -22,6 +24,8 @@ describe('useTutorial', () => {
     clear = ref(true)
     questsOpen = ref(false)
     textPage = ref(false)
+    ready = ref(true)
+    appeared = []
     effectScope().run(() => {
       tutorial = useTutorial({
         settled: () => settled.value,
@@ -29,13 +33,18 @@ describe('useTutorial', () => {
         covered: () => false,
         textPage: () => textPage.value,
         questsOpen: () => questsOpen.value,
+        ready: () => ready.value,
+        appearing: (lesson) => appeared.push(lesson),
       })
     })
     useGameStore().roomName = 'The Dream'
   })
 
-  async function play(command: string): Promise<void> {
-    useGameStore().turns.push({ id: ++turnId, command } as Turn)
+  async function play(
+    command: string,
+    gained: Turn['gained'] = [],
+  ): Promise<void> {
+    useGameStore().turns.push({ id: ++turnId, command, gained } as Turn)
     await nextTick()
   }
 
@@ -176,5 +185,84 @@ describe('useTutorial', () => {
     useGameStore().loadNumber++
     expect(tutorial.active.value).toBe(false)
     expect(tutorial.note.value).toBeNull()
+  })
+
+  const bread = { kind: 'item' as const, name: 'bread', count: 1 }
+  const revive = { kind: 'spell' as const, name: 'revive', count: 1 }
+
+  /** A new game brought to the taking note. */
+  async function toTaking(): Promise<void> {
+    await begin()
+    await play('examine man')
+    await play('hint')
+    await enter("Elior's Cottage")
+    questsOpen.value = true
+    await nextTick()
+    questsOpen.value = false
+    await nextTick()
+  }
+
+  it('explains items once, when the first is gained and on the strap', async () => {
+    await toTaking()
+    ready.value = false
+    await play('take bread', [bread])
+    expect(tutorial.note.value).toBeNull()
+    expect(tutorial.holdsStrap('item')).toBe(true)
+    ready.value = true
+    await nextTick()
+    expect(tutorial.note.value).toBe('items')
+    expect(tutorial.subject.value).toBe('item:bread')
+    expect(tutorial.holdsStrap('item')).toBe(false)
+    await play('use bread')
+    expect(tutorial.note.value).toBe('items')
+    tutorial.gotIt()
+    await nextTick()
+    expect(tutorial.note.value).toBeNull()
+    expect(tutorial.active.value).toBe(true)
+    await play('take lantern', [{ ...bread, name: 'lantern' }])
+    expect(tutorial.note.value).toBeNull()
+    expect(appeared).toEqual(['items'])
+  })
+
+  it('explains spells before the moving note, one note at a time', async () => {
+    await toTaking()
+    await play('take bread', [bread])
+    tutorial.gotIt()
+    useGameStore().exits = { south: 'Vegetable Field' }
+    await play('talk to grandmother', [revive])
+    expect(tutorial.note.value).toBe('spells')
+    expect(tutorial.subject.value).toBe('spell:revive')
+    tutorial.gotIt()
+    await nextTick()
+    expect(tutorial.note.value).toBe('move')
+    expect(appeared).toEqual(['items', 'spells'])
+  })
+
+  it('keeps a note already up until it has gone', async () => {
+    await begin()
+    await play('look', [bread])
+    expect(tutorial.note.value).toBe('look')
+    await play('examine man')
+    expect(tutorial.note.value).toBe('items')
+  })
+
+  it('gives no lesson when off, turned off or loaded', async () => {
+    await begin()
+    tutorial.turnOff()
+    await play('take bread', [bread])
+    expect(tutorial.note.value).toBeNull()
+    await begin()
+    useGameStore().loadNumber++
+    await play('take bread', [bread])
+    expect(tutorial.note.value).toBeNull()
+  })
+
+  it('drops a lesson on a page with no strap to point at', async () => {
+    textPage.value = true
+    await begin()
+    await play('take bread', [bread])
+    textPage.value = false
+    await nextTick()
+    expect(tutorial.note.value).toBe('look')
   })
 })

@@ -85,6 +85,7 @@ export function applyGate(root: Element, gate: TutorialGate): () => void {
       'data-area-press',
       'data-area-mark',
       'data-area-name',
+      'data-belt-pic',
     ],
   })
   return () => {
