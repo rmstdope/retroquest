@@ -239,11 +239,17 @@ export function tutorialGate(
   return { open, read: [...READ_ON] }
 }
 
-/** What the note of `step` puts a glowing ring around. */
+/**
+ * What one ring is drawn round: the element a selector matches, or the
+ * elements of several selectors taken together.
+ */
+export type TutorialRingTarget = string | readonly string[]
+
+/** What the note of `step` puts a glowing ring around, a ring each. */
 export function tutorialRings(
   step: TutorialStep,
   screen: TutorialScreen,
-): string[] {
+): TutorialRingTarget[] {
   const press = (id: string): string => `[data-area-press="${id}"]`
   switch (step) {
     case 'look':
@@ -251,7 +257,8 @@ export function tutorialRings(
     case 'place':
       return ['.lq-name-btn']
     case 'talk':
-      return [press(VOICE)]
+      // The voice can be pressed anywhere: ring its dot and name, not that.
+      return [[`[data-area-mark="${VOICE}"]`, `[data-area-name="${VOICE}"]`]]
     case 'quests':
       return wayTo('quests', screen)
     case 'take':
