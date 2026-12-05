@@ -1,0 +1,154 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On a laptop, which keys work while a note is showing? · The first lessons in the Dream and the cottage, on a laptop and a phone</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.w{font:13px system-ui,sans-serif;color:#222}
+.w .row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.w .pc{width:430px;height:268px;border-radius:10px;position:relative;overflow:hidden;font:12px Georgia,serif;color:#eee;background:linear-gradient(180deg,#3a2c22,#5a4330 50%,#2e241c);flex:none}
+.w .pc.ph{width:330px;height:190px;border-radius:16px}
+.w .plate{position:absolute;top:8px;left:10px;font-weight:bold;font-size:14px;z-index:1}
+.w .btns{position:absolute;top:7px;right:9px;display:flex;gap:5px;z-index:1}
+.w .btns span{width:22px;height:22px;border-radius:50%;background:#1d2228;color:#e8b04a;font:12px system-ui;display:flex;align-items:center;justify-content:center}
+.w .dot{position:relative}.w .dot::after{content:"";position:absolute;top:0;right:0;width:6px;height:6px;border-radius:50%;background:#e8b04a}
+.w .belt{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:1}
+.w .belt i{width:20px;height:20px;border-radius:5px;background:#1b1d20;border:1px solid #6b5a44}
+.w .lab{position:absolute;font:10px system-ui;background:rgba(20,23,27,.8);border-radius:6px;padding:1px 5px;z-index:1}
+.w .ex{color:#e8b04a;border:1px solid #e8b04a}.w .it{color:#9be29b;border:1px solid #6fbf6f}.w .pe{color:#9cc4ff;border:1px solid #6f98d8}
+.w .dim{position:absolute;inset:0;background:rgba(0,0,0,.58);z-index:2}
+.w .up{z-index:3!important}
+.w .glow{outline:2px solid #e8b04a;box-shadow:0 0 10px #e8b04a}
+.w .card{position:absolute;right:8px;bottom:8px;width:205px;background:#6b4423;border:1px solid #c79a5b;border-radius:9px;padding:7px 9px;color:#f6e7cc;z-index:3}
+.w .ph .card{width:170px;padding:5px 7px}
+.w .card.left{right:auto;left:8px}
+.w .card .k{font:9px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#e8c58a}
+.w .card p{margin:3px 0 5px;font-style:italic;line-height:1.3;font-size:11.5px}
+.w .ph .card p{font-size:10px}
+.w .card .b{display:flex;justify-content:space-between;font:10px system-ui}
+.w .card .b span{color:#e8c58a;text-decoration:underline}.w .card .b b{background:#e8b04a;color:#2a1a08;border-radius:8px;padding:1px 9px}
+.w .menu{position:absolute;top:0;right:0;bottom:0;width:170px;background:rgba(24,22,20,.96);border-left:1px solid #6b5a44;padding:34px 9px 6px;box-sizing:border-box;font:10.5px system-ui;color:#ddd;z-index:3}
+.w .ph .menu{width:150px;padding-top:30px;font-size:9.5px}
+.w .tiles{display:flex;gap:4px;margin-bottom:6px}.w .tiles span{flex:1;text-align:center;border:1px solid #6b5a44;border-radius:6px;padding:6px 0;position:relative}
+.w .ph .tiles span{padding:3px 0}
+.w .tiles small{position:absolute;top:1px;right:3px;font-size:7px;color:#999}
+.w .qs{display:flex;gap:4px;margin-bottom:5px}.w .qs span{flex:1;text-align:center;background:#8a6420;color:#fff0d0;border-radius:5px;padding:3px 0}
+.w .rows span{display:block;border-bottom:1px solid #3a342c;padding:3px 2px}
+.w .ph .rows span{padding:1px 2px}
+.w .off{opacity:.3}
+.w .drawer{position:absolute;top:0;right:0;bottom:0;width:200px;background:#f1e4c8;color:#3a2a14;padding:10px;box-sizing:border-box;font:11px Georgia,serif;z-index:4;border-left:2px solid #8a6a3a}
+.w .drawer h4{margin:0 0 6px;font:bold 10px system-ui;letter-spacing:.08em;text-transform:uppercase}
+.w .map{position:absolute;inset:18px 40px;background:#e9dcbc;color:#3a2a14;border-radius:8px;z-index:4;font:10px system-ui;padding:8px;box-sizing:border-box}
+.w .map b{display:block;margin-bottom:4px}.w .map span{position:absolute;border:1px solid #8a6a3a;border-radius:4px;padding:1px 4px;background:#f6edd6}
+.w .cap{margin-top:6px;font-size:12.5px;line-height:1.4;max-width:430px}.w .cap b{display:block}
+.w .chg{background:#fff3c4;border-radius:3px;padding:0 2px}.w .card .chg{color:#2a1a08}
+.w .note{font-size:12.5px;color:#555;max-width:880px;margin:0 0 12px}
+.w table{border-collapse:collapse;font-size:13px;max-width:900px}.w td,.w th{border-top:1px solid #e4e4e7;padding:7px 9px;vertical-align:top;text-align:left}
+.w th{font-size:12px;color:#555}
+.w .yes{color:#166534;font-weight:600}.w .no{color:#991b1b;font-weight:600}
+@media (max-width:600px){.w .pc{transform:scale(.78);transform-origin:top left;margin:0 -95px -59px 0}.w .pc.ph{transform:none;margin:0}}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The first lessons in the Dream and the cottage, on a laptop and a phone</div>
+<h1 class="ux-heading">On a laptop, which keys work while a note is showing?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — Q and M count as pressing Quests and Map<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — Only pressing counts; Q and M do nothing under any note</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — Q and M count as pressing Quests and Map<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">a keyboard player can skip the menu step the note shows</p>
+<p class="ux-why">Recommended: the keys are the menu&#39;s own shortcuts, printed on its tiles; refusing them would make the game feel broken to someone who knows them</p>
+</div>
+<div class="ux-draw">
+<div class="w"><table><tr><th>Key</th><th>Under the quests note and the moving note</th><th>Under every other note</th></tr><tr><td><b>Q (Quests)</b></td><td>Under the quests note: opens Quests straight away. Counts as pressing Quests: the note goes. Under the moving note: does nothing.</td><td>Does nothing</td></tr><tr><td><b>M (Map)</b></td><td>Under the moving note: opens the Map straight away. Counts as pressing Map; the note stays until the player has moved. Under the quests note: does nothing.</td><td>Does nothing</td></tr><tr><td><b>Escape</b></td><td>Opens the menu (it is ringed). Closes an open panel.</td><td>Closes an open panel only; opens nothing</td></tr><tr><td><b>J (Journal), B (Bag and Spells), F2 (feedback), F1 (typing)</b></td><td>Does nothing</td><td>Does nothing</td></tr><tr><td><b>Space, Enter, N (hide or show the story), F (full screen)</b></td><td>Works as usual: they read the story on or change only the view</td><td>Works as usual</td></tr><tr><td><b>Tab</b></td><td>Reaches only what is open</td><td>Reaches only what is open</td></tr></table><p class="note" style="margin-top:10px">Under the saving note Escape opens the menu as well, since the menu is ringed there. Once the tutorial ends or is turned off, every key works as today.</p></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — Only pressing counts; Q and M do nothing under any note</h2>
+<p class="ux-cost">a keyboard player who presses Q, as the menu tile shows, sees nothing happen</p>
+</div>
+<div class="ux-draw">
+<div class="w"><table><tr><th>Key</th><th>Under the quests note and the moving note</th><th>Under every other note</th></tr><tr><td><b>Q (Quests)</b></td><td>Does nothing: Quests must be pressed in the menu.</td><td>Does nothing</td></tr><tr><td><b>M (Map)</b></td><td>Does nothing: the Map must be pressed in the menu.</td><td>Does nothing</td></tr><tr><td><b>Escape</b></td><td>Opens the menu (it is ringed). Closes an open panel.</td><td>Closes an open panel only; opens nothing</td></tr><tr><td><b>J (Journal), B (Bag and Spells), F2 (feedback), F1 (typing)</b></td><td>Does nothing</td><td>Does nothing</td></tr><tr><td><b>Space, Enter, N (hide or show the story), F (full screen)</b></td><td>Works as usual: they read the story on or change only the view</td><td>Works as usual</td></tr><tr><td><b>Tab</b></td><td>Reaches only what is open</td><td>Reaches only what is open</td></tr></table><p class="note" style="margin-top:10px">Under the saving note Escape opens the menu as well, since the menu is ringed there. Once the tutorial ends or is turned off, every key works as today.</p></div>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
