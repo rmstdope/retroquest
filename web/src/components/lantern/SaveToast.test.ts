@@ -55,4 +55,17 @@ describe('SaveToast', () => {
     // A new pill in the status region: screen readers announce the addition.
     expect(w.get('.lq-toast').element).not.toBe(first)
   })
+
+  it('keeps a notice as long as it asks to be kept', async () => {
+    const w = mount(SaveToast)
+    useGameStore().announce('Tutorial turned off.', 4000)
+    await w.vm.$nextTick()
+    vi.advanceTimersByTime(3900)
+    await w.vm.$nextTick()
+    expect(w.find('.lq-toast').exists()).toBe(true)
+
+    vi.advanceTimersByTime(200)
+    await w.vm.$nextTick()
+    expect(w.find('.lq-toast').exists()).toBe(false)
+  })
 })

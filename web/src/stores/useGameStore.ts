@@ -452,17 +452,25 @@ export const useGameStore = defineStore('game', () => {
    * a page: it goes in the story, on the turn that caused it.
    */
   const modalQueue = ref<Chapter[]>([])
-  /** The latest save/load notice (a toast); a new id shows it again. */
-  const notice = ref<{ id: number; text: string } | null>(null)
+  /**
+   * The latest passing notice (a toast: a save, a load, the tutorial turned
+   * off); a new id shows it again. `ms` is how long it stays, if not as usual.
+   */
+  const notice = ref<{ id: number; text: string; ms?: number } | null>(null)
   let nextNoticeId = 1
   /** The latest typed `map` or `inventory` for the layout to answer; a new id asks again. */
   const lookRequest = ref<{ id: number; kind: LookKind } | null>(null)
   let nextLookId = 1
 
+  /** Show `text` as a passing notice, for `ms` if given. */
+  function announce(text: string, ms?: number): void {
+    notice.value = { id: nextNoticeId++, text, ms }
+  }
+
   /** A successful save or load is a notice, not a story line; true if shown so. */
   function showNotice(result: string, text: string): boolean {
     if (result.includes('[failure]')) return false
-    notice.value = { id: nextNoticeId++, text }
+    announce(text)
     return true
   }
   let pendingLookOnDismiss = false
@@ -2226,6 +2234,7 @@ export const useGameStore = defineStore('game', () => {
     actEndPending,
     getQuickSave,
     notice,
+    announce,
     lookRequest,
     rawInventory,
     rawSpells,

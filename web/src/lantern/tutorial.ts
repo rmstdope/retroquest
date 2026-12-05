@@ -39,7 +39,7 @@ export const TUTORIAL_OFF = 'off'
 export const TURN_OFF_LABEL = 'Turn off tutorial'
 /** Closes the note that only explains. */
 export const GOT_IT_LABEL = 'Got it'
-/** Shown for a moment after a note turns the tutorial off. */
+/** The passing notice after a note turns the tutorial off. */
 export const TURNED_OFF_LINE =
   'Tutorial turned off. You can turn it back on in Settings.'
 

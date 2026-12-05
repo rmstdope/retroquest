@@ -4,6 +4,7 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import SettingsDialog from './SettingsDialog.vue'
 import { useSettingsStore } from '@/stores/useSettingsStore'
+import { useTutorialSwitchStore } from '@/stores/useTutorialSwitchStore'
 
 describe('SettingsDialog', () => {
   let wrapper: VueWrapper | undefined
@@ -154,6 +155,37 @@ describe('SettingsDialog', () => {
 
     expect(layer.classes()).toContain('lq-dialog-glass')
     expect(layer.classes()).not.toContain('lq-dialog-narrow')
+  })
+
+  describe('Tutorial', () => {
+    const row = (w: VueWrapper) => w.get('[data-stop="tutorial"]')
+    const toggle = (w: VueWrapper) =>
+      w.get('[role="switch"][aria-label="Tutorial"]')
+
+    it('is the first row of Playing, on, with its lessons', () => {
+      const w = mountSettings()
+      expect(
+        w
+          .get('[aria-labelledby="lq-set-play"]')
+          .findAll('[data-stop]')
+          .map((el) => el.attributes('data-stop')),
+      ).toEqual(['tutorial', 'reduceMotion'])
+      expect(row(w).get('.lq-row-label').text()).toBe('Tutorial')
+      expect(row(w).get('.lq-note').text()).toBe('Lessons for newcomers')
+      expect(toggle(w).attributes('aria-checked')).toBe('true')
+    })
+
+    it('switches off and on again, saying when it counts', async () => {
+      const w = mountSettings()
+      await toggle(w).trigger('click')
+      expect(useTutorialSwitchStore().on).toBe(false)
+      expect(toggle(w).attributes('aria-checked')).toBe('false')
+      expect(row(w).get('.lq-note').text()).toBe('From your next new game')
+      await w.setProps({ tutorialWaits: true })
+      await toggle(w).trigger('click')
+      expect(useTutorialSwitchStore().on).toBe(true)
+      expect(row(w).get('.lq-note').text()).toBe('From your next new game')
+    })
   })
 
   it('picks the theme', async () => {

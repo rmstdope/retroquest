@@ -1,25 +1,17 @@
-import {
-  computed,
-  onScopeDispose,
-  ref,
-  watch,
-  type ComputedRef,
-  type Ref,
-} from 'vue'
-import { appStorage } from '@/storage/appStorage'
+import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import { useGameStore } from '@/stores/useGameStore'
+import { useTutorialSwitchStore } from '@/stores/useTutorialSwitchStore'
 import {
   commandEnds,
   COTTAGE_ROOM,
   DREAM_ROOM,
   isPictureStep,
   stepAfter,
-  TUTORIAL_OFF,
-  TUTORIAL_STORAGE_KEY,
+  TURNED_OFF_LINE,
   type TutorialStep,
 } from '@/lantern/tutorial'
 
-/** How long the turned-off line stays, in ms. */
+/** How long the turned-off message stays, in ms. */
 export const TURNED_OFF_MS = 4000
 
 /** What the layout tells the tutorial about the screen. */
@@ -42,8 +34,8 @@ export interface Tutorial {
   active: Ref<boolean>
   /** The note showing now, or null. */
   note: ComputedRef<TutorialStep | null>
-  /** Whether the turned-off line is up. */
-  turnedOff: Ref<boolean>
+  /** Whether the switch has been off in this game: its lessons wait for the next new one. */
+  waiting: Ref<boolean>
   /** A new game begins: starts the tutorial unless it is switched off. */
   begin: () => void
   /** "Turn off tutorial" on a note. */
@@ -52,28 +44,21 @@ export interface Tutorial {
   gotIt: () => void
 }
 
-/** Whether a new game gets the tutorial (on unless stored off; unreadable storage means on). */
-function switchedOn(): boolean {
-  try {
-    return appStorage.getItem(TUTORIAL_STORAGE_KEY) !== TUTORIAL_OFF
-  } catch {
-    return true
-  }
-}
-
 /**
  * The tutorial of a new game: which note is due, when it appears, and what
  * ends it. Kept in memory only, never in a save: loading a game or starting
- * another ends it.
+ * another ends it. Switching the tutorial off (from a note or from
+ * Settings) ends it at once; switching it on counts from the next new
+ * game.
  */
 export function useTutorial(context: TutorialContext): Tutorial {
   const game = useGameStore()
+  const tutorialSwitch = useTutorialSwitchStore()
   const active = ref(false)
   const step = ref<TutorialStep>('look')
   /** The step whose note has appeared; it stays while panels open from it. */
   const appeared = ref<TutorialStep | null>(null)
-  const turnedOff = ref(false)
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const waiting = ref(!tutorialSwitch.on)
 
   /** Whether the room and screen are the moment of `due`'s note. */
   function moment(due: TutorialStep): boolean {
@@ -165,26 +150,38 @@ export function useTutorial(context: TutorialContext): Tutorial {
       if (open && active.value && step.value === 'quests' && note.value) done()
     },
   )
+  watch(
+    () => tutorialSwitch.on,
+    (on) => {
+      if (on) return
+      waiting.value = true
+      stop()
+    },
+    { flush: 'sync' },
+  )
   // A load or another game: no tutorial.
-  watch(() => [game.gameNumber, game.loadNumber], stop, { flush: 'sync' })
-  onScopeDispose(() => clearTimeout(timer))
+  watch(
+    () => [game.gameNumber, game.loadNumber],
+    () => {
+      waiting.value = !tutorialSwitch.on
+      stop()
+    },
+    { flush: 'sync' },
+  )
 
   return {
     active,
     note,
-    turnedOff,
+    waiting,
     begin(): void {
-      clearTimeout(timer)
-      turnedOff.value = false
       appeared.value = null
       step.value = 'look'
-      active.value = switchedOn()
+      active.value = tutorialSwitch.on
+      waiting.value = !tutorialSwitch.on
     },
     turnOff(): void {
-      stop()
-      turnedOff.value = true
-      clearTimeout(timer)
-      timer = setTimeout(() => (turnedOff.value = false), TURNED_OFF_MS)
+      tutorialSwitch.on = false
+      game.announce(TURNED_OFF_LINE, TURNED_OFF_MS)
     },
     gotIt: stop,
   }

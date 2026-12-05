@@ -144,14 +144,41 @@ for (const screen of [
   })
 }
 
-test('turning the tutorial off opens everything at once', async ({
+test('turning the tutorial off is remembered, and the switch brings it back for the next new game', async ({
   page,
-}): Promise<void> => {
+}, info): Promise<void> => {
   await page.setViewportSize({ width: 1440, height: 800 })
   await startGame(page)
+  const toast = page.locator('.lq-toast')
+  const tutorialSwitch = page.getByRole('switch', { name: 'Tutorial' })
+  const row = page.locator('[data-stop="tutorial"]')
+  const openSettings = async (): Promise<void> => {
+    await page.locator('[data-button="menu"]').first().click()
+    await page.locator('.lq-menu-entry', { hasText: 'Settings' }).click()
+  }
+
   await page.getByRole('button', { name: 'Turn off tutorial' }).click()
-  await expect(note(page)).toContainText('Tutorial turned off.')
+  await expect(note(page)).toHaveCount(0)
+  await expect(toast).toHaveText(
+    'Tutorial turned off. You can turn it back on in Settings.',
+  )
+  await page.screenshot({ path: info.outputPath('turned-off.png') })
   await expect(page.locator('[data-tutorial-dim]')).toHaveCount(0)
   await page.keyboard.press('F1')
   await expect(page.locator('.lq-type-input')).toBeVisible()
+  await page.keyboard.press('F1')
+
+  // A new visit keeps the choice, and a new game has no notes.
+  await startGame(page)
+  await expect(note(page)).toHaveCount(0)
+  await openSettings()
+  await expect(tutorialSwitch).toHaveAttribute('aria-checked', 'false')
+  await expect(row).toContainText('From your next new game')
+  await tutorialSwitch.click()
+  await expect(row).toContainText('From your next new game')
+  await page.screenshot({ path: info.outputPath('switched-on.png') })
+  await expect(note(page)).toHaveCount(0)
+
+  await startGame(page)
+  await expect(note(page)).toContainText('Tutorial · looking')
 })

@@ -2,7 +2,6 @@
 import {
   GOT_IT_LABEL,
   TURN_OFF_LABEL,
-  TURNED_OFF_LINE,
   type TutorialWords,
 } from '@/lantern/tutorial'
 
@@ -10,8 +9,7 @@ import {
  * A tutorial note: a parchment card in the bottom corner (bottom-left when
  * `left`, so an open menu does not cover it) with "Turn off tutorial" and, on
  * the note that only explains (`gotIt`), "Got it". It is announced as it
- * appears (a live region that is always there) and takes no focus. With
- * `turnedOff` the line saying the tutorial is off shows instead. Its buttons
+ * appears (a live region that is always there) and takes no focus. Its buttons
  * carry `data-trap-extra`, so Tab reaches them from an open window too.
  */
 defineProps<{
@@ -20,7 +18,6 @@ defineProps<{
   /** A tall screen: the note stands above the section tabs. */
   aboveTabs?: boolean
   gotIt?: boolean
-  turnedOff?: boolean
 }>()
 const emit = defineEmits<{ off: []; got: [] }>()
 </script>
@@ -56,9 +53,6 @@ const emit = defineEmits<{ off: []; got: [] }>()
         </button>
       </div>
     </div>
-    <p v-else-if="turnedOff" class="lq-tutorial-note lq-tutorial-gone">
-      {{ TURNED_OFF_LINE }}
-    </p>
   </div>
 </template>
 
@@ -133,10 +127,5 @@ const emit = defineEmits<{ off: []; got: [] }>()
   color: #2a1a08;
   font: 700 13px var(--lq-font-ui);
   cursor: pointer;
-}
-.lq-tutorial-gone {
-  font-family: var(--lq-font-ui);
-  font-size: 14px;
-  text-align: center;
 }
 </style>

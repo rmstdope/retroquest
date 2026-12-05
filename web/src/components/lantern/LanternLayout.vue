@@ -3545,7 +3545,6 @@ watch(namesBlocked, (blocked) => {
           />
           <TutorialNote
             :words="noteWords"
-            :turned-off="tutorial.turnedOff.value"
             :got-it="tutorialNote === 'save'"
             :left="wide && (gameDialog === 'menu' || gameDialog === 'map')"
             :above-tabs="phoneStage"
@@ -3616,6 +3615,7 @@ watch(namesBlocked, (blocked) => {
           <SettingsDialog
             v-else-if="gameDialog === 'settings'"
             :music-info="music.musicInfo.value"
+            :tutorial-waits="tutorial.waiting.value"
             @close="closeGameDialog"
           />
           <SaveLoadDialog

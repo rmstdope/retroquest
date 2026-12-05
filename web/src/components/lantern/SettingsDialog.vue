@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useSettingsStore, type ThemeSetting } from '@/stores/useSettingsStore'
+import { useTutorialSwitchStore } from '@/stores/useTutorialSwitchStore'
 import { useMenuRing } from '@/composables/useMenuRing'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useFullscreen } from '@/composables/useFullscreen'
@@ -13,7 +14,10 @@ import type { KeyHint } from './KeyLine.vue'
  * The player's settings, saved in this browser: theme and text size, music,
  * sound effects and narration (on/off and volume), the Menu clicks switch
  * (the tick and latch of the menus, after the Sound effects volume), how the
- * actions start, and reduce motion (which follows the device until it is changed here). Full screen is a
+ * actions start, the newcomer's tutorial (the first row of Playing; its line
+ * says "From your next new game" while it is off, and while `tutorialWaits`:
+ * the game in play has had it off) and reduce motion (which follows the device
+ * until it is changed here). Full screen is a
  * switch at the end of Appearance (left out where the browser cannot do it,
  * with a line about the F key for a keyboard only).
  *
@@ -31,11 +35,13 @@ import type { KeyHint } from './KeyLine.vue'
  * latch; a key that changes nothing is silent. A control reached with Tab acts
  * as it always did.
  */
-const props = withDefaults(defineProps<{ musicInfo?: string }>(), {
-  musicInfo: '',
-})
+const props = withDefaults(
+  defineProps<{ musicInfo?: string; tutorialWaits?: boolean }>(),
+  { musicInfo: '', tutorialWaits: false },
+)
 const emit = defineEmits<{ close: [] }>()
 const settings = useSettingsStore()
+const tutorialSwitch = useTutorialSwitchStore()
 
 const THEMES: Array<{ value: ThemeSetting; label: string }> = [
   { value: 'device', label: 'Device' },
@@ -51,7 +57,7 @@ const KEYS: KeyHint[] = [
   { keys: ['Esc'], word: 'back' },
 ]
 /** The rows that are switches. */
-const SWITCHES = ['fullscreen', 'reduceMotion', 'menuClicks']
+const SWITCHES = ['fullscreen', 'tutorial', 'reduceMotion', 'menuClicks']
 /** A volume moves this much for each ← or →. */
 const VOLUME_STEP = 5
 
@@ -79,6 +85,7 @@ function flip(kind: string): void {
   }
   ring.choose()
   if (kind === 'fullscreen') fullscreen.toggle()
+  else if (kind === 'tutorial') tutorialSwitch.on = !tutorialSwitch.on
   else if (kind === 'reduceMotion')
     settings.reduceMotion = motionReduced.value ? 'off' : 'on'
 }
@@ -379,6 +386,31 @@ function volume(event: Event): number {
 
       <section class="lq-group" aria-labelledby="lq-set-play">
         <h3 id="lq-set-play" class="lq-group-title">Playing</h3>
+        <div
+          class="lq-row lq-stop"
+          data-ring="within"
+          data-stop="tutorial"
+          tabindex="-1"
+        >
+          <span class="lq-row-text"
+            ><span class="lq-row-label">Tutorial</span
+            ><span class="lq-note">{{
+              tutorialSwitch.on && !tutorialWaits
+                ? 'Lessons for newcomers'
+                : 'From your next new game'
+            }}</span></span
+          >
+          <button
+            type="button"
+            role="switch"
+            class="lq-switch"
+            aria-label="Tutorial"
+            :aria-checked="tutorialSwitch.on ? 'true' : 'false'"
+            @click="flip('tutorial')"
+          >
+            <span class="lq-knob"></span>
+          </button>
+        </div>
         <div
           class="lq-row lq-stop"
           data-ring="within"
