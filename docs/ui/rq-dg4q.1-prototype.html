@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototype · The first lessons in the Dream and the cottage</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f5;font:14px system-ui,-apple-system,sans-serif;color:#18181b}
+.wrap{max-width:900px;margin:0 auto;padding:16px;display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.side{flex:1 1 260px;max-width:340px}
+.side h1{font-size:18px;margin:0 0 6px}.side p{margin:0 0 10px;color:#52525b;font-size:13px}
+.side fieldset{border:1px dashed #a1a1aa;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.side legend{font-size:11px;color:#71717a;text-transform:uppercase;letter-spacing:.05em}
+.side button,.side label{display:block;margin:5px 0;font:13px system-ui}
+.side button{border:1px solid #d4d4d8;background:#fff;border-radius:6px;padding:5px 9px;cursor:pointer;text-align:left;width:100%}
+.ph{width:330px;max-width:100%;height:600px;border-radius:18px;position:relative;overflow:hidden;font:13px Georgia,serif;color:#eee;flex:none;user-select:none}
+.bg{position:absolute;inset:0;transition:filter .25s}
+.dream .bg{background:linear-gradient(180deg,#2b3138,#3d4650 45%,#2a2f2a)}
+.cottage .bg{background:linear-gradient(180deg,#3a2c22,#5a4330 50%,#2e241c)}
+.field .bg{background:linear-gradient(180deg,#33402e,#55663f 50%,#2e3626)}
+.ph.dim .bg{filter:brightness(.42)}
+.top{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.pn{font:bold 16px Georgia,serif;color:#fff;background:none;border:0;padding:2px 4px;border-radius:6px;cursor:pointer}
+.ic{display:flex;gap:5px}.ic button{background:#1d2228;border:0;border-radius:10px;padding:3px 8px;font:11px system-ui;color:#e8b04a;cursor:pointer}
+.thing{position:absolute;font:11px system-ui;background:rgba(20,23,27,.85);border-radius:7px;padding:3px 7px;cursor:pointer;z-index:2;border:1px solid}
+.thing.pe{color:#9cc4ff;border-color:#6f98d8}.thing.it{color:#9be29b;border-color:#6fbf6f}.thing.sc{color:#ddd;border-color:#888}.thing.ex{color:#e8b04a;border-color:#e8b04a}
+.blk{opacity:.28;pointer-events:none}
+.ringed{box-shadow:0 0 0 4px rgba(232,176,74,.25),0 0 0 2px #e8b04a,0 0 16px 4px #e8b04a}
+.tabs{position:absolute;bottom:0;left:0;right:0;height:38px;background:#14171b;display:flex;justify-content:space-around;align-items:center;z-index:2}
+.tabs button{background:none;border:0;font:11px system-ui;color:#aaa;cursor:pointer;padding:4px 6px;border-radius:6px}
+.tabs button.cur{color:#e8b04a}
+.menu{position:absolute;z-index:6;background:#1d2228;border:1px solid #444;border-radius:9px;padding:4px;display:flex;flex-direction:column;min-width:110px}
+.menu button{background:none;border:0;color:#eee;font:12px system-ui;text-align:left;padding:7px 10px;border-radius:6px;cursor:pointer}
+.menu button:hover{background:#2c333b}.menu button:disabled{color:#666;cursor:default;background:none}
+.story{position:absolute;left:10px;right:10px;top:46px;background:rgba(20,23,27,.92);border-radius:9px;padding:9px 11px;font:12.5px/1.45 Georgia,serif;z-index:4;cursor:pointer}
+.story small{display:block;margin-top:5px;font:10px system-ui;color:#999}
+.panel{position:absolute;inset:44px 10px 46px;background:#1d2228;border-radius:11px;padding:12px;font:12px system-ui;color:#ddd;z-index:3}
+.panel h3{margin:0 0 8px;font-size:13px;color:#e8b04a}.panel .x{position:absolute;z-index:1;right:8px;top:6px;background:none;border:0;color:#aaa;font-size:16px;cursor:pointer}
+.panel .r{padding:7px 0;border-bottom:1px solid #333}.panel button.r{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #333;color:#e8b04a;font:12px system-ui;cursor:pointer}
+.card{position:absolute;left:10px;right:10px;bottom:46px;background:#6b4423;border:1px solid #c79a5b;border-radius:10px;padding:9px 11px;color:#f6e7cc;z-index:5}
+.card .k{font:9.5px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#e8c58a}
+.card p{margin:4px 0 8px;font-style:italic;line-height:1.38;font-size:13.5px}
+.card .b{display:flex;justify-content:space-between;align-items:center}
+.card .b button{font:11px system-ui;cursor:pointer;border:0}
+.card .off{background:none;color:#e8c58a;text-decoration:underline;padding:0}
+.card .got{background:#e8b04a;color:#2a1a08;border-radius:9px;padding:3px 12px}
+.toast{position:absolute;left:30px;right:30px;top:230px;background:#14171b;border:1px solid #e8b04a;border-radius:9px;padding:10px;text-align:center;font:12px system-ui;color:#eee;z-index:7}
+.later{position:absolute;left:10px;right:10px;bottom:46px;font:10.5px system-ui;color:#ccc;background:rgba(0,0,0,.5);border:1px dashed #888;border-radius:8px;padding:6px 8px;z-index:4}
+</style></head><body>
+<div class="wrap">
+<div class="ph" id="ph"></div>
+<div class="side">
+<h1>Try it end to end</h1>
+<p>A new game with the tutorial on. Press things in the picture as a player would. Between the taking note and the moving note the real game has the lantern, the journal and Grandmother; the first switch below jumps over that.</p>
+<fieldset><legend>Switches (not part of the game)</legend>
+<button id="skip">Jump ahead: Grandmother teaches the first spell</button>
+<label><input type="checkbox" id="pc"> Playing on a computer</label>
+<button id="load">Load a saved game instead</button>
+<button id="restart">Start a new game again</button>
+</fieldset>
+<p id="where"></p>
+</div></div>
+<script>
+{
+const ph=document.getElementById('ph');
+const NOTES={
+ 1:{k:'looking',t:'Press anything in the picture to see what you can do with it. Try the man in the cloak.'},
+ 2:{k:'the place name',t:'Press the place name at the top to look around again, search, rest, or ask for a hint when you are not sure what to do.'},
+ 3:{k:'talking',t:'Someone is calling you. Press the voice and choose Talk.'},
+ 4:{k:'quests',t:'You have a quest. Press Quests to see what you are working on.'},
+ 5:{k:'taking',t:'Some things can be carried. Press the bread and choose Take. What you carry goes in your Bag.'},
+ 8:{k:'moving',t:'The way out is open. The amber names in the picture are the ways out: press one to go there. The Map shows every place you can go.'},
+ 9:{k:'saving and settings',got:true}
+};
+const ROOMS={
+ dream:{name:'The Dream',cls:'dream',things:[
+  {id:'shadows',l:'Shadows',k:'sc',x:20,y:150,acts:['Examine']},
+  {id:'man',l:'Man',k:'sc',x:130,y:250,acts:['Examine']},
+  {id:'child',l:'Child',k:'sc',x:200,y:300,acts:['Examine']},
+  {id:'voice',l:'Voice',k:'pe',x:140,y:120,acts:['Examine','Talk']}]},
+ cottage:{name:"Elior's Cottage",cls:'cottage',things:[
+  {id:'grandmother',l:'Grandmother',k:'pe',x:190,y:110,acts:['Examine','Talk']},
+  {id:'lantern',l:'Lantern',k:'it',x:30,y:150,acts:['Examine','Take','Use']},
+  {id:'bread',l:'Bread',k:'it',x:120,y:330,acts:['Examine','Take']},
+  {id:'hearth',l:'Hearth',k:'sc',x:220,y:250,acts:['Examine']},
+  {id:'west',l:'→ Village Square',k:'ex',x:16,y:230,acts:null,to:'square',open:'spell'},
+  {id:'south',l:'↓ Vegetable Field',k:'ex',x:100,y:400,acts:null,to:'field',open:'spell'}]},
+ field:{name:'Vegetable Field',cls:'field',things:[{id:'n',l:'↑ Elior\'s Cottage',k:'ex',x:100,y:90,acts:null,to:'cottage'}]},
+ square:{name:'Village Square',cls:'field',things:[{id:'w',l:'← Elior\'s Cottage',k:'ex',x:20,y:200,acts:null,to:'cottage'}]}
+};
+let S;
+function reset(loaded){S={room:'dream',note:loaded?0:1,on:!loaded,bag:['Elior\'s Journal'],spell:false,taken:{},panel:null,menu:null,story:null,toast:null,later:false,done:false};
+ if(loaded){S.room='cottage';S.bag.push('Bread');S.taken.bread=1;S.story='Your saved game is loaded. No tutorial notes appear.'}
+ draw()}
+const n=()=>S.on?S.note:0;
+// What may be pressed while a note shows. Returns true when open.
+function allowed(kind,id,act){const k=n(); if(!k||k===6)return true;
+ if(kind==='off'||kind==='story'||kind==='close')return true;
+ if(k===1)return kind==='thing'?(act?act==='Examine':true):false;
+ if(k===2)return kind==='place'||kind==='placeact';
+ if(k===3)return kind==='thing'&&id==='voice'&&(!act||act==='Talk');
+ if(k===4)return kind==='tab'&&id==='Quests'||kind==='close';
+ if(k===5)return kind==='thing'&&id==='bread'&&(!act||act==='Take');
+ if(k===8)return (kind==='thing'&&(id==='west'||id==='south'))||(kind==='tab'&&id==='Map')||kind==='mapgo'||kind==='close';
+ if(k===9)return kind==='menu'||kind==='menuact'||kind==='got'||kind==='close';
+ return true}
+function ringed(kind,id){const k=n();return (k===1&&id==='man')||(k===2&&kind==='place')||(k===3&&id==='voice')||(k===4&&id==='Quests')||(k===5&&id==='bread')||(k===8&&(id==='west'||id==='south'||id==='Map'))||(k===9&&id==='menu')}
+function advance(to){S.note=to;draw()}
+function say(t){S.story=t}
+function act(id,a){const th=ROOMS[S.room].things.find(t=>t.id===id);S.menu=null;
+ if(a==='Examine'){say('You look closely at the '+th.l.toLowerCase()+'.');if(n()===1)S.note=2}
+ else if(a==='Talk'&&id==='voice'){say('…let them rest… Elior. You wake in your own bed. It is bright morning.');S.room='cottage';if(S.on)S.note=4}
+ else if(a==='Talk'){say('Grandmother smiles. "Lantern first, then your journal, then tell me that dream."')}
+ else if(a==='Take'){S.taken[id]=1;S.bag.push(th.l);say('You take the '+th.l.toLowerCase()+'.');if(n()===5){S.note=0;S.later=true}}
+ else if(a==='Use'){say('You light the lantern; your room is no longer dark.')}
+ draw()}
+function go(to){S.room=to;S.panel=null;say('You go to the '+ROOMS[to].name.replace(/^The /,'')+'.');if(n()===8)S.note=9;draw()}
+function visible(t){if(S.taken[t.id])return false;if(t.open==='spell'&&!S.spell)return false;return true}
+function h(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function draw(){const r=ROOMS[S.room],k=n(),locked=k&&k!==6;
+ ph.className='ph '+r.cls+(locked?' dim':'');
+ let o='<div class="bg"></div><div class="top"><button class="pn '+cls('place','place')+'" data-k="place">'+h(r.name)+' ▾</button><span class="ic"><button class="'+cls('x','journal')+'">Journal</button><button class="'+cls('x','pen')+'">✎</button><button class="'+cls('menu','menu')+'" data-k="menu">≡</button></span></div>';
+ for(const t of r.things)if(visible(t))o+='<button class="thing '+t.k+' '+cls('thing',t.id)+'" style="left:'+t.x+'px;top:'+t.y+'px" data-k="thing" data-id="'+t.id+'">'+h(t.l)+'</button>';
+ o+='<div class="tabs">'+['Story','Bag','Spells','Quests','Map'].map(t=>'<button class="'+(S.panel===t?'cur ':'')+cls('tab',t)+'" data-k="tab" data-id="'+t+'">'+t+'</button>').join('')+'</div>';
+ if(S.panel)o+=panel();
+ if(S.menu)o+=S.menu;
+ if(S.story)o+='<div class="story" data-k="story">'+h(S.story)+'<small>Press to read on</small></div>';
+ if(S.later&&!k&&S.on&&!S.spell)o+='<div class="later">The note on using items comes here (the next part of the tutorial). Then the game is open: the lantern, the journal, Grandmother.</div>';
+ if(k&&NOTES[k]){const N=NOTES[k];let t=N.t;if(k===9)t='Save your game from the menu at the top. Settings are there too.'+(document.getElementById('pc').checked?' Anything you can press, you can also type: press F1.':'');
+  o+='<div class="card" role="note"><div class="k">Tutorial · '+N.k+'</div><p>'+h(t)+'</p><div class="b"><button class="off" data-k="off">Turn off tutorial</button>'+(N.got?'<button class="got" data-k="got">Got it</button>':'')+'</div></div>'}
+ if(S.toast)o+='<div class="toast">'+S.toast+'</div>';
+ ph.innerHTML=o;
+ document.getElementById('where').textContent=!S.on?(S.done?'The tutorial has ended.':'No tutorial in this game.'):k?'Showing note: '+NOTES[k].k+'.':'No note showing: the game is open.'}
+function cls(kind,id){let c='';if(!allowed(kind,id))c+=' blk';if(ringed(kind,id))c+=' ringed';return c}
+function panel(){const p=S.panel;let b='';
+ if(p==='Bag')b=S.bag.map(x=>'<div class="r">'+h(x)+'</div>').join('');
+ else if(p==='Quests')b='<div class="r">Let There Be Light: light the lantern in your room.</div>';
+ else if(p==='Spells')b=S.spell?'<div class="r">Revive</div>':'<div class="r">You know no spells yet.</div>';
+ else if(p==='Map')b=S.room==='cottage'&&S.spell?['field','square'].map(x=>'<button class="r" data-k="mapgo" data-id="'+x+'">Go to '+ROOMS[x].name+'</button>').join(''):'<div class="r">'+h(ROOMS[S.room].name)+'</div>';
+ else if(p==='menu')b=['Save game','Load game','Settings'].map(x=>'<button class="r" data-k="menuact">'+x+'</button>').join('');
+ else if(p==='saved')b='<div class="r">Game saved.</div>';
+ else b='<div class="r">The story so far.</div>';
+ return '<div class="panel"><button class="x '+cls('close','x')+'" data-k="close">×</button><h3>'+(p==='menu'?'Menu':p==='saved'?'Saved':p)+'</h3>'+b+'</div>'}
+function openMenu(x,y,items){S.menu='<div class="menu" style="left:'+Math.min(x,200)+'px;top:'+Math.min(y,430)+'px">'+items+'</div>'}
+ph.addEventListener('click',e=>{const b=e.target.closest('[data-k]');
+ if(!b){if(S.menu){S.menu=null;draw()}return}
+ const kind=b.dataset.k,id=b.dataset.id;
+ if(kind==='story'){S.story=null;draw();return}
+ if(kind==='off'){S.on=false;S.later=false;S.toast='Tutorial turned off.<br>You can turn it back on in Settings.';draw();setTimeout(()=>{S.toast=null;draw()},2500);return}
+ if(kind==='got'){S.on=false;S.done=true;S.panel=null;draw();return}
+ if(kind==='thing'){const th=ROOMS[S.room].things.find(t=>t.id===id);
+  if(!th.acts){go(th.to);return}
+  const rect=b.getBoundingClientRect(),pr=ph.getBoundingClientRect();
+  openMenu(rect.left-pr.left,rect.bottom-pr.top+4,th.acts.map(a=>'<button data-k="act" data-id="'+id+'" data-a="'+a+'"'+(allowed('thing',id,a)?'':' disabled')+'>'+a+'</button>').join(''));draw();return}
+ if(kind==='act'){act(id,b.dataset.a);return}
+ if(kind==='place'){openMenu(12,40,['Look','Search','Rest','Hint'].map(a=>'<button data-k="placeact" data-a="'+a+'">'+a+'</button>').join(''));draw();return}
+ if(kind==='placeact'){S.menu=null;const a=b.dataset.a;say(a==='Look'?'It is raining hard on a village street.':a==='Search'?'Your hands find nothing. The street has no end.':a==='Rest'?'You are asleep already.':'You think it over. The voice keeps saying your name, as if waiting for you to answer it.');if(n()===2)S.note=3;draw();return}
+ if(kind==='tab'){S.panel=S.panel===id?null:id;if(id==='Quests'&&n()===4)S.note=5;draw();return}
+ if(kind==='mapgo'){go(id);return}
+ if(kind==='menu'){S.panel=S.panel==='menu'?null:'menu';draw();return}
+ if(kind==='menuact'){S.panel=b.textContent==='Save game'?'saved':'menu';draw();return}
+ if(kind==='close'){S.panel=null;draw();return}
+});
+document.getElementById('skip').onclick=()=>{if(S.room!=='cottage'){S.room='cottage'}S.spell=true;S.later=false;S.story='Grandmother teaches you your first spell, Revive. The ways out of the cottage are open.';if(S.on&&!S.done){S.note=8}draw()};
+document.getElementById('pc').onchange=draw;
+document.getElementById('load').onclick=()=>reset(true);
+document.getElementById('restart').onclick=()=>reset(false);
+reset(false);
+}
+</script></body></html>
