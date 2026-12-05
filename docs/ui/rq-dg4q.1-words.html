@@ -1,0 +1,136 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The words of the first five notes, exactly as they will read · The first lessons in the Dream and the cottage</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The first lessons in the Dream and the cottage</div>
+<h1 class="ux-heading">The words of the first five notes, exactly as they will read</h1>
+</header>
+<div class="ux-intro">
+<h2 class="ux-name">In the Dream, and on waking in the cottage</h2>
+</div>
+<div class="ux-draw">
+
+<style>
+.f{font:13px system-ui,sans-serif;color:#222}
+.f .row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.f .ph{width:260px;height:430px;border-radius:16px;position:relative;overflow:hidden;font:12px Georgia,serif;color:#eee;background:linear-gradient(180deg,#2b3138,#3d4650 45%,#2a2f2a);flex:none}
+.f .ph.cot{background:linear-gradient(180deg,#3a2c22,#5a4330 50%,#2e241c)}
+.f .ph.fld{background:linear-gradient(180deg,#33402e,#55663f 50%,#2e3626)}
+.f .top{position:absolute;top:9px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center}
+.f .rt{font-weight:bold;font-size:14px}.f .ic{display:flex;gap:4px}.f .ic span{background:#1d2228;border-radius:9px;padding:2px 6px;font:10px system-ui;color:#e8b04a}
+.f .tabs{position:absolute;bottom:0;left:0;right:0;height:30px;background:#14171b;display:flex;justify-content:space-around;align-items:center;font:10px system-ui;color:#aaa}
+.f .glow{outline:2px solid #e8b04a;box-shadow:0 0 9px #e8b04a;border-radius:6px;padding:0 3px}
+.f .thing{position:absolute;background:#1b1d20;border-radius:22px 22px 4px 4px}
+.f .lab{position:absolute;font:10px system-ui;background:rgba(20,23,27,.8);border-radius:6px;padding:1px 5px}
+.f .lab.ex{color:#e8b04a;border:1px solid #e8b04a}
+.f .lab.it{color:#9be29b;border:1px solid #6fbf6f}
+.f .lab.pe{color:#9cc4ff;border:1px solid #6f98d8}
+.f .ring{position:absolute;border:2px solid #e8b04a;border-radius:50%;box-shadow:0 0 12px #e8b04a}
+.f .card{position:absolute;left:8px;right:8px;bottom:38px;background:#6b4423;border:1px solid #c79a5b;border-radius:9px;padding:8px 10px;color:#f6e7cc}
+.f .card .k{font:9px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#e8c58a}
+.f .card p{margin:4px 0 7px;font-style:italic;line-height:1.35;font-size:12.5px}
+.f .card .b{display:flex;justify-content:space-between;align-items:center;font:10px system-ui}
+.f .card .b span{color:#e8c58a;text-decoration:underline}
+.f .card .b b{background:#e8b04a;color:#2a1a08;border-radius:8px;padding:2px 10px}
+.f .pc{width:440px;height:290px;border-radius:10px;position:relative;overflow:hidden;font:12px Georgia,serif;color:#eee;background:linear-gradient(180deg,#33402e,#55663f 50%,#2e3626);flex:none}
+.f .pc .card{left:auto;right:10px;width:250px;bottom:12px}
+.f .cap{margin-top:7px;font-size:12.5px;line-height:1.4;max-width:260px}
+.f .cap b{display:block}
+.f .words{border-collapse:collapse;font-size:13px;max-width:900px}
+.f .words td{border-top:1px solid #e4e4e7;padding:8px 10px;vertical-align:top}
+.f .words td:first-child{color:#555;width:120px}
+.f .words .h{font:10px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#8a6a3a}
+.f .words .t{font-family:Georgia,serif;font-style:italic;font-size:14px}
+.f .words .w{color:#666;font-size:12px}
+.f .chg{background:#fff3c4;border-radius:3px;padding:0 2px}
+.f .note{font-size:12.5px;color:#555;max-width:700px;margin:0 0 12px}
+@media (max-width:600px){.f .pc{width:100%;max-width:440px}}
+</style>
+<div class="f"><p class="note">Each note has its small heading, then its words, then "Turn off tutorial". These notes ask the player to do something, so none has Got it: each goes quietly once it is done. The one change from the family's journey is marked: the picture names the loaf <b>Bread</b>, so the note says bread, the word the player will see.</p>
+<table class="words">
+<tr><td>1 · In the Dream, as it opens<br><span class="w">ring: the man</span></td><td><div class="h">Tutorial · looking</div><div class="t">Press anything in the picture to see what you can do with it. Try the man in the cloak.</div><div class="w">Goes once the player has examined anything.</div></td></tr>
+<tr><td>2 · Next<br><span class="w">ring: the place name</span></td><td><div class="h">Tutorial · the place name</div><div class="t">Press the place name at the top to look around again, search, rest, or ask for a hint when you are not sure what to do.</div><div class="w">Goes once the player has chosen Look, Search, Rest or Hint.</div></td></tr>
+<tr><td>3 · Next<br><span class="w">ring: the voice</span></td><td><div class="h">Tutorial · talking</div><div class="t">Someone is calling you. Press the voice and choose Talk.</div><div class="w">Goes once the player talks; the Dream ends.</div></td></tr>
+<tr><td>4 · On waking<br><span class="w">ring: Quests</span></td><td><div class="h">Tutorial · quests</div><div class="t">You have a quest. Press Quests to see what you are working on.</div><div class="w">Goes once Quests is opened.</div></td></tr>
+<tr><td>5 · Next<br><span class="w">ring: the bread</span></td><td><div class="h">Tutorial · taking</div><div class="t">Some things can be carried. Press the <span class="chg">bread</span> and choose Take. What you carry goes in your Bag.</div><div class="w">Goes once anything is taken.</div></td></tr>
+</table>
+<p class="note" style="margin-top:12px">The moving note and the saving note are on their own pages, since their words depend on those choices.</p></div>
+</div>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
