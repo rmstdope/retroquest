@@ -70,6 +70,12 @@ describe('tutorial: rings and what is open', () => {
     ])
   })
 
+  it("rings the voice's dot and name together, not its press area", () => {
+    expect(tutorialRings('talk', laptop)).toEqual([
+      ['[data-area-mark="dream-voice"]', '[data-area-name="dream-voice"]'],
+    ])
+  })
+
   it('rings both ways out and the way to the Map', () => {
     expect(tutorialRings('move', tall)).toEqual([
       '[data-area-name="exit-south"]',

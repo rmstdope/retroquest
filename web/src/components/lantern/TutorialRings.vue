@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
+import type { TutorialRingTarget } from '@/lantern/tutorial'
 
 /**
- * A glowing ring around each element that `targets` (CSS selectors) matches
- * under `root`, drawn over everything and taking no presses. The picture
- * drifts and panels move, so the places are read again every frame.
+ * A glowing ring for each of `targets`, around the element its CSS selector
+ * matches under `root` (or around those of several selectors together), drawn
+ * over everything and taking no presses. The picture drifts and panels move, so
+ * the places are read again every frame.
  */
 const props = defineProps<{
-  targets: readonly string[]
+  targets: readonly TutorialRingTarget[]
   root: HTMLElement | null
 }>()
 
@@ -26,15 +28,21 @@ let frame: number | undefined
 /** Read where the targets are now; the ref is written only when something moved. */
 function measure(): void {
   const found: Box[] = []
-  for (const selector of props.targets) {
-    const element = props.root?.querySelector(selector)
-    const rect = element?.getBoundingClientRect()
-    if (!rect) continue
+  for (const target of props.targets) {
+    const rects = (typeof target === 'string' ? [target] : target).flatMap(
+      (selector) =>
+        props.root?.querySelector(selector)?.getBoundingClientRect() ?? [],
+    )
+    if (rects.length === 0) continue
+    const left = Math.min(...rects.map((rect) => rect.left))
+    const top = Math.min(...rects.map((rect) => rect.top))
+    const right = Math.max(...rects.map((rect) => rect.right))
+    const bottom = Math.max(...rects.map((rect) => rect.bottom))
     found.push({
-      left: Math.round(rect.left - GAP),
-      top: Math.round(rect.top - GAP),
-      width: Math.round(rect.width + 2 * GAP),
-      height: Math.round(rect.height + 2 * GAP),
+      left: Math.round(left - GAP),
+      top: Math.round(top - GAP),
+      width: Math.round(right - left + 2 * GAP),
+      height: Math.round(bottom - top + 2 * GAP),
     })
   }
   if (JSON.stringify(found) !== JSON.stringify(boxes.value)) boxes.value = found

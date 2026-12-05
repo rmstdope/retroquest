@@ -155,3 +155,59 @@ test('turning the tutorial off opens everything at once', async ({
   await page.keyboard.press('F1')
   await expect(page.locator('.lq-type-input')).toBeVisible()
 })
+
+for (const screen of [
+  { name: 'laptop', width: 1280, height: 713 },
+  { name: 'tall', width: 800, height: 1100 },
+  { name: 'phone', width: 390, height: 844 },
+]) {
+  test(`the talking note rings the voice's name and dot (${screen.name})`, async ({
+    page,
+  }, info): Promise<void> => {
+    await page.setViewportSize(screen)
+    await startGame(page)
+    await pressThing(page, 'scenery-the-dream-man', 'examine')
+    await expect(note(page)).toContainText('Tutorial · the place name')
+    await page.locator('.lq-name-btn').click()
+    await page.getByRole('button', { name: '💡 Hint' }).click()
+    await expect(note(page)).toContainText('Tutorial · talking')
+
+    // The picture drifts and its names glide, so all is read together, again until it holds.
+    await expect(async () => {
+      const found = await page.evaluate(() => {
+        const rect = (selector: string): DOMRect[] =>
+          [...document.querySelectorAll(selector)].map((element) =>
+            element.getBoundingClientRect(),
+          )
+        return {
+          rings: rect('.lq-tutorial-ring'),
+          parts: [
+            ...rect('[data-area-mark="dream-voice"]'),
+            ...rect('[data-area-name="dream-voice"]'),
+          ].map((r) => r.toJSON() as DOMRect),
+          ring: rect('.lq-tutorial-ring')[0]?.toJSON() as DOMRect,
+          width: window.innerWidth,
+          height: window.innerHeight,
+        }
+      })
+      const { ring, parts } = found
+      expect(found.rings).toHaveLength(1)
+      expect(parts).toHaveLength(2)
+      // The whole ring is on the screen, ...
+      expect(ring.left).toBeGreaterThanOrEqual(0)
+      expect(ring.top).toBeGreaterThanOrEqual(0)
+      expect(ring.right).toBeLessThanOrEqual(found.width)
+      expect(ring.bottom).toBeLessThanOrEqual(found.height)
+      // ... round the dot and the name, and no more than them.
+      for (const side of ['left', 'top'] as const) {
+        const edge = Math.min(...parts.map((part) => part[side]))
+        expect(Math.abs(edge - ring[side] - 4)).toBeLessThanOrEqual(2)
+      }
+      for (const side of ['right', 'bottom'] as const) {
+        const edge = Math.max(...parts.map((part) => part[side]))
+        expect(Math.abs(ring[side] - edge - 4)).toBeLessThanOrEqual(2)
+      }
+    }).toPass({ timeout: 10_000 })
+    await page.screenshot({ path: info.outputPath('talking.png') })
+  })
+}
