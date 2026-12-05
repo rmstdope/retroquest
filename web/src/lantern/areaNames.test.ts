@@ -1525,3 +1525,21 @@ describe('a held name (rq-74xp)', () => {
     expect(heldNear(spots, 400, 300, 300)?.areaId).toBe('a')
   })
 })
+
+describe('placeNames: a way kept in view', () => {
+  it('stands at the nearest edge when the crop cuts it off, only if asked', () => {
+    const way = {
+      areaId: 'exit-east',
+      name: 'east',
+      label: '→ Village Square',
+      kind: 'exit' as const,
+      direction: 'east',
+    }
+    const boxes = { 'exit-east': { x: 0.9, y: 0.4, width: 0.1, height: 0.2 } }
+    const view = { width: 400, height: 900 }
+    const picture = { width: 1600, height: 900 }
+    expect(placeNames([way], boxes, view, picture)).toEqual([])
+    const [kept] = placeNames([way], boxes, view, picture, ['exit-east'])
+    expect(kept.rect.x).toBe(356)
+  })
+})

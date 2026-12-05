@@ -1,0 +1,157 @@
+import {
+  test,
+  expect,
+  sendToGame,
+  skipTelling,
+  type Locator,
+  type Page,
+} from './fixtures'
+
+/**
+ * A new game's tutorial: the notes in the Dream and the cottage, each leaving
+ * open only what it points at, on a laptop (Quests inside the menu) and on a
+ * tall screen (the Quests tab).
+ */
+test.use({ tutorial: true })
+
+/** Start a new game and read the Dream's arrival, so the first note is up. */
+async function startGame(page: Page): Promise<void> {
+  await page.addInitScript(() =>
+    localStorage.setItem('retroquest_settings', '{"narrationVolume":0}'),
+  )
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await expect(page.locator('.lq-chapter-button')).toBeFocused({
+    timeout: 6000,
+  })
+  await page.locator('.lq-chapter-button').click()
+  await skipTelling(page)
+}
+
+const note = (page: Page): Locator => page.locator('.lq-tutorial-note')
+
+/** Read on what is told until the note headed `heading` is up. */
+async function waitForNote(page: Page, heading: string): Promise<void> {
+  await expect(async () => {
+    await skipTelling(page)
+    await expect(note(page)).toContainText(heading, { timeout: 1000 })
+  }).toPass({ timeout: 30_000 })
+}
+
+/** Press the thing of the picture with area `id`, then `action` in its ring. */
+async function pressThing(
+  page: Page,
+  id: string,
+  action: string,
+): Promise<void> {
+  await page.locator(`.lq-area-name[data-area-name="${id}"]`).click()
+  await page.locator(`[data-ring-action="${action}"]`).click()
+}
+
+for (const screen of [
+  { name: 'laptop', width: 1440, height: 800 },
+  { name: 'tall', width: 800, height: 1100 },
+]) {
+  test(`the first notes teach the Dream and the waking (${screen.name})`, async ({
+    page,
+  }, info): Promise<void> => {
+    test.setTimeout(120_000)
+    await page.setViewportSize(screen)
+    await startGame(page)
+    const shot = async (name: string): Promise<void> => {
+      await page.screenshot({ path: info.outputPath(`${name}.png`) })
+    }
+
+    await expect(note(page)).toContainText('Tutorial · looking')
+    await expect(page.locator('.lq-tutorial-ring')).toHaveCount(1)
+    await shot('1-looking')
+    // Talk is shown but shut, so the Dream cannot end early.
+    await page.locator('.lq-area-name[data-area-name="dream-voice"]').click()
+    await expect(page.locator('[data-ring-action="talk"]')).toHaveAttribute(
+      'inert',
+      '',
+    )
+    await expect(
+      page.locator('[data-ring-action="examine"]'),
+    ).not.toHaveAttribute('inert')
+    await page.keyboard.press('Escape')
+    await pressThing(page, 'scenery-the-dream-man', 'examine')
+
+    await expect(note(page)).toContainText('Tutorial · the place name')
+    await shot('2-place')
+    await page.locator('.lq-name-btn').click()
+    await page.getByRole('button', { name: '💡 Hint' }).click()
+
+    await expect(note(page)).toContainText('Tutorial · talking')
+    await shot('3-talking')
+    await pressThing(page, 'dream-voice', 'talk')
+
+    await waitForNote(page, 'Tutorial · quests')
+    // The cottage's own picture is up under the note.
+    await expect(page.locator('[data-area-press="bread"]')).toHaveCount(1)
+    await shot('4-quests')
+    if (screen.name === 'laptop') {
+      await page.locator('[data-button="menu"]').click()
+      await expect(page.locator('.lq-tutorial-left')).toHaveCount(1)
+      await shot('4-quests-menu')
+      await page.locator('[data-entry="quests"]').click()
+      await expect(note(page)).toHaveCount(0)
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('Escape')
+    } else {
+      await page.locator('[data-section="quests"]').click()
+      await expect(note(page)).toHaveCount(0)
+      await page.locator('[data-section="story"]').click()
+    }
+
+    await expect(note(page)).toContainText('Tutorial · taking')
+    await shot('5-taking')
+    await pressThing(page, 'bread', 'take')
+    await expect(note(page)).toHaveCount(0)
+    await expect(page.locator('[data-tutorial-dim]')).toHaveCount(0)
+
+    // The lantern, the journal and Grandmother: the game is open.
+    // Typing waits for the tutorial's end, so the commands go straight in.
+    for (const command of [
+      'use lantern',
+      'talk to grandmother',
+      "use Elior's Journal",
+      'talk to grandmother',
+    ]) {
+      await skipTelling(page)
+      await sendToGame(page, command)
+    }
+
+    await waitForNote(page, 'Tutorial · moving')
+    await expect(page.locator('.lq-tutorial-ring')).toHaveCount(3)
+    await shot('8-moving')
+    if (screen.name === 'laptop') {
+      await page.keyboard.press('m')
+      await expect(page.locator('.lq-tutorial-left')).toHaveCount(1)
+      await shot('8-moving-map')
+      await page.keyboard.press('Escape')
+    }
+    await page.locator('.lq-area-name[data-area-name="exit-south"]').click()
+
+    await waitForNote(page, 'Tutorial · saving and settings')
+    await shot('9-saving')
+    await page.locator('[data-button="menu"]').first().click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await shot('9-saving-menu')
+    await page.getByRole('button', { name: 'Got it' }).click()
+    await expect(note(page)).toHaveCount(0)
+    await expect(page.locator('[data-tutorial-dim]')).toHaveCount(0)
+  })
+}
+
+test('turning the tutorial off opens everything at once', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1440, height: 800 })
+  await startGame(page)
+  await page.getByRole('button', { name: 'Turn off tutorial' }).click()
+  await expect(note(page)).toContainText('Tutorial turned off.')
+  await expect(page.locator('[data-tutorial-dim]')).toHaveCount(0)
+  await page.keyboard.press('F1')
+  await expect(page.locator('.lq-type-input')).toBeVisible()
+})

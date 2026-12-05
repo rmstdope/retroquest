@@ -144,7 +144,7 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
   const entries = Array.from(
     list.value?.querySelectorAll<HTMLButtonElement>('.lq-menu-entry') ?? [],
-  ).filter((entry) => !entry.disabled)
+  ).filter((entry) => !entry.disabled && !entry.closest('[inert]'))
   if (!entries.length) return
   event.preventDefault()
   const at = entries.indexOf(document.activeElement as HTMLButtonElement)
@@ -173,6 +173,7 @@ function onKeydown(event: KeyboardEvent): void {
           type="button"
           class="lq-menu-entry lq-menu-journey"
           data-ring
+          :data-entry="tile.kind"
           :aria-label="tile.label"
           :aria-describedby="tile.kind === 'quests' ? questsNoteId : undefined"
           :aria-keyshortcuts="tile.key"

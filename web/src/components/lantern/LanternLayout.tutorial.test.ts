@@ -1,0 +1,160 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import LanternLayout from './LanternLayout.vue'
+import { useBridge } from '@/composables/useBridge'
+import { useGameStore } from '@/stores/useGameStore'
+import { useArrivalStore } from '@/stores/useArrivalStore'
+import { useSceneStore } from '@/stores/useSceneStore'
+import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
+
+/** A laptop (a wide window with a mouse) or a tall screen. */
+function screen(wide: boolean): void {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) => ({
+      matches:
+        query.includes('reduce') ||
+        query.includes('pointer: fine') ||
+        (wide && query.includes('min-width')),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
+  )
+}
+
+/** The tutorial of a new game, over the real first act. */
+describe('LanternLayout: the tutorial', () => {
+  let w: VueWrapper
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    // jsdom plays no sound.
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    w.unmount()
+    document.body.innerHTML = ''
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  const settle = async (): Promise<void> => {
+    await flushPromises()
+    const speech = useStageSpeechStore()
+    const arrival = useArrivalStore()
+    // As a press does: the room's title settles, and what is told is read on.
+    window.dispatchEvent(new Event('pointerdown'))
+    const scene = useSceneStore()
+    for (let i = 0; i < 20; i++) {
+      if (speech.sceneChange) speech.changeSceneNow()
+      else if (scene.turn !== null)
+        // Enter brings the new room up at once.
+        document.body.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+        )
+      else if (arrival.active || arrival.holding) arrival.clear()
+      else break
+      await flushPromises()
+    }
+    await flushPromises()
+  }
+
+  async function newGame(wide: boolean): Promise<void> {
+    screen(wide)
+    const game = useGameStore()
+    game.setBridge(useBridge())
+    await game.initGame()
+    w = mount(LanternLayout, { attachTo: document.body })
+    await flushPromises()
+    await w.get('.lq-title-start, [data-start]').trigger('click')
+    await flushPromises()
+    game.continueChapter()
+    await settle()
+  }
+
+  const note = (): string =>
+    document.querySelector('.lq-tutorial-note')?.textContent ?? ''
+  const shut = (selector: string): boolean =>
+    !!document.querySelector(selector)?.closest('[inert]')
+  const press = async (key: string): Promise<void> => {
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    )
+    await settle()
+  }
+  const command = async (text: string): Promise<void> => {
+    useGameStore().submitCommand(text)
+    await settle()
+  }
+
+  /** Through the Dream's three notes. */
+  async function wake(): Promise<void> {
+    await command('examine man')
+    await command('look')
+    await command('talk to voice')
+  }
+
+  it('opens the first note in the Dream and shuts all but what it points at', async () => {
+    await newGame(true)
+    expect(note()).toContain('Tutorial · looking')
+    expect(shut('[data-button="menu"]')).toBe(true)
+    expect(shut('.lq-name-btn')).toBe(true)
+    expect(shut('.lq-tutorial-off')).toBe(false)
+    expect(document.querySelector('.lq-f1-note')).toBeNull()
+  })
+
+  it('does nothing on F1, Escape, J, Q or M under a picture note', async () => {
+    await newGame(true)
+    for (const key of ['F1', 'Escape', 'j', 'q', 'm', 'F2']) await press(key)
+    expect(document.querySelector('.lq-type-input')).toBeNull()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(document.querySelector('.lq-drawer')).toBeNull()
+  })
+
+  it('moves on from looking to the place name to talking, and to quests on waking', async () => {
+    await newGame(true)
+    await command('examine man')
+    expect(note()).toContain('Tutorial · the place name')
+    expect(shut('.lq-name-btn')).toBe(false)
+    await command('hint')
+    expect(note()).toContain('Tutorial · talking')
+    await command('talk to voice')
+    expect(note()).toContain('Open the menu at the top')
+  })
+
+  it('leads to Quests through the menu, then waits for the menu to close', async () => {
+    await newGame(true)
+    await wake()
+    expect(shut('[data-button="menu"]')).toBe(false)
+    await press('Escape')
+    expect(shut('[data-entry="quests"]')).toBe(false)
+    expect(shut('[data-entry="journal"]')).toBe(true)
+    expect(document.querySelector('.lq-tutorial-left')).not.toBeNull()
+    await press('q')
+    expect(document.querySelector('.lq-drawer')).not.toBeNull()
+    expect(note()).toBe('')
+    expect(document.querySelector('[data-tutorial-dim]')).toBeNull()
+  })
+
+  it('rings the Quests tab on a tall screen', async () => {
+    await newGame(false)
+    await wake()
+    expect(note()).toContain('Press Quests to see')
+    expect(shut('[data-section="quests"]')).toBe(false)
+    expect(shut('[data-section="map"]')).toBe(true)
+  })
+
+  it('turns off from a note, opening everything', async () => {
+    await newGame(true)
+    await w.get('.lq-tutorial-off').trigger('click')
+    await flushPromises()
+    expect(note()).toContain('Tutorial turned off.')
+    expect(document.querySelector('[data-tutorial-dim]')).toBeNull()
+    expect(document.querySelector('[inert]')).toBeNull()
+    await press('F1')
+    expect(document.querySelector('.lq-type-input')).not.toBeNull()
+  })
+})

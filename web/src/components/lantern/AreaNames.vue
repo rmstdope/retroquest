@@ -91,6 +91,8 @@ const props = defineProps<{
   /** A ring is open, with the name of its thing in the middle: the pointer has no name of its own. */
   ringOpen?: boolean
   relayout?: unknown
+  /** The area ids shown at the picture's edge when the crop cuts them off. */
+  keepInView?: readonly string[]
   /** A picture of the belt is being dragged: every thing and person that can take the drop shows faintly, with no name. */
   dragging?: boolean
   /** The `areaId` of the thing the dragged picture is over: it glows and shows its name. */
@@ -230,7 +232,13 @@ watch(
 /** The placed things in view of the picture. */
 const inView = computed<PlacedName[]>(() => {
   if (view.value.width < 1 || view.value.height < 1) return []
-  return placeNames(props.things, props.boxes, view.value, props.pictureSize)
+  return placeNames(
+    props.things,
+    props.boxes,
+    view.value,
+    props.pictureSize,
+    props.keepInView,
+  )
 })
 
 /** The part of the layer that can be seen: where every mark and name goes. */

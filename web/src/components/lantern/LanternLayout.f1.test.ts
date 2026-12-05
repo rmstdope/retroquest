@@ -4,6 +4,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import LanternLayout from './LanternLayout.vue'
 import { useGameStore } from '@/stores/useGameStore'
+import { appStorage } from '@/storage/appStorage'
 
 /** The note about F1 at the start of a new game, and the typing box it points to. */
 describe('LanternLayout: F1 and the typing box', () => {
@@ -25,6 +26,8 @@ describe('LanternLayout: F1 and the typing box', () => {
 
   beforeEach(() => {
     setActivePinia(createPinia())
+    // The note belongs to a game without the tutorial, which tells of typing itself.
+    appStorage.setItem('retroquest_tutorial', 'off')
     vi.spyOn(useGameStore(), 'getQuickSave').mockReturnValue(null)
     vi.spyOn(useGameStore(), 'getNamedSaves').mockReturnValue([])
     vi.spyOn(useGameStore(), 'getSaveSlots').mockReturnValue([])
@@ -62,6 +65,16 @@ describe('LanternLayout: F1 and the typing box', () => {
     await flushPromises()
     expect(layout.find('.lq-f1-note').exists()).toBe(false)
     expect(layout.find('.lq-type-input').exists()).toBe(true)
+  })
+
+  it('is not shown, and F1 does nothing, while the tutorial runs', async () => {
+    stubScreen(false)
+    appStorage.removeItem('retroquest_tutorial')
+    const layout = await startNewGame()
+    expect(layout.find('.lq-f1-note').exists()).toBe(false)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F1' }))
+    await flushPromises()
+    expect(layout.find('.lq-type-input').exists()).toBe(false)
   })
 
   it('is never shown on a phone, which has no box', async () => {

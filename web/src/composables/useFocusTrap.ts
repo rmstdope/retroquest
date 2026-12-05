@@ -9,8 +9,15 @@ const FOCUSABLE =
  * (`checkVisibility`, where the browser has it) without a negative tabindex.
  */
 function focusables(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-    (el) => el.tabIndex >= 0 && el.checkVisibility?.() !== false,
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(reachable)
+}
+
+/** Whether Tab can land on `el`: rendered, tabbable and not shut (`inert`). */
+function reachable(el: HTMLElement): boolean {
+  return (
+    el.tabIndex >= 0 &&
+    el.checkVisibility?.() !== false &&
+    !el.closest('[inert]')
   )
 }
 
@@ -24,7 +31,13 @@ function focusables(root: HTMLElement): HTMLElement[] {
 export function useFocusTrap(root: Ref<HTMLElement | null>) {
   function onKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Tab' || !root.value) return
-    const items = focusables(root.value)
+    // A tutorial note's buttons lie outside the window and are part of its round.
+    const items = [
+      ...focusables(root.value),
+      ...[
+        ...document.querySelectorAll<HTMLElement>('[data-trap-extra]'),
+      ].filter(reachable),
+    ]
     if (!items.length) {
       event.preventDefault()
       return
@@ -32,7 +45,9 @@ export function useFocusTrap(root: Ref<HTMLElement | null>) {
     const first = items[0]
     const last = items[items.length - 1]
     const active = document.activeElement
-    const outside = active === root.value || !root.value.contains(active)
+    const outside =
+      active === root.value ||
+      (!root.value.contains(active) && !items.includes(active as HTMLElement))
     if (event.shiftKey && (active === first || outside)) {
       event.preventDefault()
       last.focus()
@@ -45,7 +60,10 @@ export function useFocusTrap(root: Ref<HTMLElement | null>) {
   function focusFirst(): void {
     if (!root.value) return
     const marked = root.value.querySelector<HTMLElement>('[data-autofocus]')
-    const target = marked ?? focusables(root.value)[0] ?? root.value
+    const target =
+      (marked?.closest('[inert]') ? null : marked) ??
+      focusables(root.value)[0] ??
+      root.value
     target.focus({ preventScroll: true })
   }
 

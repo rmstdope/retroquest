@@ -12,6 +12,10 @@
  * player would), unless the spec is about the wait and sets the `titleWaits`
  * option with `test.use({ titleWaits: true })`.
  *
+ * A new game's tutorial leaves open only what its notes point at, so this
+ * `page` switches it off, unless the spec is about it and sets the `tutorial`
+ * option with `test.use({ tutorial: true })`.
+ *
  * `E2E_CPU_THROTTLE=<rate>` slows the page's CPU by that factor (Chromium's
  * own throttling), to bring out on a laptop the races a busy CI runner shows:
  * `E2E_CPU_THROTTLE=10 npx playwright test <spec> --repeat-each 10`.
@@ -28,13 +32,19 @@ export * from '@playwright/test'
 export const test = base.extend<{
   narrationRecordings: boolean
   titleWaits: boolean
+  tutorial: boolean
 }>({
   narrationRecordings: [false, { option: true }],
   titleWaits: [false, { option: true }],
+  tutorial: [false, { option: true }],
   page: async (
-    { page, narrationRecordings, titleWaits },
+    { page, narrationRecordings, titleWaits, tutorial },
     use,
   ): Promise<void> => {
+    if (!tutorial)
+      await page.addInitScript(() =>
+        localStorage.setItem('retroquest_tutorial', 'off'),
+      )
     if (!titleWaits)
       await page.addInitScript(() => {
         const press = (): void => {
