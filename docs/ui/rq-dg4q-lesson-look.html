@@ -1,0 +1,153 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How does a lesson appear on screen? · A tutorial for newcomers to text adventures</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.ph{width:300px;height:520px;margin:0 auto;border-radius:18px;position:relative;overflow:hidden;font:13px Georgia,serif;color:#eee;
+ background:linear-gradient(180deg,#2b3138 0%,#3d4650 45%,#2a2f2a 100%)}
+.ph .top{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center}
+.ph .rt{font-weight:bold;font-size:16px}
+.ph .ic{display:flex;gap:6px}.ph .ic span{background:#1d2228;border-radius:12px;padding:3px 8px;font:11px system-ui;color:#e8b04a}
+.ph .tabs{position:absolute;bottom:0;left:0;right:0;height:36px;background:#14171b;display:flex;justify-content:space-around;align-items:center;font:11px system-ui;color:#aaa}
+.ph .tabs b{color:#e8b04a;font-weight:normal}
+.ph .fig{position:absolute;left:115px;top:150px;width:70px;height:200px;background:#1b1d20;border-radius:35px 35px 6px 6px}
+.ph .voice{position:absolute;left:95px;top:70px;width:110px;height:120px;background:#2a2e33;border-radius:55px 55px 10px 10px;opacity:.8}
+.ring{position:absolute;left:105px;top:190px;width:90px;height:90px;border:3px solid #e8b04a;border-radius:50%;box-shadow:0 0 14px #e8b04a}
+.card{position:absolute;left:10px;right:10px;bottom:46px;background:#6b4423;border:1px solid #c79a5b;border-radius:10px;padding:10px 12px;color:#f6e7cc}
+.card .k{font:10px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#e8c58a}
+.card p{margin:6px 0 8px;font-style:italic;line-height:1.35}
+.card .row{display:flex;justify-content:space-between;font:11px system-ui}
+.card .row span{color:#e8c58a;text-decoration:underline}
+.card .row b{background:#e8b04a;color:#2a1a08;border-radius:10px;padding:2px 10px;font-weight:600}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.6);-webkit-mask:radial-gradient(circle at 150px 235px,transparent 48px,#000 50px);mask:radial-gradient(circle at 150px 235px,transparent 48px,#000 50px)}
+.bub{position:absolute;left:30px;right:30px;top:300px;background:#f6e7cc;color:#2a1a08;border-radius:10px;padding:10px 12px}
+.bub:before{content:"";position:absolute;top:-10px;left:130px;border:10px solid transparent;border-top:0;border-bottom-color:#f6e7cc}
+.bub p{margin:4px 0 8px;line-height:1.35}
+.bub .row{display:flex;justify-content:space-between;font:11px system-ui}.bub .row span{text-decoration:underline}
+.bub .row b{background:#6b4423;color:#f6e7cc;border-radius:10px;padding:2px 10px}
+.story{position:absolute;left:14px;right:14px;top:60px;text-align:center;line-height:1.5;font-size:13px;text-shadow:0 1px 3px #000}
+.story .tut{display:block;margin-top:12px;padding-top:10px;border-top:1px solid #e8b04a55;color:#e8c58a;font-style:italic}
+.story .tut small{display:block;margin-top:6px;font:11px system-ui;font-style:normal;text-decoration:underline}
+.hint{text-align:center;margin-top:10px;font:12px system-ui;color:#555;max-width:320px;margin-left:auto;margin-right:auto}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">A tutorial for newcomers to text adventures</div>
+<h1 class="ux-heading">How does a lesson appear on screen?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — A note in the corner<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — Spotlight on one thing</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="C" id="ux-tab-C" aria-controls="ux-panel-C" aria-selected="false" tabindex="-1">C — Inside the story text</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — A note in the corner<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">easy to miss while reading the picture; the ring helps</p>
+<p class="ux-why">Recommended: looks like the notes the game already shows (like &quot;Your bag is empty&quot;), and never stops play</p>
+</div>
+<div class="ux-draw">
+<div class="ph"><div class="top"><span class="rt">The Dream ▾</span><span class="ic"><span>Journal</span><span>✎</span><span>≡</span></span></div><div class="voice"></div><div class="fig"></div><div class="ring"></div>
+<div class="card"><div class="k">Tutorial · 1 of 6</div><p>Press anything in the picture to see what you can do with it. Try the man in the cloak.</p><div class="row"><span>Turn off tutorial</span></div></div><div class="tabs"><b>Story</b><span>Bag</span><span>Spells</span><span>Quests</span><span>Map</span></div></div>
+<p class="hint">The game goes on around it. The note goes away once the player has done what it asks.</p>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — Spotlight on one thing</h2>
+<p class="ux-cost">the player can only do the one thing until it is done</p>
+</div>
+<div class="ux-draw">
+<div class="ph"><div class="top"><span class="rt">The Dream ▾</span><span class="ic"><span>Journal</span><span>✎</span><span>≡</span></span></div><div class="voice"></div><div class="fig"></div><div class="dim"></div><div class="ring"></div>
+<div class="bub"><b style="font:10px system-ui;letter-spacing:.08em;text-transform:uppercase">Tutorial · 1 of 6</b><p>Press anything in the picture to see what you can do with it. Try the man in the cloak.</p><div class="row"><span>Turn off tutorial</span></div></div><div class="tabs"><b>Story</b><span>Bag</span><span>Spells</span><span>Quests</span><span>Map</span></div></div>
+<p class="hint">Everything else is dimmed until the player presses what's lit.</p>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-C" aria-labelledby="ux-tab-C" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">C — Inside the story text</h2>
+<p class="ux-cost">gone once the story text is tapped away; points at nothing</p>
+</div>
+<div class="ux-draw">
+<div class="ph"><div class="top"><span class="rt">The Dream ▾</span><span class="ic"><span>Journal</span><span>✎</span><span>≡</span></span></div><div class="voice"></div><div class="fig"></div>
+<div class="story">It is raining hard on a village street. Thunder breaks so close that the shutters shake…<span class="tut">Press anything in the picture to see what you can do with it. Try the man in the cloak.<small>Turn off tutorial</small></span></div><div class="tabs"><b>Story</b><span>Bag</span><span>Spells</span><span>Quests</span><span>Map</span></div></div>
+<p class="hint">The lesson is read as part of the story text, below it, and tapped away with the story.</p>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
