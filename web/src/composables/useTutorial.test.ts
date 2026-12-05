@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { effectScope, nextTick, ref, type Ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useGameStore, type Turn } from '@/stores/useGameStore'
+import { useTutorialSwitchStore } from '@/stores/useTutorialSwitchStore'
 import { appStorage } from '@/storage/appStorage'
 import { TURNED_OFF_MS, useTutorial, type Tutorial } from './useTutorial'
 
@@ -11,15 +12,20 @@ describe('useTutorial', () => {
   let clear: Ref<boolean>
   let questsOpen: Ref<boolean>
   let textPage: Ref<boolean>
+  let ready: Ref<boolean>
+  let appeared: string[]
   let tutorial: Tutorial
   let turnId = 0
 
   beforeEach(() => {
+    appStorage.removeItem('retroquest_tutorial')
     setActivePinia(createPinia())
     settled = ref(true)
     clear = ref(true)
     questsOpen = ref(false)
     textPage = ref(false)
+    ready = ref(true)
+    appeared = []
     effectScope().run(() => {
       tutorial = useTutorial({
         settled: () => settled.value,
@@ -27,13 +33,18 @@ describe('useTutorial', () => {
         covered: () => false,
         textPage: () => textPage.value,
         questsOpen: () => questsOpen.value,
+        ready: () => ready.value,
+        appearing: (lesson) => appeared.push(lesson),
       })
     })
     useGameStore().roomName = 'The Dream'
   })
 
-  async function play(command: string): Promise<void> {
-    useGameStore().turns.push({ id: ++turnId, command } as Turn)
+  async function play(
+    command: string,
+    gained: Turn['gained'] = [],
+  ): Promise<void> {
+    useGameStore().turns.push({ id: ++turnId, command, gained } as Turn)
     await nextTick()
   }
 
@@ -115,21 +126,58 @@ describe('useTutorial', () => {
   })
 
   it('does not start when it is switched off', async () => {
-    appStorage.setItem('retroquest_tutorial', 'off')
+    useTutorialSwitchStore().on = false
     await begin()
     expect(tutorial.active.value).toBe(false)
     expect(tutorial.note.value).toBeNull()
   })
 
-  it('turns off from a note, saying so for a moment', async () => {
-    vi.useFakeTimers()
+  it('turns off from a note: switches the setting off and says so', async () => {
     await begin()
     tutorial.turnOff()
     expect(tutorial.note.value).toBeNull()
-    expect(tutorial.turnedOff.value).toBe(true)
-    vi.advanceTimersByTime(TURNED_OFF_MS)
-    expect(tutorial.turnedOff.value).toBe(false)
-    vi.useRealTimers()
+    expect(tutorial.active.value).toBe(false)
+    expect(useTutorialSwitchStore().on).toBe(false)
+    expect(tutorial.waiting.value).toBe(true)
+    expect(useGameStore().notice).toMatchObject({
+      text: 'Tutorial turned off. You can turn it back on in Settings.',
+      ms: TURNED_OFF_MS,
+    })
+  })
+
+  it('ends at once, silently, when switched off, and stays ended when switched on', async () => {
+    await begin()
+    expect(tutorial.waiting.value).toBe(false)
+    useTutorialSwitchStore().on = false
+    expect(tutorial.active.value).toBe(false)
+    expect(useGameStore().notice).toBeNull()
+    useTutorialSwitchStore().on = true
+    await nextTick()
+    expect(tutorial.active.value).toBe(false)
+    expect(tutorial.note.value).toBeNull()
+    expect(tutorial.waiting.value).toBe(true)
+    await begin()
+    expect(tutorial.waiting.value).toBe(false)
+    expect(tutorial.note.value).toBe('look')
+  })
+
+  it('does not wait for a new game once the tutorial has run to its end', async () => {
+    await begin()
+    tutorial.gotIt()
+    expect(tutorial.waiting.value).toBe(false)
+    expect(useTutorialSwitchStore().on).toBe(true)
+  })
+
+  it('has its lessons again in a loaded save, as far as the switch is on', async () => {
+    await begin()
+    useTutorialSwitchStore().on = false
+    useTutorialSwitchStore().on = true
+    useGameStore().loadNumber++
+    expect(tutorial.waiting.value).toBe(false)
+    useTutorialSwitchStore().on = false
+    useGameStore().loadNumber++
+    expect(tutorial.waiting.value).toBe(true)
+    expect(tutorial.note.value).toBeNull()
   })
 
   it('ends when a saved game is loaded', async () => {
@@ -137,5 +185,84 @@ describe('useTutorial', () => {
     useGameStore().loadNumber++
     expect(tutorial.active.value).toBe(false)
     expect(tutorial.note.value).toBeNull()
+  })
+
+  const bread = { kind: 'item' as const, name: 'bread', count: 1 }
+  const revive = { kind: 'spell' as const, name: 'revive', count: 1 }
+
+  /** A new game brought to the taking note. */
+  async function toTaking(): Promise<void> {
+    await begin()
+    await play('examine man')
+    await play('hint')
+    await enter("Elior's Cottage")
+    questsOpen.value = true
+    await nextTick()
+    questsOpen.value = false
+    await nextTick()
+  }
+
+  it('explains items once, when the first is gained and on the strap', async () => {
+    await toTaking()
+    ready.value = false
+    await play('take bread', [bread])
+    expect(tutorial.note.value).toBeNull()
+    expect(tutorial.holdsStrap('item')).toBe(true)
+    ready.value = true
+    await nextTick()
+    expect(tutorial.note.value).toBe('items')
+    expect(tutorial.subject.value).toBe('item:bread')
+    expect(tutorial.holdsStrap('item')).toBe(false)
+    await play('use bread')
+    expect(tutorial.note.value).toBe('items')
+    tutorial.gotIt()
+    await nextTick()
+    expect(tutorial.note.value).toBeNull()
+    expect(tutorial.active.value).toBe(true)
+    await play('take lantern', [{ ...bread, name: 'lantern' }])
+    expect(tutorial.note.value).toBeNull()
+    expect(appeared).toEqual(['items'])
+  })
+
+  it('explains spells before the moving note, one note at a time', async () => {
+    await toTaking()
+    await play('take bread', [bread])
+    tutorial.gotIt()
+    useGameStore().exits = { south: 'Vegetable Field' }
+    await play('talk to grandmother', [revive])
+    expect(tutorial.note.value).toBe('spells')
+    expect(tutorial.subject.value).toBe('spell:revive')
+    tutorial.gotIt()
+    await nextTick()
+    expect(tutorial.note.value).toBe('move')
+    expect(appeared).toEqual(['items', 'spells'])
+  })
+
+  it('keeps a note already up until it has gone', async () => {
+    await begin()
+    await play('look', [bread])
+    expect(tutorial.note.value).toBe('look')
+    await play('examine man')
+    expect(tutorial.note.value).toBe('items')
+  })
+
+  it('gives no lesson when off, turned off or loaded', async () => {
+    await begin()
+    tutorial.turnOff()
+    await play('take bread', [bread])
+    expect(tutorial.note.value).toBeNull()
+    await begin()
+    useGameStore().loadNumber++
+    await play('take bread', [bread])
+    expect(tutorial.note.value).toBeNull()
+  })
+
+  it('drops a lesson on a page with no strap to point at', async () => {
+    textPage.value = true
+    await begin()
+    await play('take bread', [bread])
+    textPage.value = false
+    await nextTick()
+    expect(tutorial.note.value).toBe('look')
   })
 })

@@ -1,6 +1,6 @@
 /**
- * The newcomer's tutorial, as data: the seven notes in the order they come
- * (items and spells are another part's), their words, what stays open and what
+ * The newcomer's tutorial, as data: the seven notes in the order they come,
+ * the two lessons that come at their own moment (items and spells), their words, what stays open and what
  * is ringed under each one, which keys do nothing while one shows, and which
  * command ends which note. Pure: the state lives in `useTutorial`, the
  * dimming in `tutorialGate`.
@@ -10,9 +10,24 @@
  */
 import type { TutorialGate } from './tutorialGate'
 
-/** A note of the tutorial, in the order they come. */
+/** A lesson given when the first item or spell is gained. */
+export type TutorialLesson = 'items' | 'spells'
+
+/** A note of the tutorial. */
 export type TutorialStep =
-  'look' | 'place' | 'talk' | 'quests' | 'take' | 'move' | 'save'
+  | 'look'
+  | 'place'
+  | 'talk'
+  | 'quests'
+  | 'take'
+  | 'move'
+  | 'save'
+  | TutorialLesson
+
+/** Whether `step` is a lesson, which only explains and is closed by Got it. */
+export function isLesson(step: TutorialStep | null): step is TutorialLesson {
+  return step === 'items' || step === 'spells'
+}
 
 /** The order of the notes. */
 export const TUTORIAL_STEPS: readonly TutorialStep[] = [
@@ -39,7 +54,7 @@ export const TUTORIAL_OFF = 'off'
 export const TURN_OFF_LABEL = 'Turn off tutorial'
 /** Closes the note that only explains. */
 export const GOT_IT_LABEL = 'Got it'
-/** Shown for a moment after a note turns the tutorial off. */
+/** The passing notice after a note turns the tutorial off. */
 export const TURNED_OFF_LINE =
   'Tutorial turned off. You can turn it back on in Settings.'
 
@@ -53,6 +68,8 @@ export interface TutorialScreen {
   menu: boolean
   /** The Map's window is open. */
   map: boolean
+  /** The belt key of the thing a lesson is about ("item:bread"). */
+  subject?: string
 }
 
 /** The heading and words of a note. */
@@ -121,6 +138,18 @@ export function tutorialWords(
             ? ''
             : ' Anything you can press, you can also type: press F1.'),
       )
+    case 'items':
+      return note(
+        'using items',
+        'To use something you carry, press it in your Bag and choose Use, ' +
+          'or Use with… to use it on something else.',
+      )
+    case 'spells':
+      return note(
+        'spells',
+        'You have learned a spell. Press the star to see your Spells, then ' +
+          'press the spell and choose Cast, or Cast on… to cast it on something.',
+      )
   }
 }
 
@@ -157,7 +186,8 @@ export function isPictureStep(step: TutorialStep): boolean {
 /** Always open under every note: the note, reading the story on, and closing a panel. */
 const ALWAYS_OPEN: readonly string[] = [
   '.lq-tutorial',
-  '.lq-sr-only',
+  // Announcements only: hidden text inside a control must not keep it open.
+  '.lq-sr-only[aria-live]',
   '[data-testid="hold-ring"]',
   '[data-testid="arrival-on-picture"]',
   '.lq-interlude-layer',
@@ -188,6 +218,11 @@ export function ringsMenuButton(
   return (
     step === 'save' || (screen.wide && (step === 'quests' || step === 'move'))
   )
+}
+
+/** The selector of the strap's picture a lesson is about. */
+function beltPicture(screen: TutorialScreen): string {
+  return `[data-belt-pic="${screen.subject ?? ''}"]`
 }
 
 /** What is open (and read-only) under the note of `step`. */
@@ -235,15 +270,37 @@ export function tutorialGate(
         '.lq-compass',
       )
       break
+    case 'items':
+      open.push(
+        beltPicture(screen),
+        '.lq-belt-caption',
+        '[data-ring-action="use"]',
+        '[data-ring-action="examine"]',
+      )
+      break
+    case 'spells':
+      open.push(
+        '[data-belt-switch]',
+        beltPicture(screen),
+        '.lq-belt-caption',
+        '[data-ring-action="cast"]',
+      )
+      break
   }
   return { open, read: [...READ_ON] }
 }
 
-/** What the note of `step` puts a glowing ring around. */
+/**
+ * What one ring is drawn round: the element a selector matches, or the
+ * elements of several selectors taken together.
+ */
+export type TutorialRingTarget = string | readonly string[]
+
+/** What the note of `step` puts a glowing ring around, a ring each. */
 export function tutorialRings(
   step: TutorialStep,
   screen: TutorialScreen,
-): string[] {
+): TutorialRingTarget[] {
   const press = (id: string): string => `[data-area-press="${id}"]`
   switch (step) {
     case 'look':
@@ -251,7 +308,8 @@ export function tutorialRings(
     case 'place':
       return ['.lq-name-btn']
     case 'talk':
-      return [press(VOICE)]
+      // The voice can be pressed anywhere: ring its dot and name, not that.
+      return [[`[data-area-mark="${VOICE}"]`, `[data-area-name="${VOICE}"]`]]
     case 'quests':
       return wayTo('quests', screen)
     case 'take':
@@ -266,13 +324,18 @@ export function tutorialRings(
           ]
     case 'save':
       return screen.menu ? [] : ['[data-button="menu"]']
+    case 'items':
+      return [beltPicture(screen)]
+    case 'spells':
+      return ['[data-belt-switch="spells"]']
   }
 }
 
 /**
  * Whether `key` does nothing while the note of `step` is up (`step` null:
  * between notes). F1 does nothing as long as the tutorial runs; Q works only
- * under the quests note and M only under the moving note; Escape opens the
+ * under the quests note and M only under the moving note;
+ * B, the strap's key, works only under a lesson; Escape opens the
  * menu only while the menu button is ringed (closing a panel is not asked
  * here: the panel takes its own Escape).
  */
@@ -285,9 +348,10 @@ export function tutorialBlocksKey(
   if (step === null) return false
   switch (key.toLowerCase()) {
     case 'j':
-    case 'b':
     case 'f2':
       return true
+    case 'b':
+      return !isLesson(step)
     case 'q':
       return step !== 'quests'
     case 'm':
@@ -310,7 +374,8 @@ export function commandEnds(step: TutorialStep, command: string): boolean {
   return patterns[step]?.test(command.trim()) ?? false
 }
 
-/** The note after `step`; null after the last. */
+/** The note after `step` in the sequence; null after the last, and for a lesson, which is outside it. */
 export function stepAfter(step: TutorialStep): TutorialStep | null {
-  return TUTORIAL_STEPS[TUTORIAL_STEPS.indexOf(step) + 1] ?? null
+  const at = TUTORIAL_STEPS.indexOf(step)
+  return at < 0 ? null : (TUTORIAL_STEPS[at + 1] ?? null)
 }

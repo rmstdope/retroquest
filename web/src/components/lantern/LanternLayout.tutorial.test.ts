@@ -3,11 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import LanternLayout from './LanternLayout.vue'
+import BeltOfPictures from './BeltOfPictures.vue'
+import DragGhost from './DragGhost.vue'
 import { useBridge } from '@/composables/useBridge'
 import { useGameStore } from '@/stores/useGameStore'
+import { useTutorialSwitchStore } from '@/stores/useTutorialSwitchStore'
+import { appStorage } from '@/storage/appStorage'
 import { useArrivalStore } from '@/stores/useArrivalStore'
 import { useSceneStore } from '@/stores/useSceneStore'
 import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
+import { useBeltStore } from '@/stores/useBeltStore'
 
 /** A laptop (a wide window with a mouse) or a tall screen. */
 function screen(wide: boolean): void {
@@ -29,6 +34,7 @@ describe('LanternLayout: the tutorial', () => {
   let w: VueWrapper
 
   beforeEach(() => {
+    appStorage.removeItem('retroquest_tutorial')
     setActivePinia(createPinia())
     // jsdom plays no sound.
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
@@ -151,10 +157,101 @@ describe('LanternLayout: the tutorial', () => {
     await newGame(true)
     await w.get('.lq-tutorial-off').trigger('click')
     await flushPromises()
-    expect(note()).toContain('Tutorial turned off.')
+    expect(note()).toBe('')
+    expect(document.querySelector('.lq-toast')?.textContent).toContain(
+      'Tutorial turned off. You can turn it back on in Settings.',
+    )
+    expect(useTutorialSwitchStore().on).toBe(false)
     expect(document.querySelector('[data-tutorial-dim]')).toBeNull()
     expect(document.querySelector('[inert]')).toBeNull()
     await press('F1')
     expect(document.querySelector('.lq-type-input')).not.toBeNull()
   })
+
+  it('tells the settings that a game turned off mid-way waits for the next one', async () => {
+    await newGame(true)
+    await w.get('.lq-tutorial-off').trigger('click')
+    await flushPromises()
+    useTutorialSwitchStore().on = true
+    await w.get('[data-button="menu"]').trigger('click')
+    await settle()
+    await w
+      .findAll('.lq-menu-entry')
+      .find((entry) => entry.text().includes('Settings'))!
+      .trigger('click')
+    await flushPromises()
+    expect(
+      document.querySelector('[data-stop="tutorial"]')?.textContent,
+    ).toContain('From your next new game')
+  })
+
+  /** Wait for the note headed `heading`, reading on meanwhile (a gain flies first). */
+  async function noteUp(heading: string): Promise<void> {
+    await vi.waitFor(
+      async () => {
+        // jsdom tells no line on the picture by itself.
+        useStageSpeechStore().revealAll()
+        await settle()
+        expect(note()).toContain(heading)
+      },
+      { timeout: 8000, interval: 200 },
+    )
+  }
+  const gotIt = async (): Promise<void> => {
+    await w.get('.lq-tutorial-got').trigger('click')
+    await settle()
+  }
+  const picture = (key: string): string => `[data-belt-pic="${key}"]`
+
+  it('explains items, then spells, unfolding a folded strap', async () => {
+    await newGame(false)
+    await wake()
+    await w.get('[data-section="quests"]').trigger('click')
+    await settle()
+    await w.get('[data-section="story"]').trigger('click')
+    await settle()
+    expect(note()).toContain('Tutorial · taking')
+    const belt = useBeltStore()
+    belt.putAway()
+    await command('take bread')
+    await noteUp('Tutorial · using items')
+    expect(belt.away).toBe(false)
+    expect(belt.list).toBe('bag')
+    expect(shut(picture('item:bread'))).toBe(false)
+    expect(shut('[data-belt-switch="spells"]')).toBe(true)
+    await press('b')
+    await press('b')
+    expect(belt.list).toBe('bag')
+    // A drag would be Use with… by another way.
+    const strap = w.findComponent(BeltOfPictures)
+    strap.vm.$emit('lift', strap.vm.pictureFor('item:bread'), {
+      x: 10,
+      y: 10,
+      pointerType: 'mouse',
+    })
+    await flushPromises()
+    expect(w.findComponent(DragGhost).exists()).toBe(false)
+    await gotIt()
+    expect(note()).toBe('')
+    // Folded again: the spell note unfolds it on the Spells.
+    belt.putAway()
+
+    for (const text of [
+      'use lantern',
+      'talk to grandmother',
+      "use Elior's Journal",
+      'talk to grandmother',
+    ])
+      await command(text)
+    await noteUp('Tutorial · spells')
+    expect(belt.away).toBe(false)
+    expect(belt.list).toBe('spells')
+    expect(shut(picture('spell:revive'))).toBe(false)
+    belt.show('bag')
+    await settle()
+    expect(shut('[data-belt-switch="spells"]')).toBe(false)
+    expect(shut(picture('item:bread'))).toBe(true)
+    await gotIt()
+    expect(note()).toContain('Tutorial · moving')
+  }, 40_000)
 })

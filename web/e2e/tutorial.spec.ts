@@ -107,6 +107,22 @@ for (const screen of [
     await expect(note(page)).toContainText('Tutorial · taking')
     await shot('5-taking')
     await pressThing(page, 'bread', 'take')
+
+    await waitForNote(page, 'Tutorial · using items')
+    await expect(page.locator('.lq-tutorial-ring')).toHaveCount(1)
+    await shot('6-items')
+    await page.locator('[data-belt-pic="item:bread"]').click()
+    await expect(page.locator('[data-ring-action="usewith"]')).toHaveAttribute(
+      'inert',
+      '',
+    )
+    for (const action of ['use', 'examine'])
+      await expect(
+        page.locator(`[data-ring-action="${action}"]`),
+      ).not.toHaveAttribute('inert')
+    await shot('6-items-ring')
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Got it' }).click()
     await expect(note(page)).toHaveCount(0)
     await expect(page.locator('[data-tutorial-dim]')).toHaveCount(0)
 
@@ -121,6 +137,27 @@ for (const screen of [
       await skipTelling(page)
       await sendToGame(page, command)
     }
+
+    await waitForNote(page, 'Tutorial · spells')
+    // The strap still shows the Bag: the star is what to press.
+    await expect(page.locator('[data-belt-switch="bag"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(page.locator('.lq-tutorial-ring')).toHaveCount(1)
+    await shot('7-spells')
+    await page.locator('[data-belt-switch="spells"]').click()
+    await page.locator('[data-belt-pic^="spell:"]').click()
+    await expect(page.locator('[data-ring-action="caston"]')).toHaveAttribute(
+      'inert',
+      '',
+    )
+    await expect(page.locator('[data-ring-action="cast"]')).not.toHaveAttribute(
+      'inert',
+    )
+    await shot('7-spells-ring')
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Got it' }).click()
 
     await waitForNote(page, 'Tutorial · moving')
     await expect(page.locator('.lq-tutorial-ring')).toHaveCount(3)
@@ -144,14 +181,97 @@ for (const screen of [
   })
 }
 
-test('turning the tutorial off opens everything at once', async ({
+test('turning the tutorial off is remembered, and the switch brings it back for the next new game', async ({
   page,
-}): Promise<void> => {
+}, info): Promise<void> => {
   await page.setViewportSize({ width: 1440, height: 800 })
   await startGame(page)
+  const toast = page.locator('.lq-toast')
+  const tutorialSwitch = page.getByRole('switch', { name: 'Tutorial' })
+  const row = page.locator('[data-stop="tutorial"]')
+  const openSettings = async (): Promise<void> => {
+    await page.locator('[data-button="menu"]').first().click()
+    await page.locator('.lq-menu-entry', { hasText: 'Settings' }).click()
+  }
+
   await page.getByRole('button', { name: 'Turn off tutorial' }).click()
-  await expect(note(page)).toContainText('Tutorial turned off.')
+  await expect(note(page)).toHaveCount(0)
+  await expect(toast).toHaveText(
+    'Tutorial turned off. You can turn it back on in Settings.',
+  )
+  await page.screenshot({ path: info.outputPath('turned-off.png') })
   await expect(page.locator('[data-tutorial-dim]')).toHaveCount(0)
   await page.keyboard.press('F1')
   await expect(page.locator('.lq-type-input')).toBeVisible()
+  await page.keyboard.press('F1')
+
+  // A new visit keeps the choice, and a new game has no notes.
+  await startGame(page)
+  await expect(note(page)).toHaveCount(0)
+  await openSettings()
+  await expect(tutorialSwitch).toHaveAttribute('aria-checked', 'false')
+  await expect(row).toContainText('From your next new game')
+  await tutorialSwitch.click()
+  await expect(row).toContainText('From your next new game')
+  await page.screenshot({ path: info.outputPath('switched-on.png') })
+  await expect(note(page)).toHaveCount(0)
+
+  await startGame(page)
+  await expect(note(page)).toContainText('Tutorial · looking')
 })
+
+for (const screen of [
+  { name: 'laptop', width: 1280, height: 713 },
+  { name: 'tall', width: 800, height: 1100 },
+  { name: 'phone', width: 390, height: 844 },
+]) {
+  test(`the talking note rings the voice's name and dot (${screen.name})`, async ({
+    page,
+  }, info): Promise<void> => {
+    await page.setViewportSize(screen)
+    await startGame(page)
+    await pressThing(page, 'scenery-the-dream-man', 'examine')
+    await expect(note(page)).toContainText('Tutorial · the place name')
+    await page.locator('.lq-name-btn').click()
+    await page.getByRole('button', { name: '💡 Hint' }).click()
+    await expect(note(page)).toContainText('Tutorial · talking')
+
+    // The picture drifts and its names glide, so all is read together, again until it holds.
+    await expect(async () => {
+      const found = await page.evaluate(() => {
+        const rect = (selector: string): DOMRect[] =>
+          [...document.querySelectorAll(selector)].map((element) =>
+            element.getBoundingClientRect(),
+          )
+        return {
+          rings: rect('.lq-tutorial-ring'),
+          parts: [
+            ...rect('[data-area-mark="dream-voice"]'),
+            ...rect('[data-area-name="dream-voice"]'),
+          ].map((r) => r.toJSON() as DOMRect),
+          ring: rect('.lq-tutorial-ring')[0]?.toJSON() as DOMRect,
+          width: window.innerWidth,
+          height: window.innerHeight,
+        }
+      })
+      const { ring, parts } = found
+      expect(found.rings).toHaveLength(1)
+      expect(parts).toHaveLength(2)
+      // The whole ring is on the screen, ...
+      expect(ring.left).toBeGreaterThanOrEqual(0)
+      expect(ring.top).toBeGreaterThanOrEqual(0)
+      expect(ring.right).toBeLessThanOrEqual(found.width)
+      expect(ring.bottom).toBeLessThanOrEqual(found.height)
+      // ... round the dot and the name, and no more than them.
+      for (const side of ['left', 'top'] as const) {
+        const edge = Math.min(...parts.map((part) => part[side]))
+        expect(Math.abs(edge - ring[side] - 4)).toBeLessThanOrEqual(2)
+      }
+      for (const side of ['right', 'bottom'] as const) {
+        const edge = Math.max(...parts.map((part) => part[side]))
+        expect(Math.abs(ring[side] - edge - 4)).toBeLessThanOrEqual(2)
+      }
+    }).toPass({ timeout: 10_000 })
+    await page.screenshot({ path: info.outputPath('talking.png') })
+  })
+}

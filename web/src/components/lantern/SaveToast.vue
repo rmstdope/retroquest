@@ -3,8 +3,9 @@ import { onScopeDispose, ref, watch } from 'vue'
 import { useGameStore } from '@/stores/useGameStore'
 
 /**
- * A short notice in the top corner when the game is saved or loaded; it
- * fades out by itself and adds nothing to the story. Screen readers hear it
+ * A short notice in the top corner when the game is saved or loaded, or the
+ * tutorial is turned off; it fades out by itself (after the notice's own `ms`,
+ * where it has one) and adds nothing to the story. Screen readers hear it
  * through the status region. A repeated notice pops up anew (a new pill), so
  * a second save is seen and announced again.
  */
@@ -22,7 +23,7 @@ watch(
     text.value = game.notice.text
     id.value = game.notice.id
     clearTimeout(timer)
-    timer = setTimeout(() => (text.value = ''), SHOW_MS)
+    timer = setTimeout(() => (text.value = ''), game.notice.ms ?? SHOW_MS)
   },
 )
 onScopeDispose(() => clearTimeout(timer))
@@ -60,8 +61,10 @@ onScopeDispose(() => clearTimeout(timer))
   pointer-events: none;
 }
 .lq-toast {
-  height: 40px;
-  padding: 0 16px;
+  box-sizing: border-box;
+  min-height: 40px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 16px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -71,6 +74,9 @@ onScopeDispose(() => clearTimeout(timer))
   font-family: var(--lq-font-ui);
   font-size: 14px;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+}
+.lq-toast svg {
+  flex: 0 0 auto;
 }
 .lq-toast-enter-active,
 .lq-toast-leave-active {

@@ -4,6 +4,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import SettingsDialog from './SettingsDialog.vue'
 import { useSettingsStore } from '@/stores/useSettingsStore'
+import { useTutorialSwitchStore } from '@/stores/useTutorialSwitchStore'
 
 const sounds = vi.hoisted(() => ({ move: vi.fn(), choose: vi.fn() }))
 vi.mock('@/composables/useUiSounds', () => ({
@@ -67,10 +68,10 @@ describe('SettingsDialog from the keyboard', () => {
     expect(ringed()).toBe('theme')
   })
 
-  it('goes round 7 stops (8 with full screen), skipping the headings', async () => {
+  it('goes round 8 stops (9 with full screen), skipping the headings', async () => {
     await open()
     const seen = [ringed()]
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       press('ArrowDown')
       seen.push(ringed())
     }
@@ -81,13 +82,14 @@ describe('SettingsDialog from the keyboard', () => {
       'effectsVolume',
       'menuClicks',
       'narrationVolume',
+      'tutorial',
       'reduceMotion',
     ])
     press('ArrowDown')
     expect(ringed()).toBe('theme')
     press('ArrowUp')
     expect(ringed()).toBe('reduceMotion')
-    expect(sounds.move).toHaveBeenCalledTimes(8)
+    expect(sounds.move).toHaveBeenCalledTimes(9)
   })
 
   it('has a Full screen stop between Text size and Music volume where it works', async () => {
@@ -191,6 +193,20 @@ describe('SettingsDialog from the keyboard', () => {
     expect(settings.reduceMotion).toBe('on')
     expect(sounds.choose).toHaveBeenCalledTimes(3)
     expect(sounds.move).toHaveBeenCalledTimes(1)
+  })
+
+  it('flips the Tutorial switch from the keyboard, as any switch row', async () => {
+    await open()
+    const tutorial = useTutorialSwitchStore()
+    press('ArrowUp')
+    press('ArrowUp')
+    expect(ringed()).toBe('tutorial')
+    press('Enter')
+    expect(tutorial.on).toBe(false)
+    press(' ')
+    expect(tutorial.on).toBe(true)
+    press('ArrowLeft')
+    expect(tutorial.on).toBe(false)
   })
 
   it('Enter does nothing on a choice or a volume row', async () => {
