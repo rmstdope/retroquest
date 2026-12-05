@@ -505,10 +505,11 @@ watch(phase, async () => {
   measureScroll()
 })
 
-/** Focus the first picture, the stud of the list showing when none is carried; `quiet` as for `focusPicture`. */
+/** Focus the first picture; the stud of the list showing when none is carried or all are shut (a tutorial note). `quiet` as for `focusPicture`. */
 async function focusBelt(quiet = false): Promise<void> {
   await nextTick()
-  if (pictures.value.length) return focusPicture(undefined, quiet)
+  const first = tiles()[0]
+  if (first && !first.closest('[inert]')) return focusPicture(undefined, quiet)
   root.value
     ?.querySelector<HTMLElement>(`[data-belt-switch="${belt.list}"]`)
     ?.focus()

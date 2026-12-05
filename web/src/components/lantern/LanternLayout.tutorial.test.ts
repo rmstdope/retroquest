@@ -10,6 +10,7 @@ import { appStorage } from '@/storage/appStorage'
 import { useArrivalStore } from '@/stores/useArrivalStore'
 import { useSceneStore } from '@/stores/useSceneStore'
 import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
+import { useBeltStore } from '@/stores/useBeltStore'
 
 /** A laptop (a wide window with a mouse) or a tall screen. */
 function screen(wide: boolean): void {
@@ -181,4 +182,62 @@ describe('LanternLayout: the tutorial', () => {
       document.querySelector('[data-stop="tutorial"]')?.textContent,
     ).toContain('From your next new game')
   })
+
+  /** Wait for the note headed `heading`, reading on meanwhile (a gain flies first). */
+  async function noteUp(heading: string): Promise<void> {
+    await vi.waitFor(
+      async () => {
+        // jsdom tells no line on the picture by itself.
+        useStageSpeechStore().revealAll()
+        await settle()
+        expect(note()).toContain(heading)
+      },
+      { timeout: 8000, interval: 200 },
+    )
+  }
+  const gotIt = async (): Promise<void> => {
+    await w.get('.lq-tutorial-got').trigger('click')
+    await settle()
+  }
+  const picture = (key: string): string => `[data-belt-pic="${key}"]`
+
+  it('explains items, then spells, unfolding a folded strap', async () => {
+    await newGame(false)
+    await wake()
+    await w.get('[data-section="quests"]').trigger('click')
+    await settle()
+    await w.get('[data-section="story"]').trigger('click')
+    await settle()
+    expect(note()).toContain('Tutorial · taking')
+    const belt = useBeltStore()
+    belt.putAway()
+    await command('take bread')
+    await noteUp('Tutorial · using items')
+    expect(belt.away).toBe(false)
+    expect(belt.list).toBe('bag')
+    expect(shut(picture('item:bread'))).toBe(false)
+    expect(shut('[data-belt-switch="spells"]')).toBe(true)
+    await press('b')
+    await press('b')
+    expect(belt.list).toBe('bag')
+    await gotIt()
+    expect(note()).toBe('')
+
+    for (const text of [
+      'use lantern',
+      'talk to grandmother',
+      "use Elior's Journal",
+      'talk to grandmother',
+    ])
+      await command(text)
+    await noteUp('Tutorial · spells')
+    expect(belt.list).toBe('bag')
+    expect(shut('[data-belt-switch="spells"]')).toBe(false)
+    expect(shut(picture('item:bread'))).toBe(true)
+    belt.show('spells')
+    await settle()
+    expect(shut(picture('spell:revive'))).toBe(false)
+    await gotIt()
+    expect(note()).toContain('Tutorial · moving')
+  }, 40_000)
 })

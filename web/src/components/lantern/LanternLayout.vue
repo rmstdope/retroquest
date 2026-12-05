@@ -55,6 +55,7 @@ import { useFocusTrap } from '@/composables/useFocusTrap'
 import { useTutorial } from '@/composables/useTutorial'
 import {
   isPictureStep,
+  isLesson,
   tutorialBlocksKey,
   tutorialGate,
   tutorialRings,
@@ -761,8 +762,11 @@ function onBeltKey(event: KeyboardEvent): void {
   if (target?.closest('input, textarea, select, [contenteditable]')) return
   event.preventDefault()
   const onBelt = !!beltEl.value?.root?.contains(document.activeElement)
-  if (onBelt) belt.show(belt.list === 'bag' ? 'spells' : 'bag')
-  else {
+  // Under the item note the star is shut, so B does not switch lists.
+  if (onBelt) {
+    if (tutorialNote.value !== 'items')
+      belt.show(belt.list === 'bag' ? 'spells' : 'bag')
+  } else {
     beltReturn =
       document.activeElement instanceof HTMLElement &&
       document.activeElement !== document.body
@@ -1460,7 +1464,9 @@ watch(
         motionReduced(),
         (flight) => {
           // The rail shows the side the thing is flying to, opened if it was put away.
-          belt.bringBack(flight.kind === 'item' ? 'bag' : 'spells')
+          // A lesson still to come moves the strap itself, as its note appears.
+          if (!tutorial.holdsStrap(flight.kind))
+            belt.bringBack(flight.kind === 'item' ? 'bag' : 'spells')
           if (flight.areaId) game.releaseGain(flight.areaId)
         },
         turn.changed,
@@ -2061,6 +2067,8 @@ function onBeltLift(
   at: { x: number; y: number; pointerType: string },
 ): void {
   if (!staged.value || returning.value) return
+  // A drag is Use with… or Cast on… by another way, which a lesson leaves shut.
+  if (isLesson(tutorialNote.value)) return
   const { action } = decidePointerPress(pressOf('belt'))
   if (action !== 'open-ring' && action !== 'send-hand') return
   ring.value = null
@@ -2856,6 +2864,17 @@ const tutorial = useTutorial({
     !game.shownQuest,
   textPage: () => textPage.value,
   questsOpen: () => drawerTab.value === 'quests' || section.value === 'quests',
+  ready: (lesson) =>
+    !game.groupHeld('stock') &&
+    !flights.owes(lesson === 'items' ? 'item' : 'spell') &&
+    !flights.current &&
+    !telling.value,
+  appearing: (lesson) => {
+    belt.emptyHand()
+    // The item note points into the Bag; the spell note at the star, which a folded strap unfolds on.
+    if (lesson === 'spells' && belt.away) belt.bringBack('spells')
+    else belt.bringBack('bag')
+  },
 })
 const tutorialNote = tutorial.note
 const tutorialScreen = computed<TutorialScreen>(() => ({
@@ -2863,6 +2882,7 @@ const tutorialScreen = computed<TutorialScreen>(() => ({
   phone: !canType.value,
   menu: gameDialog.value === 'menu',
   map: gameDialog.value === 'map',
+  subject: tutorial.subject.value,
 }))
 /** What the note showing says, or null. */
 const noteWords = computed(() =>
@@ -3545,7 +3565,7 @@ watch(namesBlocked, (blocked) => {
           />
           <TutorialNote
             :words="noteWords"
-            :got-it="tutorialNote === 'save'"
+            :got-it="tutorialNote === 'save' || isLesson(tutorialNote)"
             :left="wide && (gameDialog === 'menu' || gameDialog === 'map')"
             :above-tabs="phoneStage"
             @off="tutorial.turnOff()"

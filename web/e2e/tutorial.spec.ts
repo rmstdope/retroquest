@@ -107,6 +107,22 @@ for (const screen of [
     await expect(note(page)).toContainText('Tutorial · taking')
     await shot('5-taking')
     await pressThing(page, 'bread', 'take')
+
+    await waitForNote(page, 'Tutorial · using items')
+    await expect(page.locator('.lq-tutorial-ring')).toHaveCount(1)
+    await shot('6-items')
+    await page.locator('[data-belt-pic="item:bread"]').click()
+    await expect(page.locator('[data-ring-action="usewith"]')).toHaveAttribute(
+      'inert',
+      '',
+    )
+    for (const action of ['use', 'examine'])
+      await expect(
+        page.locator(`[data-ring-action="${action}"]`),
+      ).not.toHaveAttribute('inert')
+    await shot('6-items-ring')
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Got it' }).click()
     await expect(note(page)).toHaveCount(0)
     await expect(page.locator('[data-tutorial-dim]')).toHaveCount(0)
 
@@ -121,6 +137,27 @@ for (const screen of [
       await skipTelling(page)
       await sendToGame(page, command)
     }
+
+    await waitForNote(page, 'Tutorial · spells')
+    // The strap still shows the Bag: the star is what to press.
+    await expect(page.locator('[data-belt-switch="bag"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(page.locator('.lq-tutorial-ring')).toHaveCount(1)
+    await shot('7-spells')
+    await page.locator('[data-belt-switch="spells"]').click()
+    await page.locator('[data-belt-pic^="spell:"]').click()
+    await expect(page.locator('[data-ring-action="caston"]')).toHaveAttribute(
+      'inert',
+      '',
+    )
+    await expect(page.locator('[data-ring-action="cast"]')).not.toHaveAttribute(
+      'inert',
+    )
+    await shot('7-spells-ring')
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Got it' }).click()
 
     await waitForNote(page, 'Tutorial · moving')
     await expect(page.locator('.lq-tutorial-ring')).toHaveCount(3)
