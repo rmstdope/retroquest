@@ -4,8 +4,9 @@ import type { TutorialRingTarget } from '@/lantern/tutorial'
 
 /**
  * A glowing ring for each of `targets`, around the element its CSS selector
- * matches under `root` (or around those of several selectors together), drawn over everything and taking no presses. The picture
- * drifts and panels move, so the places are read again every frame.
+ * matches under `root` (or around those of several selectors together), drawn
+ * over everything and taking no presses. The picture drifts and panels move, so
+ * the places are read again every frame.
  */
 const props = defineProps<{
   targets: readonly TutorialRingTarget[]
