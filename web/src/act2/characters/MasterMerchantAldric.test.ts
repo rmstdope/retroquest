@@ -7,6 +7,7 @@ import { WalkingStick } from '../items/WalkingStick'
 import { QualityRope } from '../items/QualityRope'
 import { Coins } from '../items/Coins'
 import { ForestSurvivalKit } from '../items/ForestSurvivalKit'
+import { EnhancedLantern } from '../items/EnhancedLantern'
 import {
   expectDialogueSpeaker,
   expectMarkupWellFormed,
@@ -137,6 +138,20 @@ describe('Master Merchant Aldric at the stall', () => {
       "You've a [item_name]quality rope[/item_name] already. I'd sooner sell you something you'll use.",
     )
     expectAldricSpeaks(answer)
+  })
+
+  it('says "an" before a ware that starts with a vowel when he will not sell a second', () => {
+    const game = createGameWithOpenShop()
+    game.state.addItemToInventory(new EnhancedLantern())
+    for (let i = 0; i < 60; i++) game.state.addItemToInventory(new Coins())
+
+    const answer = game.commandParser.parse(
+      'buy enhanced lantern from master merchant aldric',
+    )
+
+    expect(answer).toContain(
+      "You've an [item_name]enhanced lantern[/item_name] already. I'd sooner sell you something you'll use.",
+    )
   })
 })
 
