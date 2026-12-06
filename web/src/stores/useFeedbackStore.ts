@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, onScopeDispose, ref } from 'vue'
 import { createBeacon } from '@/feedback/beacon'
 import {
   FEEDBACK_MIN_LETTERS,
@@ -53,6 +53,9 @@ export const useFeedbackStore = defineStore('feedback', () => {
   const pictureState = ref<FeedbackPictureState>('failed')
   /** The picture being taken for this window, which `send` waits for; null once it is settled. */
   let pending: Promise<void> | null = null
+  /** The patience timers of the pictures being taken; the store's scope ending ends them. */
+  const patienceTimers: ReturnType<typeof setTimeout>[] = []
+  onScopeDispose(() => patienceTimers.forEach(clearTimeout))
   /** Which opening of the window a picture belongs to; a closed window's picture is thrown away. */
   let opening = 0
   const phase = ref<FeedbackPhase>('editing')
@@ -77,7 +80,7 @@ export const useFeedbackStore = defineStore('feedback', () => {
     pictureState.value = 'taking'
     includePicture.value = true
     const patience = new Promise<null>((resolve) =>
-      setTimeout(() => resolve(null), PICTURE_PATIENCE_MS),
+      patienceTimers.push(setTimeout(() => resolve(null), PICTURE_PATIENCE_MS)),
     )
     pending = Promise.race([shot, patience])
       .catch((): Blob | null => null)

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, watch } from 'vue'
+import { onScopeDispose, ref, watch } from 'vue'
 import { useGameStore } from './useGameStore'
 
 /** How long after the last input over the picture the marks and names leave. */
@@ -40,6 +40,9 @@ export const useAreaNamesStore = defineStore('areaNames', () => {
     clearTimer()
     showing.value = false
   }
+
+  // The store's scope ending ends the wait too.
+  onScopeDispose(clearTimer)
 
   // Each room arrives as a clean painting.
   watch(
