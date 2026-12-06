@@ -17,6 +17,8 @@ import {
   exitAreaId,
   thingAreaId,
   type ImageArea,
+  figurelessAreas,
+  isFigureless,
 } from './roomAreas'
 import { allImages, characterImages } from './imageLists'
 
@@ -214,3 +216,12 @@ describe.each(ACTS.map((make) => [make().name, make] as const))(
     })
   },
 )
+
+describe('figureless areas', () => {
+  it('names the Dream voice as the only area with no figure', () => {
+    expect(figurelessAreas('Act1', 'TheDream')).toEqual(['dream-voice'])
+    expect(isFigureless('dream-voice')).toBe(true)
+    expect(isFigureless('scenery-the-dream-man')).toBe(false)
+    expect(isFigureless('exit-south')).toBe(false)
+  })
+})

@@ -10,7 +10,11 @@ export const ACT1_ROOM_AREAS: Record<string, ImageArea[]> = {
     { id: 'scenery-the-dream-shadows', title: 'Shadows' },
     { id: 'scenery-the-dream-man', title: 'Man' },
     { id: 'scenery-the-dream-child', title: 'Child' },
-    { id: 'dream-voice', title: 'Voice' },
+    {
+      id: 'dream-voice',
+      title: 'Voice',
+      figureless: 'the voice has no figure, and its box is the whole picture',
+    },
   ],
   EliorsCottage: [
     { id: 'hearth', title: 'Hearth' },

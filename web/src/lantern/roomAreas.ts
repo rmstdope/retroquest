@@ -29,6 +29,8 @@ export interface ImageArea {
   title: string
   /** Why the thing's arrival needs no patch of its own (a way painted open from the start, a thing another patch shows); absent for most areas. */
   unpatched?: string
+  /** Why the area has no figure of its own (its box is the whole picture), so it is pressed and anchored at its mark and name and never over its box; absent for most areas. */
+  figureless?: string
 }
 
 /** The declared areas of each room of each act, by act name then room key. */
@@ -108,4 +110,27 @@ export function unpatchedAreas(
   return (ROOM_AREAS[actName]?.[roomKey] ?? [])
     .filter((area) => area.unpatched !== undefined)
     .map((area) => area.id)
+}
+
+/** The ids of the figureless areas of room `roomKey` of act `actName` (see `ImageArea.figureless`); none for most rooms. */
+export function figurelessAreas(
+  actName: string,
+  roomKey: string,
+): readonly string[] {
+  return (ROOM_AREAS[actName]?.[roomKey] ?? [])
+    .filter((area) => area.figureless !== undefined)
+    .map((area) => area.id)
+}
+
+/**
+ * Whether the area `areaId` has no figure of its own, in any room of any act:
+ * its box is not a thing's outline, so a press or a ring goes to its mark and
+ * name and never to its box. The one answer every reader of an area's box asks.
+ */
+export function isFigureless(areaId: string): boolean {
+  return Object.values(ROOM_AREAS).some((rooms) =>
+    Object.values(rooms).some((areas) =>
+      areas.some((area) => area.id === areaId && area.figureless !== undefined),
+    ),
+  )
 }
