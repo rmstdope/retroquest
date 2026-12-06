@@ -10,6 +10,7 @@ import {
   TUTORIAL_STEPS,
   type TutorialScreen,
 } from './tutorial'
+import { ringActions } from './pressRing'
 
 const tall: TutorialScreen = {
   wide: false,
@@ -33,6 +34,31 @@ describe('tutorial: the words', () => {
         'moving',
         'saving and settings',
       ].map((what) => `Tutorial · ${what}`),
+    )
+  })
+
+  it("names the voice's action as its wheel shows it", () => {
+    const wheel = ringActions(
+      {
+        areaId: 'dream-voice',
+        label: 'Voice',
+        kind: 'character',
+        name: 'voice',
+      },
+      {
+        roomItems: [],
+        characters: [],
+        inventory: [],
+        spells: [],
+        exits: {},
+        wares: [],
+        sayWords: [],
+      },
+    )
+    const talk = wheel.find((action) => action.id === 'talk')?.label
+    expect(talk).toBe('Talk to')
+    expect(tutorialWords('talk', tall).text).toBe(
+      `Someone is calling you. Press the voice and choose ${talk}.`,
     )
   })
 
