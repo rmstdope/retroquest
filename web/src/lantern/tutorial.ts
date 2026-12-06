@@ -308,7 +308,7 @@ export function tutorialRings(
     case 'place':
       return ['.lq-name-btn']
     case 'talk':
-      // The voice can be pressed anywhere: ring its dot and name, not that.
+      // The voice's press box is the whole picture: ring its dot and name.
       return [[`[data-area-mark="${VOICE}"]`, `[data-area-name="${VOICE}"]`]]
     case 'quests':
       return wayTo('quests', screen)

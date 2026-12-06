@@ -20,12 +20,20 @@ import type { PictureSize } from '@/lantern/roomMotionScene'
  * (the screen's pixels); one made by a key on a thing that holds focus, as
  * when a ring closes and gives it back, opens at the middle of the thing. The
  * words and buttons over the picture cover it as they cover the picture.
+ * The Dream's voice takes no pointer here: its button is for the keyboard and a
+ * screen reader, and the pointer presses its mark or name.
  * A way out is a plain button, "Go <direction> to <place>" (as the Map's), for
  * a screen reader to find; it takes no pointer (the marks, names and painted
  * places already take the presses of the sighted) and carries `data-way`, so
  * the click a screen reader makes is the stage's press on that way: it walks
  * there at once and opens no ring.
  */
+/**
+ * Areas that take no pointer: the Dream's voice has no figure, and its box is
+ * the whole picture, so only its mark and name are pressed.
+ */
+const PRESSED_BY_NAME_ONLY: readonly string[] = ['dream-voice']
+
 const props = defineProps<{
   things: AreaThing[]
   boxes: Record<string, AreaBox>
@@ -106,7 +114,12 @@ function onClick(entry: PlacedName, event: MouseEvent): void {
       type="button"
       class="lq-area-press-hit"
       :data-area-press="stop.entry.areaId"
-      :class="{ 'lq-area-press-way': stop.entry.kind === 'exit' }"
+      :class="{
+        'lq-area-press-way': stop.entry.kind === 'exit',
+        'lq-area-press-unpointed': PRESSED_BY_NAME_ONLY.includes(
+          stop.entry.areaId,
+        ),
+      }"
       :data-way="stop.entry.kind === 'exit' ? stop.entry.direction : undefined"
       :aria-label="labelOf(stop.entry)"
       :aria-haspopup="stop.entry.kind === 'exit' ? undefined : 'menu'"
@@ -146,6 +159,10 @@ function onClick(entry: PlacedName, event: MouseEvent): void {
 }
 /* A way out takes no pointer: the sighted press its marks, names and painted places. */
 .lq-area-press-way {
+  pointer-events: none;
+}
+/* The Dream's voice: its box is the whole picture, so its mark and name are pressed. */
+.lq-area-press-unpointed {
   pointer-events: none;
 }
 /* Focus draws no box round the thing: the picture shows only the names asked for. */
