@@ -11,6 +11,18 @@ const FALLBACK =
     'Ask me of your parents, Malakar, the amulet or your grandmother, Elior.',
   )
 
+describe('miraTopicIn and "aren\'t"', () => {
+  it.each(["why aren't you", 'why aren’t you', "Aren't you"])(
+    'does not hear the name Aren in "%s"',
+    (words) => {
+      expect(miraTopicIn(words)).toBeNull()
+    },
+  )
+  it('still hears Aren with a full stop or in quotes', () => {
+    expect(miraTopicIn('"Aren."')).toBe('parents')
+  })
+})
+
 describe('miraTopicIn', () => {
   it.each([
     ['parents', 'parents'],
