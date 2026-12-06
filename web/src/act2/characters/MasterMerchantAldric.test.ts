@@ -6,6 +6,7 @@ import { MerchantsFlyer } from '../items/MerchantsFlyer'
 import { WalkingStick } from '../items/WalkingStick'
 import { QualityRope } from '../items/QualityRope'
 import { Coins } from '../items/Coins'
+import { ForestSurvivalKit } from '../items/ForestSurvivalKit'
 import {
   expectDialogueSpeaker,
   expectMarkupWellFormed,
@@ -284,6 +285,16 @@ describe('Master Merchant Aldric sales', () => {
       'master merchant aldric',
     )
     expect(aldric?.sells(game.state)).toContain('quality rope')
+  })
+
+  it('sells the forest survival kit by its short name, as take and examine know it', () => {
+    const game = createGameWithOpenShop()
+    for (let i = 0; i < 50; i++) game.state.addItemToInventory(new Coins())
+
+    expect(
+      game.commandParser.parse('buy the kit from master merchant aldric'),
+    ).toContain('is yours for 50')
+    expect(game.state.inventory.at(-1)).toBeInstanceOf(ForestSurvivalKit)
   })
 
   it('takes nothing from a purse that is short', () => {

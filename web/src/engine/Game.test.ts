@@ -1008,8 +1008,8 @@ describe('Game', () => {
 
       expect(game.talk('a merchant')).toBe('Fresh goods.')
       expect(game.say('hello', 'a merchant')).toBe('Heard: hello')
-      expect(game.buy('a candle from a merchant')).toBe('Sold: candle')
-      expect(game.buy('an egg from merchant')).toBe('Sold: egg')
+      expect(game.buy('a candle from a merchant')).toBe('Sold: a candle')
+      expect(game.buy('an egg from merchant')).toBe('Sold: an egg')
       expect(game.examine('an apple')).toBe('Examined: apple')
       expect(game.itemNamed('an apple', () => true)).toBe('apple')
       expect(game.open('an apple')).toBe('Opened: apple')
@@ -1324,7 +1324,7 @@ describe('Game', () => {
       grow.castOnName = (_state, name) =>
         name === 'field' ? 'Grown: field' : null
       game.state.knownSpells.push(grow)
-      expect(game.buy('the rope from merchant')).toBe('Sold: rope')
+      expect(game.buy('the rope from merchant')).toBe('Sold: the rope')
       expect(game.use('patches', 'merchant')).toBe('Took: patches')
       expect(game.cast('grow on the field')).toBe('Grown: field')
     })
