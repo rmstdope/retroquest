@@ -44,7 +44,15 @@ async function pressThing(
   id: string,
   action: string,
 ): Promise<void> {
-  await page.locator(`.lq-area-name[data-area-name="${id}"]`).click()
+  const name = page.locator(`.lq-area-name[data-area-name="${id}"]`)
+  // The names glide to their places as the screen settles, and a ring opened
+  // where a name only passes can lie under the note: press once it rests.
+  await expect(async () => {
+    const before = await name.boundingBox()
+    await page.waitForTimeout(500)
+    expect(await name.boundingBox()).toEqual(before)
+  }).toPass({ timeout: 10_000 })
+  await name.click()
   await page.locator(`[data-ring-action="${action}"]`).click()
 }
 
@@ -273,5 +281,40 @@ for (const screen of [
       }
     }).toPass({ timeout: 10_000 })
     await page.screenshot({ path: info.outputPath('talking.png') })
+  })
+}
+
+for (const screen of [
+  { name: 'laptop', width: 1440, height: 800 },
+  { name: 'tall', width: 800, height: 1100 },
+]) {
+  test(`a press away from the voice's name and dot opens nothing of its (${screen.name})`, async ({
+    page,
+  }): Promise<void> => {
+    await page.setViewportSize(screen)
+    await startGame(page)
+    await expect(note(page)).toContainText('Tutorial · looking')
+    const ring = page.locator('[data-ring-action]')
+    const voice = page.locator('.lq-area-name[data-area-name="dream-voice"]')
+    await expect(voice).toBeVisible()
+
+    // The dimmed Menu button (a tab on the tall screen has none) and bare picture.
+    const menu = page.locator('[data-button="menu"]')
+    if (screen.name === 'laptop') {
+      const box = await menu.boundingBox()
+      expect(box).not.toBeNull()
+      await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2)
+      await expect(ring).toHaveCount(0)
+    }
+    await page.mouse.click(screen.width * 0.15, screen.height * 0.4)
+    await expect(ring).toHaveCount(0)
+
+    // The voice's name and its dot still open them.
+    await voice.click()
+    await expect(page.locator('[data-ring-action="talk"]')).toHaveCount(1)
+    await page.keyboard.press('Escape')
+    await expect(ring).toHaveCount(0)
+    await page.locator('[data-area-mark="dream-voice"]').click()
+    await expect(page.locator('[data-ring-action="talk"]')).toHaveCount(1)
   })
 }

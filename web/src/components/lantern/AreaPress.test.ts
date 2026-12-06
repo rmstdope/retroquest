@@ -100,6 +100,34 @@ describe('AreaPress', () => {
     expect(w.emitted('press')).toBeUndefined()
   })
 
+  it('lets the pointer past the voice of the Dream, whose box is the whole picture', async () => {
+    const w = mount(AreaPress, {
+      attachTo: document.body,
+      props: {
+        things: [
+          {
+            areaId: 'dream-voice',
+            name: 'voice',
+            label: 'Voice',
+            kind: 'character',
+          },
+          ...things,
+        ],
+        boxes: {
+          ...boxes,
+          'dream-voice': { x: 0, y: 0, width: 1920, height: 1080 },
+        },
+        pictureSize: { width: 1920, height: 1080 },
+      },
+    })
+    wrappers.push(w)
+    await nextTick()
+    const classes = (id: string): string[] =>
+      w.get(`[data-area-press="${id}"]`).classes()
+    expect(classes('dream-voice')).toContain('lq-area-press-unpointed')
+    expect(classes('villager')).not.toContain('lq-area-press-unpointed')
+  })
+
   it('puts a smaller thing over the larger one it lies on', async () => {
     const w = mountPress()
     await nextTick()
