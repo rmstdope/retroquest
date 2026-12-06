@@ -44,7 +44,15 @@ async function pressThing(
   id: string,
   action: string,
 ): Promise<void> {
-  await page.locator(`.lq-area-name[data-area-name="${id}"]`).click()
+  const name = page.locator(`.lq-area-name[data-area-name="${id}"]`)
+  // The names glide to their places as the screen settles, and a ring opened
+  // where a name only passes can lie under the note: press once it rests.
+  await expect(async () => {
+    const before = await name.boundingBox()
+    await page.waitForTimeout(500)
+    expect(await name.boundingBox()).toEqual(before)
+  }).toPass({ timeout: 10_000 })
+  await name.click()
   await page.locator(`[data-ring-action="${action}"]`).click()
 }
 
