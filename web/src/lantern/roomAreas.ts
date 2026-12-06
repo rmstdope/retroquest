@@ -125,7 +125,9 @@ export function figurelessAreas(
 /**
  * Whether the area `areaId` has no figure of its own, in any room of any act:
  * its box is not a thing's outline, so a press or a ring goes to its mark and
- * name and never to its box. The one answer every reader of an area's box asks.
+ * name and never to its box. A figureless id must be unique across the game
+ * (it is looked up by id alone) and declared in a room's own list, not a
+ * variant's. The one answer every reader of an area's box asks.
  */
 export function isFigureless(areaId: string): boolean {
   return Object.values(ROOM_AREAS).some((rooms) =>

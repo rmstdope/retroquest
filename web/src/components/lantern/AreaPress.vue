@@ -21,8 +21,8 @@ import type { PictureSize } from '@/lantern/roomMotionScene'
  * (the screen's pixels); one made by a key on a thing that holds focus, as
  * when a ring closes and gives it back, opens at the middle of the thing. The
  * words and buttons over the picture cover it as they cover the picture.
- * A figureless area (the Dream's voice) takes no pointer here: its button is for the keyboard and a
- * screen reader, and the pointer presses its mark or name. Its press says so
+ * A figureless area (the Dream's voice) takes no pointer here: its button is
+ * for the keyboard and a screen reader, and the pointer presses its mark or name. Its press says so
  * (`byName`), so what opens, opens there and not at the middle of its box.
  * A way out is a plain button, "Go <direction> to <place>" (as the Map's), for
  * a screen reader to find; it takes no pointer (the marks, names and painted

@@ -218,7 +218,15 @@ describe.each(ACTS.map((make) => [make().name, make] as const))(
 )
 
 describe('figureless areas', () => {
-  it('names the Dream voice as the only area with no figure', () => {
+  it('names the Dream voice as the only figureless area of the game', () => {
+    for (const act of ACTS.map((make) => make())) {
+      for (const room of Object.keys(act.rooms)) {
+        const found = figurelessAreas(act.name, room)
+        expect(found).toEqual(
+          act.name === 'Act1' && room === 'TheDream' ? ['dream-voice'] : [],
+        )
+      }
+    }
     expect(figurelessAreas('Act1', 'TheDream')).toEqual(['dream-voice'])
     expect(isFigureless('dream-voice')).toBe(true)
     expect(isFigureless('scenery-the-dream-man')).toBe(false)
