@@ -11,6 +11,7 @@ import {
   FLAG_FOUND_RUNE_TOKEN,
   FLAG_INVESTIGATED_WITHERED_CROPS,
   FLAG_MAGIC_FULLY_UNLOCKED,
+  FLAG_MAP_FAREWELL_PLAYED,
   FLAG_MERCHANT_NEWS_HEARD,
   FLAG_MIRA_NAMED_FOULING_SIGIL,
   FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED,
@@ -301,8 +302,20 @@ export class ShadowsOverWillowbrookQuest extends Quest {
     )
   }
 
+  /** The flag the engine raises when this quest completes. */
+  override completedFlag(): string {
+    return FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED
+  }
+
+  /**
+   * Complete once the map has played its farewell on the road, or, in a save
+   * from before that flag, once the completed flag is already raised.
+   */
   override checkCompletion(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED)
+    return (
+      gameState.getStoryFlag(FLAG_MAP_FAREWELL_PLAYED) ||
+      super.checkCompletion(gameState)
+    )
   }
 
   override isMain(): boolean {

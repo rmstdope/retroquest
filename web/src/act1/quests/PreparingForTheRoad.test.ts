@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { characterName, Game, GameController } from '@/engine'
 import { Act1 } from '../Act1'
 import { WanderingBoots } from '../items/WanderingBoots'
-import { FLAG_JOURNEY_BLESS_COMPLETED } from '../Act1StoryFlags'
+import { FLAG_JOURNEY_BLESSED } from '../Act1StoryFlags'
 import { GameMap } from '../items/GameMap'
 import { TravelCloak } from '../items/TravelCloak'
 import { Apple } from '../items/Apple'
@@ -116,7 +116,7 @@ describe('A finished Preparing for the road', () => {
   it('keeps the list it had at completion', () => {
     const game = new Game([new Act1()])
     vi.spyOn(game.state, 'hasSpell').mockReturnValue(true)
-    game.state.setStoryFlag(FLAG_JOURNEY_BLESS_COMPLETED, true)
+    game.state.setStoryFlag(FLAG_JOURNEY_BLESSED, true)
     for (const item of [
       new TravelCloak(),
       new GameMap(),

@@ -11,6 +11,8 @@ import {
   FLAG_INVESTIGATED_WITHERED_CROPS,
   FLAG_FOUND_RUNE_TOKEN,
   FLAG_MAGIC_FULLY_UNLOCKED,
+  FLAG_MAP_FAREWELL_PLAYED,
+  FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED,
   FLAG_MERCHANT_NEWS_HEARD,
   FLAG_MIRA_NAMED_FOULING_SIGIL,
   FLAG_STRANGER_SEEN_AT_MILL,
@@ -599,6 +601,36 @@ describe('Shadows over Willowbrook hint on the village signs (rq-fe4g)', () => {
     expect(hintWith(seen.map((i) => SIGNS[i][0]))).toBe(
       'Something is wrong in Willowbrook, and you have seen part of it. ' +
         rest,
+    )
+  })
+})
+
+describe('Shadows over Willowbrook completion (rq-iaqm.1)', () => {
+  it('is complete once the map has played the farewell, and Quest.complete raises its flag', () => {
+    const game = gameWith([FLAG_MAP_FAREWELL_PLAYED])
+    const quest = new ShadowsOverWillowbrookQuest()
+
+    expect(quest.checkCompletion(game.state)).toBe(true)
+    expect(
+      game.state.getStoryFlag(FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED),
+    ).toBe(false)
+    quest.complete(game.state)
+    expect(
+      game.state.getStoryFlag(FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED),
+    ).toBe(true)
+  })
+
+  it('is not complete before the farewell', () => {
+    const game = gameWith([])
+    expect(new ShadowsOverWillowbrookQuest().checkCompletion(game.state)).toBe(
+      false,
+    )
+  })
+
+  it('is still complete in a save that only has the completed flag', () => {
+    const game = gameWith([FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED])
+    expect(new ShadowsOverWillowbrookQuest().checkCompletion(game.state)).toBe(
+      true,
     )
   })
 })

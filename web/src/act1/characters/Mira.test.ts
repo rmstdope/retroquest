@@ -19,7 +19,7 @@ import {
   FLAG_FOUND_RUNE_TOKEN,
   FLAG_FOX_KIT_FREED,
   FLAG_INVESTIGATED_WITHERED_CROPS,
-  FLAG_JOURNEY_BLESS_COMPLETED,
+  FLAG_JOURNEY_BLESSED,
   FLAG_MAGIC_FULLY_UNLOCKED,
   FLAG_MIRA_MET,
   FLAG_MIRA_NAMED_FOULING_SIGIL,
@@ -459,7 +459,7 @@ function readyExcept(...missing: string[]): Game {
       game.state.addItemToInventory(food)
   if (has('map')) game.state.addItemToInventory(new GameMap())
   vi.spyOn(game.state, 'hasSpell').mockReturnValue(has('spells'))
-  game.state.setStoryFlag(FLAG_JOURNEY_BLESS_COMPLETED, has('blessing'))
+  game.state.setStoryFlag(FLAG_JOURNEY_BLESSED, has('blessing'))
   return game
 }
 

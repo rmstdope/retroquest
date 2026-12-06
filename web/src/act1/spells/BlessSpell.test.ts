@@ -4,7 +4,7 @@ import { executeCommands } from '@/testing/gameHelpers'
 import { Act1 } from '../Act1'
 import { Matches } from '../items/Matches'
 import {
-  FLAG_JOURNEY_BLESS_COMPLETED,
+  FLAG_JOURNEY_BLESSED,
   FLAG_MAGIC_FULLY_UNLOCKED,
   FLAG_PRIEST_BLESSED,
 } from '../Act1StoryFlags'
@@ -37,7 +37,7 @@ describe('BlessSpell gating', () => {
       const game = withLocket()
       const text = executeCommands(game, [command])
       expect(text).toContain('the door it wants is not open yet')
-      expect(game.state.getStoryFlag(FLAG_JOURNEY_BLESS_COMPLETED)).toBe(false)
+      expect(game.state.getStoryFlag(FLAG_JOURNEY_BLESSED)).toBe(false)
       expect(game.state.getStoryFlag(FLAG_PRIEST_BLESSED)).toBe(false)
     },
   )
@@ -46,7 +46,7 @@ describe('BlessSpell gating', () => {
     const game = withLocket()
     game.state.setStoryFlag(FLAG_MAGIC_FULLY_UNLOCKED, true)
     executeCommands(game, ['cast bless'])
-    expect(game.state.getStoryFlag(FLAG_JOURNEY_BLESS_COMPLETED)).toBe(true)
+    expect(game.state.getStoryFlag(FLAG_JOURNEY_BLESSED)).toBe(true)
   })
 
   it('blesses the priest once magic is unlocked', () => {
