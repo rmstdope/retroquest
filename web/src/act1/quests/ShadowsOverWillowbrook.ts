@@ -173,7 +173,7 @@ export class ShadowsOverWillowbrookQuest extends Quest {
 
   /**
    * One short line saying what to do next, chosen from the furthest point of
-   * the story reached (flags, the amulet and `GameMap.unfinishedBeforeTheRoad`),
+   * the story reached (flags and `GameMap.unfinishedReasons`),
    * never the newest journal entry. It reads only game state, so it is the same
    * after a reload. An unread rune token is named before the amulet, since
    * it alone keeps Elior here once the amulet is his.
@@ -181,7 +181,8 @@ export class ShadowsOverWillowbrookQuest extends Quest {
   override hint(gameState: GameState): string | null {
     const flag = (name: string): boolean => gameState.getStoryFlag(name)
     const mira = characterName('Mira')
-    if (GameMap.unfinishedBeforeTheRoad(gameState).length === 0) {
+    const unfinished = GameMap.unfinishedReasons(gameState)
+    if (unfinished.length === 0) {
       if (
         gameState.currentRoom instanceof RoadToGreendale &&
         gameState.hasItem('map')
@@ -198,13 +199,13 @@ export class ShadowsOverWillowbrookQuest extends Quest {
         'chapel, and the [item_name]map[/item_name] may know the way on.'
       )
     }
-    if (flag(FLAG_FOUND_RUNE_TOKEN) && !flag(FLAG_MIRA_NAMED_FOULING_SIGIL)) {
+    if (unfinished.includes('rune-token')) {
       return (
         'The [item_name]rune token[/item_name] from the well is cold, and ' +
         `not from here. ${mira} may know what it is.`
       )
     }
-    if (gameState.hasItem('ancient amulet')) {
+    if (!unfinished.includes('amulet')) {
       const frame = 'The amulet is yours, but Willowbrook still holds you: '
       if (GameMap.hasBegunOpenTask(gameState)) {
         return `${frame}something you began here is unfinished.`

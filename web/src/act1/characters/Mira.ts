@@ -6,6 +6,7 @@ import {
   speech,
   attributeSpeech,
 } from '@/engine'
+import { GameMap } from '../items/GameMap'
 import { RareFlower } from '../items/RareFlower'
 import { AncientAmulet } from '../items/AncientAmulet'
 import { MothersLetter } from '../items/MothersLetter'
@@ -23,7 +24,6 @@ import {
   FLAG_WELL_EXAMINED,
   FLAG_CONNECT_WITH_NATURE,
   FLAG_MIRA_NAMED_FOULING_SIGIL,
-  FLAG_FOUND_RUNE_TOKEN,
   FLAG_FOX_KIT_FREED,
   FLAG_MIRA_FOREST_REMARK_SAID,
   FLAG_MIRA_MET,
@@ -518,13 +518,11 @@ export class Mira extends Character {
     }
 
     // 1. Give the post_amulet message if amulet is in inventory; while the
-    //    rune token is found but unread she asks to see it instead (the same
-    //    rule that keeps the map from leading Elior out).
-    if (gameState.hasItem('Ancient Amulet')) {
-      if (
-        gameState.getStoryFlag(FLAG_FOUND_RUNE_TOKEN) &&
-        !gameState.getStoryFlag(FLAG_MIRA_NAMED_FOULING_SIGIL)
-      ) {
+    //    rune token is found but unread she asks to see it instead (the readiness
+    //    rule's own 'rune-token' reason, which keeps the map from leading Elior out).
+    const unfinished = GameMap.unfinishedReasons(gameState)
+    if (!unfinished.includes('amulet')) {
+      if (unfinished.includes('rune-token')) {
         return this.dialogue(
           afterRemark
             ? 'post_amulet_token_unread_after_remark'
