@@ -19,6 +19,7 @@ describe('MemoryEchoes', () => {
       'They do not turn. A memory cannot hear you.',
     )
     game.examine('memories')
+    game.state.settleQuests()
     expect(game.say('hello', 'lysa')).toBe(
       'The lanterns stay dim. Nothing in them answers.',
     )

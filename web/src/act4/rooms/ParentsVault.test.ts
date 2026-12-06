@@ -39,6 +39,7 @@ describe('ParentsVault: Aren and Lysa', () => {
   it.each(NAMES)('"%s" does not answer after the memories either', (name) => {
     const game = inTheVault()
     game.examine('memories')
+    game.state.settleQuests()
     expect(game.talk(name)).toBe(
       'The lanterns stay dim. Nothing in them answers.',
     )

@@ -1,5 +1,6 @@
 import { Item, type GameState, characterName, dialogue, speech } from '@/engine'
 import {
+  FLAG_ACT4_MEMORIES_SEEN,
   FLAG_ACT4_PARENTS_LEGACY_COMPLETED,
   FLAG_ACT4_PARENTS_LEGACY_STARTED,
 } from '../Act4StoryFlags'
@@ -36,7 +37,7 @@ export class Memories extends Item {
         'will not forget.[/dim]'
       )
     }
-    gameState.setStoryFlag(FLAG_ACT4_PARENTS_LEGACY_COMPLETED, true)
+    gameState.setStoryFlag(FLAG_ACT4_MEMORIES_SEEN, true)
     return [
       'Three young Wardens bent over one workbench: your father, your ' +
         'mother, and a dark-haired man laughing at something Lysa said. ' +

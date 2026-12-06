@@ -207,7 +207,6 @@ export class FortressGates extends Room {
     }
     gameState.setStoryFlag(FLAG_ACT4_SHATTERED_WARD_GUARDIANS_STARTED, true)
     gameState.setStoryFlag(FLAG_ACT4_BARRIERS_DISABLED, true)
-    gameState.setStoryFlag(FLAG_ACT4_SHATTERED_WARD_GUARDIANS_COMPLETED, true)
     this.sendCedricOn()
     this.addItem(new WardStoneFragment())
     this.addItem(new GuardiansChain())

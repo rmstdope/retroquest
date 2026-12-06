@@ -3,6 +3,7 @@ import {
   FLAG_ACT4_MEMORY_ORBS_MENDED,
   FLAG_ACT4_SHADOW_MASK_SHOWN,
   FLAG_ACT4_SHADOW_OF_THE_PAST_COMPLETED,
+  FLAG_ACT4_SHADOW_AT_PEACE,
   FLAG_ACT4_SHADOW_OF_THE_PAST_STARTED,
 } from '../Act4StoryFlags'
 
@@ -47,7 +48,8 @@ export class TheShadowOfThePast extends Quest {
   override checkTrigger(gameState: GameState): boolean {
     return (
       gameState.getStoryFlag(FLAG_ACT4_SHADOW_OF_THE_PAST_STARTED) ||
-      gameState.getStoryFlag(FLAG_ACT4_SHADOW_OF_THE_PAST_COMPLETED)
+      gameState.getStoryFlag(FLAG_ACT4_SHADOW_OF_THE_PAST_COMPLETED) ||
+      gameState.getStoryFlag(FLAG_ACT4_SHADOW_AT_PEACE)
     )
   }
 
@@ -68,8 +70,16 @@ export class TheShadowOfThePast extends Quest {
     return this.description !== before
   }
 
+  /** The flag the engine raises when this quest completes. */
+  override completedFlag(): string {
+    return FLAG_ACT4_SHADOW_OF_THE_PAST_COMPLETED
+  }
+
   /** Complete when the Shadow is answered. */
   override checkCompletion(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_ACT4_SHADOW_OF_THE_PAST_COMPLETED)
+    return (
+      gameState.getStoryFlag(FLAG_ACT4_SHADOW_AT_PEACE) ||
+      super.checkCompletion(gameState)
+    )
   }
 }

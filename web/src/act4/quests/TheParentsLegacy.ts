@@ -1,6 +1,7 @@
 import { Quest, type GameState } from '@/engine'
 import {
   FLAG_ACT4_PARENTS_LEGACY_COMPLETED,
+  FLAG_ACT4_MEMORIES_SEEN,
   FLAG_ACT4_PARENTS_LEGACY_STARTED,
 } from '../Act4StoryFlags'
 
@@ -28,12 +29,21 @@ export class TheParentsLegacy extends Quest {
   override checkTrigger(gameState: GameState): boolean {
     return (
       gameState.getStoryFlag(FLAG_ACT4_PARENTS_LEGACY_STARTED) ||
-      gameState.getStoryFlag(FLAG_ACT4_PARENTS_LEGACY_COMPLETED)
+      gameState.getStoryFlag(FLAG_ACT4_PARENTS_LEGACY_COMPLETED) ||
+      gameState.getStoryFlag(FLAG_ACT4_MEMORIES_SEEN)
     )
+  }
+
+  /** The flag the engine raises when this quest completes. */
+  override completedFlag(): string {
+    return FLAG_ACT4_PARENTS_LEGACY_COMPLETED
   }
 
   /** Complete when the memories have been seen. */
   override checkCompletion(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_ACT4_PARENTS_LEGACY_COMPLETED)
+    return (
+      gameState.getStoryFlag(FLAG_ACT4_MEMORIES_SEEN) ||
+      super.checkCompletion(gameState)
+    )
   }
 }

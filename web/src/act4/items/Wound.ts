@@ -10,7 +10,6 @@ import {
   FLAG_ACT4_CEDRIC_FORGAVE,
   FLAG_ACT4_ELIXIR_ON_KING,
   FLAG_ACT4_ELIXIR_ON_MALAKAR,
-  FLAG_ACT4_FINAL_STAND_COMPLETED,
   FLAG_ACT4_FORGIVENESS_SAID,
   FLAG_ACT4_JUSTICE_ENDING,
   FLAG_ACT4_JUSTICE_SAID,
@@ -226,7 +225,6 @@ export class Wound extends Item {
       sacrifice: FLAG_ACT4_SACRIFICE_ENDING,
     }[ending]
     gameState.setStoryFlag(flag, true)
-    gameState.setStoryFlag(FLAG_ACT4_FINAL_STAND_COMPLETED, true)
     const room = gameState.currentRoom
     if (ending === 'justice') {
       room.characters = room.characters.filter(

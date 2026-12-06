@@ -1,6 +1,7 @@
 import { Quest, type GameState } from '@/engine'
 import {
   FLAG_ACT4_SHATTERED_WARD_GUARDIANS_COMPLETED,
+  FLAG_ACT4_BARRIERS_DISABLED,
   FLAG_ACT4_SHATTERED_WARD_GUARDIANS_STARTED,
 } from '../Act4StoryFlags'
 
@@ -22,12 +23,21 @@ export class ShatteredWardGuardians extends Quest {
   override checkTrigger(gameState: GameState): boolean {
     return (
       gameState.getStoryFlag(FLAG_ACT4_SHATTERED_WARD_GUARDIANS_STARTED) ||
-      gameState.getStoryFlag(FLAG_ACT4_SHATTERED_WARD_GUARDIANS_COMPLETED)
+      gameState.getStoryFlag(FLAG_ACT4_SHATTERED_WARD_GUARDIANS_COMPLETED) ||
+      gameState.getStoryFlag(FLAG_ACT4_BARRIERS_DISABLED)
     )
+  }
+
+  /** The flag the engine raises when this quest completes. */
+  override completedFlag(): string {
+    return FLAG_ACT4_SHATTERED_WARD_GUARDIANS_COMPLETED
   }
 
   /** Complete when the guardians are banished. */
   override checkCompletion(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_ACT4_SHATTERED_WARD_GUARDIANS_COMPLETED)
+    return (
+      gameState.getStoryFlag(FLAG_ACT4_BARRIERS_DISABLED) ||
+      super.checkCompletion(gameState)
+    )
   }
 }

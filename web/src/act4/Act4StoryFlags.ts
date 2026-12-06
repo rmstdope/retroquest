@@ -21,6 +21,8 @@ export const FLAG_ACT4_SERVANTS_FREED = 'act4_servants_freed'
 export const FLAG_ACT4_MAZE_OF_MIRRORS_STARTED = 'act4_maze_of_mirrors_started'
 export const FLAG_ACT4_MAZE_OF_MIRRORS_COMPLETED =
   'act4_maze_of_mirrors_completed'
+/** The last turn of the Mirror Labyrinth has been walked; the quest completes on it. */
+export const FLAG_ACT4_MAZE_SOLVED = 'act4_maze_solved'
 
 // Lieutenant confrontation phase flags
 export const FLAG_ACT4_KNIGHT_OF_DESPAIR_STARTED =
@@ -76,6 +78,8 @@ export const FLAG_ACT4_SHADOW_OF_THE_PAST_STARTED =
   'act4_shadow_of_the_past_started'
 export const FLAG_ACT4_SHADOW_OF_THE_PAST_COMPLETED =
   'act4_shadow_of_the_past_completed'
+/** The Shadow has been answered and waits; the quest completes on it. */
+export const FLAG_ACT4_SHADOW_AT_PEACE = 'act4_shadow_at_peace'
 /** The Echo Stone has mended the Memory Vault's orbs; the Shadow has a face. */
 export const FLAG_ACT4_MEMORY_ORBS_MENDED = 'act4_memory_orbs_mended'
 /** The Sorceress's mask has been shown to the Shadow. */
@@ -92,6 +96,8 @@ export const FLAG_ACT4_LIFELIGHT_ELIXIR_CONSUMED =
 export const FLAG_ACT4_PARENTS_LEGACY_STARTED = 'act4_parents_legacy_started'
 export const FLAG_ACT4_PARENTS_LEGACY_COMPLETED =
   'act4_parents_legacy_completed'
+/** The memories have played in the Parents' Vault; the quest completes on it. */
+export const FLAG_ACT4_MEMORIES_SEEN = 'act4_memories_seen'
 
 // Final confrontation flags
 /** Malakar has made his offer in the Throne Chamber. */

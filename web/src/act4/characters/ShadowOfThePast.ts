@@ -13,6 +13,7 @@ import {
   FLAG_ACT4_MEMORY_ORBS_MENDED,
   FLAG_ACT4_PARENTS_LEGACY_COMPLETED,
   FLAG_ACT4_SHADOW_MASK_SHOWN,
+  FLAG_ACT4_SHADOW_AT_PEACE,
   FLAG_ACT4_SHADOW_OF_THE_PAST_COMPLETED,
   FLAG_ACT4_SHADOW_OF_THE_PAST_STARTED,
   FLAG_ACT4_SHADOW_REVEAL_HEARD,
@@ -214,7 +215,7 @@ export class ShadowOfThePast extends Character {
       )
     }
     const unheard = !gameState.getStoryFlag(FLAG_ACT4_SHADOW_REVEAL_HEARD)
-    gameState.setStoryFlag(FLAG_ACT4_SHADOW_OF_THE_PAST_COMPLETED, true)
+    gameState.setStoryFlag(FLAG_ACT4_SHADOW_AT_PEACE, true)
     return [
       ...(unheard ? [this.reveal(gameState)] : []),
       lead,
