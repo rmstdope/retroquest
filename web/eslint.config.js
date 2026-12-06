@@ -39,7 +39,7 @@ function storyFlagLiteralSelectors() {
 /**
  * Selectors for a string or template literal passed as the name to a quest or
  * character lookup, or compared with a room key (an identifier or member
- * ending in `Key`).
+ * named `key`, `roomKey`, `destinationKey` or `targetKey`).
  */
 function typedNameLookupSelectors() {
   const lookup =
@@ -52,8 +52,8 @@ function typedNameLookupSelectors() {
     ...['left', 'right'].flatMap((side) => {
       const other = side === 'left' ? 'right' : 'left'
       return [
-        `${comparison}[${other}.name=/^(key|roomKey|destinationKey)$/] > Literal.${side}`,
-        `${comparison}[${other}.property.name=/^(roomKey|destinationKey)$/] > Literal.${side}`,
+        `${comparison}[${other}.name=/^(key|(room|destination|target)Key)$/] > :matches(Literal, TemplateLiteral).${side}`,
+        `${comparison}[${other}.property.name=/^(room|destination|target)Key$/] > :matches(Literal, TemplateLiteral).${side}`,
       ]
     }),
   ]

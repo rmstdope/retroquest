@@ -140,6 +140,9 @@ describe('the act rule for typed quest, character and room names', () => {
     "return roomKey === 'FortressEntrance'",
     "return 'FortressEntrance' !== destinationKey",
     "return key === 'FortressEntrance'",
+    "const targetKey = 'a'; return targetKey === 'FortressEntrance'",
+    "return ({ roomKey }) => roomKey === 'X'",
+    'return roomKey === `FortressEntrance`',
   ])('flags %s under src/act*', async (body) => {
     expect(await lint(probe(body), CONTENT)).toContain(MESSAGE)
   })

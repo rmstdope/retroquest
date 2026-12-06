@@ -421,8 +421,19 @@ describe('Cedric names every side quest of the act', () => {
     )
     const answer = refusal(game.state)
     expect(sideQuests).toHaveLength(11)
-    expect(answer).toContain('in the yard')
-    expect(answer).toContain('riddles are still unanswered')
-    expect(answer.split('. ').length).toBeGreaterThanOrEqual(11)
+    for (const fragment of [
+      'in the yard',
+      'supplies for the forest',
+      'archive in the Great Hall',
+      'Master Healer Lyria',
+      'library beneath Greendale',
+      'Elena at the Silver Stag',
+      'My own name is not yet cleared',
+      "Thorne's merchants",
+      'The hermit at the forest',
+      'Whispering Glade',
+      'riddles are still unanswered',
+    ])
+      expect(answer).toContain(fragment)
   })
 })
