@@ -159,7 +159,7 @@ export class MirrorLabyrinth extends Room {
   }
 
   /**
-   * The last turn: teaches Truth Sight, completes the quest, takes the
+   * The last turn: teaches Truth Sight, solves the maze (the quest completes on it), takes the
    * after-description and shows the True Self.
    */
   private solve(gameState: GameState): string {
