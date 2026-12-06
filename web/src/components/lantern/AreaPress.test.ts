@@ -128,6 +128,35 @@ describe('AreaPress', () => {
     expect(classes('villager')).not.toContain('lq-area-press-unpointed')
   })
 
+  it('says a press of the voice of the Dream is to be opened at its name, others not', async () => {
+    const w = mount(AreaPress, {
+      attachTo: document.body,
+      props: {
+        things: [
+          {
+            areaId: 'dream-voice',
+            name: 'voice',
+            label: 'Voice',
+            kind: 'character',
+          },
+          ...things,
+        ],
+        boxes: {
+          ...boxes,
+          'dream-voice': { x: 0, y: 0, width: 1, height: 1 },
+        },
+        pictureSize: { width: 1920, height: 1080 },
+      },
+    })
+    wrappers.push(w)
+    await nextTick()
+    click(w, 'dream-voice', 0, 0, 0)
+    click(w, 'bucket', 0, 0, 0)
+    expect(w.emitted('press')?.map((press) => (press as unknown[])[2])).toEqual(
+      [true, false],
+    )
+  })
+
   it('puts a smaller thing over the larger one it lies on', async () => {
     const w = mountPress()
     await nextTick()
@@ -154,7 +183,11 @@ describe('AreaPress', () => {
     const w = mountPress()
     await nextTick()
     click(w, 'bucket', 1, 50, 60)
-    expect(w.emitted('press')?.[0]).toEqual([things[0], { x: 50, y: 60 }])
+    expect(w.emitted('press')?.[0]).toEqual([
+      things[0],
+      { x: 50, y: 60 },
+      false,
+    ])
   })
 
   it('says a key press came from the keyboard, at the middle of the thing', async () => {

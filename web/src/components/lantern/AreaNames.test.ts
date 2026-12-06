@@ -1511,6 +1511,21 @@ describe('AreaNames holds the name under the pointer (rq-74xp)', () => {
   })
 })
 
+describe('AreaNames says where a thing’s dot is', () => {
+  it('in the screen’s pixels, names showing or not, and null for a thing with none', async () => {
+    const w = mountNames()
+    await nextTick()
+    const at = (id: string): { x: number; y: number } | null =>
+      (
+        w.vm as unknown as {
+          markOf(id: string): { x: number; y: number } | null
+        }
+      ).markOf(id)
+    expect(at('bucket')).toEqual({ x: 816, y: 405 })
+    expect(at('unplaced')).toBeNull()
+  })
+})
+
 describe('AreaNames ways out', () => {
   const closedWays: AreaThing[] = [
     {
