@@ -15,12 +15,11 @@ Below is a comprehensive list of all commands that should be possible to use in 
 
 -   talk to [character] / speak to [character] / converse with [character]
 -   say [word] to [character]
--   give [item] to [character] / hand [item] to [character]
 -   buy [item] from [character]
 
 ## Examination
 
--   look / observe / survey
+-   look / observe / survey / l
 -   look at [object] / inspect [object] / examine [object] / check [object] / look [object]
 -   search / investigate
 
