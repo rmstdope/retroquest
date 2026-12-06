@@ -757,8 +757,9 @@ Welcome to
 
   /**
    * "buy <item> from <character>"; the seller hears the item as typed and
-   * resolves it by the engine's one name rule. A ware named with no seller, as the buy suggestions complete it,
-   * is asked about rather than refused as a bad format.
+   * resolves it by the engine's one name rule. A ware named with no seller,
+   * as the buy suggestions complete it, is asked about rather than refused as
+   * a bad format.
    */
   buy(args: string): string {
     const words = args.toLowerCase().split(/\s+/).filter(Boolean)

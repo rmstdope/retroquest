@@ -81,9 +81,9 @@ export abstract class Seller extends Character {
   }
 
   /**
-   * Sell the ware named, as typed, in any case, in this order: `refusalBeforeSale`, a
-   * ware not stocked, too few coins, `refusalAfterPayment`, and otherwise the
-   * coins are taken, the ware is handed over and `soldAnswer` is said. A
+   * Sell the ware named, as typed, in any case, in this order:
+   * `refusalBeforeSale`, a ware not stocked, too few coins,
+   * `refusalAfterPayment`, and otherwise the coins are taken, the ware is handed over and `soldAnswer` is said. A
    * refusal takes nothing.
    */
   override buyItem(gameState: GameState, itemName: string): string {
