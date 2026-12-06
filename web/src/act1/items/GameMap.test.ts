@@ -428,4 +428,12 @@ describe('GameMap readiness reasons (rq-zgbr)', () => {
     game.state.setStoryFlag(FLAG_MIRA_NAMED_FOULING_SIGIL, true)
     expect(GameMap.unfinishedReasons(game.state)).toEqual([])
   })
+
+  it('names an unstarted lead when it alone remains', () => {
+    const { game } = setupGameAtRoad()
+    completeSideQuestsExcept(game, 'The faded photograph')
+    game.state.addItemToInventory(new AncientAmulet())
+
+    expect(GameMap.unfinishedReasons(game.state)).toContain('unstarted-lead')
+  })
 })
