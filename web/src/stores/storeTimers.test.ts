@@ -17,7 +17,9 @@ describe('stores and their timers', () => {
     const arming = readdirSync(here)
       .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
       .filter((file) =>
-        /\bsetTimeout\(/.test(readFileSync(join(here, file), 'utf8')),
+        /\bset(Timeout|Interval)\(/.test(
+          readFileSync(join(here, file), 'utf8'),
+        ),
       )
     const unended = arming.filter(
       (file) =>
@@ -28,10 +30,7 @@ describe('stores and their timers', () => {
   })
 
   describe('after the pinia is disposed', () => {
-    beforeEach(() => {
-      setActivePinia(createPinia())
-      vi.useFakeTimers()
-    })
+    beforeEach(() => vi.useFakeTimers())
     afterEach(() => vi.useRealTimers())
 
     it('the area names have no timer left', () => {
