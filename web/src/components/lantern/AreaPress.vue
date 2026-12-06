@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useSizeWatch } from '@/composables/useSizeWatch'
 import { placeNames, type PlacedName } from '@/lantern/areaNames'
+import { isFigureless } from '@/lantern/roomAreas'
 import type { AreaThing } from '@/lantern/areaThings'
 import type { AreaBox } from '@/lantern/roomMotion'
 import type { PictureSize } from '@/lantern/roomMotionScene'
@@ -20,8 +21,8 @@ import type { PictureSize } from '@/lantern/roomMotionScene'
  * (the screen's pixels); one made by a key on a thing that holds focus, as
  * when a ring closes and gives it back, opens at the middle of the thing. The
  * words and buttons over the picture cover it as they cover the picture.
- * The Dream's voice takes no pointer here: its button is for the keyboard and a
- * screen reader, and the pointer presses its mark or name. Its press says so
+ * A figureless area (the Dream's voice) takes no pointer here: its button is
+ * for the keyboard and a screen reader, and the pointer presses its mark or name. Its press says so
  * (`byName`), so what opens, opens there and not at the middle of its box.
  * A way out is a plain button, "Go <direction> to <place>" (as the Map's), for
  * a screen reader to find; it takes no pointer (the marks, names and painted
@@ -41,12 +42,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   press: [thing: AreaThing, at: { x: number; y: number }, byName: boolean]
 }>()
-
-/**
- * Areas that take no pointer: the Dream's voice has no figure, and its box is
- * the whole picture, so only its mark and name are pressed.
- */
-const PRESSED_BY_NAME_ONLY: readonly string[] = ['dream-voice']
 
 const root = ref<HTMLElement | null>(null)
 const view = ref<PictureSize>({ width: 0, height: 0 })
@@ -103,7 +98,7 @@ function onClick(entry: PlacedName, event: MouseEvent): void {
       ? { x: box.left + box.width / 2, y: box.top + box.height / 2 }
       : { x: event.clientX, y: event.clientY }
   const { x: _x, y: _y, rect: _rect, ...thing } = entry
-  emit('press', thing, at, PRESSED_BY_NAME_ONLY.includes(entry.areaId))
+  emit('press', thing, at, isFigureless(entry.areaId))
 }
 </script>
 
@@ -117,9 +112,7 @@ function onClick(entry: PlacedName, event: MouseEvent): void {
       :data-area-press="stop.entry.areaId"
       :class="{
         'lq-area-press-way': stop.entry.kind === 'exit',
-        'lq-area-press-unpointed': PRESSED_BY_NAME_ONLY.includes(
-          stop.entry.areaId,
-        ),
+        'lq-area-press-unpointed': isFigureless(stop.entry.areaId),
       }"
       :data-way="stop.entry.kind === 'exit' ? stop.entry.direction : undefined"
       :aria-label="labelOf(stop.entry)"
