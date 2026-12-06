@@ -9,6 +9,7 @@ import {
 import { CEDRIC_STAY_BEHIND, cedricAdds } from '../CedricLines'
 import {
   FLAG_ACT3_DRAGONS_MEMORY_RECEIVED,
+  FLAG_ACT3_MINERS_RESCUE_COMPLETED,
   FLAG_ACT3_MINERS_SPOKEN_TO,
   FLAG_ACT3_TOBIN_GIVEN_CHARM,
 } from '../Act3StoryFlags'
@@ -57,7 +58,10 @@ export class Miners extends Character {
   override talkTo(gameState: GameState): string {
     // Since miners are only added to the room after passage is freed,
     // they can be rescued immediately when talked to
-    if (!gameState.getStoryFlag(FLAG_ACT3_MINERS_SPOKEN_TO)) {
+    if (
+      !gameState.getStoryFlag(FLAG_ACT3_MINERS_SPOKEN_TO) &&
+      !gameState.getStoryFlag(FLAG_ACT3_MINERS_RESCUE_COMPLETED)
+    ) {
       gameState.setStoryFlag(FLAG_ACT3_MINERS_SPOKEN_TO, true)
       gameState.currentRoom.addCharacter(new Tobin())
       return (

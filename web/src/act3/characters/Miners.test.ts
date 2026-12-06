@@ -7,6 +7,7 @@ import { Tobin } from './Tobin'
 import { AncientAmulet } from '../items/AncientAmulet'
 import {
   FLAG_ACT3_DRAGONS_MEMORY_RECEIVED,
+  FLAG_ACT3_MINERS_RESCUE_COMPLETED,
   FLAG_ACT3_TOBIN_GIVEN_CHARM,
 } from '../Act3StoryFlags'
 import { QuietCharm } from '../items/QuietCharm'
@@ -32,6 +33,20 @@ describe('Miners dialogue markup', () => {
     expect(first).toMatch(/then nods\.(\[\/event\])?$/)
     expectMarkupWellFormed(first)
     expect(second).not.toContain('Sir Cedric')
+  })
+})
+
+describe('Miners in a save from before the rescue was raised by the engine', () => {
+  it('does not replay the rescue or add a second Tobin', () => {
+    const game = new Game([new Act3()])
+    game.state.currentRoom = game.state.allRooms.CollapsedGalleries
+    game.state.setStoryFlag(FLAG_ACT3_MINERS_RESCUE_COMPLETED, true)
+    const before = game.state.currentRoom.characters.length
+
+    const out = new Miners().talkTo(game.state)
+
+    expect(out).not.toContain('Thank the gods you found us')
+    expect(game.state.currentRoom.characters.length).toBe(before)
   })
 })
 

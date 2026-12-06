@@ -17,18 +17,39 @@ import {
 } from '../Act3StoryFlags'
 
 const CASES = [
-  [new MirrorsOfEmberlightQuest(), FLAG_ACT3_MIRRORS_BEAM_FIRED],
-  [new BreathOfTheMountain(), FLAG_ACT3_VENTS_CROSSED],
-  [new TidewardSigilsQuest(), FLAG_ACT3_SIGILS_ENGRAVED],
-  [new OathOfStillness(), FLAG_ACT3_OATH_CHANT_PERFORMED],
-  [new MinersRescue(), FLAG_ACT3_MINERS_SPOKEN_TO],
-  [new TheThreeVirtuesQuest(), FLAG_ACT3_LIFELIGHT_ELIXIR_CREATED],
+  [
+    'MirrorsOfEmberlightQuest',
+    () => new MirrorsOfEmberlightQuest(),
+    FLAG_ACT3_MIRRORS_BEAM_FIRED,
+  ],
+  [
+    'BreathOfTheMountain',
+    () => new BreathOfTheMountain(),
+    FLAG_ACT3_VENTS_CROSSED,
+  ],
+  [
+    'TidewardSigilsQuest',
+    () => new TidewardSigilsQuest(),
+    FLAG_ACT3_SIGILS_ENGRAVED,
+  ],
+  [
+    'OathOfStillness',
+    () => new OathOfStillness(),
+    FLAG_ACT3_OATH_CHANT_PERFORMED,
+  ],
+  ['MinersRescue', () => new MinersRescue(), FLAG_ACT3_MINERS_SPOKEN_TO],
+  [
+    'TheThreeVirtuesQuest',
+    () => new TheThreeVirtuesQuest(),
+    FLAG_ACT3_LIFELIGHT_ELIXIR_CREATED,
+  ],
 ] as const
 
 describe('Act III quest completion', () => {
   it.each(CASES)(
-    '%o completes on its event flag and Quest.complete raises its completed flag',
-    (quest, event) => {
+    '%s completes on its event flag and Quest.complete raises its completed flag',
+    (_name, make, event) => {
+      const quest = make()
       const game = new Game([new Act3()])
       const flag = quest.completedFlag()
       expect(flag).not.toBeNull()
@@ -42,8 +63,9 @@ describe('Act III quest completion', () => {
   )
 
   it.each(CASES)(
-    '%o still completes in a save that only carries the completed flag',
-    (quest) => {
+    '%s still completes in a save that only carries the completed flag',
+    (_name, make) => {
+      const quest = make()
       const game = new Game([new Act3()])
       game.state.setStoryFlag(quest.completedFlag() as string, true)
       expect(quest.checkCompletion(game.state)).toBe(true)
