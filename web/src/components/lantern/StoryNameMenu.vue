@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { takeFocusStops } from '@/composables/canTakeFocus'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useFocusReturn } from '@/composables/useFocusReturn'
 import type { NameAction } from '@/lantern/nameActions'
@@ -60,9 +61,9 @@ const position = computed(() => {
 })
 
 function items(): HTMLElement[] {
-  return [
-    ...(menu.value?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),
-  ]
+  return takeFocusStops(
+    menu.value?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
+  )
 }
 
 function onKeydown(event: KeyboardEvent): void {

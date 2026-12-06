@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { takeFocusStops } from '@/composables/canTakeFocus'
 import { nextTick, onUnmounted, ref, watch } from 'vue'
 import { useGameStore } from '@/stores/useGameStore'
 import { usePanelFlash } from '@/composables/usePanelFlash'
@@ -78,7 +79,9 @@ function press(command: string): void {
 /** ↑ ← and ↓ → move focus between the pills, round the ends. */
 function movePill(event: KeyboardEvent, step: 1 | -1): void {
   event.preventDefault()
-  const all = [...(root.value?.querySelectorAll<HTMLElement>('.lq-pill') ?? [])]
+  const all = takeFocusStops(
+    root.value?.querySelectorAll<HTMLElement>('.lq-pill') ?? [],
+  )
   const at = all.indexOf(event.target as HTMLElement)
   all[(at + step + all.length) % all.length]?.focus()
 }

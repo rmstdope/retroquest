@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { takeFocusStops } from '@/composables/canTakeFocus'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useSettingsStore, type ThemeSetting } from '@/stores/useSettingsStore'
 import { useTutorialSwitchStore } from '@/stores/useTutorialSwitchStore'
@@ -144,9 +145,9 @@ function onKeydown(event: KeyboardEvent): void {
   const kind = stop.dataset.stop ?? ''
   if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
     event.preventDefault()
-    const rows = [
-      ...(root.value?.querySelectorAll<HTMLElement>('[data-stop]') ?? []),
-    ]
+    const rows = takeFocusStops(
+      root.value?.querySelectorAll<HTMLElement>('[data-stop]') ?? [],
+    )
     const step = event.key === 'ArrowDown' ? 1 : -1
     ring.ringTo(rows[(rows.indexOf(stop) + step + rows.length) % rows.length])
   } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {

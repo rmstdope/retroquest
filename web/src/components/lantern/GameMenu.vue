@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { canTakeFocus } from '@/composables/canTakeFocus'
 import { computed, ref, useId } from 'vue'
 import { useGameStore } from '@/stores/useGameStore'
 import { useMenuRing } from '@/composables/useMenuRing'
@@ -144,7 +145,7 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
   const entries = Array.from(
     list.value?.querySelectorAll<HTMLButtonElement>('.lq-menu-entry') ?? [],
-  ).filter((entry) => !entry.disabled && !entry.closest('[inert]'))
+  ).filter(canTakeFocus)
   if (!entries.length) return
   event.preventDefault()
   const at = entries.indexOf(document.activeElement as HTMLButtonElement)

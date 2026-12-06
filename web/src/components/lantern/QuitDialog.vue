@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { takeFocusStops } from '@/composables/canTakeFocus'
 import { ref } from 'vue'
 import { useGameStore } from '@/stores/useGameStore'
 import { useMenuRing } from '@/composables/useMenuRing'
@@ -33,7 +34,9 @@ function onKeydown(event: KeyboardEvent): void {
   ]
   if (!step) return
   event.preventDefault()
-  const all = [...(buttons.value?.querySelectorAll('button') ?? [])]
+  const all = takeFocusStops(
+    buttons.value?.querySelectorAll<HTMLButtonElement>('button') ?? [],
+  )
   const at = all.indexOf(document.activeElement as HTMLButtonElement)
   ring.ringTo(all[(at + step + all.length) % all.length])
 }
