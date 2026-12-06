@@ -153,3 +153,15 @@ describe('Elior answers Cedric', () => {
     expect(completed(game.state)).toBe(false)
   })
 })
+
+describe('Cedric hears "truth" however it is punctuated', () => {
+  it.each(['truth.', 'Truth!', '"truth"', '“truth.”'])(
+    'hears %s as it hears truth',
+    (said) => {
+      const { game, cedric } = waitingGame()
+      expect(cedric.sayTo(game.state, said)).toBe(
+        `${TELLING}\n\n${REPLY}\n\n${VISION_CLOSING}`,
+      )
+    },
+  )
+})

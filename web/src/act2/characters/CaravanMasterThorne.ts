@@ -4,6 +4,7 @@ import {
   characterName,
   remembered,
   dialogue,
+  heardAs,
 } from '@/engine'
 import {
   FLAG_SPOKEN_TO_CARAVAN_MASTER,
@@ -45,7 +46,7 @@ export class CaravanMasterThorne extends Character {
    * again; afterwards he keeps his word. Any other words get the usual reply.
    */
   override sayTo(gameState: GameState, words: string): string {
-    if (words.trim().toLowerCase() !== 'forgive') {
+    if (heardAs(words) !== 'forgive') {
       return super.sayTo(gameState, words)
     }
     if (!this.hasGivenDocuments) {
