@@ -1994,7 +1994,7 @@ function onAreaPress(
   }
 }
 
-/** A press from a thing's button on the picture; one pressed only by its name (`byName`) is a press on its dot. */
+/** A press from a thing's button on the picture; one pressed only by its name (`byName`) is a press on its dot (with no dot to be found, as when the words leave no free spot near it, it stays where the button says). */
 function onHitPress(
   thing: AreaThing,
   at: { x: number; y: number },
