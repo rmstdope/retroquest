@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, watch } from 'vue'
+import { onScopeDispose, ref, watch } from 'vue'
 import type { BeltList, Hand } from '@/lantern/belt'
 import { appStorage } from '@/storage/appStorage'
 
@@ -46,6 +46,9 @@ export const useBeltStore = defineStore('belt', () => {
   /** The strap is lit for a moment (the typed `inventory`); never stored. */
   const lit = ref(false)
   let litTimer: ReturnType<typeof setTimeout> | undefined
+
+  // The store's scope ending ends the strap's light too.
+  onScopeDispose(() => clearTimeout(litTimer))
 
   watch([away, list], () => {
     try {
