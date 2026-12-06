@@ -6,6 +6,7 @@ import {
   type Ware,
   characterName,
   dialogue,
+  indefiniteArticle,
   speech,
 } from '@/engine'
 import { ForestSurvivalKit } from '../items/ForestSurvivalKit'
@@ -144,7 +145,8 @@ export class MasterMerchantAldric extends Seller {
     if (!carried) return null
     return dialogue(
       this.name,
-      `You've a [item_name]${wareName}[/item_name] already. ` +
+      `You've ${indefiniteArticle(wareName)} [item_name]${wareName}[/item_name] ` +
+        'already. ' +
         "I'd sooner sell you something you'll use.",
     )
   }

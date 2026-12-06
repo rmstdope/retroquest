@@ -76,5 +76,10 @@ export {
   speech,
   writing,
 } from './markup'
-export { nameInSentence, type NameKind, type NameOptions } from './names'
+export {
+  indefiniteArticle,
+  nameInSentence,
+  type NameKind,
+  type NameOptions,
+} from './names'
 export { joinPaths, markedPath, type MarkedPath } from './pathMarks'
