@@ -1,6 +1,6 @@
 import { Item, clue, effect, type GameState } from '@/engine'
 import {
-  FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED,
+  FLAG_ACT3_OATH_CHANT_PERFORMED,
   FLAG_ACT3_PHANTOMS_FREED,
   FLAG_ACT3_POOLS_STILLED,
 } from '../Act3StoryFlags'
@@ -44,7 +44,7 @@ export class ResonantChantRubbings extends Item {
           )
         }
         // Perform the Oath of Stillness
-        gameState.setStoryFlag(FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED, true)
+        gameState.setStoryFlag(FLAG_ACT3_OATH_CHANT_PERFORMED, true)
         // Remove the rubbings from inventory (consumed in the ritual)
         gameState.removeItemFromInventory(this.name)
         // Remove phantoms from current room if it's StillnessVestibule

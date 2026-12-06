@@ -30,7 +30,6 @@ import {
   FLAG_ACT3_DRAGONS_SCALE_ACQUIRED,
   FLAG_ACT3_MINERS_RESCUE_COMPLETED,
   FLAG_ACT3_LIFELIGHT_ELIXIR_CREATED,
-  FLAG_ACT3_MAIN_COMPLETED,
   FLAG_ACT3_SEA_SEALED_LETTER_READ,
   FLAG_ACT3_CHARRED_INSCRIPTION_READ,
   FLAG_ACT3_ECHOES_QUEST_STARTED,
@@ -365,7 +364,6 @@ export class Mira extends Character {
 
         // Step 28: Perform the Warding Rite to create Lifelight Elixir
         gameState.setStoryFlag(FLAG_ACT3_LIFELIGHT_ELIXIR_CREATED, true)
-        gameState.setStoryFlag(FLAG_ACT3_MAIN_COMPLETED, true)
 
         // Remove the three virtue relics from inventory/room
         gameState.removeItemFromInventoryOrRoom('Crystal of Light', 1)

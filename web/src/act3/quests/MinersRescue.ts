@@ -2,6 +2,7 @@ import { Quest, type GameState } from '@/engine'
 import {
   FLAG_ACT3_MINERS_RESCUE_STARTED,
   FLAG_ACT3_MINERS_RESCUE_COMPLETED,
+  FLAG_ACT3_MINERS_SPOKEN_TO,
 } from '../Act3StoryFlags'
 
 /** Rescue the trapped miners and secure the passage in the Caverns of Shadow. */
@@ -28,8 +29,15 @@ export class MinersRescue extends Quest {
 
   /** Complete when collapse is stabilized and miners have been escorted. */
   override checkCompletion(gameState: GameState): boolean {
-    // For now, check for a story flag or both items used and miners rescued
-    return gameState.getStoryFlag(FLAG_ACT3_MINERS_RESCUE_COMPLETED)
+    return (
+      super.checkCompletion(gameState) ||
+      gameState.getStoryFlag(FLAG_ACT3_MINERS_SPOKEN_TO)
+    )
+  }
+
+  /** The story flag completing this quest raises. */
+  override completedFlag(): string {
+    return FLAG_ACT3_MINERS_RESCUE_COMPLETED
   }
 
   /** Return false as this is a side quest. */

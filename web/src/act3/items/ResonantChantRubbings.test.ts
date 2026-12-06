@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { GameState, Item, Room } from '@/engine'
 import {
-  FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED,
+  FLAG_ACT3_OATH_CHANT_PERFORMED,
   FLAG_ACT3_POOLS_STILLED,
 } from '../Act3StoryFlags'
 import { ResonantChantRubbings } from './ResonantChantRubbings'
@@ -31,7 +31,7 @@ describe('ResonantChantRubbings', () => {
 
     const result = rubbings.useWith(gs, echoStones)
 
-    expect(gs.getStoryFlag(FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED)).toBe(true)
+    expect(gs.getStoryFlag(FLAG_ACT3_OATH_CHANT_PERFORMED)).toBe(true)
     expect(room.characters.some((c) => c instanceof WanderingPhantoms)).toBe(
       false,
     )
@@ -48,7 +48,7 @@ describe('ResonantChantRubbings', () => {
 
     const result = rubbings.useWith(gs, echoStones)
 
-    expect(gs.getStoryFlag(FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED)).toBe(false)
+    expect(gs.getStoryFlag(FLAG_ACT3_OATH_CHANT_PERFORMED)).toBe(false)
     expect(result).toContain('must be sanctified')
   })
 
@@ -84,7 +84,7 @@ describe('ResonantChantRubbings', () => {
         'truly still.',
     )
     expect(result).toContain('[failure]')
-    expect(gs.getStoryFlag(FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED)).toBe(false)
+    expect(gs.getStoryFlag(FLAG_ACT3_OATH_CHANT_PERFORMED)).toBe(false)
     expect(gs.inventory).toContain(rubbings)
     expect(echoStones.areBlessed()).toBe(true)
     expect(room.characters.some((c) => c instanceof WanderingPhantoms)).toBe(

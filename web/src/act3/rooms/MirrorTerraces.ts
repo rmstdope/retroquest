@@ -6,6 +6,7 @@ import {
   FLAG_ACT3_MIRRORS_MENDED,
   FLAG_ACT3_MIRRORS_OF_EMBER_LIGHT_STARTED,
   FLAG_ACT3_MIRRORS_OF_EMBER_LIGHT_COMPLETED,
+  FLAG_ACT3_MIRRORS_BEAM_FIRED,
   FLAG_ACT3_CHARRED_INSCRIPTION_READ,
 } from '../Act3StoryFlags'
 
@@ -70,6 +71,7 @@ export class MirrorTerraces extends Room {
   private isWaitingForSun(gameState: GameState): boolean {
     return (
       gameState.getStoryFlag(FLAG_ACT3_MIRRORS_MENDED) &&
+      !gameState.getStoryFlag(FLAG_ACT3_MIRRORS_BEAM_FIRED) &&
       !gameState.getStoryFlag(FLAG_ACT3_MIRRORS_OF_EMBER_LIGHT_COMPLETED)
     )
   }
@@ -95,7 +97,7 @@ export class MirrorTerraces extends Room {
    */
   override rest(gameState: GameState): string {
     if (!this.isWaitingForSun(gameState)) return super.rest(gameState)
-    gameState.setStoryFlag(FLAG_ACT3_MIRRORS_OF_EMBER_LIGHT_COMPLETED, true)
+    gameState.setStoryFlag(FLAG_ACT3_MIRRORS_BEAM_FIRED, true)
     return NOON_BEAM_TEXT
   }
 }

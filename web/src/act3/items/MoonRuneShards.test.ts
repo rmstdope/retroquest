@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { Game } from '@/engine'
 import { Act3 } from '../Act3'
-import { FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED } from '../Act3StoryFlags'
+import { FLAG_ACT3_SIGILS_ENGRAVED } from '../Act3StoryFlags'
 import { MoonRuneShards } from './MoonRuneShards'
 import { WardingPillars } from './WardingPillars'
 
@@ -24,9 +24,7 @@ describe('MoonRuneShards', () => {
       resultFail.includes('[failure]') ||
         resultFail.toLowerCase().includes('clogged'),
     ).toBe(true)
-    expect(game.state.getStoryFlag(FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED)).toBe(
-      false,
-    )
+    expect(game.state.getStoryFlag(FLAG_ACT3_SIGILS_ENGRAVED)).toBe(false)
 
     const purifyResult = pillars.purify(game.state).toLowerCase()
     expect(
@@ -39,8 +37,6 @@ describe('MoonRuneShards', () => {
     expect(resultOk).not.toContain('[event]')
     expect(resultOk).toContain('You press the pale shards')
     expect(game.state.hasItem('Moon Rune Shards')).toBe(false)
-    expect(game.state.getStoryFlag(FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED)).toBe(
-      true,
-    )
+    expect(game.state.getStoryFlag(FLAG_ACT3_SIGILS_ENGRAVED)).toBe(true)
   })
 })

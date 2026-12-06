@@ -160,16 +160,16 @@ export class EchoesOfTheHiddenBondQuest extends Quest {
 
   /** Check if quest is completed when all three testimonies are found. */
   override checkCompletion(gameState: GameState): boolean {
-    const allFound =
-      gameState.getStoryFlag(FLAG_ACT3_SEA_SEALED_LETTER_READ) &&
-      gameState.getStoryFlag(FLAG_ACT3_CHARRED_INSCRIPTION_READ) &&
-      gameState.getStoryFlag(FLAG_ACT3_DRAGONS_MEMORY_RECEIVED)
+    return (
+      super.checkCompletion(gameState) ||
+      (gameState.getStoryFlag(FLAG_ACT3_SEA_SEALED_LETTER_READ) &&
+        gameState.getStoryFlag(FLAG_ACT3_CHARRED_INSCRIPTION_READ) &&
+        gameState.getStoryFlag(FLAG_ACT3_DRAGONS_MEMORY_RECEIVED))
+    )
+  }
 
-    if (allFound && !gameState.getStoryFlag(FLAG_ACT3_ECHOES_QUEST_COMPLETED)) {
-      gameState.setStoryFlag(FLAG_ACT3_ECHOES_QUEST_COMPLETED, true)
-      return true
-    }
-
-    return false
+  /** The story flag completing this quest raises. */
+  override completedFlag(): string {
+    return FLAG_ACT3_ECHOES_QUEST_COMPLETED
   }
 }

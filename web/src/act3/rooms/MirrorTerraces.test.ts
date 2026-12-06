@@ -6,6 +6,7 @@ import {
   FLAG_ACT3_MIRRORS_MENDED,
   FLAG_ACT3_MIRRORS_OF_EMBER_LIGHT_STARTED,
   FLAG_ACT3_MIRRORS_OF_EMBER_LIGHT_COMPLETED,
+  FLAG_ACT3_MIRRORS_BEAM_FIRED,
 } from '../Act3StoryFlags'
 
 /** Accept either compact or spaced room keys depending on setup. */
@@ -88,10 +89,7 @@ describe('Mirror Terraces', () => {
           'Something gives inside the rock, ' +
           'and a narrow passage grinds open to the east.[/success]',
       )
-      expect(
-        game.state.getStoryFlag(FLAG_ACT3_MIRRORS_OF_EMBER_LIGHT_COMPLETED),
-      ).toBe(true)
-      expect(room.getExits(game.state).east).toBeDefined()
+      expect(game.state.getStoryFlag(FLAG_ACT3_MIRRORS_BEAM_FIRED)).toBe(true)
       expect(room.rest(game.state)).toBe(REST)
     })
 

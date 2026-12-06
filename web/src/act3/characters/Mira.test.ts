@@ -404,7 +404,9 @@ describe('Mira', () => {
     const out = m.talkTo(game.state)
 
     expect(out).toContain('three relics resonate')
-    expect(game.state.getStoryFlag(FLAG_ACT3_MAIN_COMPLETED)).toBe(true)
+    expect(game.state.getStoryFlag(FLAG_ACT3_LIFELIGHT_ELIXIR_CREATED)).toBe(
+      true,
+    )
   })
 
   it('uses the healing herbs in the Warding Rite and takes them from the hut', () => {

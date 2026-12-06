@@ -4,6 +4,7 @@ import {
   FLAG_ACT3_FUMAROLE_WARD_APPLIED,
   FLAG_ACT3_BREATH_OF_THE_MOUNTAIN_STARTED,
   FLAG_ACT3_BREATH_OF_THE_MOUNTAIN_COMPLETED,
+  FLAG_ACT3_VENTS_CROSSED,
 } from '../Act3StoryFlags'
 import { VentStone } from '../items/VentStone'
 import type { HeatWardMix } from '../items/HeatWardMix'
@@ -214,7 +215,7 @@ export class FumarolePassages extends Room {
   /** Crossing south on the in-breath says so and completes Breath of the Mountain. */
   override departText(gameState: GameState, direction: string): string {
     if (direction !== 'south') return ''
-    gameState.setStoryFlag(FLAG_ACT3_BREATH_OF_THE_MOUNTAIN_COMPLETED, true)
+    gameState.setStoryFlag(FLAG_ACT3_VENTS_CROSSED, true)
     return `${CROSSING_TEXT}\n\n`
   }
 
