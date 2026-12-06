@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { Game, type Room } from '@/engine'
 import { Act3 } from '../Act3'
 import {
-  FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED,
+  FLAG_ACT3_SIGILS_ENGRAVED,
   FLAG_ACT3_WARDING_PILLARS_PURIFIED,
 } from '../Act3StoryFlags'
 import { MoonRuneShards } from './MoonRuneShards'
@@ -81,7 +81,7 @@ describe('WardingPillars', () => {
     )
     expect(successOut).not.toContain('closer')
     expect(game.state.getItemCount('Moon Rune Shards')).toBe(0)
-    expectStoryFlag(game.state, FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED, true)
+    expectStoryFlag(game.state, FLAG_ACT3_SIGILS_ENGRAVED, true)
   })
 
   it('purifying twice uses only known, balanced tags', () => {

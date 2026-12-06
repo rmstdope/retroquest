@@ -1,6 +1,7 @@
 import { Quest, type GameState } from '@/engine'
 import {
   FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED,
+  FLAG_ACT3_OATH_CHANT_PERFORMED,
   FLAG_ACT3_OATH_OF_STILLNESS_STARTED,
 } from '../Act3StoryFlags'
 
@@ -30,7 +31,15 @@ export class OathOfStillness extends Quest {
 
   /** Complete when the oath has been performed and illusions are silenced. */
   override checkCompletion(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED)
+    return (
+      super.checkCompletion(gameState) ||
+      gameState.getStoryFlag(FLAG_ACT3_OATH_CHANT_PERFORMED)
+    )
+  }
+
+  /** The story flag completing this quest raises. */
+  override completedFlag(): string {
+    return FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED
   }
 
   /** Return false as this is a side quest. */

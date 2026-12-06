@@ -6,7 +6,10 @@ import { ReinforcedBraces } from '../items/ReinforcedBraces'
 import { SupportStraps } from '../items/SupportStraps'
 import { WedgeBlocks } from '../items/WedgeBlocks'
 import { Miners } from '../characters/Miners'
-import { FLAG_ACT3_MINERS_RESCUE_COMPLETED } from '../Act3StoryFlags'
+import {
+  FLAG_ACT3_MINERS_RESCUE_COMPLETED,
+  FLAG_ACT3_MINERS_SPOKEN_TO,
+} from '../Act3StoryFlags'
 
 /** A bare game state (the port of the Python DummyGameState). */
 function dummyState(room?: Room): GameState {
@@ -64,7 +67,7 @@ describe('Collapsed Galleries', () => {
     // Step 4: Talk to miners
     const result4 = miners!.talkTo(gs)
     expect(result4).toContain('Thank the gods you found us')
-    expect(gs.getStoryFlag(FLAG_ACT3_MINERS_RESCUE_COMPLETED)).toBe(true)
+    expect(gs.getStoryFlag(FLAG_ACT3_MINERS_SPOKEN_TO)).toBe(true)
   })
 
   it('blocks the east exit until the rescue is completed', () => {

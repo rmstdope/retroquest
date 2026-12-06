@@ -2,6 +2,7 @@ import { Quest, type GameState } from '@/engine'
 import {
   FLAG_ACT3_BREATH_OF_THE_MOUNTAIN_STARTED,
   FLAG_ACT3_BREATH_OF_THE_MOUNTAIN_COMPLETED,
+  FLAG_ACT3_VENTS_CROSSED,
 } from '../Act3StoryFlags'
 
 /** Quest: Calibrate vent stones and craft a heat ward to cross the Fumarole Passages. */
@@ -32,6 +33,14 @@ export class BreathOfTheMountain extends Quest {
 
   /** Quest is complete when the heat ward is applied and vents are calibrated. */
   override checkCompletion(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_ACT3_BREATH_OF_THE_MOUNTAIN_COMPLETED)
+    return (
+      super.checkCompletion(gameState) ||
+      gameState.getStoryFlag(FLAG_ACT3_VENTS_CROSSED)
+    )
+  }
+
+  /** The story flag completing this quest raises. */
+  override completedFlag(): string {
+    return FLAG_ACT3_BREATH_OF_THE_MOUNTAIN_COMPLETED
   }
 }

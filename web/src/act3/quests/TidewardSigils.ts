@@ -1,6 +1,7 @@
 import { Quest, type GameState } from '@/engine'
 import {
   FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED,
+  FLAG_ACT3_SIGILS_ENGRAVED,
   FLAG_ACT3_TIDEWARD_SIGILS_STARTED,
 } from '../Act3StoryFlags'
 
@@ -34,6 +35,14 @@ export class TidewardSigilsQuest extends Quest {
 
   /** Check if quest is completed based on sigils being completed. */
   override checkCompletion(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED)
+    return (
+      super.checkCompletion(gameState) ||
+      gameState.getStoryFlag(FLAG_ACT3_SIGILS_ENGRAVED)
+    )
+  }
+
+  /** The story flag completing this quest raises. */
+  override completedFlag(): string {
+    return FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED
   }
 }

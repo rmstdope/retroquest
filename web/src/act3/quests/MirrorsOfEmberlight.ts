@@ -2,6 +2,7 @@ import { Quest, type GameState } from '@/engine'
 import {
   FLAG_ACT3_MIRRORS_OF_EMBER_LIGHT_STARTED,
   FLAG_ACT3_MIRRORS_OF_EMBER_LIGHT_COMPLETED,
+  FLAG_ACT3_MIRRORS_BEAM_FIRED,
 } from '../Act3StoryFlags'
 
 /**
@@ -40,6 +41,14 @@ export class MirrorsOfEmberlightQuest extends Quest {
 
   /** Return true when the mirrors have been fully mounted and repaired. */
   override checkCompletion(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_ACT3_MIRRORS_OF_EMBER_LIGHT_COMPLETED)
+    return (
+      super.checkCompletion(gameState) ||
+      gameState.getStoryFlag(FLAG_ACT3_MIRRORS_BEAM_FIRED)
+    )
+  }
+
+  /** The story flag completing this quest raises. */
+  override completedFlag(): string {
+    return FLAG_ACT3_MIRRORS_OF_EMBER_LIGHT_COMPLETED
   }
 }

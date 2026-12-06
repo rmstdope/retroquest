@@ -1,6 +1,6 @@
 import { Item, clue, type GameState } from '@/engine'
 import {
-  FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED,
+  FLAG_ACT3_SIGILS_ENGRAVED,
   FLAG_ACT3_WARDING_PILLARS_PURIFIED,
 } from '../Act3StoryFlags'
 import { MoonRuneShards } from './MoonRuneShards'
@@ -85,7 +85,7 @@ export class WardingPillars extends Item {
     }
     // Consume shards and set story flag
     gameState.removeItemFromInventory(other.name)
-    gameState.setStoryFlag(FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED, true)
+    gameState.setStoryFlag(FLAG_ACT3_SIGILS_ENGRAVED, true)
     return (
       'You press the pale shards into the cleansed grooves. Pale runes ' +
       'flare and sink into the stone like stored moonlight. The air leans in; ' +

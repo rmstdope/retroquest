@@ -8,6 +8,8 @@
 export const FLAG_ACT3_TIDEWARD_SIGILS_STARTED = 'act3_tideward_sigils_started'
 export const FLAG_ACT3_WARDING_PILLARS_PURIFIED =
   'act3_warding_pillars_purified'
+/** The Moon Rune Shards are engraved into the cleansed pillars. */
+export const FLAG_ACT3_SIGILS_ENGRAVED = 'act3_sigils_engraved'
 export const FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED =
   'act3_tideward_sigils_completed'
 
@@ -31,11 +33,16 @@ export const FLAG_ACT3_MIRRORS_MENDED = 'act3_mirrors_mended'
 export const FLAG_ACT3_MIRRORS_OF_EMBER_LIGHT_COMPLETED =
   'act3_mirrors_of_ember_light_completed'
 
+/** The noon beam has fired on the terraces; the quest then completes. */
+export const FLAG_ACT3_MIRRORS_BEAM_FIRED = 'act3_mirrors_beam_fired'
+
 // Breath of the Mountain (vent calibration / heat ward)
 export const FLAG_ACT3_BREATH_OF_THE_MOUNTAIN_STARTED =
   'act3_breath_of_the_mountain_started'
 export const FLAG_ACT3_FUMAROLE_WARD_APPLIED = 'act3_fumarole_ward_applied'
 /** Set the first time Elior crosses the vents on the in-breath. */
+export const FLAG_ACT3_VENTS_CROSSED = 'act3_vents_crossed'
+/** Raised by the engine when the crossing completes Breath of the Mountain. */
 export const FLAG_ACT3_BREATH_OF_THE_MOUNTAIN_COMPLETED =
   'act3_breath_of_the_mountain_completed'
 
@@ -45,12 +52,16 @@ export const FLAG_ACT3_PHOENIX_FEATHER_ACQUIRED =
 
 // Caverns of Shadow / Miners' Rescue
 export const FLAG_ACT3_MINERS_RESCUE_STARTED = 'act3_miners_rescue_started'
+/** Set when the freed miners have first been spoken to. */
+export const FLAG_ACT3_MINERS_SPOKEN_TO = 'act3_miners_spoken_to'
 export const FLAG_ACT3_MINERS_RESCUE_COMPLETED = 'act3_miners_rescue_completed'
 /** Set when the Quiet Charm has been given to Tobin and he has found his voice. */
 export const FLAG_ACT3_TOBIN_GIVEN_CHARM = 'act3_tobin_given_charm'
 // Oath of Stillness (Echo Chambers / Dragon's Hall)
 export const FLAG_ACT3_OATH_OF_STILLNESS_STARTED =
   'act3_oath_of_stillness_started'
+/** The chant has been performed over the stilled pools. */
+export const FLAG_ACT3_OATH_CHANT_PERFORMED = 'act3_oath_chant_performed'
 export const FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED =
   'act3_oath_of_stillness_completed'
 /** The Stillwater Phial has stilled the vestibule pools, so the chant can carry. */

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { Game, GameState, Item, Room } from '@/engine'
 import { Act3 } from '../Act3'
 import {
-  FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED,
+  FLAG_ACT3_OATH_CHANT_PERFORMED,
   FLAG_ACT3_OATH_OF_STILLNESS_STARTED,
   FLAG_ACT3_POOLS_STILLED,
 } from '../Act3StoryFlags'
@@ -77,7 +77,7 @@ describe('EchoStones', () => {
 
     expect(result.toLowerCase()).toContain('cold and unresponsive')
     expect(result.toLowerCase()).toContain('sanctified')
-    expect(gs.getStoryFlag(FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED)).toBe(false)
+    expect(gs.getStoryFlag(FLAG_ACT3_OATH_CHANT_PERFORMED)).toBe(false)
   })
 
   it('completes the oath with the chant rubbings once blessed', () => {
@@ -92,7 +92,7 @@ describe('EchoStones', () => {
     expect(result).toContain('you recite the resonant chant at each stone.')
     expect(result).toContain('building into a silence that settles')
     expect(result).toContain("dragon's hall now lies open")
-    expect(gs.getStoryFlag(FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED)).toBe(true)
+    expect(gs.getStoryFlag(FLAG_ACT3_OATH_CHANT_PERFORMED)).toBe(true)
   })
 
   it('chant rubbings have no effect on the wrong item', () => {
@@ -115,7 +115,7 @@ describe('EchoStones', () => {
 
     const result = stones.useWith(gs, rubbings)
 
-    expect(gs.getStoryFlag(FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED)).toBe(true)
+    expect(gs.getStoryFlag(FLAG_ACT3_OATH_CHANT_PERFORMED)).toBe(true)
     expect(result).toContain(
       'The phantoms stop where they stand, and fade into it.',
     )

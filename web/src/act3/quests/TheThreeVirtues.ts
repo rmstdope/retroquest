@@ -2,6 +2,7 @@ import { Quest, flagStage, type GameState, type QuestStage } from '@/engine'
 import {
   FLAG_ACT3_CRYSTAL_OF_LIGHT_ACQUIRED,
   FLAG_ACT3_MAIN_COMPLETED,
+  FLAG_ACT3_LIFELIGHT_ELIXIR_CREATED,
   FLAG_ACT3_MAIN_STARTED,
   FLAG_ACT3_DRAGONS_SCALE_ACQUIRED,
   FLAG_ACT3_PHOENIX_FEATHER_ACQUIRED,
@@ -101,7 +102,14 @@ export class TheThreeVirtuesQuest extends Quest {
 
   /** Check if quest is completed when Act 3 main completion flag is set. */
   override checkCompletion(gameState: GameState): boolean {
-    // Completes when Act 3 main completed flag set elsewhere (e.g., after Warding Rite)
-    return gameState.getStoryFlag(FLAG_ACT3_MAIN_COMPLETED)
+    return (
+      super.checkCompletion(gameState) ||
+      gameState.getStoryFlag(FLAG_ACT3_LIFELIGHT_ELIXIR_CREATED)
+    )
+  }
+
+  /** The story flag completing this quest raises. */
+  override completedFlag(): string {
+    return FLAG_ACT3_MAIN_COMPLETED
   }
 }
