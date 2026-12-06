@@ -3,7 +3,7 @@ import { clue, Game } from '@/engine'
 import { executeCommands, expectMarkupWellFormed } from '@/testing/gameHelpers'
 import { Act1 } from '../Act1'
 import {
-  FLAG_JOURNEY_BLESS_COMPLETED,
+  FLAG_JOURNEY_BLESSED,
   FLAG_MAGIC_FULLY_UNLOCKED,
   FLAG_VEGETABLE_FIELD_WATERED,
   FLAG_WELL_EXAMINED,
@@ -126,7 +126,7 @@ describe('wrong casts at Act I puzzles', () => {
       expect(text).toBe(
         executeCommands(awakeIn('VillageSquare'), ['cast bless']),
       )
-      expect(game.state.getStoryFlag(FLAG_JOURNEY_BLESS_COMPLETED)).toBe(true)
+      expect(game.state.getStoryFlag(FLAG_JOURNEY_BLESSED)).toBe(true)
     },
   )
 

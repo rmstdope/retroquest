@@ -14,7 +14,7 @@ import { AncientAmulet } from '../items/AncientAmulet'
 import { RuneToken } from '../items/RuneToken'
 import { BlessSpell } from '../spells/BlessSpell'
 import {
-  FLAG_JOURNEY_BLESS_COMPLETED,
+  FLAG_JOURNEY_BLESSED,
   FLAG_PRIEST_BLESSED,
   FLAG_PRIEST_TALKED_TO,
 } from '../Act1StoryFlags'
@@ -174,7 +174,7 @@ export class Priest extends Character {
         )
       )
     }
-    if (gameState.getStoryFlag(FLAG_JOURNEY_BLESS_COMPLETED)) {
+    if (gameState.getStoryFlag(FLAG_JOURNEY_BLESSED)) {
       return (
         `The ${priest} studies you for a long moment, then smiles. ` +
         speech(

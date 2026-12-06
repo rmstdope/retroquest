@@ -11,7 +11,10 @@ export const FLAG_LANTERN_LIT = 'lantern_lit'
 export const FLAG_JOURNAL_READ = 'journal_read_prologue_entry'
 export const FLAG_INVESTIGATED_WITHERED_CROPS = 'investigated_withered_crops'
 export const FLAG_MAGIC_FULLY_UNLOCKED = 'magic_fully_unlocked'
-export const FLAG_JOURNEY_BLESS_COMPLETED = 'journey_bless_completed'
+/** Elior has blessed himself for the road (the string is kept for old saves). */
+export const FLAG_JOURNEY_BLESSED = 'journey_bless_completed'
+/** The map has played its farewell on the road; the main quest completes on it. */
+export const FLAG_MAP_FAREWELL_PLAYED = 'map_farewell_played'
 export const FLAG_PRIEST_TALKED_TO = 'priest_talked_to'
 export const FLAG_PRIEST_BLESSED = 'priest_blessed'
 export const FLAG_TALKED_TO_FISHERMAN = 'talked_to_fisherman'

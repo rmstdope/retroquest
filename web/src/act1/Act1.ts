@@ -38,6 +38,7 @@ import { FadedPhotographQuest } from './quests/FadedPhotograph'
 import { ShadowsOverWillowbrookQuest } from './quests/ShadowsOverWillowbrook'
 import {
   FLAG_LANTERN_LIT,
+  FLAG_MAP_FAREWELL_PLAYED,
   FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED,
   FLAG_VEGETABLE_FIELD_WATERED,
 } from './Act1StoryFlags'
@@ -223,8 +224,16 @@ export class Act1 extends Act {
     }
   }
 
+  /**
+   * The act ends with the map's farewell. The turn ends before the main quest
+   * settles and raises its completed flag, so the farewell flag counts too;
+   * the completed flag covers a save from before the farewell flag.
+   */
   override isCompleted(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED)
+    return (
+      gameState.getStoryFlag(FLAG_MAP_FAREWELL_PLAYED) ||
+      gameState.getStoryFlag(FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED)
+    )
   }
 
   /** Whether the field was watered travels to the epilogue, which remembers it. */

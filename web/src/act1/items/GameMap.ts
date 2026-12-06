@@ -13,7 +13,7 @@ import {
   FLAG_MIRA_NAMED_FOULING_SIGIL,
   FLAG_PATCHES_RETURNED,
   FLAG_PATCHES_STAYED_WITH_GRANDMOTHER,
-  FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED,
+  FLAG_MAP_FAREWELL_PLAYED,
   FLAG_SHOWED_GRANDMOTHER_RING,
 } from '../Act1StoryFlags'
 import {
@@ -287,7 +287,7 @@ export class GameMap extends Item {
         )
       }
 
-      gameState.setStoryFlag(FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED, true)
+      gameState.setStoryFlag(FLAG_MAP_FAREWELL_PLAYED, true)
       return (
         farewell(gameState) +
         '\n' +

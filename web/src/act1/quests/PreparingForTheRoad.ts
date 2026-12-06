@@ -1,6 +1,6 @@
 import { characterName, Quest, type GameState } from '@/engine'
 import {
-  FLAG_JOURNEY_BLESS_COMPLETED,
+  FLAG_JOURNEY_BLESSED,
   FLAG_MAGIC_FULLY_UNLOCKED,
 } from '../Act1StoryFlags'
 
@@ -97,9 +97,7 @@ export class PreparingForTheRoadQuest extends Quest {
     )
 
     // Action: Bless cast for the journey (flag set when the player blesses themselves)
-    this.journeyBlessCompleted = gameState.getStoryFlag(
-      FLAG_JOURNEY_BLESS_COMPLETED,
-    )
+    this.journeyBlessCompleted = gameState.getStoryFlag(FLAG_JOURNEY_BLESSED)
 
     const intro =
       `${characterName('Mira')} has tasked you with preparing for your journey. ` +

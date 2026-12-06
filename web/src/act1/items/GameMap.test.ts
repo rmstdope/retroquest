@@ -4,9 +4,11 @@ import { expectDialogueSpeaker } from '@/testing/gameHelpers'
 import {
   FLAG_FOUND_RUNE_TOKEN,
   FLAG_KEPT_MOTHERS_RING,
+  FLAG_MAP_FAREWELL_PLAYED,
   FLAG_MIRA_NAMED_FOULING_SIGIL,
   FLAG_PATCHES_RETURNED,
   FLAG_PATCHES_STAYED_WITH_GRANDMOTHER,
+  FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED,
   FLAG_SHOWED_GRANDMOTHER_RING,
 } from '../Act1StoryFlags'
 import { Act1 } from '../Act1'
@@ -257,6 +259,19 @@ describe('GameMap act completion', () => {
     map.use(game.state)
 
     expect(act.isCompleted(game.state)).toBe(true)
+  })
+
+  it('leaves the main quest to Quest.complete (rq-iaqm.1)', () => {
+    const { game, map } = setupGameAtRoad()
+    completeSideQuestsExcept(game)
+    game.state.addItemToInventory(new AncientAmulet())
+
+    map.use(game.state)
+
+    expect(game.state.getStoryFlag(FLAG_MAP_FAREWELL_PLAYED)).toBe(true)
+    expect(
+      game.state.getStoryFlag(FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED),
+    ).toBe(false)
   })
 })
 

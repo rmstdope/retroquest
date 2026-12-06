@@ -1,7 +1,7 @@
 import { Spell, type Character, type GameState, characterName } from '@/engine'
 import { Priest } from '../characters/Priest'
 import {
-  FLAG_JOURNEY_BLESS_COMPLETED,
+  FLAG_JOURNEY_BLESSED,
   FLAG_MAGIC_FULLY_UNLOCKED,
   FLAG_PRIEST_BLESSED,
 } from '../Act1StoryFlags'
@@ -40,7 +40,7 @@ export class BlessSpell extends Spell {
     if (!gameState.getStoryFlag(FLAG_MAGIC_FULLY_UNLOCKED)) {
       return this.outOfReach()
     }
-    gameState.setStoryFlag(FLAG_JOURNEY_BLESS_COMPLETED, true)
+    gameState.setStoryFlag(FLAG_JOURNEY_BLESSED, true)
     return (
       'A quiet warmth settles on your shoulders and stays, the way the ' +
       `${characterName('priest')}'s hand did.`
