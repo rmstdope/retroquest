@@ -115,7 +115,7 @@ describe('AreaPress', () => {
         ],
         boxes: {
           ...boxes,
-          'dream-voice': { x: 0, y: 0, width: 1, height: 1 },
+          'dream-voice': { x: 0, y: 0, width: 1920, height: 1080 },
         },
         pictureSize: { width: 1920, height: 1080 },
       },

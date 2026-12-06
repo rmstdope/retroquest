@@ -28,12 +28,6 @@ import type { PictureSize } from '@/lantern/roomMotionScene'
  * the click a screen reader makes is the stage's press on that way: it walks
  * there at once and opens no ring.
  */
-/**
- * Areas that take no pointer: the Dream's voice has no figure, and its box is
- * the whole picture, so only its mark and name are pressed.
- */
-const PRESSED_BY_NAME_ONLY: readonly string[] = ['dream-voice']
-
 const props = defineProps<{
   things: AreaThing[]
   boxes: Record<string, AreaBox>
@@ -46,6 +40,12 @@ const props = defineProps<{
 const emit = defineEmits<{
   press: [thing: AreaThing, at: { x: number; y: number }]
 }>()
+
+/**
+ * Areas that take no pointer: the Dream's voice has no figure, and its box is
+ * the whole picture, so only its mark and name are pressed.
+ */
+const PRESSED_BY_NAME_ONLY: readonly string[] = ['dream-voice']
 
 const root = ref<HTMLElement | null>(null)
 const view = ref<PictureSize>({ width: 0, height: 0 })
