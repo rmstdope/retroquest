@@ -309,7 +309,17 @@ function spotAt(clientX: number, clientY: number): NamedSpot | null {
     spots.value.find((s) => Math.hypot(s.x - x, s.y - y) <= DOT_HIT) ?? null
   )
 }
-defineExpose({ wayAt, spotAt })
+/** Where the thing's dot is, in the screen's pixels (names showing or not), or null when it has none. */
+function markOf(areaId: string): { x: number; y: number } | null {
+  const spot = allSpots.value.find((s) => s.areaId === areaId)
+  if (!spot) return null
+  const frame = frameOf()
+  return {
+    x: frame.left + spot.x * frame.ratio,
+    y: frame.top + spot.y * frame.ratio,
+  }
+}
+defineExpose({ wayAt, spotAt, markOf })
 
 /** The direction of the open way under the pointer, for its arrow. */
 const pointing = computed<string | null>(() => {

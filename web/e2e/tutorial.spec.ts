@@ -318,3 +318,40 @@ for (const screen of [
     await expect(page.locator('[data-ring-action="talk"]')).toHaveCount(1)
   })
 }
+
+for (const screen of [
+  { name: 'laptop', width: 1440, height: 800 },
+  { name: 'tall', width: 800, height: 1100 },
+]) {
+  test(`the voice chosen with the keyboard opens its ring at its dot (${screen.name})`, async ({
+    page,
+  }, info): Promise<void> => {
+    await page.setViewportSize(screen)
+    await startGame(page)
+    await expect(note(page)).toContainText('Tutorial · looking')
+    const dot = page.locator('[data-area-mark="dream-voice"]')
+    await expect(dot).toBeVisible()
+    // The dot glides to its place as the screen settles; the ring hides it.
+    let at = (await dot.boundingBox())!
+    await expect(async () => {
+      const before = at
+      await page.waitForTimeout(500)
+      at = (await dot.boundingBox())!
+      expect(at).toEqual(before)
+    }).toPass({ timeout: 10_000 })
+    await page.locator('[data-area-press="dream-voice"]').focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('[data-ring-action="talk"]')).toHaveCount(1)
+    // The ring names itself round the dot, not round the picture's middle.
+    await expect(async () => {
+      const name = (await page.locator('.lq-ring-name').boundingBox())!
+      expect(
+        Math.hypot(
+          name.x + name.width / 2 - (at.x + at.width / 2),
+          name.y + name.height / 2 - (at.y + at.height / 2),
+        ),
+      ).toBeLessThan(120)
+    }).toPass({ timeout: 5000 })
+    await page.screenshot({ path: info.outputPath('voice-ring.png') })
+  })
+}

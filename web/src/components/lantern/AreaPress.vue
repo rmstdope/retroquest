@@ -21,7 +21,8 @@ import type { PictureSize } from '@/lantern/roomMotionScene'
  * when a ring closes and gives it back, opens at the middle of the thing. The
  * words and buttons over the picture cover it as they cover the picture.
  * The Dream's voice takes no pointer here: its button is for the keyboard and a
- * screen reader, and the pointer presses its mark or name.
+ * screen reader, and the pointer presses its mark or name. Its press says so
+ * (`byName`), so what opens, opens there and not at the middle of its box.
  * A way out is a plain button, "Go <direction> to <place>" (as the Map's), for
  * a screen reader to find; it takes no pointer (the marks, names and painted
  * places already take the presses of the sighted) and carries `data-way`, so
@@ -38,7 +39,7 @@ const props = defineProps<{
   keepInView?: readonly string[]
 }>()
 const emit = defineEmits<{
-  press: [thing: AreaThing, at: { x: number; y: number }]
+  press: [thing: AreaThing, at: { x: number; y: number }, byName: boolean]
 }>()
 
 /**
@@ -102,7 +103,7 @@ function onClick(entry: PlacedName, event: MouseEvent): void {
       ? { x: box.left + box.width / 2, y: box.top + box.height / 2 }
       : { x: event.clientX, y: event.clientY }
   const { x: _x, y: _y, rect: _rect, ...thing } = entry
-  emit('press', thing, at)
+  emit('press', thing, at, PRESSED_BY_NAME_ONLY.includes(entry.areaId))
 }
 </script>
 

@@ -1994,6 +1994,16 @@ function onAreaPress(
   }
 }
 
+/** A press from a thing's button on the picture; one pressed only by its name (`byName`) is a press on its dot (with no dot to be found, as when the words leave no free spot near it, it stays where the button says). */
+function onHitPress(
+  thing: AreaThing,
+  at: { x: number; y: number },
+  byName: boolean,
+): void {
+  const mark = byName ? areaNamesEl.value?.markOf(thing.areaId) : null
+  onAreaPress(thing, mark ?? at, byName)
+}
+
 /** What the pointer is over while a belt picture is dragged: a pocket of the belt, a thing or person of the picture (not a way out), or nothing. */
 function dragTarget(x: number, y: number): DragOver | null {
   const under = document.elementFromPoint?.(x, y)
@@ -3283,7 +3293,7 @@ watch(namesBlocked, (blocked) => {
                 :picture-size="game.roomPictureSize ?? DEFAULT_PICTURE_SIZE"
                 :tab-stops="noteStops"
                 :keep-in-view="noteKept"
-                @press="onAreaPress"
+                @press="onHitPress"
               />
             </StagePicture>
             <BeltOfPictures
