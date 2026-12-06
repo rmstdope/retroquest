@@ -218,7 +218,6 @@ export class SorceressOfLies extends Character {
    * open arch and the changed chamber.
    */
   private redeem(gameState: GameState, lead: string): string {
-    gameState.setStoryFlag(FLAG_ACT4_SORCERESS_OF_LIES_COMPLETED, true)
     gameState.setStoryFlag(FLAG_ACT4_SORCERESS_TRUTH_ACQUIRED, true)
     const confession = CONFESSION.map((speech) => dialogue(this.name, speech))
     this.name = UNMASKED_NAME

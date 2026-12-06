@@ -136,6 +136,7 @@ describe('Act IV rooms narrate their effect', () => {
       const { game, act } = newGame()
       const gates = act.rooms.FortressGates as FortressGates
       const out = gates.lightStone(game.state, new WardStone('right'))
+      game.state.settleQuests()
       expect(shape(out)).toEqual(['text', 'text'])
       expect(only(gates.lightStone(game.state, new WardStone('left')))).toBe(
         'The stone is dark. Your light shows only its runes.',

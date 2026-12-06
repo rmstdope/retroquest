@@ -5,6 +5,7 @@ import { Mirrors } from '../items/Mirrors'
 import { TruthSight } from '../spells/TruthSight'
 import {
   FLAG_ACT4_MAZE_OF_MIRRORS_COMPLETED,
+  FLAG_ACT4_MAZE_SOLVED,
   FLAG_ACT4_MAZE_OF_MIRRORS_STARTED,
 } from '../Act4StoryFlags'
 
@@ -162,7 +163,7 @@ export class MirrorLabyrinth extends Room {
    * after-description and shows the True Self.
    */
   private solve(gameState: GameState): string {
-    gameState.setStoryFlag(FLAG_ACT4_MAZE_OF_MIRRORS_COMPLETED, true)
+    gameState.setStoryFlag(FLAG_ACT4_MAZE_SOLVED, true)
     gameState.learnSpell(new TruthSight())
     this.addCharacter(new TrueSelf())
     return (

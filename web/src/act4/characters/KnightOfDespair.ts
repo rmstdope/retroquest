@@ -288,7 +288,6 @@ export class KnightOfDespair extends Character {
    * enhanced stone, the spell), the open stair and the changed hall.
    */
   private redeem(gameState: GameState, byChain: boolean): string {
-    gameState.setStoryFlag(FLAG_ACT4_KNIGHT_OF_DESPAIR_COMPLETED, true)
     gameState.setStoryFlag(FLAG_ACT4_KNIGHTS_REDEMPTION_ACQUIRED, true)
     const confession = CONFESSION.map((words) => dialogue(this.name, words))
     confession.unshift(

@@ -1,6 +1,7 @@
 import { Quest, type GameState } from '@/engine'
 import {
   FLAG_ACT4_TRAPPED_SERVANTS_COMPLETED,
+  FLAG_ACT4_SERVANTS_FREED,
   FLAG_ACT4_TRAPPED_SERVANTS_STARTED,
 } from '../Act4StoryFlags'
 
@@ -22,12 +23,21 @@ export class TheTrappedServants extends Quest {
   override checkTrigger(gameState: GameState): boolean {
     return (
       gameState.getStoryFlag(FLAG_ACT4_TRAPPED_SERVANTS_STARTED) ||
-      gameState.getStoryFlag(FLAG_ACT4_TRAPPED_SERVANTS_COMPLETED)
+      gameState.getStoryFlag(FLAG_ACT4_TRAPPED_SERVANTS_COMPLETED) ||
+      gameState.getStoryFlag(FLAG_ACT4_SERVANTS_FREED)
     )
+  }
+
+  /** The flag the engine raises when this quest completes. */
+  override completedFlag(): string {
+    return FLAG_ACT4_TRAPPED_SERVANTS_COMPLETED
   }
 
   /** Complete when the servants are freed. */
   override checkCompletion(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_ACT4_TRAPPED_SERVANTS_COMPLETED)
+    return (
+      gameState.getStoryFlag(FLAG_ACT4_SERVANTS_FREED) ||
+      super.checkCompletion(gameState)
+    )
   }
 }

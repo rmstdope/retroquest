@@ -1,6 +1,7 @@
 import { Quest, type GameState } from '@/engine'
 import {
   FLAG_ACT4_MAZE_OF_MIRRORS_COMPLETED,
+  FLAG_ACT4_MAZE_SOLVED,
   FLAG_ACT4_MAZE_OF_MIRRORS_STARTED,
 } from '../Act4StoryFlags'
 
@@ -22,12 +23,21 @@ export class TheMazeOfMirrors extends Quest {
   override checkTrigger(gameState: GameState): boolean {
     return (
       gameState.getStoryFlag(FLAG_ACT4_MAZE_OF_MIRRORS_STARTED) ||
-      gameState.getStoryFlag(FLAG_ACT4_MAZE_OF_MIRRORS_COMPLETED)
+      gameState.getStoryFlag(FLAG_ACT4_MAZE_OF_MIRRORS_COMPLETED) ||
+      gameState.getStoryFlag(FLAG_ACT4_MAZE_SOLVED)
     )
+  }
+
+  /** The flag the engine raises when this quest completes. */
+  override completedFlag(): string {
+    return FLAG_ACT4_MAZE_OF_MIRRORS_COMPLETED
   }
 
   /** Complete when the maze is solved. */
   override checkCompletion(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_ACT4_MAZE_OF_MIRRORS_COMPLETED)
+    return (
+      gameState.getStoryFlag(FLAG_ACT4_MAZE_SOLVED) ||
+      super.checkCompletion(gameState)
+    )
   }
 }

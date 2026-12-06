@@ -174,6 +174,7 @@ describe('MirrorLabyrinth', () => {
     game.move('west')
     room.usePendant(game.state)
     const result = game.move('east')
+    game.state.settleQuests()
     expect(result).toContain('Behind you the false mirrors go dark')
     expect(result).toContain(
       'until a single corridor remains. At its end stands a plain mirror that shows you exactly as you are.',
@@ -227,6 +228,7 @@ describe('MirrorLabyrinth', () => {
     game.move('west')
     room.usePendant(game.state)
     game.move('east')
+    game.state.settleQuests()
     game.move('south')
     game.move('north')
     expect(seen(game, room)).toContain(AFTER)

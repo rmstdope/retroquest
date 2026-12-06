@@ -5,6 +5,7 @@ import {
   FLAG_ACT4_ECHO_STONE_HEARD,
   FLAG_ACT4_GUARDIANS_CHAIN_RAISED,
   FLAG_ACT4_KNIGHT_OF_DESPAIR_COMPLETED,
+  FLAG_ACT4_KNIGHTS_REDEMPTION_ACQUIRED,
   FLAG_ACT4_KNIGHT_OF_DESPAIR_STARTED,
   FLAG_ACT4_KNIGHT_SEEN_THROUGH,
   FLAG_ACT4_LOYALTY_TOKEN_RAISED_IN_HALL,
@@ -63,7 +64,8 @@ export class TheKnightOfDespair extends Quest {
   override checkTrigger(gameState: GameState): boolean {
     return (
       gameState.getStoryFlag(FLAG_ACT4_KNIGHT_OF_DESPAIR_STARTED) ||
-      gameState.getStoryFlag(FLAG_ACT4_KNIGHT_OF_DESPAIR_COMPLETED)
+      gameState.getStoryFlag(FLAG_ACT4_KNIGHT_OF_DESPAIR_COMPLETED) ||
+      gameState.getStoryFlag(FLAG_ACT4_KNIGHTS_REDEMPTION_ACQUIRED)
     )
   }
 
@@ -92,8 +94,16 @@ export class TheKnightOfDespair extends Quest {
     return this.description !== before
   }
 
+  /** The flag the engine raises when this quest completes. */
+  override completedFlag(): string {
+    return FLAG_ACT4_KNIGHT_OF_DESPAIR_COMPLETED
+  }
+
   /** Complete when the knight is redeemed. */
   override checkCompletion(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_ACT4_KNIGHT_OF_DESPAIR_COMPLETED)
+    return (
+      gameState.getStoryFlag(FLAG_ACT4_KNIGHTS_REDEMPTION_ACQUIRED) ||
+      super.checkCompletion(gameState)
+    )
   }
 }

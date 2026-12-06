@@ -3,6 +3,7 @@ import {
   FLAG_ACT4_BADGE_SHOWN,
   FLAG_ACT4_HEARTS_TRUTH_CAST,
   FLAG_ACT4_SORCERESS_OF_LIES_COMPLETED,
+  FLAG_ACT4_SORCERESS_TRUTH_ACQUIRED,
   FLAG_ACT4_SORCERESS_OF_LIES_STARTED,
   FLAG_ACT4_STAFF_HEARD,
   FLAG_ACT4_WHISPERS_HEARD,
@@ -61,7 +62,8 @@ export class TheSorceressOfLies extends Quest {
   override checkTrigger(gameState: GameState): boolean {
     return (
       gameState.getStoryFlag(FLAG_ACT4_SORCERESS_OF_LIES_STARTED) ||
-      gameState.getStoryFlag(FLAG_ACT4_SORCERESS_OF_LIES_COMPLETED)
+      gameState.getStoryFlag(FLAG_ACT4_SORCERESS_OF_LIES_COMPLETED) ||
+      gameState.getStoryFlag(FLAG_ACT4_SORCERESS_TRUTH_ACQUIRED)
     )
   }
 
@@ -88,8 +90,16 @@ export class TheSorceressOfLies extends Quest {
     return this.description !== before
   }
 
+  /** The flag the engine raises when this quest completes. */
+  override completedFlag(): string {
+    return FLAG_ACT4_SORCERESS_OF_LIES_COMPLETED
+  }
+
   /** Complete when the Sorceress is redeemed. */
   override checkCompletion(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_ACT4_SORCERESS_OF_LIES_COMPLETED)
+    return (
+      gameState.getStoryFlag(FLAG_ACT4_SORCERESS_TRUTH_ACQUIRED) ||
+      super.checkCompletion(gameState)
+    )
   }
 }

@@ -3,13 +3,19 @@ import {
   FLAG_ACT4_ELIXIR_ON_KING,
   FLAG_ACT4_ELIXIR_ON_MALAKAR,
   FLAG_ACT4_FINAL_STAND_COMPLETED,
+  FLAG_ACT4_JUSTICE_ENDING,
+  FLAG_ACT4_MEMORIES_SEEN,
+  FLAG_ACT4_REDEMPTION_ENDING,
+  FLAG_ACT4_SACRIFICE_ENDING,
+  FLAG_ACT4_SHADOW_AT_PEACE,
+  FLAG_ACT4_KNIGHTS_REDEMPTION_ACQUIRED,
   FLAG_ACT4_FORGIVENESS_SAID,
-  FLAG_ACT4_JUSTICE_SAID,
   FLAG_ACT4_KNIGHT_OF_DESPAIR_COMPLETED,
-  FLAG_ACT4_MAIN_STARTED,
   FLAG_ACT4_PARENTS_LEGACY_COMPLETED,
-  FLAG_ACT4_SACRIFICE_SAID,
   FLAG_ACT4_SHADOW_OF_THE_PAST_COMPLETED,
+  FLAG_ACT4_JUSTICE_SAID,
+  FLAG_ACT4_MAIN_STARTED,
+  FLAG_ACT4_SACRIFICE_SAID,
   FLAG_ACT4_THRONE_AMULET_OPENED,
   FLAG_ACT4_THRONE_OFFER_HEARD,
   FLAG_ACT4_THRONE_REFRAIN_SAID,
@@ -128,14 +134,27 @@ export class TheFinalStand extends Quest {
    * one-line log is brought level too, closing words included.
    */
   override checkUpdate(gameState: GameState): boolean {
-    const beats: [string, string][] = [
-      [FLAG_ACT4_KNIGHT_OF_DESPAIR_COMPLETED, KNIGHT_ENTRY],
-      [FLAG_ACT4_SHADOW_OF_THE_PAST_COMPLETED, SHADOW_ENTRY],
-      [FLAG_ACT4_PARENTS_LEGACY_COMPLETED, VAULT_ENTRY],
+    const beats: [string, string, string][] = [
+      [
+        FLAG_ACT4_KNIGHTS_REDEMPTION_ACQUIRED,
+        FLAG_ACT4_KNIGHT_OF_DESPAIR_COMPLETED,
+        KNIGHT_ENTRY,
+      ],
+      [
+        FLAG_ACT4_SHADOW_AT_PEACE,
+        FLAG_ACT4_SHADOW_OF_THE_PAST_COMPLETED,
+        SHADOW_ENTRY,
+      ],
+      [
+        FLAG_ACT4_MEMORIES_SEEN,
+        FLAG_ACT4_PARENTS_LEGACY_COMPLETED,
+        VAULT_ENTRY,
+      ],
     ]
     const entries = [OPENING_ENTRY]
-    for (const [flag, entry] of beats)
-      if (gameState.getStoryFlag(flag)) entries.push(entry)
+    for (const [reached, completed, entry] of beats)
+      if (gameState.getStoryFlag(reached) || gameState.getStoryFlag(completed))
+        entries.push(entry)
     const before = this.description
     this.completion = COMPLETION_TEXT
     this.setJournal(entries.slice(0, -1), entries[entries.length - 1])
@@ -160,9 +179,19 @@ export class TheFinalStand extends Quest {
     return stairHint ?? super.hint(gameState)
   }
 
+  /** The flag the engine raises when this quest completes. */
+  override completedFlag(): string {
+    return FLAG_ACT4_FINAL_STAND_COMPLETED
+  }
+
   /** Complete when the wound is closed in one of the three endings. */
   override checkCompletion(gameState: GameState): boolean {
-    return gameState.getStoryFlag(FLAG_ACT4_FINAL_STAND_COMPLETED)
+    return (
+      gameState.getStoryFlag(FLAG_ACT4_REDEMPTION_ENDING) ||
+      gameState.getStoryFlag(FLAG_ACT4_JUSTICE_ENDING) ||
+      gameState.getStoryFlag(FLAG_ACT4_SACRIFICE_ENDING) ||
+      super.checkCompletion(gameState)
+    )
   }
 
   /** This is the main quest of Act IV. */

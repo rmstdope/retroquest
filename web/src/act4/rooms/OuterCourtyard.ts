@@ -9,7 +9,6 @@ import { ServantsPendant } from '../items/ServantsPendant'
 import {
   FLAG_ACT4_SERVANTS_TRUST_EARNED,
   FLAG_ACT4_SERVANTS_FREED,
-  FLAG_ACT4_TRAPPED_SERVANTS_COMPLETED,
   FLAG_ACT4_TRAPPED_SERVANTS_STARTED,
   FLAG_ACT4_CHAIN_GIVEN,
 } from '../Act4StoryFlags'
@@ -84,7 +83,6 @@ export class OuterCourtyard extends Room {
     }
     if (!gameState.getStoryFlag(FLAG_ACT4_SERVANTS_FREED)) {
       gameState.setStoryFlag(FLAG_ACT4_SERVANTS_FREED, true)
-      gameState.setStoryFlag(FLAG_ACT4_TRAPPED_SERVANTS_COMPLETED, true)
       // The servants offer the pendant
       this.addItem(new ServantsPendant())
       // The servants stay, now called the Freed Servants
