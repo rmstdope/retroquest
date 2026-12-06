@@ -23,7 +23,13 @@ export {
   GAME_SUBTITLE,
 } from './gameName'
 export { numberInWords } from './numberInWords'
-export { affirms, heardAs, normaliseSpokenWord, saysAnyOf } from './spokenWord'
+export {
+  affirms,
+  heardAs,
+  mentionedWords,
+  normaliseSpokenWord,
+  saysAnyOf,
+} from './spokenWord'
 export { Spell, type SpellOptions } from './Spell'
 export { ClassRegistry, type SerializableClass } from './ClassRegistry'
 export { serialize, deserialize, type SerializedGraph } from './Serializer'

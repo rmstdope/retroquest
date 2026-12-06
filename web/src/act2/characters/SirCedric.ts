@@ -5,6 +5,7 @@ import {
   type Spell,
   characterName,
   dialogue,
+  heardAs,
   speech,
 } from '@/engine'
 import { AncientAmulet } from '../items/AncientAmulet'
@@ -376,10 +377,7 @@ export class SirCedric extends Character {
   override sayTo(gameState: GameState, words: string): string {
     if (this.boutBrokenOff(gameState)) return this.resumeBout()
     if (!this.boutRunning()) {
-      const spoken = words
-        .trim()
-        .toLowerCase()
-        .replace(/[.!?]+$/, '')
+      const spoken = heardAs(words)
       if (spoken === 'truth' && this.waitingForElior(gameState))
         return this.endAct(
           gameState,
@@ -390,10 +388,7 @@ export class SirCedric extends Character {
         )
       return super.sayTo(gameState, words)
     }
-    const said = words
-      .trim()
-      .toLowerCase()
-      .replace(/[.!?]+$/, '')
+    const said = heardAs(words)
     const call = BOUT_CALLS[this.boutCall - 1]
     if (said !== 'strike' && said !== 'guard' && said !== 'turn') {
       return (

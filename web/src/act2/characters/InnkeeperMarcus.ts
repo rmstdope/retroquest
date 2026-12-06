@@ -7,6 +7,7 @@ import {
   characterName,
   remembered,
   dialogue,
+  heardAs,
 } from '@/engine'
 import { RoomKey } from '../items/RoomKey'
 import { DruidicCharm } from '../items/DruidicCharm'
@@ -71,7 +72,7 @@ export class InnkeeperMarcus extends Seller {
    * has heard it. Any other words get the usual reply.
    */
   override sayTo(gameState: GameState, words: string): string {
-    if (words.trim().toLowerCase() !== 'truth') {
+    if (heardAs(words) !== 'truth') {
       return super.sayTo(gameState, words)
     }
     if (!gameState.getStoryFlag(FLAG_INNKEEPERS_DAUGHTER_COMPLETED)) {

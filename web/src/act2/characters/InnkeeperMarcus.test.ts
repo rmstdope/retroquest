@@ -655,3 +655,19 @@ describe('Innkeeper Marcus sale', () => {
     expect(marcus.wares).toEqual({})
   })
 })
+
+describe('Marcus hears "truth" however it is punctuated', () => {
+  it.each(['truth.', 'Truth!', '"truth"', '“truth.”'])(
+    'hears %s as it hears truth',
+    (said) => {
+      const game = new Game([new Act2()])
+      game.state.currentRoom = game.state.allRooms.SilverStagInn
+      const marcus = game.state.currentRoom.characters.find(
+        (c) => c instanceof InnkeeperMarcus,
+      )
+      const plain = marcus?.sayTo(game.state, 'truth')
+      expect(plain).toContain('The truth? The only truth I care about')
+      expect(marcus?.sayTo(game.state, said)).toBe(plain)
+    },
+  )
+})

@@ -225,3 +225,18 @@ describe('Caravan Master Thorne points to Brenn in the warehouse', () => {
     expect(answer).not.toContain('outside the warehouse')
   })
 })
+
+describe('Thorne hears "forgive" however it is punctuated', () => {
+  it.each(['forgive.', 'Forgive!', '"forgive"', '“forgive.”'])(
+    'hears %s as it hears forgive',
+    (said) => {
+      const game = gameAtThorne()
+      const thorne = game.state.currentRoom.characters.find(
+        (c) => c.name === 'caravan master thorne',
+      )
+      const plain = thorne?.sayTo(game.state, 'forgive')
+      expect(plain).toContain('Ask me again')
+      expect(thorne?.sayTo(game.state, said)).toBe(plain)
+    },
+  )
+})

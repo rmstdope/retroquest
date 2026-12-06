@@ -432,3 +432,16 @@ describe('Water Nymphs near misses', () => {
     expect(nymphs.sayTo(game.state, 'power')).toContain(RIDDLES[2].hint)
   })
 })
+
+describe('Water Nymphs hear an answer however it is punctuated', () => {
+  it.each(['water.', 'The Water!', '"water"', '“water.”'])(
+    'hears %s as it hears water',
+    (said) => {
+      const { game, nymphs } = createGameWithNymphs()
+      const plain = createGameWithNymphs()
+      const expected = plain.nymphs.sayTo(plain.game.state, 'water')
+      expect(nymphs.sayTo(game.state, said)).toBe(expected)
+      expect(nymphs.currentRiddle).toBe(1)
+    },
+  )
+})

@@ -5,18 +5,21 @@
  * tells the player the command. Which set she uses depends only on whether
  * she has confessed, so nothing here is saved.
  */
-import { characterName, dialogue, speech } from '@/engine'
+import { characterName, dialogue, mentionedWords, speech } from '@/engine'
 
 /** A subject Elior can ask Mira about. */
 export type MiraTopic = 'parents' | 'malakar' | 'amulet' | 'grandmother'
 
 /** The topics in priority order, each with the words that name it. */
-const TOPIC_WORDS: ReadonlyArray<readonly [MiraTopic, RegExp]> = [
-  ['parents', /\b(parents|mother|father|mum|dad|aren(?!['’]t)|lysa)\b/i],
-  ['malakar', /\bmalakar\b/i],
-  ['amulet', /\bamulet\b/i],
-  ['grandmother', /\b(grandmother|grandma|gran|granny)\b/i],
+const TOPIC_WORDS: ReadonlyArray<readonly [MiraTopic, readonly string[]]> = [
+  ['parents', ['parents', 'mother', 'father', 'mum', 'dad', 'aren', 'lysa']],
+  ['malakar', ['malakar']],
+  ['amulet', ['amulet']],
+  ['grandmother', ['grandmother', 'grandma', 'gran', 'granny']],
 ]
+
+/** "aren't" and "aren’t" are not the name Aren; they are removed before hearing. */
+const ARENT = /aren['’]t/gi
 
 /** The grey line that follows each invitation to ask her. */
 export const MIRA_TOPICS_REMINDER =
@@ -58,8 +61,9 @@ const ANSWERS: Record<MiraTopic, string> = {
  * grandmother wins.
  */
 export function miraTopicIn(words: string): MiraTopic | null {
-  for (const [topic, pattern] of TOPIC_WORDS) {
-    if (pattern.test(words)) return topic
+  const spoken = words.replace(ARENT, ' ')
+  for (const [topic, names] of TOPIC_WORDS) {
+    if (mentionedWords(spoken, names).length > 0) return topic
   }
   return null
 }

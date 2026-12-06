@@ -3,6 +3,7 @@ import {
   type GameState,
   characterName,
   dialogue,
+  heardAs,
   clue,
   speech,
   type NameOptions,
@@ -220,9 +221,9 @@ export class WaterNymphs extends Character {
     }
 
     const riddle = RIDDLES[this.currentRiddle]
-    const wordLower = words.toLowerCase().trim()
+    const heard = heardAs(words)
 
-    if (riddle.answers.includes(wordLower)) {
+    if (riddle.answers.includes(heard)) {
       // Correct answer
       this.missCount = 0
       this.currentRiddle += 1
@@ -267,8 +268,8 @@ export class WaterNymphs extends Character {
       clue('The ' + characterName(this.name) + ' shake their heads gently.') +
       ' ' +
       speech(
-        Object.hasOwn(riddle.nearMisses, wordLower)
-          ? riddle.nearMisses[wordLower]
+        Object.hasOwn(riddle.nearMisses, heard)
+          ? riddle.nearMisses[heard]
           : 'Is that really what you think? Will you hear it again?',
       ) +
       '\n\n' +

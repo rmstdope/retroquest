@@ -3,7 +3,7 @@
  * answers that must be the whole utterance, one comparison that hears an
  * answer as its words whatever the punctuation between them, and one
  * whole-word matcher for answers that may sit inside a sentence. The `sayTo`
- * of Act III and Act IV go through these, so a new riddle cannot reintroduce
+ * of every act go through these, so a new riddle cannot reintroduce
  * a substring match ("impatience" is not "patience").
  */
 
