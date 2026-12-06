@@ -411,3 +411,21 @@ describe('GameMap road check', () => {
     )
   })
 })
+
+describe('GameMap readiness reasons (rq-zgbr)', () => {
+  it('names what is unfinished, and nothing once the act may end', () => {
+    const { game } = setupGameAtRoad()
+
+    expect(GameMap.unfinishedReasons(game.state)).toEqual(
+      expect.arrayContaining(['amulet', 'preparations', 'open-task']),
+    )
+
+    completeSideQuestsExcept(game)
+    game.state.addItemToInventory(new AncientAmulet())
+    game.state.setStoryFlag(FLAG_FOUND_RUNE_TOKEN, true)
+    expect(GameMap.unfinishedReasons(game.state)).toEqual(['rune-token'])
+
+    game.state.setStoryFlag(FLAG_MIRA_NAMED_FOULING_SIGIL, true)
+    expect(GameMap.unfinishedReasons(game.state)).toEqual([])
+  })
+})

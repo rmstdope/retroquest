@@ -172,6 +172,10 @@ function farewell(gameState: GameState): string {
   )
 }
 
+/** One thing that can keep Elior in Willowbrook, as `GameMap.unfinishedReasons` names it. */
+export type RoadReadiness =
+  'amulet' | 'rune-token' | 'preparations' | 'open-task' | 'unstarted-lead'
+
 /**
  * Player-held world map enabling Act I completion in the correct context.
  * (Python class `Map`; named `GameMap` here so it does not shadow the global `Map`.)
@@ -186,36 +190,62 @@ export class GameMap extends Item {
   }
 
   /**
+   * What still keeps Elior in Willowbrook, as named reasons; empty when the
+   * act may end. The one readiness rule of Act I's end: the map's refusal, the
+   * main quest's hint and Mira each map a reason to their own words. A rune
+   * token Mira has not read keeps Elior here, since the act's ending tells
+   * what she read in it.
+   */
+  static unfinishedReasons(gameState: GameState): RoadReadiness[] {
+    return GameMap.unfinishedParts(gameState).map((part) => part.reason)
+  }
+
+  /**
    * What still keeps Elior in Willowbrook, in the words the map's refusal
-   * uses; empty when the act may end. The one readiness rule of Act I's end,
-   * read by the map and by the main quest's hint. A rune token Mira has not
-   * read keeps Elior here, since the act's ending tells what she read in it.
+   * uses; empty when the act may end. The words of `unfinishedReasons`.
    */
   static unfinishedBeforeTheRoad(gameState: GameState): string[] {
-    const missingRequirements: string[] = []
+    return GameMap.unfinishedParts(gameState).map((part) => part.words)
+  }
+
+  /** Each unfinished thing with its reason and the map's words for it. */
+  private static unfinishedParts(
+    gameState: GameState,
+  ): { reason: RoadReadiness; words: string }[] {
+    const parts: { reason: RoadReadiness; words: string }[] = []
     if (!gameState.hasItem('ancient amulet')) {
-      missingRequirements.push('the amulet Mira still keeps for you')
+      parts.push({
+        reason: 'amulet',
+        words: 'the amulet Mira still keeps for you',
+      })
     }
     if (
       gameState.getStoryFlag(FLAG_FOUND_RUNE_TOKEN) &&
       !gameState.getStoryFlag(FLAG_MIRA_NAMED_FOULING_SIGIL)
     ) {
-      missingRequirements.push('the rune token Mira has not yet seen')
+      parts.push({
+        reason: 'rune-token',
+        words: 'the rune token Mira has not yet seen',
+      })
     }
     if (!gameState.isQuestCompleted(PREPARATION_QUEST)) {
-      missingRequirements.push('your preparations for the road')
+      parts.push({
+        reason: 'preparations',
+        words: 'your preparations for the road',
+      })
     }
     if (GameMap.hasBegunOpenTask(gameState)) {
-      missingRequirements.push(
-        GameMap.onlyUnvisitedPlacesRemain(gameState)
+      parts.push({
+        reason: 'open-task',
+        words: GameMap.onlyUnvisitedPlacesRemain(gameState)
           ? GameMap.nearestUnvisitedClause(gameState)
           : 'the tasks you began in the village',
-      )
+      })
     }
-    missingRequirements.push(
-      ...GameMap.unstartedLeads(gameState).map((lead) => lead.map),
-    )
-    return missingRequirements
+    for (const lead of GameMap.unstartedLeads(gameState)) {
+      parts.push({ reason: 'unstarted-lead', words: lead.map })
+    }
+    return parts
   }
 
   /**
