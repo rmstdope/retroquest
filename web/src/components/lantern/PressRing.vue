@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { canTakeFocus } from '@/composables/canTakeFocus'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   fanLayout,
@@ -110,7 +111,7 @@ function stops(): HTMLElement[] {
     ...(scope?.querySelectorAll<HTMLElement>(
       opened.value ? '[role="menuitem"]' : '.lq-ring-coin',
     ) ?? []),
-  ].filter((stop) => !stop.closest('[inert]'))
+  ].filter(canTakeFocus)
 }
 
 /** Run an action: a command goes out at once, one that takes the subject in hand says so, others open their fan. */

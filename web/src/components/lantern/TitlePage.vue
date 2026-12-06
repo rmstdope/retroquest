@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { takeFocusStops } from '@/composables/canTakeFocus'
 import {
   computed,
   nextTick,
@@ -217,11 +218,10 @@ function press(action: () => void): void {
 
 /** The choices, in the order on screen. */
 function choices(): HTMLElement[] {
-  return [
-    ...(page.value?.querySelectorAll<HTMLElement>(
-      '.lq-title-buttons > button',
-    ) ?? []),
-  ]
+  return takeFocusStops(
+    page.value?.querySelectorAll<HTMLElement>('.lq-title-buttons > button') ??
+      [],
+  )
 }
 
 /** Move the ring one choice down (`step` 1) or up (-1), wrapping round; from outside the choices ↓ takes the first and ↑ the last. */

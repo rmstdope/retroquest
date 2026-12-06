@@ -1,4 +1,5 @@
 import type { Ref } from 'vue'
+import { canTakeFocus } from './canTakeFocus'
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), ' +
@@ -12,13 +13,9 @@ function focusables(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(reachable)
 }
 
-/** Whether Tab can land on `el`: rendered, tabbable and not shut (`inert`). */
+/** Whether Tab can land on `el`: tabbable, and able to take focus now. */
 function reachable(el: HTMLElement): boolean {
-  return (
-    el.tabIndex >= 0 &&
-    el.checkVisibility?.() !== false &&
-    !el.closest('[inert]')
-  )
+  return el.tabIndex >= 0 && canTakeFocus(el)
 }
 
 /**
@@ -61,7 +58,7 @@ export function useFocusTrap(root: Ref<HTMLElement | null>) {
     if (!root.value) return
     const marked = root.value.querySelector<HTMLElement>('[data-autofocus]')
     const target =
-      (marked?.closest('[inert]') ? null : marked) ??
+      (marked && canTakeFocus(marked) ? marked : null) ??
       focusables(root.value)[0] ??
       root.value
     target.focus({ preventScroll: true })

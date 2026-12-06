@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { canTakeFocus } from '@/composables/canTakeFocus'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useGameStore } from '@/stores/useGameStore'
 import { useBeltStore } from '@/stores/useBeltStore'
@@ -406,9 +407,9 @@ function onTileFocus(key: string): void {
   focused.value = key === quietFocus ? null : key
 }
 
-/** Arrow keys, Home and End walk the pictures. */
+/** Arrow keys, Home and End walk the pictures that can take focus (not those a tutorial note shuts). */
 function onTileKey(event: KeyboardEvent): void {
-  const all = tiles()
+  const all = tiles().filter(canTakeFocus)
   const at = all.indexOf(event.currentTarget as HTMLElement)
   const to =
     event.key === 'ArrowRight'
@@ -508,7 +509,7 @@ watch(phase, async () => {
 /** Focus the first picture; the stud of the list showing when none is carried or all are shut (a tutorial note). `quiet` as for `focusPicture`. */
 async function focusBelt(quiet = false): Promise<void> {
   await nextTick()
-  const open = tiles().find((tile) => !tile.closest('[inert]'))
+  const open = tiles().find(canTakeFocus)
   if (open) return focusPicture(open.dataset.beltPic, quiet)
   root.value
     ?.querySelector<HTMLElement>(`[data-belt-switch="${belt.list}"]`)

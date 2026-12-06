@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { takeFocusStops } from '@/composables/canTakeFocus'
 import { computed, nextTick, ref } from 'vue'
 import { useGameStore } from '@/stores/useGameStore'
 import {
@@ -108,11 +109,9 @@ const keyLine = computed<KeyHint[]>(() =>
 
 /** The slot buttons that can take the ring, in reading order. */
 function slotButtons(): HTMLButtonElement[] {
-  return [
-    ...(list.value?.querySelectorAll<HTMLButtonElement>(
-      '.lq-slot-btn:not(:disabled)',
-    ) ?? []),
-  ]
+  return takeFocusStops(
+    list.value?.querySelectorAll<HTMLButtonElement>('.lq-slot-btn') ?? [],
+  )
 }
 
 /** The arrows: between the question's two buttons, or across the slot grid. */
@@ -120,11 +119,10 @@ function onKeydown(event: KeyboardEvent): void {
   if (!ARROWS.includes(event.key)) return
   const active = document.activeElement
   if (asking.value !== null) {
-    const both = [
-      ...(list.value?.querySelectorAll<HTMLElement>(
-        '.lq-ask-cancel, .lq-ask-ok',
-      ) ?? []),
-    ]
+    const both = takeFocusStops(
+      list.value?.querySelectorAll<HTMLElement>('.lq-ask-cancel, .lq-ask-ok') ??
+        [],
+    )
     const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1
     event.preventDefault()
     ring.ringTo(
