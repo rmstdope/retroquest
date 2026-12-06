@@ -105,7 +105,7 @@ export function tutorialWords(
     case 'talk':
       return note(
         'talking',
-        'Someone is calling you. Press the voice and choose Talk.',
+        'Someone is calling you. Press the voice and choose Talk to.',
       )
     case 'quests':
       return note(
