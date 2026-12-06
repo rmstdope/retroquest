@@ -2,30 +2,42 @@ import { Spell, type GameState, characterName, dialogue, clue } from '@/engine'
 import {
   FLAG_GATHERING_STORM_COMPLETED,
   FLAG_VISION_SHARED,
+  QUEST_ANCIENT_LIBRARY,
+  QUEST_CEDRIKS_LOST_HONOR,
+  QUEST_ECHOES_OF_THE_PAST,
+  QUEST_FOREST_GUARDIANS_RIDDLES,
+  QUEST_HEALERS_APPRENTICE,
+  QUEST_HERMITS_WARNING,
+  QUEST_INNKEEPERS_DAUGHTER,
+  QUEST_KNIGHTS_TEST,
+  QUEST_LOST_CARAVAN,
+  QUEST_SUPPLIES_FOR_THE_JOURNEY,
+  QUEST_WHISPERS_IN_THE_WIND,
 } from '../Act2StoryFlags'
 import { SirCedric } from '../characters/SirCedric'
 
 /** Cedric's sentence for each unfinished side quest he can name, by quest name. */
 const ERRAND_SENTENCES: Record<string, string> = {
-  "The Knight's Test": 'You have not yet shown me what you can do in the yard.',
-  'Supplies for the Journey':
+  [QUEST_KNIGHTS_TEST]:
+    'You have not yet shown me what you can do in the yard.',
+  [QUEST_SUPPLIES_FOR_THE_JOURNEY]:
     'You have not yet laid in the supplies for the forest.',
-  'Echoes of the Past':
+  [QUEST_ECHOES_OF_THE_PAST]:
     "The archive in the Great Hall still has your family's story to give up.",
-  "The Healer's Apprentice":
+  [QUEST_HEALERS_APPRENTICE]:
     'Master Healer Lyria is still waiting to finish your training.',
-  'The Ancient Library':
+  [QUEST_ANCIENT_LIBRARY]:
     'The library beneath Greendale has not finished with you.',
-  "The Innkeeper's Daughter":
+  [QUEST_INNKEEPERS_DAUGHTER]:
     'Elena at the Silver Stag still carries her curse.',
-  "Cedric's Lost Honor": 'My own name is not yet cleared.',
-  "The Merchant's Lost Caravan":
+  [QUEST_CEDRIKS_LOST_HONOR]: 'My own name is not yet cleared.',
+  [QUEST_LOST_CARAVAN]:
     "Thorne's merchants are still lost somewhere in the forest.",
-  "The Hermit's Warning":
+  [QUEST_HERMITS_WARNING]:
     "The hermit at the forest's edge asked you to make ready, and you have not.",
-  'Whispers in the Wind':
+  [QUEST_WHISPERS_IN_THE_WIND]:
     'The Whispering Glade and the old grove are still waiting on you.',
-  "The Forest Guardian's Riddles":
+  [QUEST_FOREST_GUARDIANS_RIDDLES]:
     "The guardians' riddles are still unanswered.",
 }
 

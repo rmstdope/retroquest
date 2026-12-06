@@ -123,3 +123,44 @@ describe('the content name-alias rule', () => {
     )
   })
 })
+
+describe('the act rule for typed quest, character and room names', () => {
+  const MESSAGE = 'no-restricted-syntax'
+  const probe = (body: string): string =>
+    'export const a = (g: { getQuest(n: string): unknown; ' +
+    'isQuestCompleted(n: string): boolean; isQuestActivated(n: string): boolean; ' +
+    'getCharacterByName(n: string): unknown }, roomKey: string, ' +
+    `destinationKey: string, key: string): unknown => { ${body} }`
+
+  it.each([
+    "return g.getQuest('Some Quest')",
+    "return g.isQuestCompleted('Some Quest')",
+    'return g.isQuestActivated(`Some Quest`)',
+    "return g.getCharacterByName('tobin')",
+    "return roomKey === 'FortressEntrance'",
+    "return 'FortressEntrance' !== destinationKey",
+    "return key === 'FortressEntrance'",
+    "const targetKey = 'a'; return targetKey === 'FortressEntrance'",
+    "return ({ roomKey }) => roomKey === 'X'",
+    'return roomKey === `FortressEntrance`',
+  ])('flags %s under src/act*', async (body) => {
+    expect(await lint(probe(body), CONTENT)).toContain(MESSAGE)
+  })
+
+  it.each([
+    'const q = "Some Quest"; return g.getQuest(q)',
+    'return g.getCharacterByName(roomKey)',
+  ])('lets %s through', async (body) => {
+    expect(await lint(probe(body), CONTENT)).not.toContain(MESSAGE)
+  })
+
+  it('leaves the lantern, the engine and test files alone', async () => {
+    const code = probe("return g.getQuest('Some Quest')")
+    for (const path of [
+      'src/lantern/Probe.ts',
+      'src/engine/Probe.ts',
+      'src/act1/items/Probe.test.ts',
+    ])
+      expect(await lint(code, path)).not.toContain(MESSAGE)
+  })
+})

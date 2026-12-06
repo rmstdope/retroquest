@@ -271,3 +271,41 @@ describe('SirCedric on Mount Ember past the vents', () => {
     )
   })
 })
+
+describe('SirCedric tells the site by the room class', () => {
+  const SITES: Record<string, string[]> = {
+    'Salt and old stone': [
+      'TidalCauseway',
+      'ShorelineMarkers',
+      'OuterWards',
+      'CollapsedPier',
+      'SubmergedAntechamber',
+    ],
+    'We stand about reading vents': [
+      'LowerSwitchbacks',
+      'ObsidianOutcrops',
+      'MirrorTerraces',
+      'FumarolePassages',
+      'EmberGallery',
+      'PhoenixCrater',
+    ],
+    'People under the rock': [
+      'CavernMouth',
+      'ToolCache',
+      'CollapsedGalleries',
+      'EchoChambers',
+      'StillnessVestibule',
+      'DragonsHall',
+    ],
+    'Water I cannot fight': ['SanctumOfTheTide'],
+    'Mira knows the way': ['MirasHut'],
+  }
+
+  for (const [line, rooms] of Object.entries(SITES)) {
+    for (const room of rooms) {
+      it(`speaks the ${line} line in ${room}`, () => {
+        expect(talk(startedAt(room))).toContain(line)
+      })
+    }
+  }
+})

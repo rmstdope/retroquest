@@ -8,6 +8,7 @@ import {
   speech,
 } from '@/engine'
 import { AshScholar } from './AshScholar'
+import { SirCedric } from './SirCedric'
 import { CavernMouth } from '../rooms/CavernMouth'
 import { FortressEntrance } from '../rooms/FortressEntrance'
 import { LowerSwitchbacks } from '../rooms/LowerSwitchbacks'
@@ -456,7 +457,7 @@ export class Mira extends Character {
       const originRoom = gameState.currentRoom
       // Sir Cedric's gate line plays as the circle sets them down at the fortress.
       const atGate =
-        destinationKey === 'FortressEntrance'
+        gameState.allRooms[destinationKey] instanceof FortressEntrance
           ? cedricAdds(gameState, CEDRIC_GATE_ARRIVAL)
           : ''
       const destinationRoom = gameState.allRooms[destinationKey]
@@ -465,7 +466,9 @@ export class Mira extends Character {
       const selfIndex = originRoom.characters.indexOf(this)
       if (selfIndex >= 0) originRoom.characters.splice(selfIndex, 1)
       destinationRoom.characters.push(this)
-      const sirCedric = originRoom.getCharacterByName('Sir Cedric')
+      const sirCedric = originRoom.characters.find(
+        (c) => c instanceof SirCedric,
+      )
       if (sirCedric) {
         originRoom.characters.splice(
           originRoom.characters.indexOf(sirCedric),

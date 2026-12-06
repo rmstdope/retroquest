@@ -24,6 +24,7 @@ import {
   FLAG_GATHERING_STORM_COMPLETED,
   FLAG_VISION_SHARED,
   QUEST_GATHERING_STORM,
+  QUEST_KNIGHTS_TEST,
 } from '../Act2StoryFlags'
 import { FOUNDING_OATH } from '../oath'
 
@@ -659,7 +660,7 @@ export class SirCedric extends Character {
           'starts here. Show me what you can do with a blade.',
       )
     } else if (
-      gameState.isQuestCompleted("The Knight's Test") &&
+      gameState.isQuestCompleted(QUEST_KNIGHTS_TEST) &&
       !this.cedricTrustsElior
     ) {
       this.cedricTrustsElior = true

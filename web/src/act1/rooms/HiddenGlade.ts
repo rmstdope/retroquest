@@ -89,7 +89,7 @@ export class HiddenGlade extends Room {
     }
     if (!this.lightSpellCast) return baseDescription
     const dynamicParts: string[] = []
-    if (this.getCharacterByName('Deer')) {
+    if (this.characters.some((c) => c instanceof Deer)) {
       dynamicParts.push(
         'A ' +
           characterName('deer') +
@@ -118,7 +118,7 @@ export class HiddenGlade extends Room {
   override rest(gameState: GameState): string {
     if (gameState.getStoryFlag(FLAG_DEER_CAN_BE_OBSERVED)) {
       const messages = ['You take a moment to rest in the tranquil glade.']
-      if (!this.getCharacterByName('Deer')) {
+      if (!this.characters.some((c) => c instanceof Deer)) {
         const deer = new Deer()
         this.addCharacter(deer)
         messages.push(

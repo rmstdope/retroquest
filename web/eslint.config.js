@@ -36,6 +36,29 @@ function storyFlagLiteralSelectors() {
   ]
 }
 
+/**
+ * Selectors for a string or template literal passed as the name to a quest or
+ * character lookup, or compared with a room key (an identifier or member
+ * named `key`, `roomKey`, `destinationKey` or `targetKey`).
+ */
+function typedNameLookupSelectors() {
+  const lookup =
+    'CallExpression[callee.property.name=/^(getQuest|isQuestCompleted|isQuestActivated|getCharacterByName)$/] >'
+  const comparison =
+    "BinaryExpression:matches([operator='==='], [operator='!=='], [operator='=='], [operator='!='])"
+  const literal = ':matches(Literal, TemplateLiteral)'
+  return [
+    `${lookup} ${literal}.arguments:first-child`,
+    ...['left', 'right'].flatMap((side) => {
+      const other = side === 'left' ? 'right' : 'left'
+      return [
+        `${comparison}[${other}.name=/^(key|(room|destination|target)Key)$/] > :matches(Literal, TemplateLiteral).${side}`,
+        `${comparison}[${other}.property.name=/^(room|destination|target)Key$/] > :matches(Literal, TemplateLiteral).${side}`,
+      ]
+    }),
+  ]
+}
+
 /** Whether `node` reads `.name`, optionally chained or lower-cased. */
 function isNameRead(node) {
   if (node.type === 'ChainExpression') return isNameRead(node.expression)
@@ -118,6 +141,20 @@ const noNameAlias = {
   },
 }
 
+/** The restrictions on content under src/act* and src/lantern. */
+const contentRestrictions = [
+  ...nameComparisonSelectors().map((selector) => ({
+    selector,
+    message:
+      'Tell a room or character by instanceof and an item state by a declared field; never compare .name to a literal.',
+  })),
+  ...storyFlagLiteralSelectors().map((selector) => ({
+    selector,
+    message:
+      'Name a story flag by its constant in the act StoryFlags file; never type its string.',
+  })),
+]
+
 export default tseslint.config(
   {
     ignores: ['dist/**', 'node_modules/**', 'js/**', 'css/**'],
@@ -143,17 +180,23 @@ export default tseslint.config(
     plugins: { content: { rules: { 'no-name-alias': noNameAlias } } },
     rules: {
       'content/no-name-alias': 'error',
+      'no-restricted-syntax': ['error', ...contentRestrictions],
+    },
+  },
+  {
+    // The acts also find a quest or character by its class or its exported
+    // name constant, never a typed name, and tell a room by instanceof, never
+    // by a typed room key.
+    files: ['src/act*/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: {
       'no-restricted-syntax': [
         'error',
-        ...nameComparisonSelectors().map((selector) => ({
+        ...contentRestrictions,
+        ...typedNameLookupSelectors().map((selector) => ({
           selector,
           message:
-            'Tell a room or character by instanceof and an item state by a declared field; never compare .name to a literal.',
-        })),
-        ...storyFlagLiteralSelectors().map((selector) => ({
-          selector,
-          message:
-            'Name a story flag by its constant in the act StoryFlags file; never type its string.',
+            'Find a quest or character by its class or its exported name constant, and tell a room by instanceof; never type its name or room key.',
         })),
       ],
     },

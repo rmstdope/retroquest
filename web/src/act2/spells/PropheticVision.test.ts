@@ -404,3 +404,36 @@ describe('Prophetic Vision and the forest heart crystal', () => {
     expect(spell.castSpell(later.state)).not.toContain('forest heart crystal')
   })
 })
+
+describe('Cedric names every side quest of the act', () => {
+  it('has a sentence for each unfinished side quest, so a renamed quest is noticed', () => {
+    const game = createGameWithCedric()
+    const sideQuests = [
+      ...game.state.nonActivatedQuests,
+      ...game.state.activatedQuests,
+    ].filter((quest) => !quest.isMain())
+    game.state.activatedQuests = [
+      ...game.state.activatedQuests.filter((quest) => quest.isMain()),
+      ...sideQuests,
+    ]
+    game.state.nonActivatedQuests = game.state.nonActivatedQuests.filter(
+      (quest) => quest.isMain(),
+    )
+    const answer = refusal(game.state)
+    expect(sideQuests).toHaveLength(11)
+    for (const fragment of [
+      'in the yard',
+      'supplies for the forest',
+      'archive in the Great Hall',
+      'Master Healer Lyria',
+      'library beneath Greendale',
+      'Elena at the Silver Stag',
+      'My own name is not yet cleared',
+      "Thorne's merchants",
+      'The hermit at the forest',
+      'Whispering Glade',
+      'riddles are still unanswered',
+    ])
+      expect(answer).toContain(fragment)
+  })
+})

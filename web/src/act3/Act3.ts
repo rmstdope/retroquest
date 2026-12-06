@@ -178,7 +178,7 @@ export class Act3 extends Act {
     if (
       galleries &&
       gameState.getStoryFlag(FLAG_ACT3_MINERS_RESCUE_COMPLETED) &&
-      !galleries.getCharacterByName('tobin')
+      !galleries.characters.some((c) => c instanceof Tobin)
     ) {
       galleries.addCharacter(new Tobin())
     }

@@ -86,8 +86,10 @@ export class OuterCourtyard extends Room {
       // The servants offer the pendant
       this.addItem(new ServantsPendant())
       // The servants stay, now called the Freed Servants
-      const servants = this.getCharacterByName('servants')
-      if (servants instanceof TrappedServants) servants.free()
+      const servants = this.characters.find(
+        (c): c is TrappedServants => c instanceof TrappedServants,
+      )
+      servants?.free()
       return (
         'Your blessing settles over the courtyard like warm light through a ' +
         'window. The chains do not break so much as forget to hold, and fall ' +
