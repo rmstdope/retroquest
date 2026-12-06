@@ -169,6 +169,17 @@ describe('RoomPlate', () => {
       w.unmount()
     })
 
+    it('skips a pill inside a shut part of the screen', async () => {
+      const w = mount(RoomPlate, { attachTo: document.body })
+      await w.get('.lq-name-btn').trigger('click')
+      await w.vm.$nextTick()
+      const items = w.findAll('.lq-pill')
+      items[1].element.setAttribute('inert', '')
+      await items[0].trigger('keydown', { key: 'ArrowDown' })
+      expect(document.activeElement).toBe(items[2].element)
+      w.unmount()
+    })
+
     it('leaves focus where it is when the name is pressed with a pointer', async () => {
       const w = mount(RoomPlate, { attachTo: document.body })
       w.get('.lq-name-btn').element.dispatchEvent(

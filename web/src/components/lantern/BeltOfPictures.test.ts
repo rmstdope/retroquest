@@ -297,6 +297,16 @@ describe('BeltOfPictures', () => {
     expect(document.activeElement).toBe(first.element)
   })
 
+  it('skips a picture a tutorial note has shut when walking with the arrow keys', async () => {
+    mountBelt()
+    const first = w!.get('[data-belt-pic="item:bread"]')
+    const second = w!.get('[data-belt-pic="item:Elior\'s Journal"]')
+    second.element.setAttribute('inert', '')
+    ;(first.element as HTMLElement).focus()
+    await first.trigger('keydown', { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(first.element)
+  })
+
   it('tells the layout the caption of the picture that has focus, and none once it is gone', async () => {
     mountBelt()
     const told = (): unknown[] =>

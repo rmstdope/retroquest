@@ -407,9 +407,9 @@ function onTileFocus(key: string): void {
   focused.value = key === quietFocus ? null : key
 }
 
-/** Arrow keys, Home and End walk the pictures. */
+/** Arrow keys, Home and End walk the pictures that can take focus (not those a tutorial note shuts). */
 function onTileKey(event: KeyboardEvent): void {
-  const all = tiles()
+  const all = tiles().filter(canTakeFocus)
   const at = all.indexOf(event.currentTarget as HTMLElement)
   const to =
     event.key === 'ArrowRight'

@@ -153,6 +153,17 @@ describe('QuitDialog', () => {
       )
     })
 
+    it('skips a button inside a shut part of the screen', async () => {
+      const w = mountQuit()
+      await w.vm.$nextTick()
+      await w.vm.$nextTick()
+      button(w, 'Save and quit').element.setAttribute('inert', '')
+      press('ArrowRight')
+      expect(document.activeElement).toBe(
+        button(w, 'Quit without saving').element,
+      )
+    })
+
     it('a pointer entering a button puts the ring on it', async () => {
       const w = mountQuit()
       await w.vm.$nextTick()

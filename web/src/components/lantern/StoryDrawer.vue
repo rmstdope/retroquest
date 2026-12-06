@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { takeFocusStops } from '@/composables/canTakeFocus'
 import { nextTick, onMounted, ref } from 'vue'
 import { useFocusReturn } from '@/composables/useFocusReturn'
 import { useSizeWatch } from '@/composables/useSizeWatch'
@@ -74,7 +75,9 @@ function onBodyKeydown(event: KeyboardEvent): void {
   const stop = '[role="button"][tabindex]'
   const first = turns?.[turns.length - 1]?.querySelector<HTMLElement>(stop)
   // The newest turn names nobody reachable: the nearest stop before it.
-  const nearest = [...(body.value?.querySelectorAll<HTMLElement>(stop) ?? [])]
+  const nearest = takeFocusStops(
+    body.value?.querySelectorAll<HTMLElement>(stop) ?? [],
+  )
   const target = first ?? nearest[nearest.length - 1]
   if (!target) return
   event.preventDefault()
