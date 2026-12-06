@@ -4,6 +4,7 @@
  * he is in the room (his reactions, the vow, the caverns, the fortress gate).
  */
 import { type GameState, characterName, dialogue, speech } from '@/engine'
+import { SirCedric } from './characters/SirCedric'
 
 /** The name he is shown under, in room listings and in every line. */
 export const CEDRIC_NAME = 'Sir Cedric'
@@ -25,7 +26,7 @@ export function cedricDoes(rest: string): string {
 
 /** Whether Sir Cedric stands in the room the player is in. */
 export function cedricIsHere(gameState: GameState): boolean {
-  return gameState.currentRoom.getCharacterByName('cedric') !== null
+  return gameState.currentRoom.characters.some((c) => c instanceof SirCedric)
 }
 
 /**

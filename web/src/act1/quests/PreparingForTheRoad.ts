@@ -26,6 +26,9 @@ const FOOD_NEED =
   'Food for the road (any four kinds: bread, apple, egg, carrot ' +
   'or berries)'
 
+/** The name of the quest, read by the map and by Mira to find it. */
+export const PREPARING_FOR_THE_ROAD = 'Preparing for the road'
+
 /** Checklist quest: done requirements are [success], unmet ones are [pending]. */
 export class PreparingForTheRoadQuest extends Quest {
   hasTravelCloak = false
@@ -37,7 +40,7 @@ export class PreparingForTheRoadQuest extends Quest {
 
   constructor() {
     super({
-      name: 'Preparing for the road',
+      name: PREPARING_FOR_THE_ROAD,
       description:
         `${characterName('Mira')} has tasked you with preparing for your journey. ` +
         'She says you will need: \n' +

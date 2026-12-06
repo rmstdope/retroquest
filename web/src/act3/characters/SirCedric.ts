@@ -1,6 +1,7 @@
 import {
   Character,
   type GameState,
+  type Room,
   characterName,
   dialogue,
   heardAs,
@@ -25,6 +26,25 @@ import {
   FLAG_ACT3_PHOENIX_FEATHER_ACQUIRED,
   FLAG_ACT3_VOW_OF_COURAGE_MADE,
 } from '../Act3StoryFlags'
+import { CavernMouth } from '../rooms/CavernMouth'
+import { CollapsedGalleries } from '../rooms/CollapsedGalleries'
+import { CollapsedPier } from '../rooms/CollapsedPier'
+import { DragonsHall } from '../rooms/DragonsHall'
+import { EchoChambers } from '../rooms/EchoChambers'
+import { EmberGallery } from '../rooms/EmberGallery'
+import { FortressEntrance } from '../rooms/FortressEntrance'
+import { FumarolePassages } from '../rooms/FumarolePassages'
+import { LowerSwitchbacks } from '../rooms/LowerSwitchbacks'
+import { MirrorTerraces } from '../rooms/MirrorTerraces'
+import { ObsidianOutcrops } from '../rooms/ObsidianOutcrops'
+import { OuterWards } from '../rooms/OuterWards'
+import { PhoenixCrater } from '../rooms/PhoenixCrater'
+import { SanctumOfTheTide } from '../rooms/SanctumOfTheTide'
+import { ShorelineMarkers } from '../rooms/ShorelineMarkers'
+import { StillnessVestibule } from '../rooms/StillnessVestibule'
+import { SubmergedAntechamber } from '../rooms/SubmergedAntechamber'
+import { TidalCauseway } from '../rooms/TidalCauseway'
+import { ToolCache } from '../rooms/ToolCache'
 
 /** The refrain as Elior speaks it at the gate. */
 const REFRAIN = 'Power follows purpose; purpose follows truth.'
@@ -35,34 +55,51 @@ const REFRAIN_WORDS = heardAs(REFRAIN)
 /** The words of its first half, which he waits to hear the rest of. */
 const FIRST_HALF_WORDS = heardAs(REFRAIN.split(';')[0])
 
-/** Rooms of the Sunken Ruins other than the Sanctum, by room key. */
-const RUINS_ROOMS = [
-  'TidalCauseway',
-  'ShorelineMarkers',
-  'OuterWards',
-  'CollapsedPier',
-  'SubmergedAntechamber',
-]
+/** A room class, as the lists below name the rooms of a site. */
+type RoomClass = abstract new (...args: never[]) => Room
 
-/** Rooms of Mount Ember, by room key. */
-const EMBER_ROOMS = [
-  'LowerSwitchbacks',
-  'ObsidianOutcrops',
-  'MirrorTerraces',
-  'FumarolePassages',
-  'EmberGallery',
-  'PhoenixCrater',
-]
+/**
+ * Rooms of the Sunken Ruins other than the Sanctum. A function, so the
+ * classes are read when he speaks, not while the modules still load.
+ */
+function ruinsRooms(): RoomClass[] {
+  return [
+    TidalCauseway,
+    ShorelineMarkers,
+    OuterWards,
+    CollapsedPier,
+    SubmergedAntechamber,
+  ]
+}
 
-/** Rooms of the Caverns of Shadow, by room key. */
-const CAVERN_ROOMS = [
-  'CavernMouth',
-  'ToolCache',
-  'CollapsedGalleries',
-  'EchoChambers',
-  'StillnessVestibule',
-  'DragonsHall',
-]
+/** Rooms of Mount Ember (a function, as `ruinsRooms` is). */
+function emberRooms(): RoomClass[] {
+  return [
+    LowerSwitchbacks,
+    ObsidianOutcrops,
+    MirrorTerraces,
+    FumarolePassages,
+    EmberGallery,
+    PhoenixCrater,
+  ]
+}
+
+/** Rooms of the Caverns of Shadow (a function, as `ruinsRooms` is). */
+function cavernRooms(): RoomClass[] {
+  return [
+    CavernMouth,
+    ToolCache,
+    CollapsedGalleries,
+    EchoChambers,
+    StillnessVestibule,
+    DragonsHall,
+  ]
+}
+
+/** Whether the room is an instance of any of the classes. */
+function isOneOf(room: Room, classes: RoomClass[]): boolean {
+  return classes.some((roomClass) => room instanceof roomClass)
+}
 
 /** A steadfast knight who aids the player in their quest against Malakar. */
 export class SirCedric extends Character {
@@ -110,19 +147,19 @@ export class SirCedric extends Character {
           'from here. I will be beside you when we get there.',
       )
     }
-    const key = this.roomKey(gameState)
+    const room = gameState.currentRoom
     const vowMade = gameState.getStoryFlag(FLAG_ACT3_VOW_OF_COURAGE_MADE)
-    if (key === 'FortressEntrance') {
+    if (room instanceof FortressEntrance) {
       return gameState.getStoryFlag(FLAG_ACT3_CEDRIC_GATE_ANSWERED)
         ? cedricSays(
             'Ready when you are. I have looked at this door long enough.',
           )
         : CEDRIC_GATE_TALK
     }
-    if (key === 'SanctumOfTheTide') {
+    if (room instanceof SanctumOfTheTide) {
       return vowMade ? this.afterVow() : this.sanctum()
     }
-    if (RUINS_ROOMS.includes(key)) {
+    if (isOneOf(room, ruinsRooms())) {
       return vowMade
         ? this.afterVow()
         : cedricSays(
@@ -130,10 +167,10 @@ export class SirCedric extends Character {
               'what to do. Here I just follow you.',
           )
     }
-    if (EMBER_ROOMS.includes(key)) {
+    if (isOneOf(room, emberRooms())) {
       return this.onTheMountain(gameState)
     }
-    if (CAVERN_ROOMS.includes(key)) {
+    if (isOneOf(room, cavernRooms())) {
       return gameState.getStoryFlag(FLAG_ACT3_MINERS_RESCUE_COMPLETED)
         ? cedricSays(
             'They are out. The old man was right. I have a king to fetch.',
@@ -209,15 +246,6 @@ export class SirCedric extends Character {
     )
   }
 
-  /** The key of the room the party is in, or '' if it is not in the act. */
-  private roomKey(gameState: GameState): string {
-    return (
-      Object.keys(gameState.allRooms).find(
-        (key) => gameState.allRooms[key] === gameState.currentRoom,
-      ) ?? ''
-    )
-  }
-
   /**
    * At the fortress gates Elior may answer him with the refrain, by its name
    * or in full, however it is punctuated; its first half alone makes him
@@ -228,7 +256,7 @@ export class SirCedric extends Character {
   override sayTo(gameState: GameState, words: string): string {
     const said = heardAs(words)
     const isRefrain = said === 'refrain' || said === REFRAIN_WORDS
-    const atGate = this.roomKey(gameState) === 'FortressEntrance'
+    const atGate = gameState.currentRoom instanceof FortressEntrance
     if (atGate && gameState.getStoryFlag(FLAG_ACT3_CEDRIC_GATE_ANSWERED)) {
       return this.line(gameState)
     }

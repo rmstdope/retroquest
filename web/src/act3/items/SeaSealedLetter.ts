@@ -65,7 +65,7 @@ export class SeaSealedLetter extends Item {
     return (
       !gameState.getStoryFlag(FLAG_ACT3_RUINS_LEFT) &&
       !gameState.getStoryFlag(FLAG_ACT3_MIRA_RUINS_SLIP_PLAYED) &&
-      gameState.currentRoom.getCharacterByName('Mira') !== null
+      gameState.currentRoom.characters.some((c) => c instanceof Mira)
     )
   }
 

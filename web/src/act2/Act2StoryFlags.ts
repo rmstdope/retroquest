@@ -86,6 +86,8 @@ export const FLAG_LYRIA_DIAGNOSED = 'lyria_diagnosed'
 export const FLAG_LYRIA_SILVER_LEAVES_GIVEN = 'lyria_silver_leaves_given'
 
 /** Names of the quests that raise a completed flag (see `Quest.completedFlag`). */
+export const QUEST_KNIGHTS_TEST = "The Knight's Test"
+export const QUEST_ECHOES_OF_THE_PAST = 'Echoes of the Past'
 export const QUEST_CEDRIKS_LOST_HONOR = "Cedric's Lost Honor"
 export const QUEST_SUPPLIES_FOR_THE_JOURNEY = 'Supplies for the Journey'
 export const QUEST_FOREST_GUARDIANS_RIDDLES = "The Forest Guardian's Riddles"

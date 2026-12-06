@@ -16,13 +16,11 @@ import {
   FLAG_MAP_FAREWELL_PLAYED,
   FLAG_SHOWED_GRANDMOTHER_RING,
 } from '../Act1StoryFlags'
+import { PREPARING_FOR_THE_ROAD } from '../quests/PreparingForTheRoad'
 import {
   KNOW_YOUR_VILLAGE,
   KnowYourVillageQuest,
 } from '../quests/KnowYourVillage'
-
-/** The name of the quest that is counted apart from the side quests. */
-const PREPARATION_QUEST = 'Preparing for the road'
 
 /** What leads Elior to a side quest he never started, in two wordings. */
 export interface RoadLead {
@@ -228,7 +226,7 @@ export class GameMap extends Item {
         words: 'the rune token Mira has not yet seen',
       })
     }
-    if (!gameState.isQuestCompleted(PREPARATION_QUEST)) {
+    if (!gameState.isQuestCompleted(PREPARING_FOR_THE_ROAD)) {
       parts.push({
         reason: 'preparations',
         words: 'your preparations for the road',
@@ -256,7 +254,7 @@ export class GameMap extends Item {
   static hasBegunOpenTask(gameState: GameState, except?: string): boolean {
     const isSide = (quest: Quest): boolean =>
       !quest.isMain() &&
-      quest.name !== PREPARATION_QUEST &&
+      quest.name !== PREPARING_FOR_THE_ROAD &&
       quest.name !== except
     const unknownUnstarted = gameState.nonActivatedQuests.some(
       (quest) =>

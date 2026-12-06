@@ -13,7 +13,10 @@ import { MothersLetter } from '../items/MothersLetter'
 import { FadedPhotograph } from '../items/FadedPhotograph'
 import { Mechanism } from '../items/Mechanism'
 import { RuneToken } from '../items/RuneToken'
-import { PreparingForTheRoadQuest } from '../quests/PreparingForTheRoad'
+import {
+  PREPARING_FOR_THE_ROAD,
+  PreparingForTheRoadQuest,
+} from '../quests/PreparingForTheRoad'
 import { HealSpell } from '../spells/HealSpell'
 import { UnlockSpell } from '../spells/UnlockSpell'
 import { LightSpell } from '../spells/LightSpell'
@@ -567,7 +570,7 @@ export class Mira extends Character {
     // 3. If 'magic_fully_unlocked' is set (flower given) and player doesn't have amulet:
     //    Quest is active or completable.
     // The quest always exists in Act 1; Python would have raised if it were missing.
-    const quest = gameState.getQuest('Preparing for the Road')!
+    const quest = gameState.getQuest(PREPARING_FOR_THE_ROAD)!
     if (quest.checkCompletion(gameState)) {
       // Conditions are fulfilled: give amulet and quest_complete_amulet_given message
       // The amulet leaves its stand: there is one amulet in the world.

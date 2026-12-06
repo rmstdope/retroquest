@@ -2,6 +2,7 @@ import { Quest, type GameState } from '@/engine'
 import {
   FLAG_RESEARCHED_FAMILY_HERITAGE,
   FLAG_READ_TRAVELERS_JOURNAL,
+  QUEST_ECHOES_OF_THE_PAST,
 } from '../Act2StoryFlags'
 
 /** The journal entry, which is also the quest description. */
@@ -14,7 +15,7 @@ const DESCRIPTION =
 export class EchoesOfThePastQuest extends Quest {
   constructor() {
     super({
-      name: 'Echoes of the Past',
+      name: QUEST_ECHOES_OF_THE_PAST,
       description: DESCRIPTION,
       completion:
         'The archive names the Wardens of the Dawn, and a stranger asking ' +

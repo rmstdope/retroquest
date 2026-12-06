@@ -1,6 +1,7 @@
 import { Quest, type GameState } from '@/engine'
 import {
   QUEST_CEDRIKS_LOST_HONOR,
+  QUEST_ECHOES_OF_THE_PAST,
   FLAG_CEDRIKS_HONOR_ACCEPTED,
   FLAG_CEDRIKS_HONOR_COMPLETED,
   FLAG_READ_SQUIRES_DIARY,
@@ -58,7 +59,7 @@ export class CedricksLostHonorQuest extends Quest {
   override checkTrigger(gameState: GameState): boolean {
     return (
       gameState.getStoryFlag(FLAG_CEDRIKS_HONOR_ACCEPTED) &&
-      gameState.isQuestCompleted('Echoes of the Past')
+      gameState.isQuestCompleted(QUEST_ECHOES_OF_THE_PAST)
     )
   }
 

@@ -189,7 +189,7 @@ export class Act4 extends Act {
     if (
       tower &&
       !gameState.getStoryFlag(FLAG_ACT4_TOWER_STAIR_OPEN) &&
-      !tower.getCharacterByName('whispers')
+      !tower.characters.some((c) => c instanceof Whispers)
     ) {
       tower.addCharacter(new Whispers())
       oldSave = true
@@ -210,8 +210,9 @@ export class Act4 extends Act {
     }
     // Saves made before Nyx's gifts were carried: hand them out, unless the
     // hedge already has them back
-    const hedge = gameState.allRooms.WillowbrookField?.getCharacterByName('nyx')
-    const nyx = hedge instanceof Nyx ? hedge : undefined
+    const nyx = gameState.allRooms.WillowbrookField?.characters.find(
+      (c): c is Nyx => c instanceof Nyx,
+    )
     if (!nyx?.tokenReturned && !gameState.hasItem("Nyx's Token")) {
       gameState.addItemToInventory(new NyxToken())
     }

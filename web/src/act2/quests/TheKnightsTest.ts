@@ -2,6 +2,7 @@ import { Quest, type GameState } from '@/engine'
 import {
   FLAG_DEMONSTRATED_COMBAT_SKILLS,
   FLAG_SPOKEN_TO_SIR_CEDRIC,
+  QUEST_KNIGHTS_TEST,
 } from '../Act2StoryFlags'
 
 /** The journal entry, which is also the quest description. */
@@ -18,7 +19,7 @@ const COMPLETION =
 export class TheKnightsTestQuest extends Quest {
   constructor() {
     super({
-      name: "The Knight's Test",
+      name: QUEST_KNIGHTS_TEST,
       description: DESCRIPTION,
       completion: COMPLETION,
     })
