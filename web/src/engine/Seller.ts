@@ -2,7 +2,9 @@ import { Character } from './Character'
 import type { GameState } from './GameState'
 import type { Item } from './Item'
 import { clue } from './markup'
+import { isNamed } from './itemNames'
 import { numberInWords } from './numberInWords'
+import { resolveName, withoutArticle } from './typedNames'
 
 /**
  * One ware on a seller's shelves: the item and its price in coins. A sale
@@ -65,18 +67,31 @@ export abstract class Seller extends Character {
   }
 
   /**
-   * Sell the ware named, in any case, in this order: `refusalBeforeSale`, a
+   * The key of the ware the typed words name, or null: the table's key, or
+   * any name its item answers to (`isNamed`), with or without an article.
+   */
+  private wareKeyFor(typed: string): string | null {
+    return resolveName(
+      typed.trim().toLowerCase(),
+      (name) =>
+        Object.keys(this.wares).find(
+          (key) => key === name || isNamed(this.wares[key].item, name),
+        ) ?? null,
+    )
+  }
+
+  /**
+   * Sell the ware named, as typed, in any case, in this order: `refusalBeforeSale`, a
    * ware not stocked, too few coins, `refusalAfterPayment`, and otherwise the
    * coins are taken, the ware is handed over and `soldAnswer` is said. A
    * refusal takes nothing.
    */
   override buyItem(gameState: GameState, itemName: string): string {
-    const wareName = itemName.toLowerCase()
+    const key = this.wareKeyFor(itemName)
+    const wareName = key ?? withoutArticle(itemName.trim().toLowerCase())
     const refusal = this.refusalBeforeSale(gameState, wareName)
     if (refusal !== null) return refusal
-    if (!Object.hasOwn(this.wares, wareName)) {
-      return this.notSoldAnswer(wareName)
-    }
+    if (key === null) return this.notSoldAnswer(wareName)
     const ware = this.wares[wareName]
     const coin = this.coinName()
     if (gameState.getItemCount(coin) < ware.price) {
@@ -116,13 +131,11 @@ export abstract class Seller extends Character {
 
   /**
    * Take the shown ware off the room once one is sold: by default the first
-   * item in the room with the ware's name.
+   * item in the room that answers to the ware's name (`isNamed`).
    */
   protected clearDisplay(gameState: GameState, wareName: string): void {
     const items = gameState.currentRoom.items
-    const shown = items.findIndex(
-      (item) => item.name.toLowerCase() === wareName,
-    )
+    const shown = items.findIndex((item) => isNamed(item, wareName))
     if (shown !== -1) items.splice(shown, 1)
   }
 

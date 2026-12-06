@@ -12,6 +12,18 @@ class Lamp extends Item {
   }
 }
 
+/** A ware that also answers to a short name and another name. */
+class Kit extends Item {
+  constructor() {
+    super({ name: 'survival kit', shortName: 'kit', description: 'A kit.' })
+  }
+
+  /** The other name the kit answers to. */
+  override otherNames(): readonly string[] {
+    return ['camp roll']
+  }
+}
+
 /** A coin of the default currency. */
 class Coins extends Item {
   constructor() {
@@ -123,6 +135,24 @@ describe('Seller selling', () => {
     expect(bought).not.toBe(shown)
     expect(bought?.canBeCarried).toBe(true)
     expect(stall.sells(game.state)).toEqual(['lamp'])
+  })
+
+  it('sells a ware by every name it answers to, with or without an article', () => {
+    for (const typed of [
+      'kit',
+      'Survival Kit',
+      'camp roll',
+      'the kit',
+      'a kit',
+    ]) {
+      const { game, stall } = atStall(5)
+      const shown = new Kit()
+      game.state.currentRoom.items.push(shown)
+      stall.wares = { 'survival kit': { item: new Kit(), price: 2 } }
+      expect(stall.buyItem(game.state, typed)).toContain('is yours for 2')
+      expect(game.state.currentRoom.items).not.toContain(shown)
+      expect(game.state.inventory.at(-1)).toBeInstanceOf(Kit)
+    }
   })
 
   it('refuses a ware it does not stock', () => {
