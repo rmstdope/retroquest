@@ -30,38 +30,32 @@ const COTTAGE_AREAS: Record<string, AreaFractions> = {
   grandmother: { x: 0.8, y: 0.3, width: 0.1, height: 0.3 },
 }
 
-// Quarantined (rq-vjbs): the marks once stayed up past the wait on CI.
-test(
-  'the marks and names come in on a mouse move and fade 4 seconds after the last one, on a laptop',
-  {
-    tag: '@quarantine',
-    annotation: { type: 'bead', description: 'rq-4zhj' },
-  },
-  async ({ page }): Promise<void> => {
-    await page.setViewportSize({ width: 1280, height: 800 })
-    await toTheCottage(page, { areas: COTTAGE_AREAS })
-    await withMotion(page)
-    await expect(
-      page.getByRole('button', { name: /Show what's here/ }),
-    ).toHaveCount(0)
-    // The Space held to skip the telling is an input too, so the marks have
-    // already had one round: wait it out (4 seconds and the fade) before the
-    // mouse starts its own. A margin, not a check: the round may be over
-    // already on a slow runner, so it is not asserted to have come up.
-    await expect(page.locator('[data-area-mark]')).toHaveCount(0, {
-      timeout: 10_000,
-    })
-    await showNames(page)
-    await expect(page.locator('[data-area-mark]')).toHaveCount(3)
-    await expect(page.locator('[data-area-name="bread"]')).toHaveText('Bread')
-    // Left alone, they go by themselves (4 seconds, then a slow fade out).
-    await expect(page.locator('[data-area-mark]')).toHaveCount(0, {
-      timeout: 10_000,
-    })
-    await showNames(page)
-    await expect(page.locator('[data-area-mark]')).toHaveCount(3)
-  },
-)
+test('the marks and names come in on a mouse move and fade 4 seconds after the last one, on a laptop', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await toTheCottage(page, { areas: COTTAGE_AREAS })
+  await withMotion(page)
+  await expect(
+    page.getByRole('button', { name: /Show what's here/ }),
+  ).toHaveCount(0)
+  // The Space held to skip the telling is an input too, so the marks have
+  // already had one round: wait it out (4 seconds and the fade) before the
+  // mouse starts its own. A margin, not a check: the round may be over
+  // already on a slow runner, so it is not asserted to have come up.
+  await expect(page.locator('[data-area-mark]')).toHaveCount(0, {
+    timeout: 10_000,
+  })
+  await showNames(page)
+  await expect(page.locator('[data-area-mark]')).toHaveCount(3)
+  await expect(page.locator('[data-area-name="bread"]')).toHaveText('Bread')
+  // Left alone, they go by themselves (4 seconds, then a slow fade out).
+  await expect(page.locator('[data-area-mark]')).toHaveCount(0, {
+    timeout: 10_000,
+  })
+  await showNames(page)
+  await expect(page.locator('[data-area-mark]')).toHaveCount(3)
+})
 
 test('with reduced motion the marks vanish at once when the 4 seconds are up', async ({
   page,
