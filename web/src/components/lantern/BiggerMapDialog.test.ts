@@ -79,7 +79,7 @@ describe('BiggerMapDialog', () => {
     expect(
       w
         .getComponent(LanternDialog)
-        .props('keyLine')
+        .props('keyLine')!
         .map((hint) => hint.word),
     ).toEqual(['move', 'go', 'back'])
   })
