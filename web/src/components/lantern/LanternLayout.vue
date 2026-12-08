@@ -515,17 +515,27 @@ function wayPressed(event: MouseEvent): string | null {
   )
 }
 
+/** The click now on the stage has already sent a command (see `onPicturePress`). */
+let pressSent = false
+/** A click reaches the stage, before anything on the picture takes it. */
+function onPicturePressStart(): void {
+  pressSent = false
+}
+
 /** Go the way out in `direction` at once, as a press on its dot or its painted place does. */
 function goWay(direction: string): void {
   narration.skipAll()
   belt.emptyHand()
+  pressSent = true
   game.submitCommand(`go ${direction}`)
 }
 
 /**
  * A press on the picture itself shows the rest of an unnarrated turn's speech
  * at once, and a narrated turn is tapped on like the story, whether or not
- * anyone speaks in it (one block hurried; held, it skips the telling).
+ * anyone speaks in it (one block hurried; held, it skips the telling). A press
+ * that has already sent a command on its way here (a thing on the picture sent
+ * what is in hand) hurries nothing: its answer has only just begun to be told.
  */
 function onPicturePress(event: MouseEvent): void {
   if (!(event.target instanceof Element)) return
@@ -537,6 +547,7 @@ function onPicturePress(event: MouseEvent): void {
   )
     return
   tapOnPicture()
+  if (pressSent) return
   const way = wayPressed(event)
   if (!onPicture && way === null) return
   pressOn('picture', { way: way !== null }, way)
@@ -2196,6 +2207,7 @@ function sendFrom(command: string, id: string | undefined): void {
   const before = whereWeAre()
   ring.value = null
   belt.emptyHand()
+  pressSent = true
   game.submitCommand(command)
   if (wasOpen) ringClosed(before)
   if (!id) return
@@ -3211,6 +3223,7 @@ watch(namesBlocked, (blocked) => {
               ...(belt.hand ? { cursor: 'crosshair' } : {}),
               ...(wayArrow ? { cursor: wayCursor(wayArrow) } : {}),
             }"
+            @click.capture="onPicturePressStart"
             @click="onPicturePress"
             @pointermove="onStagePointer"
             @pointerdown="onStageTouch"
