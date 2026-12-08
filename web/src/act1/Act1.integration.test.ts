@@ -92,8 +92,8 @@ describe('Act 1 golden path', () => {
     expectQuests(state, [MAIN, 'Magic for real'])
     executeCommands(game, [
       'search',
-      'take faded photograph',
       'examine faded photograph',
+      'take faded photograph',
       'use faded photograph with grandmother',
     ])
     expect(state.isQuestCompleted(PHOTO)).toBe(false)

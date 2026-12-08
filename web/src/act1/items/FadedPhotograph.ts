@@ -1,4 +1,4 @@
-import { Item, type GameState, writing } from '@/engine'
+import { Item, type GameState, clue, writing } from '@/engine'
 import { FLAG_READ_PHOTO_MESSAGE } from '../Act1StoryFlags'
 
 /** The photograph once Elior has turned it over and read its back. */
@@ -38,6 +38,19 @@ export class FadedPhotograph extends Item {
   override examine(gameState: GameState): string {
     gameState.setStoryFlag(FLAG_READ_PHOTO_MESSAGE, true)
     return super.examine(gameState)
+  }
+
+  /**
+   * It stays where it lies until it has been examined, so the line on its
+   * back is read before it goes into the bag.
+   */
+  override preventPickup(gameState: GameState): string {
+    return gameState.getStoryFlag(FLAG_READ_PHOTO_MESSAGE)
+      ? ''
+      : clue(
+          'Not into your bag yet. It has been a long time in that drawer, ' +
+            'and you want a closer look at it first.',
+        )
   }
 
   /** The line the story tells when Elior takes it, wherever it is lying. */
