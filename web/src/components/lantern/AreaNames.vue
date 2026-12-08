@@ -282,6 +282,14 @@ const closedInView = computed<PlacedName[]>(() => {
   )
 })
 
+/** The area id of the thing or way `nameAt` finds at the screen point (`clientX`, `clientY`), or null. */
+function thingAt(clientX: number, clientY: number): string | null {
+  const frame = frameOf()
+  const x = (clientX - frame.left) / frame.ratio
+  const y = (clientY - frame.top) / frame.ratio
+  return nameAt(inView.value, x, y)?.areaId ?? null
+}
+
 /** The way a press at the screen point (`clientX`, `clientY`) goes, or null. */
 function wayAt(clientX: number, clientY: number): WayPress | null {
   const frame = frameOf()
@@ -319,7 +327,7 @@ function markOf(areaId: string): { x: number; y: number } | null {
     y: frame.top + spot.y * frame.ratio,
   }
 }
-defineExpose({ wayAt, spotAt, markOf })
+defineExpose({ wayAt, thingAt, spotAt, markOf })
 
 /** The direction of the open way under the pointer, for its arrow. */
 const pointing = computed<string | null>(() => {

@@ -131,7 +131,7 @@ Act I has one main quest (_Shadows over Willowbrook_), one checklist quest (_Pre
   - _Extended magnetic fishing rod_: while the well is murky, "You can't see anything to retrieve."
   - Lead while unstarted: "far down in the well, something still glints".
 - **Needed to complete:**
-  1. The `fishing rod` and `magnet` from the shed, and the `stick` from the Forest Path alcove (`use sharp knife with vines`, which needs the knife Borin sharpened for the hoe's coin).
+  1. The `fishing rod` and `magnet` from the shed, and the `stick` from the Forest Path alcove (`use sharp knife with vines`, which needs the knife Borin sharpened for the trowel's coin).
   2. `use fishing rod with magnet`, which works only once `purify` is known (_Fishing expedition_), then `use magnetic fishing rod with stick`.
   3. `cast purify on well`, which needs the well examined first and Mira's teaching for the spell to work.
   4. `use extended magnetic fishing rod with well`: the rod is used up, and the `shiny ring` and the `rune token` come up (`found_rune_token`).
@@ -287,7 +287,7 @@ Act I has one main quest (_Shadows over Willowbrook_), one checklist quest (_Pre
 ### 7. General Store
 
 - **Description:** A cluttered shop with shelves of goods.
-- **Items:** Rope (store stock; Hemlock has only the one, so once it is sold or given when Patches stays, he answers "That was my last good rope, lad. There'll be no more till spring." and a coin always stays for Borin), apple (bonus with each purchase), matches (kept for the Priest and not for sale — not among the wares, cannot be bought or taken; gifted after speaking with the Priest), Sword (display stock; 5 coins), Armor (display stock; 10 coins). The Sword and Armor have no use in Act I and cannot be bought with the two coins available in the act (the hoe's and Hemlock's reward).
+- **Items:** Rope (store stock; Hemlock has only the one, so once it is sold or given when Patches stays, he answers "That was my last good rope, lad. There'll be no more till spring." and a coin always stays for Borin), apple (bonus with each purchase), matches (kept for the Priest and not for sale — not among the wares, cannot be bought or taken; gifted after speaking with the Priest), Sword (display stock; 5 coins), Armor (display stock; 10 coins). The Sword and Armor have no use in Act I and cannot be bought with the two coins available in the act (the trowel's and Hemlock's reward).
 - **Spells:** None.
 - **Usable Items:** Coin (2nd, purchase rope and receive an apple bonus).
 - **Characters:** Shopkeeper — Old Man Hemlock (sells goods, shares gossip). On the first talk while the store is shut he does not give his name; he speaks of Patches as a cat Elior has seen on his counter, mentions that the caravans have stopped coming because the king is ill and the roads are unsafe ("Malakar's luck, my father would have called it"), and keeps the store shut until Patches is returned. The caravans line is said once, in whichever scene Elior first meets him in: the shut-store talk, or the reunion (or the news that Patches stays with Grandmother) when Elior first walks in with Patches, as on the golden path; then Patches (his cat) sits on the counter. If Patches stays with Grandmother instead, Hemlock has heard the news, reopens the store and gives Elior a `rope` and an `apple` (no coin), so the act stays completable without the second coin.
@@ -483,7 +483,7 @@ Optional virtue moments; none blocks the golden path, none adds a puzzle or comb
 5.  **Village Well:**
 
     - Examine the well. _Elior peers into the depths, noticing the stonework and the faint, unsettling shimmer on the water's surface. This observation hints that the well is not as pure as it seems and might need cleansing._
-    - Use bucket to draw water from the well. _The water comes up murky, with a sour smell, hinting that the well is not as pure as it seems and might need cleansing._
+    - Use the bucket with the well (`Use with...`, then Well) to draw water. _The water comes up murky, with a sour smell, hinting that the well is not as pure as it seems and might need cleansing._
       - Item used: `bucket` (for observation)
 
 6.  **Blacksmith’s Forge:**

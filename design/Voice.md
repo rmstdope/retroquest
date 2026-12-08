@@ -42,12 +42,12 @@ after the elixir ("It does not hurt. For the first time in years, it does not hu
     book keeps its own. Strings are split on
     sentence or clause boundaries and joined with `+` (rule 8 of the formatting rules); never
     split inside a word, and never change existing wording unless the change is the point.
-11. **An answer never repeats the command; the effect is narrated.** The "› use hoe" line at the
+11. **An answer never repeats the command; the effect is narrated.** The "› use trowel" line at the
     top of a turn is the only echo. An answer says what happened ("The ground is tough, and you
     unearth a small, tarnished coin! You quickly pocket it.") and goes bare, as story text the
     voice reads. Short results ("You quickly pocket it.") and gifts ("You receive a coin.", "You
     have learned Bless.") are effects too. Never write the repeat ("You till the soil with the
-    rusty hoe."): drop it when the rest stands on its own, and fold the thing into the read
+    rusty trowel."): drop it when the rest stands on its own, and fold the thing into the read
     sentence when it does not ("The coin lands heads up."). A command and its result that share a
     sentence are one read sentence ("The magnet clamps onto the end of the fishing rod: it is a
     magnetic fishing rod now."). A plain refusal ("…it doesn't seem to have much effect here.")

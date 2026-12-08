@@ -21,6 +21,7 @@ import {
   pressAt,
   visiblePart,
 } from './areaNames'
+import type { AreaBox } from './roomMotion'
 
 const PICTURE = { width: 1920, height: 1080 }
 const VIEW = { width: 960, height: 540 }
@@ -120,6 +121,110 @@ describe('nameAt', () => {
   })
   it('finds nothing over nothing', () => {
     expect(nameAt(placed, 900, 500)).toBeNull()
+  })
+})
+
+describe('nameAt where two things lie on each other', () => {
+  /** The boxes as the studio had them when the overlaps were found. */
+  const BOXES: Record<string, AreaBox> = {
+    well: {
+      x: 0.225,
+      y: 0.37963,
+      width: 0.571875,
+      height: 0.472222,
+      mark: { x: 0.486979, y: 0.696296 },
+    },
+    'scenery-village-well-moss': {
+      x: 0.467708,
+      y: 0.397222,
+      width: 0.234375,
+      height: 0.268519,
+    },
+    river: {
+      x: 0.145833,
+      y: 0.432407,
+      width: 0.560417,
+      height: 0.567593,
+      mark: { x: 0.361979, y: 0.550926 },
+    },
+    'smooth-stone': {
+      x: 0.410938,
+      y: 0.663889,
+      width: 0.295833,
+      height: 0.173148,
+    },
+    snare: {
+      x: 0.231771,
+      y: 0.621296,
+      width: 0.098438,
+      height: 0.113889,
+      mark: { x: 0.273958, y: 0.708333 },
+    },
+    'scenery-forest-path-alcove': {
+      x: 0.25625,
+      y: 0.603704,
+      width: 0.081771,
+      height: 0.105556,
+      mark: { x: 0.299479, y: 0.638889 },
+    },
+  }
+  const SIZE = { width: 1512, height: 806 }
+  const placedFor = (ids: string[]) =>
+    placeNames(
+      ids.map((areaId) => ({
+        areaId,
+        name: areaId,
+        label: areaId,
+        kind: 'item' as const,
+      })),
+      BOXES,
+      SIZE,
+      PICTURE,
+    )
+
+  it.each([
+    ['act1-village-well', 'well', 'scenery-village-well-moss'],
+    ['act1-riverbank', 'river', 'smooth-stone'],
+    ['act1-forest-path', 'snare', 'scenery-forest-path-alcove'],
+  ])('gives each thing its own middle and mark in %s', (_room, a, b) => {
+    const placed = placedFor([a, b])
+    for (const entry of placed) {
+      expect(nameAt(placed, entry.x, entry.y)?.areaId).toBe(entry.areaId)
+      if (entry.point) {
+        const { x, y } = entry.point
+        expect(nameAt(placed, x, y)?.areaId).toBe(entry.areaId)
+      }
+    }
+  })
+})
+
+describe('nameAt where a thing lies on the middle of a way out', () => {
+  const way = {
+    areaId: 'exit-north',
+    name: 'north',
+    label: 'North',
+    kind: 'exit' as const,
+    direction: 'north',
+  }
+  const captain = {
+    areaId: 'captain',
+    name: 'captain',
+    label: 'Captain',
+    kind: 'character' as const,
+  }
+  const placed = placeNames(
+    [way, captain],
+    {
+      'exit-north': { x: 0.3, y: 0.3, width: 0.3, height: 0.3 },
+      captain: { x: 0.44, y: 0.4, width: 0.1, height: 0.4 },
+    },
+    VIEW,
+    PICTURE,
+  )
+
+  it('leaves the press to the smaller thing', () => {
+    expect(nameAt(placed, 432, 243)?.areaId).toBe('captain')
+    expect(pressAt(placed, [], 432, 243)).toBeNull()
   })
 })
 
