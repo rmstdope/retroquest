@@ -37,6 +37,7 @@ The game loads at `http://localhost:5173` and starts at once.
 | Command | Description |
 |---|---|
 | `npm run dev` | Start dev server with hot reload |
+| `npm run desktop` | Build and start the game in its own desktop window (Electron, nothing installed or packaged; the first run downloads Electron). Saves are kept in the `RetroQuest` folder of the system's application data |
 | `npm run build` | Type-check and build for production (output: `dist/`) |
 | `npm run preview` | Preview the production build locally |
 | `npm run test` | Run Vitest unit tests |
