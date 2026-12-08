@@ -74,10 +74,8 @@ test('walking back into a room tells its name over the picture, then in the corn
   ).not.toContainText('You are in')
 })
 
-test('a press on someone in the picture goes through the title, opens their ring and settles it', async ({
-  page,
-}): Promise<void> => {
-  // The studio has placed the priest on the chapel's picture.
+/** Answer the picture manifest as if the studio had placed the priest on the chapel's picture. */
+async function placePriest(page: Page): Promise<void> {
   await page.route('**/images/generated/manifest.json', async (route) => {
     const response = await route.fetch()
     const manifest = (await response.json()) as Record<
@@ -90,6 +88,12 @@ test('a press on someone in the picture goes through the title, opens their ring
     }
     await route.fulfill({ json: manifest })
   })
+}
+
+test('a press on someone in the picture goes through the title, opens their ring and settles it', async ({
+  page,
+}): Promise<void> => {
+  await placePriest(page)
   await playedAct(page)
   await walkBack(page)
   const title = page.getByTestId('room-title')
@@ -200,4 +204,27 @@ test('walking back into a room does not name it in the corner before its title t
   const name = (await title.locator('.lq-room-title-name').textContent()) ?? ''
   expect(name.length).toBeGreaterThan(0)
   expect(await cornerSeen(page)).not.toContain(name)
+})
+
+test('moving the mouse shows the names in full while the title is still up', async ({
+  page,
+}): Promise<void> => {
+  await placePriest(page)
+  await playedAct(page)
+  await walkBack(page)
+  const title = page.getByTestId('room-title')
+  await expect(title).toBeVisible()
+  // Onto the priest, which is bare picture; the wait is short, so the mouse
+  // moves while the title is still up.
+  const priest = page.locator('[data-area-press="priest"]')
+  await expect(priest).toBeAttached({ timeout: 3000 })
+  const box = await priest.boundingBox()
+  if (!box) throw new Error('the priest is not placed')
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.move(box.x + box.width / 2 + 5, box.y + box.height / 2 + 5)
+  await expect(page.locator('.lq-area-mark').first()).toBeVisible()
+  await expect(page.locator('.lq-area-names')).toHaveCSS('opacity', '1', {
+    timeout: 1000,
+  })
+  await expect(title).toBeVisible()
 })

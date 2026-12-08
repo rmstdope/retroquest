@@ -3199,7 +3199,6 @@ watch(namesBlocked, (blocked) => {
             'lq-staged': staged,
             'lq-phone': phoneStage,
             'lq-sideways': sideways,
-            'lq-titled': roomTitle.name !== null,
           }"
           :style="{
             ...(phoneStage ? { '--lq-plate-h': `${plateHeight}px` } : {}),
@@ -3841,9 +3840,6 @@ watch(namesBlocked, (blocked) => {
 }
 .lq-belt-cap-spell {
   color: var(--lq-spell);
-}
-.lq-titled :deep(.lq-area-names) {
-  opacity: 0.25;
 }
 .lq-stage-plate {
   position: absolute;
