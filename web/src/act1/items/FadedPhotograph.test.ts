@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { Game, GameController, findMarkupProblems, writing } from '@/engine'
 import { Act1 } from '../Act1'
 import { FLAG_READ_PHOTO_MESSAGE } from '../Act1StoryFlags'
-import { executeCommands } from '@/testing/gameHelpers'
+import { ACT1_GOLDEN_PATH } from '../Act1GoldenPath'
+import { executeCommands, pathIndex, playPath } from '@/testing/gameHelpers'
 import { FadedPhotograph } from './FadedPhotograph'
 
 const MESSAGE = writing('Seek the truth where the river bends.')
@@ -61,5 +62,23 @@ describe('FadedPhotograph', () => {
     const line = new FadedPhotograph().pickedUp(new Game([new Act1()]).state)
     expect(line).toContain('your mother and your father')
     expect(line).not.toMatch(/child/i)
+  })
+
+  it('cannot be taken from the drawer until Elior has examined it', () => {
+    const game = new Game([new Act1()])
+    const search = pathIndex(ACT1_GOLDEN_PATH, 'search')
+    playPath(game, ACT1_GOLDEN_PATH, 0, search + 1)
+    const carried = (): boolean =>
+      game.state.inventory.some((item) => item instanceof FadedPhotograph)
+
+    const refused = executeCommands(game, ['take faded photograph'])
+    expect(refused).toContain('you want a closer look at it first')
+    expect(carried()).toBe(false)
+
+    executeCommands(game, ['examine faded photograph', 'take faded photograph'])
+    expect(carried()).toBe(true)
+    expect(game.state.activatedQuests.map((quest) => quest.name)).toContain(
+      'The faded photograph',
+    )
   })
 })

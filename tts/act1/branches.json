@@ -77,6 +77,8 @@
     },
     { "after": "take-bread", "commands": ["use bread with grandmother"] },
     { "after": "take-faded-photograph", "commands": ["use faded photograph with grandmother"] },
+    { "after": "talk-to-grandmother-2", "commands": ["search", "take faded photograph"] },
+    { "after": "take-faded-photograph", "commands": ["use faded photograph with grandmother"], "unset": ["read_photo_message"] },
     { "after": "take-bucket", "commands": ["use bucket on old notice"] },
     {
         "after": "in-blacksmiths-forge",
