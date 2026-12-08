@@ -12,7 +12,8 @@
     "lint": "eslint . --ext .ts,.vue",
     "format": "prettier --write \"src/**/*.{ts,vue}\" \"*.config.*\"",
     "format:check": "prettier --check \"src/**/*.{ts,vue}\" \"*.config.*\"",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "desktop": "npm run build && vite build --config desktop.config.ts && node src/desktop/devBundle.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -21,6 +22,7 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
+    "electron": "^45.6.1",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-vue": "^10.13.0",

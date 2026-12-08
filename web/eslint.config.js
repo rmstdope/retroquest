@@ -157,11 +157,22 @@ const contentRestrictions = [
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', 'js/**', 'css/**'],
+    ignores: [
+      'dist/**',
+      'dist-desktop/**',
+      'node_modules/**',
+      'js/**',
+      'css/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...pluginVue.configs['flat/recommended'],
+  {
+    // The desktop shell runs in Electron's main process, which is Node.
+    files: ['src/desktop/**/*.ts'],
+    languageOptions: { globals: globals.node },
+  },
   {
     // Unused parameters are kept for overriding methods; name them with a leading _.
     rules: {
