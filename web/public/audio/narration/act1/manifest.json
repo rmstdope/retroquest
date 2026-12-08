@@ -69853,68 +69853,6 @@
    }
   ]
  },
- "1638fe58e0bba6": {
-  "file": "1638fe58e0bba6.mp3",
-  "speaker": "grandmother",
-  "duration": 3.808,
-  "words": [
-   {
-    "word": "There",
-    "start": 0.0,
-    "end": 0.26
-   },
-   {
-    "word": "you",
-    "start": 0.26,
-    "end": 0.4
-   },
-   {
-    "word": "are.",
-    "start": 0.4,
-    "end": 0.76
-   },
-   {
-    "word": "Sit",
-    "start": 1.02,
-    "end": 1.36
-   },
-   {
-    "word": "down",
-    "start": 1.36,
-    "end": 1.62
-   },
-   {
-    "word": "a",
-    "start": 1.62,
-    "end": 1.78
-   },
-   {
-    "word": "minute,",
-    "start": 1.78,
-    "end": 1.96
-   },
-   {
-    "word": "the",
-    "start": 2.2,
-    "end": 2.52
-   },
-   {
-    "word": "bread's",
-    "start": 2.52,
-    "end": 2.88
-   },
-   {
-    "word": "nearly",
-    "start": 2.88,
-    "end": 3.14
-   },
-   {
-    "word": "done.",
-    "start": 3.14,
-    "end": 3.48
-   }
-  ]
- },
  "16439f5be9340b": {
   "file": "16439f5be9340b.mp3",
   "speaker": "narrator",
