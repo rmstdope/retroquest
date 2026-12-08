@@ -52,10 +52,16 @@ describe('LanternLayout: the belt of pictures', () => {
         grandmother: { x: 0.8, y: 0.3, width: 0.1, height: 0.2 },
       },
     },
+    'act1-chicken-coop': {
+      width: 1920,
+      height: 1080,
+      areas: { chicken: { x: 0.3, y: 0.6, width: 0.1, height: 0.2 } },
+    },
   }
 
   async function cottage(
     act: ActClass = Act1,
+    walk: string[] = [],
   ): Promise<ReturnType<typeof useGameStore>> {
     setActivePinia(createPinia())
     setPictureProbe(() => Promise.resolve(true))
@@ -89,6 +95,7 @@ describe('LanternLayout: the belt of pictures', () => {
     store.setScenePicture(true)
     store.submitCommand('talk to voice')
     store.submitCommand('take bread')
+    walk.forEach((command) => store.submitCommand(command))
     store.releasePanels(store.turns.at(-1)!.id, [...PANEL_GROUPS], false)
     store.imageManifest = PLACED
     w = mount(LanternLayout, { attachTo: document.body })
@@ -231,6 +238,28 @@ describe('LanternLayout: the belt of pictures', () => {
     expect(strip()).toBe('Use Bread with…')
     await click(hit('grandmother').element)
     expect(store.turns.at(-1)?.command).toBe('use bread with grandmother')
+  })
+
+  it("leaves the chickens' answer to the bread to be told, not hurried by the press that sent it (rq-7lyw)", async () => {
+    const store = await cottage(Act1, [
+      'use lantern',
+      'take lantern',
+      'talk to grandmother',
+      'use journal',
+      'talk to grandmother',
+      'go south',
+      'go south',
+    ])
+    await click(tile('item:bread').element)
+    await coin('usewith').trigger('click')
+    await flushPromises()
+    const tap = vi.spyOn(useNarrationStore(), 'tap')
+    await click(hit('chicken').element)
+    expect(store.turns.at(-1)?.command).toBe('use bread with chicken')
+    expect(tap).not.toHaveBeenCalled()
+    // The next press on the picture hurries as before.
+    await click(w.get('.lq-stage-picture').element)
+    expect(tap).toHaveBeenCalledOnce()
   })
 
   it("moves focus to the hand's Cancel when something is taken in hand, not onto the picture", async () => {
