@@ -881,7 +881,8 @@ function onWordsPointer(event: PointerEvent): void {
 /**
  * A press or tap on a dot that shows through the words' faded edge is a press
  * on its thing, as on the picture, and never hurries the narration (rq-njoa);
- * a press anywhere else on the words goes on to the cards as before.
+ * a way out's dot only hurries while words are told (rq-ea1q). A press
+ * anywhere else on the words goes on to the cards as before.
  */
 function onWordsPress(event: MouseEvent): void {
   const dot = areaNamesEl.value?.spotAt(event.clientX, event.clientY)

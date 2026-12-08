@@ -266,6 +266,12 @@ describe('LanternLayout: leaving by pressing a way out in the picture', () => {
       expect(speech.stillToShow).toBe(true)
       if (how === 'compass')
         await w.get('[data-section="map"]').trigger('click')
+      // No walking arrow while a press would only hurry.
+      const arrow = (): string => w.get('.lq-stage').attributes('style') ?? ''
+      if (how === 'picture') {
+        await point(600, 100)
+        expect(arrow()).not.toContain('cursor')
+      }
       const submit = vi.spyOn(store, 'submitCommand')
       const exit = async (): Promise<void> => {
         if (how === 'picture') return press(600, 100)
@@ -278,6 +284,7 @@ describe('LanternLayout: leaving by pressing a way out in the picture', () => {
       await exit()
       expect(submit).not.toHaveBeenCalled()
       expect(speech.stillToShow).toBe(false)
+      if (how === 'picture') expect(arrow()).toContain('cursor')
       await exit()
       expect(submit).toHaveBeenCalledWith('go east')
     },
