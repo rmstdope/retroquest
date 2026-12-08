@@ -54,10 +54,10 @@ async function expectAsWideAsStory(
     .toBeLessThan(0.5)
 }
 
-/** Where the whole story is read: the journal (its drawer on a laptop, its page on a phone). */
+/** Where the whole story is read: the journal (its window on a laptop, its page on a phone). */
 function storyOf(page: Page, width: number): Locator {
   return width > 600
-    ? page.getByRole('complementary', { name: 'Journal drawer' })
+    ? page.getByRole('dialog', { name: 'Journal' })
     : page.getByRole('region', { name: 'Journal', exact: true })
 }
 

@@ -70,29 +70,18 @@ describe('LanternLayout: the stage on a phone', () => {
 
     it('opens the story so far over the stage and closes it with ✕', async () => {
       await w.get('.lq-story-so-far').trigger('click')
-      expect(w.find('.lq-story-drawer').exists()).toBe(true)
-      expect(w.get('.lq-story-drawer').classes()).toContain('lq-phone-drawer')
-      await w.get('.lq-story-drawer .lq-drawer-close').trigger('click')
-      expect(w.find('.lq-story-drawer').exists()).toBe(false)
-    })
-
-    it('closes the story so far with the Story tab, and when another tab is visited', async () => {
-      await w.get('.lq-story-so-far').trigger('click')
-      await w.findAll('.lq-nav-bottom .lq-nav-btn')[0]!.trigger('click')
-      expect(w.find('.lq-story-drawer').exists()).toBe(false)
-      await w.get('.lq-story-so-far').trigger('click')
-      await w.findAll('.lq-nav-bottom .lq-nav-btn')[1]!.trigger('click')
-      await w.findAll('.lq-nav-bottom .lq-nav-btn')[0]!.trigger('click')
-      expect(w.find('.lq-story-drawer').exists()).toBe(false)
+      expect(w.find('.lq-journal-pane').exists()).toBe(true)
+      await w.get('.lq-journal-pane .lq-dialog-close').trigger('click')
+      expect(w.find('.lq-journal-pane').exists()).toBe(false)
     })
 
     it('moves focus into the story so far and back to its button on ✕', async () => {
       await w.get('.lq-story-so-far').trigger('click')
       await flushPromises()
       expect(
-        w.get('.lq-story-drawer').element.contains(document.activeElement),
+        w.get('.lq-journal-pane').element.contains(document.activeElement),
       ).toBe(true)
-      await w.get('.lq-story-drawer .lq-drawer-close').trigger('click')
+      await w.get('.lq-journal-pane .lq-dialog-close').trigger('click')
       await flushPromises()
       expect(document.activeElement).toBe(w.get('.lq-story-so-far').element)
     })
@@ -101,7 +90,7 @@ describe('LanternLayout: the stage on a phone', () => {
       await w.get('.lq-story-so-far').trigger('click')
       useGameStore().questToOpen = 'First'
       await flushPromises()
-      expect(w.find('.lq-story-drawer').exists()).toBe(false)
+      expect(w.find('.lq-journal-pane').exists()).toBe(false)
     })
 
     it('has the room name and "⟲ Journal" on the plate (Hint is in the room menu): no one and nothing is listed', () => {
@@ -210,20 +199,20 @@ describe('LanternLayout: the stage on a phone', () => {
       }),
     )
     await flushPromises()
-    expect(w.find('.lq-story-drawer').exists()).toBe(true)
+    expect(w.find('.lq-journal-pane').exists()).toBe(true)
 
     state.portrait = true
     listeners.forEach((change) => change({ matches: true }))
     await flushPromises()
     expect(w.find('.lq-turn-page').exists()).toBe(true)
-    expect(w.find('.lq-story-drawer').exists()).toBe(true)
+    expect(w.find('.lq-journal-pane').exists()).toBe(true)
 
     state.portrait = false
     listeners.forEach((change) => change({ matches: false }))
     await flushPromises()
     expect(w.find('.lq-turn-page').exists()).toBe(false)
     expect(w.find('.lq-dock, .lq-sheet').exists()).toBe(false)
-    expect(w.find('.lq-story-drawer').exists()).toBe(true)
+    expect(w.find('.lq-journal-pane').exists()).toBe(true)
     expect(w.find('.lq-header').exists()).toBe(false)
     expect(w.find('.lq-stage-picture').exists()).toBe(true)
   })

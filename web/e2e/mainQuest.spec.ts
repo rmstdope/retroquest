@@ -35,21 +35,21 @@ const EARLY_ENTRY = 'seek the truth where the river bends'
 /** The side quest's entry once the letter is found and not yet read. */
 const LATE_ENTRY = 'You have not read it yet.'
 
-/** Open the quests drawer, hand it to `look`, and put it away again. */
+/** Open the Quests window, hand it to `look`, and put it away again. */
 async function inQuests(
   page: Page,
   look: (drawer: Locator) => Promise<void>,
 ): Promise<void> {
   await skipTelling(page)
   await gameKey(page, 'q')
-  const drawer = page.getByRole('complementary', { name: 'Quests drawer' })
+  const drawer = page.getByRole('dialog', { name: 'Quests' })
   await expect(drawer).toBeVisible()
   await look(drawer)
   await gameKey(page, 'q')
   await expect(drawer).toHaveCount(0)
 }
 
-/** Open one quest's log from the drawer, hand it to `read`, and close it. */
+/** Open one quest's log from the Quests window, hand it to `read`, and close it. */
 async function inQuestLog(
   page: Page,
   quest: string,
@@ -60,7 +60,8 @@ async function inQuestLog(
     const log = page.getByRole('dialog')
     await read(log)
     await page.keyboard.press('Escape')
-    await expect(log).toHaveCount(0)
+    // Back to the Quests window the log was opened from.
+    await expect(drawer).toBeVisible()
   })
 }
 

@@ -117,7 +117,7 @@ test("Tab reaches the newest turn's names between the stage buttons and the acti
   await expect(stop).not.toBeFocused()
 })
 
-test('in the Journal drawer, Enter at once on a name just scrolled into view opens its menu', async ({
+test('in the Journal window, Enter at once on a name just scrolled into view opens its menu', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
@@ -128,8 +128,8 @@ test('in the Journal drawer, Enter at once on a name just scrolled into view ope
     await enterCommand(page, command)
   }
   await gameKey(page, 'j')
-  const drawer = page.locator('.lq-story-drawer')
-  const body = drawer.locator('.lq-story-drawer-body')
+  const drawer = page.locator('.lq-journal-pane')
+  const body = drawer.locator('.lq-journal-body')
   await expect(body).toBeFocused()
   const first = drawer.locator('[role="button"][tabindex="0"]').first()
   await expect(first).not.toBeInViewport()

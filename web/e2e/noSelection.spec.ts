@@ -1,7 +1,7 @@
 /**
  * Nothing in the game can be selected (rq-0hfk): a click, double-click,
  * triple-click or drag on the room picture, the interface, the story text or
- * the Story so far drawer leaves no blue selection behind. The command box is
+ * the Journal leaves no blue selection behind. The command box is
  * the one exception and keeps working as a text field.
  */
 import {
@@ -60,9 +60,9 @@ test('the picture, the interface and the story cannot be selected', async ({
   await expectUnselectable(page, page.locator('.lq-speech-zone'))
   await enterCommand(page, 'look')
   await openJournal(page)
-  const drawer = page.getByRole('complementary', { name: 'Journal drawer' })
-  // The story told in the drawer: the arrival and the look, whatever the presses on the picture did.
-  await expectUnselectable(page, drawer.locator('article p').first())
+  const journal = page.getByRole('dialog', { name: 'Journal' })
+  // The story told in the Journal: the arrival and the look, whatever the presses on the picture did.
+  await expectUnselectable(page, journal.locator('article p').first())
   await page.mouse.click(5, 5, { clickCount: 3 })
   expect(await selectionShows(page), 'triple-click on the page').toBe(false)
 })

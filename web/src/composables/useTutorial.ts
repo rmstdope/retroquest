@@ -28,7 +28,7 @@ export interface TutorialContext {
   covered: () => boolean
   /** There is no picture (a short window's text page). */
   textPage: () => boolean
-  /** The Quests are open (drawer or section). */
+  /** The Quests are open (window or section). */
   questsOpen: () => boolean
   /** What the lesson is about is on the strap and the words about it are told. */
   ready: (lesson: TutorialLesson) => boolean

@@ -219,7 +219,6 @@ const ALWAYS_OPEN: readonly string[] = [
   '.lq-paper-tab',
   '.lq-dialog-close',
   '.lq-dialog-scrim',
-  '.lq-drawer-close',
   // The Story tab closes a section; on the story itself it is no open thing.
   '[data-section="story"]:not([aria-current])',
 ]
@@ -286,8 +285,6 @@ export function tutorialGate(
       open.push(
         '[data-button="menu"]',
         '.lq-dialog-layer',
-        '.lq-drawer',
-        '.lq-story-drawer',
         '.lq-phone-section',
         '.lq-section-view',
         '.lq-compass',

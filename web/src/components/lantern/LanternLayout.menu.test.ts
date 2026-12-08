@@ -98,11 +98,11 @@ describe('LanternLayout: the Escape menu', () => {
     expect(heading()).toBeUndefined()
   })
 
-  it('first closes an open drawer: the menu needs another press', async () => {
+  it('first closes an open window: the menu needs another press', async () => {
     await press('q')
-    expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(true)
+    expect(w.find('.lq-quests-pane').exists()).toBe(true)
     await press('Escape', document.activeElement!)
-    expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(false)
+    expect(w.find('.lq-quests-pane').exists()).toBe(false)
     expect(heading()).toBeUndefined()
     await press('Escape')
     expect(heading()).toBe('Menu')
@@ -134,15 +134,15 @@ describe('LanternLayout: the Escape menu', () => {
     })
 
     it.each([
-      ['Journal', '[aria-label="Journal drawer"]'],
-      ['Quests', '[aria-label="Quests drawer"]'],
+      ['Journal', '.lq-journal-pane'],
+      ['Quests', '.lq-quests-pane'],
     ])(
       'opens the %s from the menu, and closing it comes back to the menu, focus on its tile',
       async (name, drawer) => {
         await press('Escape')
         tile(name).click()
         await flushPromises()
-        expect(heading()).toBeUndefined()
+        expect(heading()).toBe(name)
         expect(w.find(drawer).exists()).toBe(true)
         await press('Escape', document.activeElement!)
         expect(w.find(drawer).exists()).toBe(false)
@@ -151,13 +151,13 @@ describe('LanternLayout: the Escape menu', () => {
       },
     )
 
-    it('comes back to the menu when the drawer opened from it closes with its ✕', async () => {
+    it('comes back to the menu when the window opened from it closes with its ✕', async () => {
       await press('Escape')
       tile('Journal').click()
       await flushPromises()
-      w.get(
-        '[aria-label="Journal drawer"] [aria-label="Close"]',
-      ).element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      w.get('.lq-journal-pane [aria-label="Close"]').element.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      )
       await flushPromises()
       expect(heading()).toBe('Menu')
       expect(label()).toBe('Journal')
@@ -174,10 +174,10 @@ describe('LanternLayout: the Escape menu', () => {
     })
 
     it.each([
-      ['j', '[aria-label="Journal drawer"]'],
-      ['q', '[aria-label="Quests drawer"]'],
+      ['j', '.lq-journal-pane'],
+      ['q', '.lq-quests-pane'],
     ])(
-      '%s opens its drawer from the game, again closes it, and Escape leaves no menu',
+      '%s opens its window from the game, again closes it, and Escape leaves no menu',
       async (key, drawer) => {
         await press(key)
         expect(w.find(drawer).exists()).toBe(true)
@@ -204,8 +204,8 @@ describe('LanternLayout: the Escape menu', () => {
     it('J, Q and M in the menu open as its tiles do, and come back to it', async () => {
       await press('Escape')
       await press('q', document.activeElement!)
-      expect(heading()).toBeUndefined()
-      expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(true)
+      expect(heading()).toBe('Quests')
+      expect(w.find('.lq-quests-pane').exists()).toBe(true)
       await press('Escape', document.activeElement!)
       expect(heading()).toBe('Menu')
       expect(label()).toBe('Quests')
@@ -236,8 +236,8 @@ describe('LanternLayout: the Escape menu', () => {
       for (const key of ['j', 'q', 'm'])
         await press(key, document.activeElement!)
       expect(heading()).toBe('Quit to the main menu?')
-      expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(false)
-      expect(w.find('[aria-label="Journal drawer"]').exists()).toBe(false)
+      expect(w.find('.lq-quests-pane').exists()).toBe(false)
+      expect(w.find('.lq-journal-pane').exists()).toBe(false)
       entry('Cancel').click()
       await flushPromises()
       expect(heading()).toBe('Menu')
@@ -286,46 +286,64 @@ describe('LanternLayout: the Escape menu', () => {
         // Nothing opened behind it shows once it is gone.
         lower()
         await flushPromises()
-        expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(false)
-        expect(w.find('[aria-label="Journal drawer"]').exists()).toBe(false)
+        expect(w.find('.lq-quests-pane').exists()).toBe(false)
+        expect(w.find('.lq-journal-pane').exists()).toBe(false)
         expect(heading()).toBeUndefined()
       },
     )
 
-    it('forgets what had focus before a drawer that went some other way', async () => {
+    it('J, Q and M switch the window in place, and the key of the one showing closes it', async () => {
       const before = w.get<HTMLElement>('[data-button="menu"]').element
       before.focus()
-      await press('q', before)
-      // The drawer goes with a press outside it, not by its own closing.
-      document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
-      await flushPromises()
-      expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(false)
-      ;(document.activeElement as HTMLElement | null)?.blur()
+      await press('j', before)
+      expect(heading()).toBe('Journal')
+      await press('q', document.activeElement!)
+      expect(heading()).toBe('Quests')
+      expect(w.findAll('[role="dialog"]')).toHaveLength(1)
+      await press('m', document.activeElement!)
+      expect(heading()).toBe('Map')
+      await press('j', document.activeElement!)
+      expect(heading()).toBe('Journal')
+      await press('j', document.activeElement!)
+      expect(heading()).toBeUndefined()
+      expect(document.activeElement).toBe(before)
+    })
+
+    it('comes back to the menu, on the tile of the window switched to', async () => {
       await press('Escape')
       tile('Journal').click()
       await flushPromises()
       await press('m', document.activeElement!)
       expect(heading()).toBe('Map')
       await press('Escape', document.activeElement!)
-      expect(document.activeElement).not.toBe(before)
+      expect(heading()).toBe('Menu')
+      expect(label()).toBe('Map')
     })
 
-    it('gives focus back to what opened the menu when M follows a drawer the menu opened', async () => {
-      const opener = w.get<HTMLElement>('[data-button="menu"]').element
-      opener.focus()
-      opener.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    it("opens a quest in the Quests window's place, and comes back to its row", async () => {
+      const game = useGameStore()
+      game.activeQuests = ['Hint of magic', 'Another'].map((name) => ({
+        name,
+        main: false,
+        done: false,
+        details: { kind: 'journal', latest: 'Seen.', earlier: [] },
+      })) as typeof game.activeQuests
+      await press('q')
+      w.get<HTMLElement>('[data-quest="Another"]').element.click()
       await flushPromises()
-      tile('Journal').click()
-      await flushPromises()
-      await press('m', document.activeElement!)
-      expect(heading()).toBe('Map')
-      // M is a key in the game: the map closes back to the game, focus where the menu was opened from.
+      expect(heading()).toBe('Another')
+      expect(w.findAll('[role="dialog"]')).toHaveLength(1)
+      for (const key of ['j', 'q', 'm'])
+        await press(key, document.activeElement!)
+      expect(heading()).toBe('Another')
       await press('Escape', document.activeElement!)
-      expect(heading()).toBeUndefined()
-      expect(document.activeElement).toBe(opener)
+      expect(heading()).toBe('Quests')
+      expect((document.activeElement as HTMLElement).dataset.quest).toBe(
+        'Another',
+      )
     })
 
-    it('keeps the voice paused while what the menu opened is up, the map and the drawers alike', async () => {
+    it('keeps the voice paused while what the menu opened is up, the map and the others alike', async () => {
       const narration = useNarrationStore()
       const resume = vi.spyOn(narration, 'resume')
       await press('Escape')
@@ -334,7 +352,7 @@ describe('LanternLayout: the Escape menu', () => {
       await press('Escape', document.activeElement!)
       tile('Journal').click()
       await flushPromises()
-      expect(w.find('[aria-label="Journal drawer"]').exists()).toBe(true)
+      expect(w.find('.lq-journal-pane').exists()).toBe(true)
       expect(resume).not.toHaveBeenCalled()
       await press('Escape', document.activeElement!)
       expect(heading()).toBe('Menu')
@@ -347,7 +365,7 @@ describe('LanternLayout: the Escape menu', () => {
       await flushPromises()
       useGameStore().submitCommand('look')
       await flushPromises()
-      expect(w.find('[aria-label="Journal drawer"]').exists()).toBe(false)
+      expect(w.find('.lq-journal-pane').exists()).toBe(false)
       expect(heading()).toBeUndefined()
       await press('j')
       await press('Escape', document.activeElement!)
@@ -359,7 +377,7 @@ describe('LanternLayout: the Escape menu', () => {
       tile('Journal').click()
       await flushPromises()
       await press('q', document.activeElement!)
-      expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(true)
+      expect(w.find('.lq-quests-pane').exists()).toBe(true)
       await press('Escape', document.activeElement!)
       expect(heading()).toBe('Menu')
       expect(label()).toBe('Quests')
@@ -376,12 +394,12 @@ describe('LanternLayout: the Escape menu', () => {
       expect(heading()).toBe('Menu')
       await press('Escape', document.activeElement!)
       expect(heading()).toBeUndefined()
-      expect(w.find('[aria-label="Journal drawer"]').exists()).toBe(false)
+      expect(w.find('.lq-journal-pane').exists()).toBe(false)
     })
 
-    it('puts a drawer away when the menu opens the map', async () => {
+    it('puts a window away when the menu opens the map', async () => {
       await press('q')
-      expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(true)
+      expect(w.find('.lq-quests-pane').exists()).toBe(true)
       w.get('[data-button="menu"]').element.dispatchEvent(
         new MouseEvent('click', { bubbles: true }),
       )
@@ -389,7 +407,7 @@ describe('LanternLayout: the Escape menu', () => {
       tile('Map').click()
       await flushPromises()
       expect(heading()).toBe('Map')
-      expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(false)
+      expect(w.find('.lq-quests-pane').exists()).toBe(false)
     })
 
     it('gives focus back to what had it before the drawer when M follows Q', async () => {
@@ -406,8 +424,8 @@ describe('LanternLayout: the Escape menu', () => {
     it('J switches from the quests to the journal', async () => {
       await press('q')
       await press('j')
-      expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(false)
-      expect(w.find('[aria-label="Journal drawer"]').exists()).toBe(true)
+      expect(w.find('.lq-quests-pane').exists()).toBe(false)
+      expect(w.find('.lq-journal-pane').exists()).toBe(true)
     })
 
     it('leaves J, Q and M to a text field, and to Ctrl and ⌘', async () => {
@@ -423,8 +441,8 @@ describe('LanternLayout: the Escape menu', () => {
         }),
       )
       await flushPromises()
-      expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(false)
-      expect(w.find('[aria-label="Journal drawer"]').exists()).toBe(false)
+      expect(w.find('.lq-quests-pane').exists()).toBe(false)
+      expect(w.find('.lq-journal-pane').exists()).toBe(false)
       expect(heading()).toBeUndefined()
     })
   })
@@ -570,8 +588,8 @@ describe('LanternLayout: the Escape menu', () => {
     })
 
     it.each([
-      ['q', '[aria-label="Quests drawer"]'],
-      ['j', '[aria-label="Journal drawer"]'],
+      ['q', '.lq-quests-pane'],
+      ['j', '.lq-journal-pane'],
     ])(
       'gives the cursor back to the box when the drawer %s opened closes',
       async (key, drawer) => {

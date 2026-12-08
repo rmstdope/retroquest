@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import type { QuestDetails } from '@/types/bridge'
 import { renderMarkup } from '@/utils/theme'
 import LanternDialog from './LanternDialog.vue'
+import type { KeyHint } from './KeyLine.vue'
 
 /**
  * A quest's details: what kind it is (main/side, done, how many entries),
@@ -20,6 +21,7 @@ export interface QuestView {
 const props = defineProps<{ quest: QuestView }>()
 const emit = defineEmits<{ close: [] }>()
 const showEarlier = ref(false)
+const KEYS: KeyHint[] = [{ keys: ['Esc'], word: 'back' }]
 
 const details = computed(() => props.quest.details)
 const tags = computed(() => {
@@ -46,7 +48,9 @@ const checks = computed(() => {
   <LanternDialog
     :title="quest.name"
     eyebrow="Quest"
+    centered
     glass
+    :key-line="KEYS"
     @close="emit('close')"
   >
     <div class="lq-tags">

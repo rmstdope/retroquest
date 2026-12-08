@@ -3,10 +3,12 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { useGameStore } from '@/stores/useGameStore'
 import { layoutMap } from '@/lantern/mapLayout'
 import { routeTo } from '@/lantern/mapRoute'
+import { useActEyebrow } from '@/composables/useActEyebrow'
+import type { KeyHint } from './KeyLine.vue'
 import LanternDialog from './LanternDialog.vue'
 
 /**
- * The bigger map (desktop): a middle window drawing every place of the act
+ * The bigger map: a pane like the pause menu's drawing every place of the act
  * the player has visited, and every place seen from one, as named boxes
  * laid out like the small map (see `layoutMap`) and joined by paths that end
  * at the boxes' edges, never running under a name. A path
@@ -19,18 +21,18 @@ import LanternDialog from './LanternDialog.vue'
 const emit = defineEmits<{ close: []; done: [] }>()
 const game = useGameStore()
 
-const ROMAN = ['I', 'II', 'III', 'IV', 'V']
 const COLUMN = 170
 const ROW = 96
 const BOX_WIDTH = 136
 const BOX_HEIGHT = 52
 const MARGIN = 12
 
-const eyebrow = computed(() =>
-  game.questProgress
-    ? `Act ${ROMAN[game.questProgress.actNumber - 1] ?? game.questProgress.actNumber}`
-    : '',
-)
+const eyebrow = useActEyebrow()
+const KEYS: KeyHint[] = [
+  { keys: ['Tab'], word: 'move' },
+  { keys: ['Enter'], word: 'go' },
+  { keys: ['Esc'], word: 'back' },
+]
 
 const layout = computed(() => layoutMap(game.mapPlaces))
 const bounds = computed(() => {
@@ -140,7 +142,9 @@ onMounted(() => {
     title="Map"
     :eyebrow="eyebrow"
     wide
+    centered
     glass
+    :key-line="KEYS"
     @close="emit('close')"
   >
     <div class="lq-bigmap-scroll">

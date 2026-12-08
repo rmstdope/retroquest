@@ -157,36 +157,3 @@ test("no name lies over a bag picture's caption", async ({
     .poll(() => namesOver(page, '.lq-belt-caption'), { timeout: 2_000 })
     .toEqual([])
 })
-
-for (const [key, drawer] of [
-  ['j', '.lq-story-drawer'],
-  ['q', '.lq-drawer'],
-] as const)
-  test(`the bag tray stops short of the open drawer (${key})`, async ({
-    page,
-  }): Promise<void> => {
-    await toTheCoveredCottage(page)
-    await page.keyboard.press(key)
-    const open = await page.locator(drawer).boundingBox()
-    const tray = await page.locator('.lq-belt').boundingBox()
-    expect(tray!.x + tray!.width).toBeLessThanOrEqual(open!.x)
-  })
-
-test("a bag picture's caption moves beside a journal opened under it", async ({
-  page,
-}): Promise<void> => {
-  await toTheCoveredCottage(page)
-  // The journal slides in under the caption: motion.
-  await withMotion(page)
-  await send(page, 'use lantern')
-  // The lantern's caption is a long one.
-  await send(page, 'take lantern')
-  await page.getByRole('button', { name: 'Lantern (lit)' }).hover()
-  await expect(page.locator('.lq-belt-caption')).toBeVisible()
-  await page.keyboard.press('j')
-  await expect(page.locator('.lq-story-drawer')).toBeVisible()
-  await nextFrames(page, 3)
-  const caption = await page.locator('.lq-belt-caption').boundingBox()
-  // The journal takes the right half of the window once it has slid in.
-  expect(caption!.x + caption!.width).toBeLessThanOrEqual(1512 / 2)
-})

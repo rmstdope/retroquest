@@ -357,12 +357,12 @@ describe('LanternLayout', () => {
     )
     const w = mountLayout()
     await key('q')
-    expect(w.get('[aria-label="Quests drawer"]').text()).toContain('Quests')
+    expect(w.get('.lq-quests-pane').text()).toContain('Quests')
 
     useGameStore().gameNumber++
     await w.vm.$nextTick()
 
-    expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(false)
+    expect(w.find('.lq-quests-pane').exists()).toBe(false)
     vi.unstubAllGlobals()
   })
 
@@ -917,16 +917,16 @@ describe('LanternLayout', () => {
       await key('q')
       game.loadNumber++
       await w.vm.$nextTick()
-      expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(false)
+      expect(w.find('.lq-quests-pane').exists()).toBe(false)
 
       await key('q')
       game.musicActName = 'Act2'
       await w.vm.$nextTick()
-      expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(false)
+      expect(w.find('.lq-quests-pane').exists()).toBe(false)
     })
 
-    describe('the story drawer', () => {
-      const STORY = '[aria-label="Journal drawer"]'
+    describe('the Journal window', () => {
+      const STORY = '.lq-journal-pane'
       const stageTurns = () => {
         useGameStore().turns = [
           { ...TURN, id: 1, command: 'look' },
@@ -949,11 +949,13 @@ describe('LanternLayout', () => {
       it('closes with ✕ and Escape', async () => {
         const w = mountLayout()
         await key('j')
-        await w.get(`${STORY} .lq-drawer-close`).trigger('click')
+        await w.get(`${STORY} .lq-dialog-close`).trigger('click')
         expect(w.find(STORY).exists()).toBe(false)
 
         await key('j')
-        await w.get(STORY).trigger('keydown', { key: 'Escape' })
+        await w
+          .get(`${STORY} [role="dialog"]`)
+          .trigger('keydown', { key: 'Escape' })
         expect(w.find(STORY).exists()).toBe(false)
       })
 
@@ -978,7 +980,7 @@ describe('LanternLayout', () => {
         useGameStore().questToOpen = 'Whispers'
         await w.vm.$nextTick()
         expect(w.find(STORY).exists()).toBe(false)
-        expect(w.get('[aria-label="Quests drawer"]').text()).toContain('Quests')
+        expect(w.get('.lq-quests-pane').text()).toContain('Quests')
       })
 
       it('stays open for a press in the name menu', async () => {
@@ -1114,14 +1116,14 @@ describe('LanternLayout', () => {
       expect(w.find('[data-testid="speech-line"]').exists()).toBe(false)
     })
 
-    it('lets Escape close an open drawer and leaves the words alone', async () => {
+    it('lets Escape close an open window and leaves the words alone', async () => {
       const w = mountLayout()
       await say(w, WORDS, 'Grandmother')
       await key('q')
       await w
-        .get('[aria-label="Quests drawer"]')
+        .get('.lq-quests-pane [role="dialog"]')
         .trigger('keydown', { key: 'Escape' })
-      expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(false)
+      expect(w.find('.lq-quests-pane').exists()).toBe(false)
       expect(w.find('[data-testid="speech-line"]').exists()).toBe(true)
 
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
@@ -1334,10 +1336,10 @@ describe('LanternLayout', () => {
         const w = mountLayout()
         await choose(w, 'Quests')
         expect(current(w)).toMatch(/^Quests/)
-        expect(w.find('[aria-label="Quests drawer"]').exists()).toBe(false)
+        expect(w.find('.lq-quests-pane').exists()).toBe(false)
         await choose(w, 'Journal')
         expect(current(w)).toBe('Story')
-        expect(w.find('[aria-label="Journal drawer"]').exists()).toBe(true)
+        expect(w.find('.lq-journal-pane').exists()).toBe(true)
       })
 
       it('on a tall screen J from another section goes back to the story and opens the journal there', async () => {
@@ -1346,7 +1348,7 @@ describe('LanternLayout', () => {
         expect(current(w)).toMatch(/^Quests/)
         await key('j')
         expect(current(w)).toBe('Story')
-        expect(w.find('[aria-label="Journal drawer"]').exists()).toBe(true)
+        expect(w.find('.lq-journal-pane').exists()).toBe(true)
       })
     })
 

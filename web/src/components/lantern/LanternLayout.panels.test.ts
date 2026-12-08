@@ -307,6 +307,30 @@ describe('LanternLayout: panels wait for the narration', () => {
     expect(w.get('.lq-plate').classes()).toContain('lq-flash')
   })
 
+  it('only catches the panels up on a press on a quest in the Quests window, and opens it on the next', async () => {
+    const w = await ready()
+    const game = useGameStore()
+    game.showTitle = false
+    await goNorth()
+    game.activeQuests = [
+      {
+        name: 'Seek the gem',
+        main: false,
+        done: false,
+        details: { kind: 'journal', latest: 'Seen.', earlier: [] },
+      },
+    ]
+    await key('q')
+    expect(game.panelsHeld).toBe(true)
+    const row = (): HTMLElement =>
+      document.querySelector<HTMLElement>('[data-quest="Seek the gem"]')!
+    row().click()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(game.panelsHeld).toBe(false)
+    expect(game.shownQuest).toBeNull()
+    expect(w.find('.lq-quests-pane').exists()).toBe(true)
+  })
+
   it('opens the bigger map on the first M while the voice reads on', async () => {
     await ready()
     useGameStore().showTitle = false
@@ -336,7 +360,7 @@ describe('LanternLayout: panels wait for the narration', () => {
     useGameStore().showTitle = false
     await goNorth()
     await key('j')
-    expect(w.find('.lq-story-drawer').exists()).toBe(true)
+    expect(w.find('.lq-journal-pane').exists()).toBe(true)
     expect(useNarrationStore().isNarrating).toBe(true)
     expect(cardName(w)).toBe('Hall')
   })
@@ -346,7 +370,7 @@ describe('LanternLayout: panels wait for the narration', () => {
     useGameStore().showTitle = false
     await goNorth()
     await key('q')
-    expect(w.find('.lq-drawer').exists()).toBe(true)
+    expect(w.find('.lq-quests-pane').exists()).toBe(true)
     expect(useNarrationStore().isNarrating).toBe(true)
   })
 

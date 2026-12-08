@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import type { MapPlace } from '@/engine'
 import { useGameStore } from '@/stores/useGameStore'
 import BiggerMapDialog from './BiggerMapDialog.vue'
+import LanternDialog from './LanternDialog.vue'
 
 function place(
   name: string,
@@ -70,6 +71,17 @@ describe('BiggerMapDialog', () => {
 
     expect(layer.classes()).toContain('lq-dialog-glass')
     expect(layer.get('.lq-dialog-panel').classes()).toContain('lq-dialog-wide')
+  })
+
+  it('is centred on every screen, with its keys at the foot', () => {
+    const w = mountMap()
+    expect(w.get('.lq-dialog-layer').classes()).toContain('lq-dialog-centered')
+    expect(
+      w
+        .getComponent(LanternDialog)
+        .props('keyLine')!
+        .map((hint) => hint.word),
+    ).toEqual(['move', 'go', 'back'])
   })
 
   it('has the act above the title Map', () => {

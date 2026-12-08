@@ -29,9 +29,9 @@ function unmark(name: HTMLElement): void {
  * Names in the story as Tab stops. The names are rendered markup (`v-html`,
  * re-rendered while a turn is narrated), so the marks are set on the DOM after
  * each render: a MutationObserver on `root` re-applies them, and `sync()` is
- * called when what is here changes (room, bag, spells, layout). In the story
- * drawer every reachable name is a stop; in the story band only the newest
- * turn's are, unless the layout is narrow (no drawer there). Nothing is saved.
+ * called when what is here changes (room, bag, spells, layout). In the Journal
+ * window every reachable name is a stop; in the story band only the newest
+ * turn's are, unless the layout is narrow. Nothing is saved.
  */
 export function useNameStops(
   root: Ref<HTMLElement | null>,
@@ -42,9 +42,9 @@ export function useNameStops(
   /** The stop that has focus: where it is among its scope's stops, to find it again after a re-render. */
   let focused: { scope: string; index: number } | null = null
 
-  /** The stops of a scope ("drawer" or "band"), in order. */
+  /** The stops of a scope ("journal" or "band"), in order. */
   function stopsOf(scope: string): HTMLElement[] {
-    const area = scope === 'drawer' ? '.lq-story-drawer' : '.lq-story'
+    const area = scope === 'journal' ? '.lq-journal-pane' : '.lq-story'
     return [
       ...(root.value?.querySelectorAll<HTMLElement>(
         `${area} ${NAME_SELECTOR}`,
@@ -59,7 +59,7 @@ export function useNameStops(
       focused = null
       return
     }
-    const scope = name.closest('.lq-story-drawer') ? 'drawer' : 'band'
+    const scope = name.closest('.lq-journal-pane') ? 'journal' : 'band'
     focused = { scope, index: stopsOf(scope).indexOf(name) }
   }
 
@@ -80,7 +80,7 @@ export function useNameStops(
         if (options.reachable(name)) inScope.add(name)
       })
     }
-    take(el.querySelector('.lq-story-drawer'))
+    take(el.querySelector('.lq-journal-pane'))
     const turns = el.querySelectorAll('.lq-story .lq-turn')
     take(
       options.wide()

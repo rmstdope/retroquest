@@ -131,7 +131,7 @@ describe('LanternLayout: feedback', () => {
     await press('F2', document.activeElement!)
     expect(document.querySelectorAll('textarea')).toHaveLength(1)
     await press('j', document.activeElement!)
-    expect(document.querySelector('.lq-story-drawer')).toBeNull()
+    expect(document.querySelector('.lq-journal-pane')).toBeNull()
   })
 
   it('is not on the title page', async () => {

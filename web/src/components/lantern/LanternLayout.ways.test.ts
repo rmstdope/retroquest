@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import LanternLayout from './LanternLayout.vue'
 import { useBridge, type ActClass } from '@/composables/useBridge'
@@ -339,34 +339,6 @@ describe('LanternLayout: leaving by pressing a way out in the picture', () => {
     expect(submit).not.toHaveBeenCalled()
     useStageSpeechStore().sceneChange = null
     await dot()
-    expect(submit).toHaveBeenCalledWith('go east')
-  })
-
-  it('closes an open panel and goes on the same press', async () => {
-    const store = await cottage()
-    await openTheWays(store)
-    store.showTitle = false
-    await flushPromises()
-    document.body.dispatchEvent(
-      new KeyboardEvent('keydown', {
-        key: 'q',
-        bubbles: true,
-        cancelable: true,
-      }),
-    )
-    await flushPromises()
-    expect(w.find('.lq-drawer').exists()).toBe(true)
-    const submit = vi.spyOn(store, 'submitCommand')
-    const picture = w.get('.lq-stage-picture').element
-    picture.dispatchEvent(
-      new PointerEvent('pointerdown', {
-        bubbles: true,
-        clientX: 600,
-        clientY: 100,
-      }),
-    )
-    await press(600, 100)
-    expect(w.find('.lq-drawer').exists()).toBe(false)
     expect(submit).toHaveBeenCalledWith('go east')
   })
 })
