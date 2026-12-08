@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { windowOptions } from './windowOptions'
 
 describe('windowOptions', () => {
-  it('opens a centred, resizable laptop-sized window called RetroQuest', () => {
+  it('opens a centred, resizable laptop-sized window called Tales of Twinmoor', () => {
     const options = windowOptions({ width: 2560, height: 1415 }, true)
     expect(options).toMatchObject({
-      title: 'RetroQuest',
+      title: 'Tales of Twinmoor',
       width: 1280,
       height: 800,
       center: true,

@@ -1,8 +1,13 @@
 /** How the desktop game's window opens. */
 import type { BrowserWindowConstructorOptions } from 'electron'
+// The file itself, not '@/engine': the main process needs none of the engine.
+import { GAME_NAME } from '../engine/gameName'
 
-/** The name the window, the taskbar and the dock carry. */
-export const APP_NAME = 'RetroQuest'
+/**
+ * The name the window, the taskbar and the dock carry. It also names the folder
+ * the saves are kept in.
+ */
+export const APP_NAME = GAME_NAME
 
 /** The size the window asks for: roughly a laptop screen. */
 const WIDTH = 1280

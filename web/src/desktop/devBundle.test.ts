@@ -11,12 +11,12 @@ const PLIST =
 
 describe('namedPlist', () => {
   it('names the bundle for the dock and leaves its program alone', () => {
-    const named = namedPlist(PLIST, 'RetroQuest')
+    const named = namedPlist(PLIST, 'Tales of Twinmoor')
     expect(named).toContain(
-      '<key>CFBundleDisplayName</key>\n\t<string>RetroQuest</string>',
+      '<key>CFBundleDisplayName</key>\n\t<string>Tales of Twinmoor</string>',
     )
     expect(named).toContain(
-      '<key>CFBundleName</key>\n\t<string>RetroQuest</string>',
+      '<key>CFBundleName</key>\n\t<string>Tales of Twinmoor</string>',
     )
     expect(named).toContain(
       '<key>CFBundleExecutable</key>\n\t<string>Electron</string>',

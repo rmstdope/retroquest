@@ -3,13 +3,15 @@
  * runs this file with `node`. Nothing is installed or packaged.
  *
  * On a Mac the dock takes its name from the program's bundle, so Electron's own
- * would say "Electron". A copy named RetroQuest is made in `dist-desktop/` and
+ * would say "Electron". A copy named for the game is made in `dist-desktop/` and
  * run in its place.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
+// With its extension: `node` runs this file as it is.
+import { GAME_NAME } from '../engine/gameName.ts'
 
 /** The `Info.plist` text with the bundle's names set to `name`. */
 export function namedPlist(plist: string, name: string): string {
@@ -19,7 +21,7 @@ export function namedPlist(plist: string, name: string): string {
   )
 }
 
-/** The program to run: Electron's, or on a Mac its copy named RetroQuest. */
+/** The program to run: Electron's, or on a Mac its copy named for the game. */
 function program(): string {
   const web = join(import.meta.dirname, '../..')
   const require = createRequire(import.meta.url)
@@ -32,7 +34,7 @@ function program(): string {
   const binary = require('electron') as string
   if (process.platform !== 'darwin') return binary
 
-  const bundle = join(web, 'dist-desktop/RetroQuest.app')
+  const bundle = join(web, `dist-desktop/${GAME_NAME}.app`)
   rmSync(bundle, { recursive: true, force: true })
   // The frameworks inside link to one another relatively: copied as they are.
   cpSync(join(binary, '../../..'), bundle, {
@@ -40,7 +42,7 @@ function program(): string {
     verbatimSymlinks: true,
   })
   const plist = join(bundle, 'Contents/Info.plist')
-  writeFileSync(plist, namedPlist(readFileSync(plist, 'utf8'), 'RetroQuest'))
+  writeFileSync(plist, namedPlist(readFileSync(plist, 'utf8'), GAME_NAME))
   return join(bundle, 'Contents/MacOS/Electron')
 }
 
