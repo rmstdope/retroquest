@@ -13,6 +13,7 @@ import {
 import { useSceneStore } from '@/stores/useSceneStore'
 import { useNarrationStore } from '@/stores/useNarrationStore'
 import { useBeltStore } from '@/stores/useBeltStore'
+import { useAreaNamesStore } from '@/stores/useAreaNamesStore'
 import { setPictureProbe } from '@/lantern/roomPicture'
 import type { GameState } from '@/engine'
 import { LightSpell } from '@/act1/spells/LightSpell'
@@ -232,6 +233,26 @@ describe('LanternLayout: the belt of pictures', () => {
     await click(hit('grandmother').element)
     expect(store.turns.at(-1)?.command).toBe('use bread with grandmother')
   })
+
+  it.each([
+    ['the thing', '[data-area-press="grandmother"]'],
+    ["the thing's mark", '[data-area-mark="grandmother"]'],
+  ])(
+    "does not hurry its own answer's narration when the hand is sent by pressing %s (rq-vox4)",
+    async (_what, selector) => {
+      const store = await cottage()
+      await click(tile('item:bread').element)
+      await coin('usewith').trigger('click')
+      useAreaNamesStore().showing = true
+      await flushPromises()
+      const tap = vi.spyOn(useNarrationStore(), 'tap')
+
+      await click(w.get(selector).element)
+
+      expect(store.turns.at(-1)?.command).toBe('use bread with grandmother')
+      expect(tap).not.toHaveBeenCalled()
+    },
+  )
 
   it("moves focus to the hand's Cancel when something is taken in hand, not onto the picture", async () => {
     await cottage()

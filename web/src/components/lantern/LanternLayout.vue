@@ -522,6 +522,9 @@ function goWay(direction: string): void {
   game.submitCommand(`go ${direction}`)
 }
 
+/** Set while a press on a thing, which has sent what was in hand, goes on to the stage (`onPicturePress`). */
+let handSentByPress = false
+
 /**
  * A press on the picture itself shows the rest of an unnarrated turn's speech
  * at once, and a narrated turn is tapped on like the story, whether or not
@@ -537,6 +540,11 @@ function onPicturePress(event: MouseEvent): void {
   )
     return
   tapOnPicture()
+  // This press already sent what was in hand: it must not hurry its own answer.
+  if (handSentByPress) {
+    handSentByPress = false
+    return
+  }
   const way = wayPressed(event)
   if (!onPicture && way === null) return
   pressOn('picture', { way: way !== null }, way)
@@ -1984,6 +1992,7 @@ function onAreaPress(
   const wayUnder = !onMark && !!areaNamesEl.value?.wayAt(at.x, at.y)
   const answer = pressOn('thing', { way: wayUnder })
   if (answer === 'send-hand' && belt.hand) {
+    handSentByPress = true
     sendHand(handCommand(belt.hand, thing))
   } else if (answer === 'open-ring') {
     ring.value = {
