@@ -72,7 +72,7 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       title: 'Faded Photograph appears',
       text:
         'Add a small faded photograph lying in an opened drawer, showing two ' +
-        'adults and a child.',
+        'adults.',
       area: 'faded-photograph',
       when: 'present',
     },
