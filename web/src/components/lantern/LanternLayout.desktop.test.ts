@@ -5,6 +5,7 @@ import { nextTick } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import LanternLayout from './LanternLayout.vue'
+import { useFeedbackStore } from '@/stores/useFeedbackStore'
 import { useGameStore } from '@/stores/useGameStore'
 import { fakeShell } from '@/testing/fakeShell'
 
@@ -67,6 +68,17 @@ describe('LanternLayout in the desktop game', () => {
     await nextTick()
 
     expect(titles(w)).toContain('Quit Tales of Twinmoor?')
+  })
+
+  it('stands over Send feedback, which F2 then leaves alone', async () => {
+    const w = mountLayout()
+    useFeedbackStore().begin(Promise.resolve(null))
+    await nextTick()
+
+    desktop.close()
+    await nextTick()
+
+    expect(titles(w).at(-1)).toBe('Quit Tales of Twinmoor?')
   })
 
   it('replaces the main-menu question', async () => {

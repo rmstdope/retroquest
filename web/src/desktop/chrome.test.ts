@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { editingShortcut, isExternalLink, macMenu } from './chrome'
+import { editingShortcut, isExternalLink, isOwnPage, macMenu } from './chrome'
 
 describe('the Mac menu bar', () => {
   const menus = macMenu('Tales of Twinmoor')
@@ -58,6 +58,19 @@ describe('external links', () => {
     'does not send %s there',
     (url) => expect(isExternalLink(url)).toBe(false),
   )
+})
+
+describe("the game's own page", () => {
+  it('may be loaded again, as Retry does', () => {
+    expect(isOwnPage('app://retroquest/')).toBe(true)
+  })
+
+  it.each([
+    'https://a.example',
+    'app://elsewhere/',
+    'file:///etc/passwd',
+    'app://retroquest.example/',
+  ])('is not %s', (url) => expect(isOwnPage(url)).toBe(false))
 })
 
 describe('editing keys without an Edit menu', () => {

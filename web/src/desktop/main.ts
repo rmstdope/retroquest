@@ -16,7 +16,7 @@ import {
 } from 'electron'
 import { aboutPanel } from './aboutPanel'
 import { APP_SCHEME, APP_URL, appFileResponse } from './appFiles'
-import { editingShortcut, isExternalLink, macMenu } from './chrome'
+import { editingShortcut, isExternalLink, isOwnPage, macMenu } from './chrome'
 import { controlWindow } from './windowControl'
 import { readWindowState, writeWindowState } from './windowState'
 import { APP_NAME, windowOptions } from './windowOptions'
@@ -31,6 +31,8 @@ function keepLinksOutside(window: BrowserWindow): void {
     return { action: 'deny' }
   })
   window.webContents.on('will-navigate', (event, url) => {
+    // The game may reload itself (Retry after a failed load).
+    if (isOwnPage(url)) return
     event.preventDefault()
     open(url)
   })

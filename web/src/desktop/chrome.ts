@@ -4,6 +4,7 @@
  * Windows has no menu bar at all.
  */
 import type { Input, MenuItemConstructorOptions } from 'electron'
+import { APP_URL } from './appFiles'
 
 /** The Mac's menu bar: the game's menu and the Window menu, and nothing else. */
 export function macMenu(name: string): MenuItemConstructorOptions[] {
@@ -38,6 +39,11 @@ export function macMenu(name: string): MenuItemConstructorOptions[] {
 /** Whether `url` is a page for the player's own browser. */
 export function isExternalLink(url: string): boolean {
   return /^https?:\/\//i.test(url)
+}
+
+/** Whether `url` is the game itself, which the window may load again. */
+export function isOwnPage(url: string): boolean {
+  return url.startsWith(APP_URL)
 }
 
 /** What an editing key asks of a text field. */

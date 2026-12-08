@@ -2605,8 +2605,11 @@ describe('useGameStore', () => {
 
       vi.stubGlobal('window', { desktopShell: {} })
       store.quitAsked = false
-      store.submitCommand('exit')
-      vi.unstubAllGlobals()
+      try {
+        store.submitCommand('exit')
+      } finally {
+        vi.unstubAllGlobals()
+      }
 
       expect(store.quitKind).toBe('game')
     })
