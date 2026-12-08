@@ -12,10 +12,14 @@ writeFileSync(join(base, 'secret.txt'), 'secret')
 writeFileSync(join(root, 'index.html'), '<title>game</title>')
 writeFileSync(join(root, 'assets', 'index.js'), 'export {}')
 writeFileSync(join(root, 'audio', 'a b.mp3'), '0123456789')
+writeFileSync(join(root, 'assets', 'room.webp'), 'webp')
 afterAll(() => rmSync(base, { recursive: true, force: true }))
 
 /** The shell's answer to `path`, asked with `headers`. */
-function get(path: string, headers: Record<string, string> = {}) {
+function get(
+  path: string,
+  headers: Record<string, string> = {},
+): Promise<Response> {
   return appFileResponse(root, new Request(new URL(path, APP_URL), { headers }))
 }
 
@@ -32,6 +36,17 @@ describe('appFileResponse', () => {
   it('names the type a module script needs', async () => {
     const response = await get('/assets/index.js')
     expect(response.headers.get('content-type')).toMatch(/^text\/javascript/)
+  })
+
+  it('names the type of a room thumbnail', async () => {
+    const response = await get('/assets/room.webp')
+    expect(response.headers.get('content-type')).toBe('image/webp')
+  })
+
+  it('ignores a range that runs backwards', async () => {
+    const response = await get('/audio/a%20b.mp3', { range: 'bytes=5-2' })
+    expect(response.status).toBe(200)
+    expect(await response.text()).toBe('0123456789')
   })
 
   it('serves a whole sound, saying that ranges can be asked for', async () => {

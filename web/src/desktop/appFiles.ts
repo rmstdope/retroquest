@@ -21,6 +21,7 @@ const CONTENT_TYPES: Record<string, string> = {
   '.mp3': 'audio/mpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
 }
@@ -58,6 +59,8 @@ function byteRange(
   const match = /^bytes=(\d*)-(\d*)$/.exec(header ?? '')
   if (!match || (!match[1] && !match[2])) return null
   const [, from, to] = match
+  // A range that runs backwards is no range at all (RFC 9110).
+  if (from && to && Number(from) > Number(to)) return null
   const first = from ? Number(from) : Math.max(0, size - Number(to))
   const last = from && to ? Math.min(Number(to), size - 1) : size - 1
   return first <= last ? [first, last] : 'outside'
