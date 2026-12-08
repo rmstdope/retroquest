@@ -1,0 +1,132 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What happens when the trowel is used with the crops? · Finding the coin in the Vegetable Field</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.g{--bg:#10151a;--surface:#161d24;--line:#26313b;--fg:#ece6d6;--prose:#d9d3c3;--muted:#a39d8e;--accent:#ffa914;--accent-text:#ffb836;--item:#e8c27a;--room:#9ec7e8;--fail:#e07a6a;--failbg:#2a1717}
+.g .card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);color:var(--fg);max-width:640px;margin:0 0 16px}
+.g .card h4{margin:0;padding:9px 16px;font:600 14px system-ui,sans-serif;background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted)}
+.g .story{padding:14px 18px 6px;font:15px/1.55 Georgia,'Source Serif 4',serif;color:var(--prose)}
+.g .echo{font:500 13px system-ui,sans-serif;color:var(--accent-text);margin:4px 0 8px}
+.g .blk{margin:0 0 12px}
+.g .it{color:var(--item);font-weight:600}
+.g .rm{color:var(--room);font-weight:600}
+.g .clue{border:1px solid var(--fail);background:var(--failbg);border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.g .new{box-shadow:inset 3px 0 0 var(--accent);padding-left:10px}
+.g .was{margin:0 18px 14px;padding:8px 12px;border:1px dashed #5a3a3a;border-radius:8px;font:13px system-ui,sans-serif;color:var(--muted)}
+.g .was s{color:#c99}
+.g .note{font:13px system-ui,sans-serif;color:var(--muted);margin:6px 0 14px;max-width:640px}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">Finding the coin in the Vegetable Field</div>
+<h1 class="ux-heading">What happens when the trowel is used with the crops?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — The crops turn it away<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — The crops find it too</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — The crops turn it away<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">One more line to write; the coin is only in the earth, as the piece of work says.</p>
+<p class="ux-why">Recommended: A wrong answer that teaches: it says something true about the crops and sends the blade back to the bare earth.</p>
+</div>
+<div class="ux-draw">
+<div class="g"><div class="card"><h4>In the Vegetable Field, before the coin is found</h4><div class="story">
+<div class="echo">› use trowel with crops</div>
+<div class="blk clue new">The roots are all that is holding the rows up. You keep the blade out of them.</div>
+</div><div class="was">Today: <s>The ground is tough, and you unearth a small, tarnished coin! You quickly pocket it.</s></div></div>
+<p class="note">After the field is watered, the same line still holds: the young roots are no place for a blade either.</p></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — The crops find it too</h2>
+<p class="ux-cost">Kinder to a player who aims at the rows, but &quot;crops&quot; becomes a second answer to the same puzzle.</p>
+</div>
+<div class="ux-draw">
+<div class="g"><div class="card"><h4>In the Vegetable Field, before the coin is found</h4><div class="story">
+<div class="echo">› use trowel with crops</div>
+<div class="blk">The ground is tough, and you unearth a small, tarnished <span class="it">coin</span>! You quickly pocket it.</div>
+</div></div>
+<p class="note">As today: the trowel with the crops digs the earth beneath them.</p></div>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
