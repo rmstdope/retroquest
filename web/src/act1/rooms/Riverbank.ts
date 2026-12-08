@@ -9,7 +9,7 @@ import { Fisherman } from '../characters/Fisherman'
  * photograph, where the fisherman keeps watch.
  *
  * Once the fisherman has told of the tin, a search finds it under the smooth
- * stone (SmoothStone.uncoverTin), as lifting the stone or digging at it does.
+ * stone (SmoothStone.uncoverTin), as lifting or using the stone, or digging at it, does.
  */
 export class Riverbank extends Room {
   constructor() {

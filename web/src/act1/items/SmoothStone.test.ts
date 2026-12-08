@@ -4,6 +4,7 @@ import { executeCommands } from '@/testing/gameHelpers'
 import { Act1 } from '../Act1'
 import { BrokenShovel } from './BrokenShovel'
 import { MothersLetter } from './MothersLetter'
+import { SmoothStone } from './SmoothStone'
 import {
   FLAG_FISHERMAN_TOLD_OF_TIN,
   FLAG_FOUND_MOTHERS_LETTER,
@@ -100,6 +101,53 @@ describe('SmoothStone', () => {
       expect(game.state.allRooms.Riverbank.items.map((i) => i.name)).toContain(
         'smooth stone',
       )
+    })
+  })
+
+  describe('when used', () => {
+    /** The answer to `command` after `before`, from the Riverbank of a fresh game. */
+    function answer(before: string[], told: boolean, command: string): string {
+      const fresh = new Game([new Act1()])
+      fresh.state.currentRoom = fresh.state.allRooms.Riverbank
+      fresh.state.setStoryFlag(FLAG_FISHERMAN_TOLD_OF_TIN, told)
+      executeCommands(fresh, before)
+      return executeCommands(fresh, [command])
+    }
+
+    it.each([
+      ['before the fisherman has told of the tin', [], false, 'set it back'],
+      ['after he has told of it', [], true, 'small tin'],
+      ['once the tin is dug out', ['search'], true, 'set it back'],
+    ])('answers as when taken %s', (_state, before, told, expected) => {
+      const used = answer(before, told, 'use smooth stone')
+
+      expect(used).toContain(expected)
+      expect(used).toBe(answer(before, told, 'take smooth stone'))
+    })
+
+    it('uncovers the tin once the fisherman has told of it', () => {
+      game.state.setStoryFlag(FLAG_FISHERMAN_TOLD_OF_TIN, true)
+
+      executeCommands(game, ['use smooth stone'])
+
+      expect(game.state.getStoryFlag(FLAG_FOUND_MOTHERS_LETTER)).toBe(true)
+      expect(lettersInRoom(game)).toBe(1)
+    })
+
+    it('uncovers nothing from the bag of an older save, away from the bend', () => {
+      game.state.setStoryFlag(FLAG_FISHERMAN_TOLD_OF_TIN, true)
+      const room = game.state.allRooms.Riverbank
+      const [stone] = room.items.splice(
+        room.items.findIndex((item) => item instanceof SmoothStone),
+        1,
+      )
+      game.state.addItemToInventory(stone)
+      game.state.currentRoom = game.state.allRooms.ForestPath
+
+      const response = executeCommands(game, ['use smooth stone'])
+
+      expect(response).toContain("can't use")
+      expect(game.state.getStoryFlag(FLAG_FOUND_MOTHERS_LETTER)).toBe(false)
     })
   })
 })

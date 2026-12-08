@@ -9,8 +9,8 @@ import {
 /**
  * The broad stone bedded at the water's edge of the river bend. It stays where
  * it is; Elior's mother hid a tin in the mud beneath it. Once the fisherman has
- * told of the tin, searching the bank, lifting the stone or digging at it with
- * the broken shovel all uncover it (see uncoverTin).
+ * told of the tin, searching the bank, lifting or using the stone, or digging at
+ * it with the broken shovel all uncover it (see uncoverTin).
  */
 export class SmoothStone extends Item {
   constructor() {
@@ -69,6 +69,17 @@ export class SmoothStone extends Item {
           'then set it back. It belongs here, at the bend of the river.',
       )
     )
+  }
+
+  /**
+   * Using the stone where it lies answers as taking it does. One carried in an
+   * older save keeps the plain refusal, so the tin is only found at the bend.
+   */
+  override use(gameState: GameState): string {
+    if (!gameState.currentRoom.items.includes(this)) {
+      return super.use(gameState)
+    }
+    return this.preventPickup(gameState)
   }
 
   /** Digging at the stone with the broken shovel uncovers the tin once the fisherman has told of it. */
