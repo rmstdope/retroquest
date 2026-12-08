@@ -257,6 +257,9 @@ describe('LanternLayout: the belt of pictures', () => {
     await click(hit('chicken').element)
     expect(store.turns.at(-1)?.command).toBe('use bread with chicken')
     expect(tap).not.toHaveBeenCalled()
+    // The next press on the picture hurries as before.
+    await click(w.get('.lq-stage-picture').element)
+    expect(tap).toHaveBeenCalledOnce()
   })
 
   it("moves focus to the hand's Cancel when something is taken in hand, not onto the picture", async () => {
