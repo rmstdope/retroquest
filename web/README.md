@@ -38,6 +38,7 @@ The game loads at `http://localhost:5173` and starts at once.
 |---|---|
 | `npm run dev` | Start dev server with hot reload |
 | `npm run desktop` | Build and start the game in its own desktop window (Electron, nothing installed or packaged; the first run downloads Electron). Saves are kept in the `Tales of Twinmoor` folder of the system's application data |
+| `npm run desktop:windows` | Package the game for Windows (64-bit, unsigned) into `dist-desktop/windows/Tales of Twinmoor/`, the folder to upload to Steam as a depot. Works from a Mac; the first run downloads Electron for Windows |
 | `npm run build` | Type-check and build for production (output: `dist/`) |
 | `npm run preview` | Preview the production build locally |
 | `npm run test` | Run Vitest unit tests |
