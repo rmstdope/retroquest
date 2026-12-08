@@ -105,7 +105,11 @@ describe('Act 1 golden path', () => {
     expectItemInInventory(state, 'rusty trowel')
     expectItemInRoom(room(), 'rusty trowel', false)
 
-    executeCommands(game, ['use trowel', 'take knife', 'cast revive'])
+    executeCommands(game, [
+      'use trowel with earth',
+      'take knife',
+      'cast revive',
+    ])
     expectItemInInventory(state, 'coin')
     expectItemInInventory(state, 'dull knife')
     const inventoryAfterFirstHoeUse = state.inventory.length

@@ -80,6 +80,8 @@
     { "after": "talk-to-grandmother-2", "commands": ["search", "take faded photograph"] },
     { "after": "take-faded-photograph", "commands": ["use faded photograph with grandmother"], "unset": ["read_photo_message"] },
     { "after": "take-bucket", "commands": ["use bucket on old notice"] },
+    { "after": "take-rusty-trowel", "commands": ["use trowel", "use trowel with crops", "examine earth"] },
+    { "after": "use-trowel", "commands": ["use trowel", "examine earth"] },
     {
         "after": "in-blacksmiths-forge",
         "commands": ["use faded photograph with blacksmith"]

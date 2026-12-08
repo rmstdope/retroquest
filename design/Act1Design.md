@@ -465,8 +465,8 @@ Optional virtue moments; none blocks the golden path, none adds a puzzle or comb
 
 2.  **Vegetable Field:**
 
-    - Take rusty hoe. _Hoe is added to inventory._
-    - Use hoe to uncover hidden coin. _Coin (1st) is added to inventory._
+    - Take rusty trowel. _Trowel is added to inventory._
+    - Use the trowel with the earth to uncover the hidden coin (examining the earth shows a glint). _Coin (1st) is added to inventory._
     - Take dull knife. _Dull knife is added to inventory._
     - Attempt to cast `revive` (fails, but hints at magic). _Nothing happens, but Elior feels a strange energy._
 

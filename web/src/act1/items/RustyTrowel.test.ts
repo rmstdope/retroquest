@@ -22,7 +22,9 @@ describe('RustyTrowel coin discovery', () => {
     const { game, trowel } = gameInField()
     const state = game.state
 
-    expect(trowel.use(state)).toContain('unearth')
+    expect(trowel.use(state)).toContain('Where would be a good place to dig?')
+    expect(state.getItemCount('coin')).toBe(0)
+    expect(trowel.dig(state)).toContain('unearth')
     expect(state.getItemCount('coin')).toBe(1)
     expect(state.getStoryFlag(FLAG_RUSTY_HOE_FIRST_COIN_FOUND)).toBe(true)
     expect(trowel.use(state)).toContain('[failure]')
@@ -50,7 +52,7 @@ describe('RustyTrowel room check', () => {
     const { game, trowel } = gameInField()
     game.state.currentRoom.name = 'The Parched Plot'
 
-    expect(trowel.use(game.state)).toContain('unearth')
+    expect(trowel.use(game.state)).toContain('good place to dig')
   })
 })
 
