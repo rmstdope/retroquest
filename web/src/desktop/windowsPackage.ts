@@ -78,24 +78,31 @@ async function packageWindows(): Promise<string> {
   const work = join(web, 'dist-desktop/windows-work')
   const stage = join(work, 'app')
   const version = versionOf(join(web, 'package.json'))
-  stageApp(web, stage, version)
-  const icon = join(work, 'icon.ico')
-  writeFileSync(icon, await windowsIcon(join(web, 'public/icons/favicon.png')))
-  const [packed] = await packager({
-    ...packagerOptions(version),
-    dir: stage,
-    out: work,
-    icon,
-    electronVersion: versionOf(
-      createRequire(import.meta.url).resolve('electron/package.json'),
-    ),
-  })
-  // Steam's folder carries the game's name alone.
   const folder = join(web, 'dist-desktop/windows', GAME_NAME)
-  rmSync(folder, { recursive: true, force: true })
-  mkdirSync(join(folder, '..'), { recursive: true })
-  renameSync(packed!, folder)
-  rmSync(work, { recursive: true, force: true })
+  try {
+    stageApp(web, stage, version)
+    const icon = join(work, 'icon.ico')
+    writeFileSync(
+      icon,
+      await windowsIcon(join(web, 'public/icons/favicon.png')),
+    )
+    const [packed] = await packager({
+      ...packagerOptions(version),
+      dir: stage,
+      out: work,
+      icon,
+      electronVersion: versionOf(
+        createRequire(import.meta.url).resolve('electron/package.json'),
+      ),
+    })
+    // Steam's folder carries the game's name alone.
+    rmSync(folder, { recursive: true, force: true })
+    mkdirSync(join(folder, '..'), { recursive: true })
+    renameSync(packed!, folder)
+  } finally {
+    // The staged copy of the game is large: not left behind, even on failure.
+    rmSync(work, { recursive: true, force: true })
+  }
   return folder
 }
 

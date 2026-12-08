@@ -4,7 +4,10 @@
  */
 import sharp from 'sharp'
 
-/** The smallest square of `public/icons/favicon.png` holding its whole frame. */
+/**
+ * The smallest square of `public/icons/favicon.png` holding its whole frame.
+ * It belongs to that exact picture: a new picture needs a new square.
+ */
 const FRAME = { left: 156, top: 133, width: 747, height: 747 }
 
 /** The sizes Windows shows an icon at. */
