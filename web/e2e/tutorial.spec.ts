@@ -146,15 +146,12 @@ for (const screen of [
       await sendToGame(page, command)
     }
 
-    await waitForNote(page, 'Tutorial · spells')
-    // The strap still shows the Bag: the star is what to press.
-    await expect(page.locator('[data-belt-switch="bag"]')).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    await waitForNote(page, 'Tutorial · casting spells')
+    // The strap has turned to the Spells by itself.
+    const stud = (list: string) => page.locator(`[data-belt-switch="${list}"]`)
+    await expect(stud('spells')).toHaveAttribute('aria-pressed', 'true')
     await expect(page.locator('.lq-tutorial-ring')).toHaveCount(1)
-    await shot('7-spells')
-    await page.locator('[data-belt-switch="spells"]').click()
+    await shot('7-casting')
     await page.locator('[data-belt-pic^="spell:"]').click()
     await expect(page.locator('[data-ring-action="caston"]')).toHaveAttribute(
       'inert',
@@ -163,8 +160,29 @@ for (const screen of [
     await expect(page.locator('[data-ring-action="cast"]')).not.toHaveAttribute(
       'inert',
     )
-    await shot('7-spells-ring')
+    await shot('7-casting-ring')
     await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Got it' }).click()
+
+    await waitForNote(page, 'Tutorial · Bag and Spells')
+    await expect(page.locator('.lq-tutorial-ring')).toHaveCount(2)
+    await shot('7-switching')
+    await stud('bag').click()
+    await expect(stud('bag')).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('button', { name: 'Got it' }).click()
+
+    await waitForNote(page, 'Tutorial · folding away')
+    await expect(page.locator('.lq-tutorial-ring')).toHaveCount(1)
+    await shot('7-folding')
+    // Presses during the strap's movement are ignored, so wait it out.
+    await expect(page.locator('[data-belt-pic^="item:"]').first()).toBeVisible()
+    await expect(async () => {
+      if ((await stud('bag').getAttribute('aria-pressed')) === 'true')
+        await stud('bag').click()
+      await expect(page.locator('[data-belt-pic]')).toHaveCount(0)
+    }).toPass()
+    await expect(page.locator('.lq-tutorial-ring')).toHaveCount(1)
+    await shot('7-folded')
     await page.getByRole('button', { name: 'Got it' }).click()
 
     await waitForNote(page, 'Tutorial · moving')

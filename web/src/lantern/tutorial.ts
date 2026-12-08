@@ -1,6 +1,7 @@
 /**
  * The newcomer's tutorial, as data: the seven notes in the order they come,
- * the two lessons that come at their own moment (items and spells), their words, what stays open and what
+ * the lessons that come at their own moment (one about items, then three about
+ * the first spell: casting, switching lists and folding), their words, what stays open and what
  * is ringed under each one, which keys do nothing while one shows, and which
  * command ends which note. Pure: the state lives in `useTutorial`, the
  * dimming in `tutorialGate`.
@@ -8,11 +9,19 @@
  * Things and ways out are named by the ids of their areas in the room's
  * picture (`roomAreas`), so no act class is imported.
  */
+import type { BeltList } from './belt'
 import { figurelessAreas, isFigureless } from './roomAreas'
 import type { TutorialGate } from './tutorialGate'
 
 /** A lesson given when the first item or spell is gained. */
-export type TutorialLesson = 'items' | 'spells'
+export type TutorialLesson = 'items' | 'cast' | 'switch' | 'fold'
+
+/** The lessons of the first spell, in the order they come. */
+export const SPELL_LESSONS: readonly TutorialLesson[] = [
+  'cast',
+  'switch',
+  'fold',
+]
 
 /** A note of the tutorial. */
 export type TutorialStep =
@@ -27,7 +36,7 @@ export type TutorialStep =
 
 /** Whether `step` is a lesson, which only explains and is closed by Got it. */
 export function isLesson(step: TutorialStep | null): step is TutorialLesson {
-  return step === 'items' || step === 'spells'
+  return step === 'items' || SPELL_LESSONS.some((lesson) => lesson === step)
 }
 
 /** The order of the notes. */
@@ -71,6 +80,8 @@ export interface TutorialScreen {
   map: boolean
   /** The belt key of the thing a lesson is about ("item:bread"). */
   subject?: string
+  /** The list the strap shows, or showed last: its stud is the lit one. */
+  list?: BeltList
 }
 
 /** The heading and words of a note. */
@@ -145,11 +156,22 @@ export function tutorialWords(
         'To use something you carry, press it in your Bag and choose Use, ' +
           'or Use with… to use it on something else.',
       )
-    case 'spells':
+    case 'cast':
       return note(
-        'spells',
-        'You have learned a spell. Press the star to see your Spells, then ' +
-          'press the spell and choose Cast, or Cast on… to cast it on something.',
+        'casting spells',
+        'You have learned a spell. Press Revive and choose Cast, ' +
+          'or Cast on… to cast it on something.',
+      )
+    case 'switch':
+      return note(
+        'Bag and Spells',
+        'Press the pouch to see your Bag, and the star to see your Spells.',
+      )
+    case 'fold':
+      return note(
+        'folding away',
+        'Press the lit one again to fold the list away. ' +
+          'Press the pouch or the star to bring it back.',
       )
   }
 }
@@ -279,13 +301,16 @@ export function tutorialGate(
         '[data-ring-action="examine"]',
       )
       break
-    case 'spells':
+    case 'cast':
       open.push(
-        '[data-belt-switch]',
         beltPicture(screen),
         '.lq-belt-caption',
         '[data-ring-action="cast"]',
       )
+      break
+    case 'switch':
+    case 'fold':
+      open.push('[data-belt-switch]')
       break
   }
   return { open, read: [...READ_ON] }
@@ -330,9 +355,12 @@ export function tutorialRings(
     case 'save':
       return screen.menu ? [] : ['[data-button="menu"]']
     case 'items':
+    case 'cast':
       return [beltPicture(screen)]
-    case 'spells':
-      return ['[data-belt-switch="spells"]']
+    case 'switch':
+      return ['[data-belt-switch="bag"]', '[data-belt-switch="spells"]']
+    case 'fold':
+      return [`[data-belt-switch="${screen.list ?? 'bag'}"]`]
   }
 }
 

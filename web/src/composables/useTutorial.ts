@@ -7,6 +7,7 @@ import {
   DREAM_ROOM,
   isLesson,
   isPictureStep,
+  SPELL_LESSONS,
   stepAfter,
   TURNED_OFF_LINE,
   type TutorialLesson,
@@ -150,7 +151,7 @@ export function useTutorial(context: TutorialContext): Tutorial {
     )
   }
 
-  /** Queue the lesson of a first item or spell; a page with no picture has no strap to point at. */
+  /** Queue the lessons of a first item or spell; a page with no picture has no strap to point at. */
   function learnFrom(
     gained: readonly { kind: ChipKind; name: string }[],
   ): void {
@@ -158,10 +159,10 @@ export function useTutorial(context: TutorialContext): Tutorial {
       if (gainedKinds.includes(kind)) continue
       gainedKinds.push(kind)
       if (context.textPage()) continue
-      lessons.value.push({
-        lesson: kind === 'item' ? 'items' : 'spells',
-        subject: `${kind}:${name}`,
-      })
+      const due: readonly TutorialLesson[] =
+        kind === 'item' ? ['items'] : SPELL_LESSONS
+      for (const lesson of due)
+        lessons.value.push({ lesson, subject: `${kind}:${name}` })
     }
   }
 
@@ -225,7 +226,8 @@ export function useTutorial(context: TutorialContext): Tutorial {
     waiting,
     subject: computed(() => lessons.value[0]?.subject),
     holdsStrap(kind: ChipKind): boolean {
-      const lesson = kind === 'item' ? 'items' : 'spells'
+      // Only the first lesson of a kind sets the strap as it appears.
+      const lesson = kind === 'item' ? 'items' : 'cast'
       return (
         appeared.value !== lesson &&
         lessons.value.some((due) => due.lesson === lesson)

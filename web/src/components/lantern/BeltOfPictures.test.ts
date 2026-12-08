@@ -209,6 +209,26 @@ describe('BeltOfPictures', () => {
       expect(useBeltStore().away).toBe(true)
     })
 
+    it('turns by itself to a list asked for, even in the middle of a switch', async () => {
+      mountBelt()
+      const belt = useBeltStore()
+      const turnTo = (list: string): void =>
+        (w!.vm as unknown as { turnTo: (to: string) => void }).turnTo(list)
+      turnTo('spells')
+      expect(belt.away).toBe(true)
+      vi.advanceTimersByTime(600)
+      await nextTick()
+      expect([belt.away, belt.list]).toEqual([false, 'spells'])
+      turnTo('spells')
+      expect(belt.away).toBe(false)
+      vi.advanceTimersByTime(600)
+      await stud('bag').trigger('click')
+      turnTo('spells')
+      vi.advanceTimersByTime(600)
+      await nextTick()
+      expect([belt.away, belt.list]).toEqual([false, 'spells'])
+    })
+
     it('changes at once when reduced motion is chosen', async () => {
       document.documentElement.style.setProperty('--lq-motion', '0')
       mountBelt()
