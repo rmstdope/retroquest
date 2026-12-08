@@ -544,7 +544,7 @@ export function keepMarksApart(
   return result
 }
 
-/** How near a thing's middle or mark point a press must be to be that thing's whatever lies over it, in px. */
+/** A press this near a thing's middle or mark point, in px, is that thing's even under a smaller one. */
 const HEART_REACH = 22
 
 /** How far (`x`, `y`) is from the nearer of a thing's middle and its mark point; a figureless area has neither. */
@@ -556,10 +556,12 @@ function fromHeart(entry: PlacedName, x: number, y: number): number {
 }
 
 /**
- * The placed thing under (`x`, `y`), null over nothing. Where several overlap,
- * the one whose middle or mark point is nearest wins if that is within
- * `HEART_REACH`, so a larger thing is not lost under a smaller one lying on
- * its middle; elsewhere the smallest wins.
+ * The placed thing under (`x`, `y`), null over nothing. Where several overlap
+ * the smallest wins, except that among things (never ways out) the one whose
+ * middle or mark point is nearest wins if that is within `HEART_REACH`, so a
+ * larger thing is not lost under a smaller one lying on its middle. A way out
+ * that is the smallest there keeps the press, and one that is not never takes
+ * it.
  */
 export function nameAt(
   placed: readonly PlacedName[],
@@ -576,10 +578,12 @@ export function nameAt(
     )
     .sort((a, b) => a.rect.w * a.rect.h - b.rect.w * b.rect.h)
   let found = under[0] ?? null
+  if (found?.kind === 'exit') return found
   let nearest = HEART_REACH
   for (const entry of under) {
+    if (entry.kind === 'exit') continue
     const distance = fromHeart(entry, x, y)
-    if (distance < nearest || (distance === nearest && entry === found)) {
+    if (distance < nearest) {
       found = entry
       nearest = distance
     }

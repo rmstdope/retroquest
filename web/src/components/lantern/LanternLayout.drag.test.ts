@@ -301,6 +301,24 @@ describe('LanternLayout: dragging from the belt', () => {
     expect(store.turns.at(-1)?.command).not.toContain('use bread')
   })
 
+  it('drops on the thing beneath at its middle, though a smaller button lies over it', async () => {
+    const store = await cottage()
+    store.imageManifest = {
+      'act1-eliors-cottage': {
+        width: 1920,
+        height: 1080,
+        areas: {
+          grandmother: { x: 0.4, y: 0.3, width: 0.2, height: 0.4 },
+          bread: { x: 0.48, y: 0.5, width: 0.1, height: 0.08 },
+        },
+      },
+    }
+    await flushPromises()
+    await lift()
+    await over(hit('bread').element, 480, 275)
+    expect(pill()).toBe('Use Bread with Grandmother')
+  })
+
   it('casts a spell on a thing of the picture, and a spell over the bag lights nothing', async () => {
     const store = await cottage(Act1KnowingLight)
     useBeltStore().show('spells')
