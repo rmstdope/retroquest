@@ -368,7 +368,7 @@ test.describe('Lantern UI (the default)', () => {
     await expect(page.getByRole('listbox')).toHaveText('No match for “xyz”')
   })
 
-  test('plays the room on its picture on a laptop: plate, buttons, map on pointing, drawer', async ({
+  test('plays the room on its picture on a laptop: plate, buttons, map on pointing, quests', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
@@ -402,13 +402,13 @@ test.describe('Lantern UI (the default)', () => {
     // The Bag and Spells are the belt of pictures at the foot of the picture.
     await expect(page.getByRole('button', { name: /^Bag · / })).toHaveCount(0)
     await expect(page.locator('[data-belt-pic="item:bread"]')).toBeVisible()
-    await expect(page.getByRole('complementary')).toHaveCount(0)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
 
     await gameKey(page, 'q')
-    const drawer = page.getByRole('complementary', { name: 'Quests drawer' })
+    const drawer = page.getByRole('dialog', { name: 'Quests' })
     await expect(drawer.getByRole('heading', { name: 'Quests' })).toBeVisible()
     await expect(drawer.getByRole('tab')).toHaveCount(0)
-    // Q again closes the drawer, and opens it once more.
+    // Q again closes the window, and opens it once more.
     await gameKey(page, 'q')
     await expect(drawer).toHaveCount(0)
     await gameKey(page, 'q')
@@ -421,7 +421,7 @@ test.describe('Lantern UI (the default)', () => {
     await expect(page.locator('.lq-phone-plate')).toBeVisible()
   })
 
-  test('opens the journal as a drawer beside the stage on a laptop', async ({
+  test('opens the journal as a centred window, and J, Q switch it in place', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
@@ -429,35 +429,54 @@ test.describe('Lantern UI (the default)', () => {
     await injectMockState(page)
 
     await gameKey(page, 'j')
-    const drawer = page.getByRole('complementary', {
-      name: 'Journal drawer',
-    })
-    await expect(drawer).toBeVisible()
-    await expect(drawer.getByRole('heading', { name: 'Journal' })).toBeVisible()
-    const box = await drawer.boundingBox()
-    expect(Math.abs(box!.width - 640)).toBeLessThanOrEqual(2)
-    // It reaches the foot of the picture: no action bar is left to stop above.
-    const stage = await page.locator('.lq-stage').boundingBox()
-    expect(box!.y + box!.height).toBeLessThanOrEqual(
-      stage!.y + stage!.height + 1,
-    )
+    const journal = page.getByRole('dialog', { name: 'Journal' })
+    await expect(journal).toBeVisible()
+    // Reading width, in the middle of the screen once it has risen in.
+    await expect
+      .poll(async () => {
+        const box = await journal.boundingBox()
+        return [Math.round(box!.width), Math.round(box!.x + box!.width / 2)]
+      })
+      .toEqual([560, 640])
 
-    await page.keyboard.press('Escape')
-    await expect(drawer).toHaveCount(0)
-
-    // Q swaps it for the quests, J back, and pressing the picture closes it.
-    await gameKey(page, 'j')
+    const quests = page.getByRole('dialog', { name: 'Quests' })
     await gameKey(page, 'q')
-    await expect(drawer).toHaveCount(0)
-    await expect(
-      page.getByRole('complementary', { name: 'Quests drawer' }),
-    ).toBeVisible()
+    await expect(journal).toHaveCount(0)
+    await expect(quests).toBeVisible()
     await gameKey(page, 'j')
-    await expect(drawer).toBeVisible()
-    await page
-      .locator('.lq-stage-picture')
-      .click({ position: { x: 20, y: 300 } })
-    await expect(drawer).toHaveCount(0)
+    await expect(journal).toBeVisible()
+    // A click on the dimmed game around the pane closes it.
+    await page.mouse.click(20, 400)
+    await expect(journal).toHaveCount(0)
+  })
+
+  test('keeps every journey window inside a short, narrow screen, with a margin', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 600, height: 340 })
+    await page.goto('/')
+    await injectMockState(page)
+    for (const [key, name] of [
+      ['j', 'Journal'],
+      ['q', 'Quests'],
+      ['m', 'Map'],
+    ]) {
+      await gameKey(page, key!)
+      const pane = page.getByRole('dialog', { name })
+      await expect(pane).toBeVisible()
+      await expect
+        .poll(async () => {
+          const box = (await pane.boundingBox())!
+          return (
+            box.x >= 8 &&
+            box.y >= 8 &&
+            box.x + box.width <= 592 &&
+            box.y + box.height <= 332
+          )
+        })
+        .toBe(true)
+      await page.keyboard.press('Escape')
+    }
   })
 
   test('opens the journal and the quests from the menu, and closing them goes back to the menu', async ({
@@ -468,13 +487,13 @@ test.describe('Lantern UI (the default)', () => {
     await injectMockState(page)
     const menu = page.getByRole('dialog', { name: 'Menu' })
     for (const [tile, drawerName] of [
-      ['Journal', 'Journal drawer'],
-      ['Quests', 'Quests drawer'],
+      ['Journal', 'Journal'],
+      ['Quests', 'Quests'],
     ]) {
       await page.getByRole('button', { name: 'Menu', exact: true }).click()
       await menu.getByRole('button', { name: tile, exact: true }).click()
       await expect(menu).toHaveCount(0)
-      const drawer = page.getByRole('complementary', { name: drawerName })
+      const drawer = page.getByRole('dialog', { name: drawerName })
       await expect(drawer).toBeVisible()
       await page.keyboard.press('Escape')
       await expect(drawer).toHaveCount(0)

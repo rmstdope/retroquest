@@ -176,7 +176,7 @@ test.describe('a checklist fades what is done (rq-3t6a)', () => {
     )
     // Off the picture, on the Journal's quest news, a ticked place keeps the stronger fade.
     await openJournal(page)
-    const journal = page.locator('.lq-story-drawer')
+    const journal = page.locator('.lq-journal-pane')
     await journal.locator('.lq-update').last().click()
     await expect(
       journal.locator('.lq-update-body .lq-check-done').last(),

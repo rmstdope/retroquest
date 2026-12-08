@@ -4,7 +4,7 @@
  *
  * The layout says once what the typing box is (`provideFocusReturn`); each thing
  * over the game says it is one (`useFocusReturn`) and need do nothing more. A
- * thing is either a window (a drawer, a dialog, a chapter page) or a passing
+ * thing is either a window (a dialog, a chapter page) or a passing
  * thing (an arrival or a change of scene, which go by themselves, and the menu
  * at a name, which has its name to go back to). The rule is judged once the
  * screen has been redrawn, so one thing giving way to another counts as neither

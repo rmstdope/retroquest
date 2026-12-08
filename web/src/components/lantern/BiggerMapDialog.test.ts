@@ -72,6 +72,14 @@ describe('BiggerMapDialog', () => {
     expect(layer.get('.lq-dialog-panel').classes()).toContain('lq-dialog-wide')
   })
 
+  it('is centred on every screen, with its keys at the foot', () => {
+    const w = mountMap()
+    expect(w.get('.lq-dialog-layer').classes()).toContain('lq-dialog-centered')
+    expect(w.get('.lq-keyline').text()).toMatch(
+      /Tab\s*move.*Enter\s*go.*Esc\s*back/,
+    )
+  })
+
   it('has the act above the title Map', () => {
     const w = mountMap()
     expect(w.get('.lq-dialog-eyebrow').text()).toBe('Act II')

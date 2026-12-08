@@ -1366,7 +1366,7 @@ export const useGameStore = defineStore('game', () => {
   const quitAsked = ref(false)
   /** Counts restarts, so views can start afresh with a new game. */
   const gameNumber = ref(0)
-  /** Counts loads, so views that hold open panels (the stage's drawer and map) close them. */
+  /** Counts loads, so views that hold open panels (the journey's windows) close them. */
   const loadNumber = ref(0)
 
   /** Start a new game from Act I: the story, dots and pop-ups start empty. */

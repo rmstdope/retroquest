@@ -60,7 +60,7 @@ test('the picture, the interface and the story cannot be selected', async ({
   await expectUnselectable(page, page.locator('.lq-speech-zone'))
   await enterCommand(page, 'look')
   await openJournal(page)
-  const drawer = page.getByRole('complementary', { name: 'Journal drawer' })
+  const drawer = page.getByRole('dialog', { name: 'Journal' })
   // The story told in the drawer: the arrival and the look, whatever the presses on the picture did.
   await expectUnselectable(page, drawer.locator('article p').first())
   await page.mouse.click(5, 5, { clickCount: 3 })

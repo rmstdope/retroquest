@@ -170,7 +170,7 @@ for (const { name, width, height } of [
   })
 }
 
-test('opens a journal drawer at once while the voice reads, and a press inside it catches up', async ({
+test('opens the Quests window at once while the voice reads, and closes it with ✕', async ({
   page,
 }): Promise<void> => {
   await slowNarrationClips(page)
@@ -186,10 +186,10 @@ test('opens a journal drawer at once while the voice reads, and a press inside i
   // name changes there; the rest of the panels still wait.
   await expect(roomName).not.toHaveText(before ?? '')
 
-  // Q is not a held panel: it opens its drawer, the voice reads on.
+  // Q is not a held panel: it opens its window, the voice reads on.
   const commands = await turnCount(page)
   await gameKey(page, 'q')
-  const drawer = page.getByRole('complementary', { name: 'Quests drawer' })
+  const drawer = page.getByRole('dialog', { name: 'Quests' })
   await expect(drawer).toHaveCount(1)
   // The voice reads on: on the sides, or the waking in the middle of the dark.
   const reading = page.locator(
@@ -198,12 +198,8 @@ test('opens a journal drawer at once while the voice reads, and a press inside i
   // The waking has no recording yet, so it may already have been read.
   expect(await reading.count()).toBeLessThanOrEqual(1)
 
-  // The drawer is a held panel: a press in it only brings everything up to date.
-  // Within one clip, so the voice ending by itself cannot pass it.
   await drawer.getByRole('button', { name: 'Close' }).click()
-  await expect(reading).toHaveCount(0, { timeout: 1_000 })
-  // That press did nothing but catch up: the drawer is still open.
-  await expect(drawer).toHaveCount(1)
+  await expect(drawer).toHaveCount(0)
   expect(await turnCount(page)).toBe(commands)
 })
 

@@ -336,7 +336,7 @@ describe('LanternLayout: panels wait for the narration', () => {
     useGameStore().showTitle = false
     await goNorth()
     await key('j')
-    expect(w.find('.lq-story-drawer').exists()).toBe(true)
+    expect(w.find('.lq-journal-pane').exists()).toBe(true)
     expect(useNarrationStore().isNarrating).toBe(true)
     expect(cardName(w)).toBe('Hall')
   })
@@ -346,7 +346,7 @@ describe('LanternLayout: panels wait for the narration', () => {
     useGameStore().showTitle = false
     await goNorth()
     await key('q')
-    expect(w.find('.lq-drawer').exists()).toBe(true)
+    expect(w.find('.lq-quests-pane').exists()).toBe(true)
     expect(useNarrationStore().isNarrating).toBe(true)
   })
 

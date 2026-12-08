@@ -121,7 +121,7 @@ import CompassPanel from './CompassPanel.vue'
 import BiggerMapDialog from './BiggerMapDialog.vue'
 import EndScreen from './EndScreen.vue'
 import FinishDialog from './FinishDialog.vue'
-import JournalDrawer from './JournalDrawer.vue'
+import JournalDialog from './JournalDialog.vue'
 import JournalPanel from './JournalPanel.vue'
 import LanternDialog from './LanternDialog.vue'
 import GameMenu, {
@@ -146,7 +146,7 @@ import StagePicture from './StagePicture.vue'
 import StageSpeech from './StageSpeech.vue'
 import ColumnTurn from './ColumnTurn.vue'
 import StoryAnnouncer from './StoryAnnouncer.vue'
-import StoryDrawer from './StoryDrawer.vue'
+import QuestsDialog from './QuestsDialog.vue'
 import StoryNameMenu from './StoryNameMenu.vue'
 import { NAME_SELECTOR, useNameStops } from '@/composables/useNameStops'
 import StoryTurn from './StoryTurn.vue'
@@ -161,10 +161,10 @@ import type { SaveSlot } from '@/types/bridge'
  * room is played on its picture, which fills the play area: the room's name
  * top-left (`RoomPlate`; who and what is here are marked on the picture), the round ☰
  * (the menu) top-right, the narrator's words up the left side. The menu opens
- * the journey first: the Journal (the story so far) and the Quests open as a
- * drawer from the right, the Map as the bigger map's window; J, Q and M open
- * them from the game as well, and what the menu opened comes back to it when
- * it closes. There is no action bar: Look, Search, Rest and Hint open from the room's name, and F1 brings up a typing box at the foot of the picture (not on a phone).
+ * the journey first: the Journal (the story so far), the Quests and the
+ * bigger Map, each a pane like the menu's, one at a time; J, Q and M open
+ * them from the game as well and switch between them, and what the menu
+ * opened comes back to it when it closes. There is no action bar: Look, Search, Rest and Hint open from the room's name, and F1 brings up a typing box at the foot of the picture (not on a phone).
  * The left side is the narration paper: the turns since the last room change
  * (`useNarrationPaper`), each told as one bubble per paragraph like the speech
  * on the right (`StoryTurn`); every bubble and line on the picture fades away
@@ -176,7 +176,7 @@ import type { SaveSlot } from '@/types/bridge'
  * clears both the narrator's bubbles and
  * the speech, leaving a "▴ Show" tab in its place; the tab, N
  * or the next turn that tells something
- * brings both back as they were, and every turn is read in the story drawer.
+ * brings both back as they were, and every turn is read in the Journal.
  * Under about 1100 px wide (a laptop window too narrow for two sides, and
  * every phone's picture stage) there is no side for speech: the cards and the
  * chat-style lines share one column over the picture, in the order they
@@ -215,7 +215,7 @@ import type { SaveSlot } from '@/types/bridge'
  * and a pop-up stops it. The menu (☰, or Escape when nothing else takes it) and anything opened from it pause the
  * narration where it is until it closes (`useNarrationStore.pause`), and F switches full screen. Building a command (typing, verbs,
  * targets) never stops it: only the complete command cuts in.
- * While a command is narrated the panels (plate, buttons, map, drawer) keep the state from before it and switch as the
+ * While a command is narrated the panels (plate, buttons, map, quests) keep the state from before it and switch as the
  * voice reaches them (`usePanelHold`), and so do the command box's word list
  * and the target chips, unless the command moved the player: nothing in the
  * room just left can be addressed, so those offer the room the player is in
@@ -307,23 +307,8 @@ function onFocusChange(event: FocusEvent): void {
     next instanceof Element && next.matches('input, textarea')
 }
 const section = ref<Section>('story')
-/** The drawer open beside the stage (the quests, or the journal: the story so far), or null. */
-const drawerTab = ref<'quests' | 'story' | null>(null)
-/**
- * How wide an open drawer is (the `width` of `JournalDrawer` and `StoryDrawer`),
- * which the bag tray leaves free at its right so no picture of it lies under the drawer.
- * A phone's story drawer covers the whole stage (`.lq-phone-drawer`), tray and all,
- * so its width here does not matter.
- */
-function drawerWidth(tab: 'quests' | 'story'): string {
-  return tab === 'story' ? '50%' : 'min(380px, 92%)'
-}
 /** The button in the stage's corner (☰), measured for a sideways phone's plate. */
 const stageButtons = ref<InstanceType<typeof StageButtons> | null>(null)
-/** Whether the open drawer was opened from the menu, which its closing brings back. */
-const drawerFromMenu = ref(false)
-/** What had focus when a drawer was opened from the game, which gets it back when the drawer closes. */
-let drawerOpener: HTMLElement | null = null
 const plate = ref<InstanceType<typeof RoomPlate> | null>(null)
 /** Whether the room's picture is up (otherwise the paper backdrop), for the arrival's ink. */
 const pictured = ref(false)
@@ -351,22 +336,21 @@ watch(
   },
 )
 
-// "Open in journal": the Quests drawer on the stage, the Quests section on a phone.
+// "Open in journal": the Quests window on the stage, the Quests section on a phone.
 watch(
   () => game.questToOpen,
   (name) => {
     if (!name) return
-    if (wide.value) drawerTab.value = 'quests'
+    if (wide.value) openJourney('quests')
     else {
-      drawerTab.value = null
+      putPaneAway()
       section.value = 'quests'
     }
   },
 )
 
 // A new game (after quit) starts on the story, with the journal and the
-// actions afresh (they are keyed by the game number), the drawer closed (and
-// the map, which the buttons are keyed by).
+// actions afresh (they are keyed by the game number).
 watch(
   () => game.gameNumber,
   () => {
@@ -380,7 +364,7 @@ const stageKey = computed(
 )
 watch(stageKey, () => {
   roomTitle.reset()
-  drawerTab.value = null
+  putPaneAway()
   speech.clear()
   scene.reset()
   clearArrival()
@@ -427,80 +411,6 @@ function clearArrival(): void {
  */
 function clearShownArrival(): void {
   if (arrival.active) arrival.clear()
-}
-
-/** J or Q in the game: opens that drawer (closing the other), or closes it if it is the one open. */
-function toggleDrawer(tab: 'quests' | 'story'): void {
-  if (drawerTab.value === tab) {
-    closeDrawer()
-    return
-  }
-  if (!drawerTab.value)
-    drawerOpener =
-      document.activeElement instanceof HTMLElement &&
-      document.activeElement !== document.body
-        ? document.activeElement
-        : null
-  // A drawer the menu opened, switched for the other: its closing comes back to the other's tile.
-  if (drawerFromMenu.value)
-    menuEntry.value = tab === 'story' ? 'journal' : 'quests'
-  drawerTab.value = tab
-}
-
-/**
- * Close the drawer. One opened from the menu brings the menu back, focus on
- * its tile; otherwise focus goes back to what had it when the drawer opened
- * (on a phone, the plate's story button), which the typing box takes over when
- * it is up (see `useFocusReturn`).
- */
-function closeDrawer(): void {
-  const tab = drawerTab.value
-  if (drawerFromMenu.value) {
-    drawerFromMenu.value = false
-    drawerTab.value = null
-    focusMenuEntry.value = menuEntry.value
-    gameDialog.value = 'menu'
-    return
-  }
-  drawerTab.value = null
-  if (!tab) return
-  // On a phone the story so far was opened from the plate.
-  if (phoneStage.value) void nextTick(() => plate.value?.focusStoryButton())
-  else if (drawerOpener?.isConnected) {
-    const back = drawerOpener
-    void nextTick(() => back.focus({ preventScroll: true }))
-  }
-  drawerOpener = null
-}
-
-// A drawer that goes some other way (a turn played, a press outside it) leaves the menu, and what had focus, behind for good.
-watch(drawerTab, (tab) => {
-  if (tab) return
-  drawerOpener = null
-  if (!drawerFromMenu.value) return
-  drawerFromMenu.value = false
-  menuEntry.value = null
-})
-
-// A turn played closes the story drawer; the turn then plays on the stage.
-watch(
-  () => game.turns.at(-1)?.id,
-  () => {
-    if (drawerTab.value === 'story') drawerTab.value = null
-  },
-)
-
-/** A press outside what is open closes it and goes on doing what it does. */
-function onOutsidePress(event: Event): void {
-  if (!drawerTab.value) return
-  const target = event.target instanceof Element ? event.target : null
-  if (
-    target?.closest(
-      '.lq-drawer, .lq-story-drawer, .lq-buttons, .lq-name-menu, .lq-story-so-far, .lq-nav-bottom, .lq-dialog-layer',
-    )
-  )
-    return
-  drawerTab.value = null
 }
 
 /** The direction of the way out a press on the picture is on (its painted place, mark or name), or null. */
@@ -553,15 +463,6 @@ function onPicturePress(event: MouseEvent): void {
   pressOn('picture', { way: way !== null }, way)
 }
 
-watch(
-  () => drawerTab.value !== null,
-  (open) => {
-    if (open) document.addEventListener('pointerdown', onOutsidePress)
-    else document.removeEventListener('pointerdown', onOutsidePress)
-  },
-)
-onUnmounted(() => document.removeEventListener('pointerdown', onOutsidePress))
-
 /** What the belt of pictures last measured at the foot of the picture (the folded tab's height while it is put away). */
 const beltMeasured = ref(0)
 /** The height the story keeps clear of: the belt's, and the folded tab's too except on a sideways phone, which keeps its own room for it. */
@@ -592,7 +493,7 @@ const footCover = computed(() =>
       : 0,
 )
 
-/** The room the typing box takes at the foot of the picture while it is up, which the story drawer and the words stop above. */
+/** The room the typing box takes at the foot of the picture while it is up, which the words stop above. */
 const boxRoom = computed(() =>
   staged.value && typingOpen.value ? BOX_ROOM : 0,
 )
@@ -601,24 +502,17 @@ const boxRoom = computed(() =>
 // Turning the phone, or changing the stage, starts the stage afresh.
 watch(wide, (isWide) => {
   if (isWide) section.value = 'story'
-  drawerTab.value = null
+  putSectionsPaneAway()
   // What was said stays when the picture stays staged (a phone widening to a
   // laptop, or the reverse): the `staged` watcher clears it when it does not.
   clearArrival()
 })
 watch(staged, () => {
-  drawerTab.value = null
+  putSectionsPaneAway()
   speech.clear()
   clearArrival()
 })
 
-/** A tap on a section tab: the Story tab shown already puts the story so far away; leaving the Story tab does too. */
-function onSectionPress(pressed: Section): void {
-  if (pressed === 'story' && drawerTab.value === 'story') drawerTab.value = null
-}
-watch(section, (now) => {
-  if (now !== 'story' && drawerTab.value === 'story') drawerTab.value = null
-})
 const storyEl = ref<HTMLElement | null>(null)
 const mainEl = ref<HTMLElement | null>(null)
 const paperEl = ref<HTMLElement | null>(null)
@@ -728,7 +622,7 @@ const namesUp = computed(
 /**
  * Changes when what the names keep clear of moves: the words, the Hide or Show
  * that comes and goes with them (new words bring the Hide back without the
- * paper changing), the "Use … with" strip, a bag picture's caption, a drawer,
+ * paper changing), the "Use … with" strip, a bag picture's caption, a window,
  * the names' own count.
  */
 const namesRelayout = computed(() =>
@@ -741,7 +635,6 @@ const namesRelayout = computed(() =>
     beltCaption.value?.label ?? '',
     arrival.active,
     speech.visible.length,
-    drawerTab.value,
     sideways.value,
     laptop.value,
     game.roomAreas.things.length,
@@ -1529,7 +1422,7 @@ function motionReduced(): boolean {
 /**
  * A press on something in a held panel (room card, map, journal, the exits
  * bar) only brings the panels up to date; the player presses again to act.
- * The stage buttons are not a held panel: they open their drawers at once.
+ * The stage buttons are not a held panel: they open their windows at once.
  */
 function onPanelPress(event: MouseEvent): void {
   const target = event.target instanceof Element ? event.target : null
@@ -1877,7 +1770,7 @@ function pressOf(
     telling: telling.value,
     acceptInput: game.acceptInput,
     sceneBusy: scene.phase !== 'idle',
-    blocked: dialogOpen() || drawerTab.value !== null,
+    blocked: dialogOpen(),
     way: false,
     hand: belt.hand !== null,
     onControl: false,
@@ -1941,15 +1834,13 @@ function ringPlacement(
   }
 }
 
-/** Bumped when the window is resized or a drawer opens or closes, so the caption is placed again. */
+/** Bumped when the window is resized, so the caption is placed again. */
 const windowTick = ref(0)
 /** The window changed size: the caption follows the belt. */
 function onWindowResize(): void {
   windowTick.value++
 }
 onMounted(() => window.addEventListener('resize', onWindowResize))
-// A drawer opening or closing narrows or widens the belt once it is drawn: the caption follows it then.
-watch(drawerTab, onWindowResize, { flush: 'post' })
 onUnmounted(() => window.removeEventListener('resize', onWindowResize))
 /** The belt picture whose caption shows, as the belt says. */
 const beltCaption = ref<BeltPicture | null>(null)
@@ -2285,7 +2176,6 @@ watch(
       game.showModal,
       game.showTitle,
       gameDialog.value,
-      drawerTab.value,
       section.value,
       game.roomName,
       staged.value,
@@ -2356,8 +2246,6 @@ const menuEntry = ref<MenuEntry | null>(null)
 
 /** Open the menu (a button, Escape), or a window from it (then its entry is remembered). */
 function openGameDialog(kind: 'menu' | MenuKind): void {
-  // ☰ over a drawer the menu opened: the menu is opened afresh, and that drawer goes.
-  if (kind === 'menu' && drawerFromMenu.value) putDrawerAway()
   if (!gameDialog.value)
     dialogOpener = document.activeElement as HTMLElement | null
   menuEntry.value = kind === 'menu' ? null : kind
@@ -2365,81 +2253,103 @@ function openGameDialog(kind: 'menu' | MenuKind): void {
   gameDialog.value = kind
 }
 
+/** Whether a window is one of the journey's: the Journal, the Quests or the map. */
+function isJourney(kind: 'menu' | MenuKind | null): kind is JourneyKind {
+  return kind === 'journal' || kind === 'quests' || kind === 'map'
+}
+
 /**
- * An entry of the menu: a window opens in its place (the map among them), or
- * the journal or the quests open as their drawer beside the stage while the
- * menu waits; closing either comes back to the menu, focus on its entry.
+ * Whether the journey's `kind` opens as a window here: the map everywhere;
+ * the journal on the picture stage; the quests on the laptop's (and the
+ * sideways phone's) stage. Elsewhere it is a section of the page.
+ */
+function paneFor(kind: JourneyKind): boolean {
+  if (kind === 'map') return true
+  return kind === 'journal' ? staged.value : wide.value
+}
+
+/** The quest whose window was opened from the Quests window, whose row takes focus when it closes. */
+const pickedQuest = ref<string | null>(null)
+watch(
+  () => game.shownQuest,
+  (name) => {
+    if (name && gameDialog.value === 'quests') pickedQuest.value = name
+  },
+)
+
+/**
+ * Open a window of the journey from the game, or in place of the one showing:
+ * one the menu opened still comes back to the menu, on the new one's tile.
+ */
+function openJourney(kind: JourneyKind): void {
+  if (!gameDialog.value) {
+    dialogOpener = document.activeElement as HTMLElement | null
+    menuEntry.value = null
+  } else if (menuEntry.value) menuEntry.value = kind
+  pickedQuest.value = null
+  // On a tall screen the journal lies over the story: the story is the section behind it.
+  if (kind === 'journal') section.value = 'story'
+  gameDialog.value = kind
+}
+
+/** Close the journey's window, if one is up, without coming back to anything. */
+function putPaneAway(): void {
+  if (!isJourney(gameDialog.value)) return
+  gameDialog.value = null
+  menuEntry.value = null
+  focusMenuEntry.value = null
+}
+
+/** The screen changed: a window that is a section of the page here goes. */
+function putSectionsPaneAway(): void {
+  if (isJourney(gameDialog.value) && !paneFor(gameDialog.value)) putPaneAway()
+}
+
+// A turn played (from a name in the Journal) closes it; the turn then plays on the stage.
+watch(
+  () => game.turns.at(-1)?.id,
+  () => {
+    if (gameDialog.value === 'journal') putPaneAway()
+  },
+)
+
+/** The room plate's "⟲ Journal" (a tall screen): closing comes back to the button. */
+function openJournalFromPlate(): void {
+  plate.value?.focusStoryButton()
+  openJourney('journal')
+}
+
+/**
+ * An entry of the menu: its window opens in the menu's place, and closing it
+ * comes back to the menu, focus on its entry. The journal or the quests that
+ * are a section of the page here show that section instead.
  */
 function openFromMenu(kind: MenuKind): void {
   if (kind === 'feedback') {
     void openFeedback()
     return
   }
-  if (kind === 'map' && drawerTab.value) putDrawerAway()
-  if (kind !== 'journal' && kind !== 'quests') {
-    openGameDialog(kind)
-    return
-  }
-  const tab = kind === 'journal' ? 'story' : 'quests'
-  if (!drawerFor(tab)) {
+  if ((kind === 'journal' || kind === 'quests') && !paneFor(kind)) {
     // A section of the page, which stays: nothing to come back from.
     void closeAllGameDialogs()
-    section.value = tab
+    section.value = kind === 'journal' ? 'story' : 'quests'
     return
   }
-  menuEntry.value = kind
-  gameDialog.value = null
-  drawerFromMenu.value = true
-  // On a tall screen the journal lies over the story: the story is the section shown.
-  if (tab === 'story') section.value = 'story'
-  drawerTab.value = tab
-}
-
-/**
- * Whether the journal or the quests open as a drawer here: both on the
- * laptop's (and the sideways phone's) stage; on a tall screen's stage the
- * journal does (over the stage, as its plate button opens it) and the quests
- * are a section; on the text page both are sections.
- */
-function drawerFor(tab: 'quests' | 'story'): boolean {
-  return tab === 'story' ? staged.value : wide.value
-}
-
-/** Close the open drawer without coming back to anything. */
-function putDrawerAway(): void {
-  drawerFromMenu.value = false
-  drawerTab.value = null
-  drawerOpener = null
-}
-
-/**
- * M in the game: the bigger map, which closes back to the game. Focus then
- * goes to what had it before a drawer the map puts away: before one the game
- * opened, what had focus then; before one the menu opened, what opened the menu.
- */
-function openMapFromGame(): void {
-  const fromMenu = drawerFromMenu.value
-  const before = drawerTab.value && !fromMenu ? drawerOpener : null
-  if (drawerTab.value) putDrawerAway()
-  if (!fromMenu)
-    dialogOpener =
-      before ??
-      (document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null)
-  menuEntry.value = null
-  gameDialog.value = 'map'
+  if (kind === 'journal') section.value = 'story'
+  pickedQuest.value = null
+  openGameDialog(kind)
 }
 
 /**
  * J, Q and M: the journal, the quests and the bigger map, as the menu's tiles
- * open them. In the game the drawers toggle (J on the quests switches to the
- * journal) and M opens the map, and where the quests or the journal are a
- * section of the page the key shows that section; in the menu they open what
- * its tile does (with the latch the tile's choice sounds), so closing comes
- * back to it; on the map M closes it. Not in a
+ * open them. In the game, or with one of the three windows up, the key opens
+ * its window in place of the one showing, and the key of the one showing
+ * closes it; where the quests or the journal are a section of the page the
+ * key shows that section. In the menu they open what its tile does (with the
+ * latch the tile's choice sounds), so closing comes back to it. Not in a
  * text field, not with Ctrl, ⌘ or Alt, and not while the title, a chapter, the
- * quit question, a quest, a name's menu, the end or a ring is up.
+ * quit question, a quest, feedback, another window, a name's menu, the end or
+ * a ring is up.
  */
 function onJourneyKey(event: KeyboardEvent): void {
   const kinds: Record<string, JourneyKind> = {
@@ -2454,32 +2364,25 @@ function onJourneyKey(event: KeyboardEvent): void {
   if (target?.closest('input, textarea, select, [contenteditable]')) return
   if (ring.value || game.ending || game.showModal || game.showTitle) return
   if (game.quitAsked || game.shownQuest || nameMenu.value) return
-  if (tutorialBlocks(event.key)) return
-  if (gameDialog.value === 'map' && kind === 'map') {
-    event.preventDefault()
-    void closeGameDialog()
-    return
-  }
+  if (feedback.open || tutorialBlocks(event.key)) return
   if (gameDialog.value === 'menu') {
     event.preventDefault()
     uiSounds.playChoose()
     openFromMenu(kind)
     return
   }
-  if (gameDialog.value) return
+  if (gameDialog.value && !isJourney(gameDialog.value)) return
   event.preventDefault()
-  if (kind === 'map') {
-    openMapFromGame()
+  if (gameDialog.value === kind) {
+    void closeGameDialog()
     return
   }
-  const tab = kind === 'journal' ? 'story' : 'quests'
-  if (!drawerFor(tab)) {
-    section.value = tab
+  if (!paneFor(kind)) {
+    void closeAllGameDialogs()
+    section.value = kind === 'journal' ? 'story' : 'quests'
     return
   }
-  // On a tall screen the journal lies over the story: J from another section goes back to it.
-  if (tab === 'story' && section.value !== 'story') section.value = 'story'
-  toggleDrawer(tab)
+  openJourney(kind)
 }
 
 /**
@@ -2500,7 +2403,7 @@ watch(
     if (ring.value || game.ending || game.showModal || game.showTitle) return
     if (game.quitAsked || game.shownQuest || nameMenu.value) return
     if (gameDialog.value) return
-    openMapFromGame()
+    openJourney('map')
   },
 )
 
@@ -2560,15 +2463,13 @@ watch(
   },
 )
 
-// The narration waits, mid-line, while the menu or anything from it is open
-// (a drawer it opened too); the music and the room's sounds play on. The map
-// opened from the game (M) is not the menu: like the drawers it lets the voice
-// read on and catches up.
+// The narration waits, mid-line, while the menu or anything from it is open;
+// the music and the room's sounds play on. A window of the journey opened from
+// the game (J, Q, M) is not the menu: it lets the voice read on and catches up.
 watch(
   () =>
     (gameDialog.value !== null &&
-      !(gameDialog.value === 'map' && menuEntry.value === null)) ||
-    drawerFromMenu.value ||
+      !(isJourney(gameDialog.value) && menuEntry.value === null)) ||
     game.quitAsked ||
     feedback.open,
   (open) => (open ? narration.pause() : narration.resume()),
@@ -2807,7 +2708,7 @@ function onNameKeydown(event: KeyboardEvent): void {
 }
 
 // Names in the story are Tab stops (see useNameStops) while they have a menu.
-const { sync: syncNameStops } = useNameStops(mainEl, {
+const { sync: syncNameStops } = useNameStops(rootEl, {
   wide: () => staged.value,
   reachable: (name) => !tutorialNote.value && actionsOf(name).length > 0,
 })
@@ -2822,7 +2723,6 @@ watch(
     wide.value,
     staged.value,
     section.value,
-    drawerTab.value,
   ],
   () => void nextTick(syncNameStops),
   { deep: true },
@@ -2879,13 +2779,12 @@ const tutorial = useTutorial({
     !game.groupHeld('picture'),
   clear: () =>
     section.value === 'story' &&
-    !drawerTab.value &&
     !gameDialog.value &&
     !ring.value &&
     !nameMenu.value &&
     !game.shownQuest,
   textPage: () => textPage.value,
-  questsOpen: () => drawerTab.value === 'quests' || section.value === 'quests',
+  questsOpen: () => gameDialog.value === 'quests' || section.value === 'quests',
   ready: (lesson) =>
     !game.groupHeld('stock') &&
     !flights.owes(lesson === 'items' ? 'item' : 'spell') &&
@@ -3216,9 +3115,6 @@ watch(namesBlocked, (blocked) => {
               '--lq-stage-buttons-w': `${stageButtonsWidth}px`,
               '--lq-belt-bottom': `${beltBottom}px`,
               '--lq-belt-left': `${beltLeft}px`,
-              ...(drawerTab
-                ? { '--lq-belt-right': drawerWidth(drawerTab) }
-                : {}),
               ...(belt.hand ? { cursor: 'crosshair' } : {}),
               ...(wayArrow ? { cursor: wayCursor(wayArrow) } : {}),
             }"
@@ -3339,20 +3235,6 @@ watch(namesBlocked, (blocked) => {
               @cancel="cancelHand"
             />
           </div>
-          <!-- The drawers lie beside the stage, not in it: the stage keeps its layers to itself, so a drawer inside it lay under the belt and under everything drawn over the stage (the words, Hide and Show, the bar, the room's title). -->
-          <JournalDrawer
-            v-if="staged && drawerTab === 'quests'"
-            :key="`drawer-${stageKey}`"
-            @close="closeDrawer"
-          />
-          <StoryDrawer
-            v-else-if="staged && drawerTab === 'story'"
-            :key="`story-${stageKey}`"
-            :phone="phoneStage"
-            @click="onNameClick"
-            @keydown="onNameKeydown"
-            @close="closeDrawer"
-          />
           <!-- The caption of the picture pointed at: over the words, above the belt and the Hide or Show button; the marks and names keep clear of it. -->
           <div
             v-if="beltCaption"
@@ -3419,7 +3301,7 @@ watch(namesBlocked, (blocked) => {
             story-button
             :bare="!pictured"
             :away="plateAway"
-            @story="drawerTab = 'story'"
+            @story="openJournalFromPlate"
           />
           <StageSpeech
             v-if="twoSides"
@@ -3595,12 +3477,7 @@ watch(namesBlocked, (blocked) => {
           />
         </main>
 
-        <SectionNav
-          v-if="phoneStage"
-          v-model="section"
-          class="lq-nav-bottom"
-          @press="onSectionPress"
-        />
+        <SectionNav v-if="phoneStage" v-model="section" class="lq-nav-bottom" />
         <AcquiredFlight v-if="staged" />
 
         <SaveToast />
@@ -3648,6 +3525,18 @@ watch(namesBlocked, (blocked) => {
             @close="closeAllGameDialogs"
             @open="openFromMenu"
             @quit="askQuitFromMenu"
+          />
+          <JournalDialog
+            v-else-if="gameDialog === 'journal'"
+            @click="onNameClick"
+            @keydown="onNameKeydown"
+            @close="closeGameDialog"
+          />
+          <QuestsDialog
+            v-else-if="gameDialog === 'quests'"
+            :focus="pickedQuest"
+            @list-press="onPanelPress"
+            @close="closeGameDialog"
           />
           <BiggerMapDialog
             v-else-if="gameDialog === 'map'"
@@ -3707,7 +3596,7 @@ watch(namesBlocked, (blocked) => {
         <!-- Save before finishing, over the last act's chapter page. -->
         <FinishDialog v-if="game.showModal && game.finishAsked" />
 
-        <!-- Feedback, over everything in play (a pop-up, the menu, a drawer). -->
+        <!-- Feedback, over everything in play (a pop-up, the menu, a window). -->
         <FeedbackDialog
           v-if="feedback.open"
           :place="feedbackPlace"
@@ -3799,8 +3688,7 @@ watch(namesBlocked, (blocked) => {
 }
 /* The stage: the room's picture fills the play area, the story band and the
    actions sit along its bottom. The stage keeps its layers to itself (its own
-   stacking context, below), so it lies behind them all; the drawers lie
-   beside it, over them. */
+   stacking context, below), so it lies behind them all. */
 .lq-staged {
   position: relative;
   max-width: none;

@@ -34,6 +34,13 @@ describe('QuestDialog', () => {
     expect(layer.classes()).not.toContain('lq-dialog-narrow')
   })
 
+  it('is centred on every screen, with its key at the foot', () => {
+    const w = mountQuest(JOURNAL)
+
+    expect(w.get('.lq-dialog-layer').classes()).toContain('lq-dialog-centered')
+    expect(w.get('.lq-keyline').text()).toMatch(/Esc\s*back/)
+  })
+
   it('names the quest and tells what kind it is', () => {
     const w = mountQuest(JOURNAL)
 

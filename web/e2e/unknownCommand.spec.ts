@@ -28,15 +28,16 @@ async function gameAsShown(page: Page): Promise<{
     )
 
   await gameKey(page, 'q')
-  const drawer = page.getByRole('complementary', { name: 'Quests drawer' })
+  const drawer = page.getByRole('dialog', { name: 'Quests' })
   await expect(drawer.locator('[data-quest]')).not.toHaveCount(0)
   const quests = await drawer.innerText()
   await drawer.locator('[data-quest]').first().click()
+  // The quest's window takes the Quests window's place, and Escape comes back.
   const dialog = page.getByRole('dialog')
-  await expect(dialog).toBeVisible()
+  await expect(drawer).toHaveCount(0)
   const log = await dialog.innerText()
   await page.keyboard.press('Escape')
-  await expect(dialog).toHaveCount(0)
+  await expect(drawer).toBeVisible()
   await gameKey(page, 'q')
   await expect(drawer).toHaveCount(0)
 

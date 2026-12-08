@@ -117,7 +117,7 @@ describe('LanternLayout: the tutorial', () => {
     for (const key of ['F1', 'Escape', 'j', 'q', 'm', 'F2']) await press(key)
     expect(document.querySelector('.lq-type-input')).toBeNull()
     expect(document.querySelector('[role="dialog"]')).toBeNull()
-    expect(document.querySelector('.lq-drawer')).toBeNull()
+    expect(document.querySelector('.lq-quests-pane')).toBeNull()
   })
 
   it('moves on from looking to the place name to talking, and to quests on waking', async () => {
@@ -140,7 +140,7 @@ describe('LanternLayout: the tutorial', () => {
     expect(shut('[data-entry="journal"]')).toBe(true)
     expect(document.querySelector('.lq-tutorial-left')).not.toBeNull()
     await press('q')
-    expect(document.querySelector('.lq-drawer')).not.toBeNull()
+    expect(document.querySelector('.lq-quests-pane')).not.toBeNull()
     expect(note()).toBe('')
     expect(document.querySelector('[data-tutorial-dim]')).toBeNull()
   })

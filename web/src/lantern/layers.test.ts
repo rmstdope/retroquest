@@ -41,19 +41,17 @@ describe('layers.css', () => {
     }
   })
 
-  it('keeps the drawers in the page group, above the words and the belt caption', () => {
+  it('keeps the dialogs above the words and the belt caption, and a name menu above the dialogs', () => {
     const page = Object.fromEntries(
       declaredLayers()
         .filter((l) => l.group === 'page')
         .map((l) => [l.name, l.value]),
     )
-    expect(page['drawers']).toBeGreaterThan(page['belt-caption'])
-    expect(page['drawers']).toBeGreaterThan(page['words'])
-    expect(page['drawers']).toBeGreaterThan(page['press-ring-layer'])
+    expect(page['dialogs']).toBeGreaterThan(page['belt-caption'])
+    expect(page['dialogs']).toBeGreaterThan(page['words'])
+    expect(page['name-menu']).toBeGreaterThan(page['dialogs'])
   })
-})
 
-describe('the dragged copy (rq-v29l.17)', () => {
   it('lies above the belt, the hand strip and the command box, so it is seen over the bag', () => {
     const stage = Object.fromEntries(
       declaredLayers()
@@ -130,8 +128,6 @@ describe('LanternLayout.vue markup', () => {
       'lq-belt-caption',
       'lq-ring-layer',
       'lq-story-wrap',
-      '<JournalDrawer',
-      '<StoryDrawer',
       '<RoomTitle',
       '<SceneInterlude',
     ]

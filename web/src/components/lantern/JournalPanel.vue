@@ -17,14 +17,14 @@ import { renderMarkup } from '@/utils/theme'
  * something new until it is opened. The tabs follow the WAI-ARIA tabs
  * pattern: one tab stop, Left/Right (wrapping), Home and End select a tab.
  * Phones show one tab at a time from their section tabs (the `tab` prop):
- * then there is no tab row, just a heading. The stage's drawer instead gives
- * the tab to open on (`start`) and keeps the tab row, and hears of every tab
- * the player turns to (`select`), so its lit button follows. A thing or
+ * then there is no tab row, just a heading (the Quests window takes it `bare`,
+ * with no heading or frame of its own). `start` opens on a tab and keeps the
+ * tab row, and `select` tells of every tab the player turns to. A thing or
  * spell just gained is listed once its flight has landed, not before.
  */
 type Tab = 'bag' | 'spells' | 'quests'
 
-const props = defineProps<{ tab?: Tab; start?: Tab }>()
+const props = defineProps<{ tab?: Tab; start?: Tab; bare?: boolean }>()
 const emit = defineEmits<{ select: [tab: Tab] }>()
 const TITLES: Record<Tab, string> = {
   bag: 'Bag',
@@ -155,14 +155,14 @@ function toggle(name: string): void {
   <section
     ref="root"
     class="lq-journal"
-    :class="{ 'lq-flash': flashing }"
-    aria-label="Journal"
+    :class="{ 'lq-flash': flashing, 'lq-bare': bare }"
+    :aria-label="bare && tab ? TITLES[tab] : 'Journal'"
     @animationend.self="endFlash"
   >
-    <h2 v-if="tab" class="lq-journal-title">
+    <h2 v-if="tab && !bare" class="lq-journal-title">
       {{ TITLES[tab] }}
     </h2>
-    <div v-else class="lq-tabs" role="tablist" aria-label="Journal">
+    <div v-else-if="!tab" class="lq-tabs" role="tablist" aria-label="Journal">
       <button
         v-for="(t, index) in tabs"
         :id="`lq-tab-${t.id}`"
@@ -311,6 +311,15 @@ function toggle(name: string): void {
   border: 1px solid var(--lq-line);
   background: var(--lq-surface);
   font-family: var(--lq-font-ui);
+}
+/* In a window, which has the frame and the heading. */
+.lq-journal.lq-bare {
+  border: none;
+  background: none;
+}
+.lq-bare .lq-panel {
+  overflow: visible;
+  padding: 0;
 }
 .lq-journal-title {
   margin: 0;

@@ -63,7 +63,7 @@ export interface LanternPresentation {
  * layout's, they run in the order declared: these in the order here, after
  * the layout's declared before the call and before those after it. The
  * layout calls it where its new-turn watcher stood, so the story's new turn
- * is cut in on after the layout's own drawer watcher and before its item
+ * is cut in on after the layout's own watchers and before its item
  * flights and quest chimes.
  *
  * The story policy: a new turn first brings up the change of scene of the

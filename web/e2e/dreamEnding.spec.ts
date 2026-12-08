@@ -81,9 +81,7 @@ for (const command of ['talk to voice', 'say who are you to voice']) {
 
     // The journal keeps every line, the command and the closing one too.
     await openJournal(page)
-    const record = page.getByRole('complementary', {
-      name: 'Journal drawer',
-    })
+    const record = page.getByRole('dialog', { name: 'Journal' })
     await expect(record).toContainText(`› ${command}`)
     await expect(record).toContainText('The whisper comes once more')
     await expect(record).toContainText('The dream lets go of you')

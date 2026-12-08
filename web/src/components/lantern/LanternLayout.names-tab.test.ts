@@ -156,9 +156,9 @@ describe('LanternLayout: names reached with Tab', () => {
       await openJournal()
       await w.vm.$nextTick()
       await w.vm.$nextTick()
-      const found = stops('.lq-story-drawer')
+      const found = stops('.lq-journal-pane')
       expect(found).toHaveLength(3)
-      const body = w.get('.lq-story-drawer-body').element as HTMLElement
+      const body = w.get('.lq-journal-body').element as HTMLElement
       body.focus()
       body.dispatchEvent(
         new KeyboardEvent('keydown', {
@@ -190,8 +190,8 @@ describe('LanternLayout: names reached with Tab', () => {
       await openJournal()
       await w.vm.$nextTick()
       await w.vm.$nextTick()
-      const found = stops('.lq-story-drawer')
-      const body = w.get('.lq-story-drawer-body').element as HTMLElement
+      const found = stops('.lq-journal-pane')
+      const body = w.get('.lq-journal-body').element as HTMLElement
       body.focus()
       tab(body)
       expect(document.activeElement).toBe(found[found.length - 1])

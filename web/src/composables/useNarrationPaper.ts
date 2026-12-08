@@ -27,7 +27,7 @@ export interface NarrationPaper {
  * the speech told beside the paper (`speechBeside`) a turn told only as speech
  * leaves none. A turn a load brought back (`Turn.restored`) leaves no card
  * and no paper: the loaded room starts with nothing on it, and the story
- * drawer keeps those turns. A talk that moves Elior clears the cards before it only once
+ * Journal keeps those turns. A talk that moves Elior clears the cards before it only once
  * its room has changed (`movePending` says it has not yet).
  */
 export function useNarrationPaper(

@@ -39,7 +39,7 @@ export interface PointerPress {
   acceptInput: boolean
   /** The change of scene is not idle (rising, falling or in the dark). */
   sceneBusy: boolean
-  /** A dialog, drawer or sheet is in the way. */
+  /** A dialog or window is in the way. */
   blocked: boolean
   /** For the picture and a way's dot: a way out was pressed. For a thing: a way out lies under the press, and the press is not on the thing's own mark. */
   way: boolean
