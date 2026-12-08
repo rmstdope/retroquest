@@ -1,0 +1,202 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The states — Each goes on Got it · The tutorial&#39;s lesson on spells, after Revive is learned</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.g{display:flex;flex-wrap:wrap;gap:14px}
+.fr{flex:1 1 300px;max-width:480px}
+.fr h4{margin:0 0 6px;font:600 12px system-ui;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+.sc{position:relative;height:300px;border-radius:12px;overflow:hidden;font:12px Georgia,serif;color:#eee}
+.sc .bg{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 45%,#7a4a24 0,#4a3220 35%,#241a12 80%)}
+.sc.dim .bg,.sc.dim .top,.sc.dim .story{filter:brightness(.42)}
+.top{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center}
+.top b{font:bold 13px Georgia,serif}
+.top span{display:flex;gap:4px}.top i{font:normal 9px system-ui;background:#14171b;border-radius:9px;padding:2px 6px;color:#ddd}
+.story{position:absolute;left:12px;top:40px;width:52%;font:11px/1.4 Georgia,serif;color:#e9e1d2;background:rgba(10,8,6,.55);padding:6px 8px;border-radius:6px}
+.thing{position:absolute;font:10px system-ui;background:rgba(20,23,27,.85);border-radius:6px;padding:2px 6px;border:1px solid}
+.it{color:#9be29b;border-color:#6fbf6f}.pe{color:#9cc4ff;border-color:#6f98d8}
+.dim .thing{opacity:.3}
+.strap{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:6px;background:#5a3a1e;border:2px dashed #8a6233;border-radius:22px;padding:4px 8px}
+.stud{width:24px;height:24px;border-radius:50%;background:radial-gradient(#e2b864,#9a7230);display:grid;place-items:center;font:12px system-ui;color:#3a2410}
+.stud.lit{box-shadow:0 0 0 2px #f3d48a}
+.pk{width:30px;height:30px;border-radius:50%;background:#2a1c10;border:2px solid #c79a4a;display:grid;place-items:center;font:bold 11px system-ui;color:#f1dcb0}
+.dim .strap .dm{opacity:.35}
+.ringed{box-shadow:0 0 0 3px rgba(232,176,74,.3),0 0 0 2px #e8b04a,0 0 14px 4px #e8b04a !important}
+.note{position:absolute;right:8px;bottom:8px;width:56%;max-width:250px;background:#efe3c4;color:#2b2116;border-radius:6px;padding:8px 10px;font:11.5px/1.4 Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.note .h{font:600 9px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#7a5a2a;margin-bottom:3px}
+.note .b{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font:10.5px system-ui}
+.note .off{color:#6b5a44;text-decoration:underline}
+.note .ok{background:#2b2116;color:#efe3c4;border-radius:5px;padding:3px 9px}
+.ring{position:absolute;display:flex;gap:4px;font:9px system-ui}
+.ring u{text-decoration:none;width:40px;height:40px;border-radius:50%;background:#1b1f24;border:1px solid #e8b04a;color:#f3e2bd;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring u.no{opacity:.3;border-color:#666}
+.cap{position:absolute;font:9.5px system-ui;background:#14171b;color:#ddd;border-radius:5px;padding:2px 6px}
+.cap em{color:#9be29b;font-style:normal;margin-right:4px}
+.cap em.sp{color:#d7b4ff}
+.lg{font:12px system-ui;color:#52525b;margin:6px 0 0}
+.tab{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;gap:4px;background:#5a3a1e;border:2px dashed #8a6233;border-radius:12px;padding:4px}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The tutorial&#39;s lesson on spells, after Revive is learned</div>
+<h1 class="ux-heading">The states — Each goes on Got it</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="1" id="ux-tab-1" aria-controls="ux-panel-1" aria-selected="true" tabindex="0">When the lesson starts</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="2" id="ux-tab-2" aria-controls="ux-panel-2" aria-selected="false" tabindex="-1">The strap was folded away when note 1 appears</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="3" id="ux-tab-3" aria-controls="ux-panel-3" aria-selected="false" tabindex="-1">Note 2: the player switches under it</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="4" id="ux-tab-4" aria-controls="ux-panel-4" aria-selected="false" tabindex="-1">Note 3: the ring is on whichever is lit</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="5" id="ux-tab-5" aria-controls="ux-panel-5" aria-selected="false" tabindex="-1">The list was already folded when note 3 appears</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="6" id="ux-tab-6" aria-controls="ux-panel-6" aria-selected="false" tabindex="-1">The player folds under note 3</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="7" id="ux-tab-7" aria-controls="ux-panel-7" aria-selected="false" tabindex="-1">After note 3, Got it</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="8" id="ux-tab-8" aria-controls="ux-panel-8" aria-selected="false" tabindex="-1">Turned off, tutorial off, a saved game loaded, a phone</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-1" aria-labelledby="ux-tab-1">
+<div class="ux-intro">
+<h2 class="ux-name">When the lesson starts</h2>
+<p class="ux-cost">Grandmother&#39;s words have been shown, and the quest update below them (read aloud to the end, with the story read aloud). Only then does note 1 appear; until then the screen is as today, with no note.</p>
+</div>
+<div class="ux-draw">
+<div class="g"><div class="fr"><h4>Revive learned, quest update showing — no note yet</h4><div class="sc"><div class="bg"></div><div class="top"><b>Elior's Cottage ▾</b><span><i>Hint</i><i>Quests · 1</i><i>Map</i><i>≡</i></span></div><div class="story">…You have learned Revive.<br><span style="color:#e8c477">Quest updated · Elior's path</span></div><div class="thing pe" style="right:20%;top:42%">Grandmother</div><div class="strap"><span class="stud lit">👝</span><span class="stud">✦</span><span class="pk">🍞</span></div></div></div><div class="fr"><h4>Then note 1: the strap turns to Spells by itself</h4><div class="sc dim"><div class="bg"></div><div class="top"><b>Elior's Cottage ▾</b><span><i>Hint</i><i>Quests · 1</i><i>Map</i><i>≡</i></span></div><div class="story">…You have learned Revive.<br><span style="color:#e8c477">Quest updated · Elior's path</span></div><div class="thing pe" style="right:20%;top:42%">Grandmother</div><div class="ring" style="left:12px;bottom:56px"><u>Cast</u><u class="no">Cast<br>on…</u></div><div class="strap"><span class="stud dm">👝</span><span class="stud lit dm">✦</span><span class="pk ringed">❀</span></div><div class="note"><div class="h">Tutorial · casting spells</div>You have learned a spell. Press Revive and choose Cast, or Cast on… to cast it on something.<div class="b"><span class="off">Turn off tutorial</span><span class="ok">Got it</span></div></div></div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-2" aria-labelledby="ux-tab-2" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">The strap was folded away when note 1 appears</h2>
+<p class="ux-cost">It unfurls on the Spells as the note appears (its usual 0.6 s movement, at once under reduced motion), and stays unfurled.</p>
+</div>
+<div class="ux-draw">
+<div class="g"><div class="fr"><h4>Folded away</h4><div class="sc"><div class="bg"></div><div class="top"><b>Elior's Cottage ▾</b><span><i>Hint</i><i>Quests · 1</i><i>Map</i><i>≡</i></span></div><div class="story">…You have learned Revive.<br><span style="color:#e8c477">Quest updated · Elior's path</span></div><div class="thing pe" style="right:20%;top:42%">Grandmother</div><div class="tab"><span class="stud">👝</span><span class="stud">✦</span></div></div></div><div class="fr"><h4>Note 1 appears: unfurled on Spells, ring on Revive</h4><div class="sc dim"><div class="bg"></div><div class="top"><b>Elior's Cottage ▾</b><span><i>Hint</i><i>Quests · 1</i><i>Map</i><i>≡</i></span></div><div class="story">…You have learned Revive.<br><span style="color:#e8c477">Quest updated · Elior's path</span></div><div class="thing pe" style="right:20%;top:42%">Grandmother</div><div class="ring" style="left:12px;bottom:56px"><u>Cast</u><u class="no">Cast<br>on…</u></div><div class="strap"><span class="stud dm">👝</span><span class="stud lit dm">✦</span><span class="pk ringed">❀</span></div><div class="note"><div class="h">Tutorial · casting spells</div>You have learned a spell. Press Revive and choose Cast, or Cast on… to cast it on something.<div class="b"><span class="off">Turn off tutorial</span><span class="ok">Got it</span></div></div></div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-3" aria-labelledby="ux-tab-3" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Note 2: the player switches under it</h2>
+<p class="ux-cost">The pouch and the star work as usual; the note stays until Got it. The ring stays on both.</p>
+</div>
+<div class="ux-draw">
+<div class="g"><div class="fr"><h4>After pressing the pouch</h4><div class="sc dim"><div class="bg"></div><div class="top"><b>Elior's Cottage ▾</b><span><i>Hint</i><i>Quests · 1</i><i>Map</i><i>≡</i></span></div><div class="story">…You have learned Revive.<br><span style="color:#e8c477">Quest updated · Elior's path</span></div><div class="thing pe" style="right:20%;top:42%">Grandmother</div><div class="strap"><span class="stud lit ringed">👝</span><span class="stud ringed">✦</span><span class="pk dm">🍞</span></div><div class="note"><div class="h">Tutorial · Bag and Spells</div>Press the pouch to see your Bag, and the star to see your Spells.<div class="b"><span class="off">Turn off tutorial</span><span class="ok">Got it</span></div></div></div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-4" aria-labelledby="ux-tab-4" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Note 3: the ring is on whichever is lit</h2>
+<p class="ux-cost">On the star if Spells are showing, on the pouch if the Bag is. Switching under the note moves the ring to the newly lit one.</p>
+</div>
+<div class="ux-draw">
+<div class="g"><div class="fr"><h4>Spells showing</h4><div class="sc dim"><div class="bg"></div><div class="top"><b>Elior's Cottage ▾</b><span><i>Hint</i><i>Quests · 1</i><i>Map</i><i>≡</i></span></div><div class="story">…You have learned Revive.<br><span style="color:#e8c477">Quest updated · Elior's path</span></div><div class="thing pe" style="right:20%;top:42%">Grandmother</div><div class="strap"><span class="stud dm">👝</span><span class="stud lit ringed">✦</span><span class="pk dm">❀</span></div><div class="note"><div class="h">Tutorial · folding away</div>Press the lit one again to fold the list away. Press the pouch or the star to bring it back.<div class="b"><span class="off">Turn off tutorial</span><span class="ok">Got it</span></div></div></div></div><div class="fr"><h4>Bag showing</h4><div class="sc dim"><div class="bg"></div><div class="top"><b>Elior's Cottage ▾</b><span><i>Hint</i><i>Quests · 1</i><i>Map</i><i>≡</i></span></div><div class="story">…You have learned Revive.<br><span style="color:#e8c477">Quest updated · Elior's path</span></div><div class="thing pe" style="right:20%;top:42%">Grandmother</div><div class="strap"><span class="stud lit ringed">👝</span><span class="stud dm">✦</span><span class="pk dm">🍞</span></div><div class="note"><div class="h">Tutorial · folding away</div>Press the lit one again to fold the list away. Press the pouch or the star to bring it back.<div class="b"><span class="off">Turn off tutorial</span><span class="ok">Got it</span></div></div></div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-5" aria-labelledby="ux-tab-5" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">The list was already folded when note 3 appears</h2>
+<p class="ux-cost">(The player folded it under note 2.) It unfurls on the list last shown as note 3 appears, so the words fit, and the ring is on the lit one.</p>
+</div>
+<div class="ux-draw">
+<div class="g"><div class="fr"><h4>Note 3 appears after folding under note 2</h4><div class="sc dim"><div class="bg"></div><div class="top"><b>Elior's Cottage ▾</b><span><i>Hint</i><i>Quests · 1</i><i>Map</i><i>≡</i></span></div><div class="story">…You have learned Revive.<br><span style="color:#e8c477">Quest updated · Elior's path</span></div><div class="thing pe" style="right:20%;top:42%">Grandmother</div><div class="strap"><span class="stud lit ringed">👝</span><span class="stud dm">✦</span><span class="pk dm">🍞</span></div><div class="note"><div class="h">Tutorial · folding away</div>Press the lit one again to fold the list away. Press the pouch or the star to bring it back.<div class="b"><span class="off">Turn off tutorial</span><span class="ok">Got it</span></div></div></div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-6" aria-labelledby="ux-tab-6" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">The player folds under note 3</h2>
+<p class="ux-cost">The list folds away as usual; the ring stays on the stud they pressed, now on the folded tab. The note stays until Got it.</p>
+</div>
+<div class="ux-draw">
+<div class="g"><div class="fr"><h4>Folded under note 3</h4><div class="sc dim"><div class="bg"></div><div class="top"><b>Elior's Cottage ▾</b><span><i>Hint</i><i>Quests · 1</i><i>Map</i><i>≡</i></span></div><div class="story">…You have learned Revive.<br><span style="color:#e8c477">Quest updated · Elior's path</span></div><div class="thing pe" style="right:20%;top:42%">Grandmother</div><div class="tab"><span class="stud ringed">👝</span><span class="stud dm">✦</span></div><div class="note"><div class="h">Tutorial · folding away</div>Press the lit one again to fold the list away. Press the pouch or the star to bring it back.<div class="b"><span class="off">Turn off tutorial</span><span class="ok">Got it</span></div></div></div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-7" aria-labelledby="ux-tab-7" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">After note 3, Got it</h2>
+<p class="ux-cost">It goes quietly; the moving note follows once it has gone, with the list left as the player left it (folded or not).</p>
+</div>
+<div class="ux-draw">
+<div class="g"><div class="fr"><h4>The moving note follows</h4><div class="sc"><div class="bg"></div><div class="top"><b>Elior's Cottage ▾</b><span><i>Hint</i><i>Quests · 1</i><i>Map</i><i>≡</i></span></div><div class="story">…You have learned Revive.<br><span style="color:#e8c477">Quest updated · Elior's path</span></div><div class="thing pe" style="right:20%;top:42%">Grandmother</div><div class="strap"><span class="stud lit">👝</span><span class="stud">✦</span><span class="pk">🍞</span></div></div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-8" aria-labelledby="ux-tab-8" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Turned off, tutorial off, a saved game loaded, a phone</h2>
+<p class="ux-cost">Turned off from any of the three: the note goes, &quot;Tutorial turned off. You can turn it back on in Settings.&quot; shows for a moment, and no notes come again this game. Tutorial off, or a saved game loaded: none of the three ever appears. On a phone: the same notes and words.</p>
+</div>
+<div class="ux-draw">
+<div class="g"><p class="lg">As the family agreed; nothing new is drawn.</p></div>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
