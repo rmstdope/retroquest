@@ -46,4 +46,20 @@ describe('FadedPhotograph', () => {
     expect(game.state.getStoryFlag(FLAG_READ_PHOTO_MESSAGE)).toBe(true)
     expect(bagTooltip(game)).toContain(MESSAGE)
   })
+
+  it("shows two adults, Elior's parents, and no child, before and after", () => {
+    const game = gameWithPhotograph()
+    const before = bagTooltip(game)
+    const after = executeCommands(game, ['examine photograph'])
+    for (const text of [before, after]) {
+      expect(text).toContain('two adults, your mother and your father.')
+      expect(text).not.toMatch(/child/i)
+    }
+  })
+
+  it('names the two in it as his parents when he picks it up', () => {
+    const line = new FadedPhotograph().pickedUp(new Game([new Act1()]).state)
+    expect(line).toContain('your mother and your father')
+    expect(line).not.toMatch(/child/i)
+  })
 })

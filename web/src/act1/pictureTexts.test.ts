@@ -65,6 +65,9 @@ describe('the picture words of Act I (rq-v29l.20)', () => {
     expect(patch("Elior's Cottage", 'faded-photograph-appears')).toContain(
       'opened drawer',
     )
+    expect(patch("Elior's Cottage", 'faded-photograph-appears')).not.toContain(
+      'child',
+    )
     expect(patch('Hidden Glade', 'rare-flower-appears')).toContain(
       'deep purple petals with gold',
     )

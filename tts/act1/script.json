@@ -125,11 +125,6 @@
     "text": "Hint of magic"
   },
   {
-    "id": "00b30025477f94",
-    "speaker": "narrator",
-    "text": "You hold it by the edges so as not to smudge the faces. The child in it is you, though you do not remember the day."
-  },
-  {
     "id": "00baa1a2885700",
     "speaker": "narrator",
     "text": "Mira glances up, a sprig of sage between her fingers. You tell her about the grey crops and the hushed square. She keeps tying."
@@ -408,11 +403,6 @@
     "id": "029a3fd938422f",
     "speaker": "narrator",
     "text": "A hot, smoky forge. A log fire burns on the hearthstone, and not all of its smoke finds the chimney. A single horseshoe hangs on the wall. Borin stands between the fire and the anvil, his hammer in his hand, watching the fire."
-  },
-  {
-    "id": "029c790169a08e",
-    "speaker": "narrator",
-    "text": "An old, faded photograph. The image is barely visible, but you can make out two adults and a child. On the back, in your mother's handwriting, is a cryptic message:"
   },
   {
     "id": "02b609ce9a5cf9",
@@ -1955,6 +1945,11 @@
     "text": "Mira closes your fingers over the rune token without taking it."
   },
   {
+    "id": "0c37488d4a72ee",
+    "speaker": "narrator",
+    "text": "You hold it by the edges so as not to smudge the faces. The two of them stand close, your mother and your father."
+  },
+  {
     "id": "0c41816e3b06a8",
     "speaker": "narrator",
     "text": "She stops, as if she has said more than she meant to."
@@ -2098,6 +2093,11 @@
     "id": "0d1d08d0535a2c",
     "speaker": "narrator",
     "text": "A soft glow fills the shed."
+  },
+  {
+    "id": "0d2153a91f2b13",
+    "speaker": "grandmother",
+    "text": "The two of them. Your mother wouldn't stand still for it; that's why she's half a blur."
   },
   {
     "id": "0d2225eb4a42b7",
@@ -2813,6 +2813,11 @@
     "id": "1159b75d1227cd",
     "speaker": "narrator",
     "text": "The map depicts the local area with surprising detail."
+  },
+  {
+    "id": "115cdc9e85b277",
+    "speaker": "narrator",
+    "text": "An old, faded photograph. The image is barely visible, but you can make out two adults, your mother and your father. On the back, in your mother's handwriting, is a cryptic message:"
   },
   {
     "id": "115d4179075a76",
@@ -4588,11 +4593,6 @@
     "id": "1c0182fc2898af",
     "speaker": "narrator",
     "text": "Holding the lantern high, you rummage through the clutter of rusty tools and broken crates. Up on the dusty shelves, you find a discarded fishing rod, and a small magnet!"
-  },
-  {
-    "id": "1c06819587e463",
-    "speaker": "grandmother",
-    "text": "The three of you. You'd not have been two. Your mother wouldn't stand still for it; that's why she's half a blur."
   },
   {
     "id": "1c0dc9e9252c80",
