@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useSizeWatch } from '@/composables/useSizeWatch'
-import { placeNames, type PlacedName } from '@/lantern/areaNames'
+import { nameAt, placeNames, type PlacedName } from '@/lantern/areaNames'
 import { isFigureless } from '@/lantern/roomAreas'
 import type { AreaThing } from '@/lantern/areaThings'
 import type { AreaBox } from '@/lantern/roomMotion'
@@ -17,7 +17,8 @@ import type { PictureSize } from '@/lantern/roomMotionScene'
  * shows nothing, neither a box nor a mark, since the
  * names come in only when the player moves over the picture, taps it or presses a key. They read
  * their thing's name as a menu opener; where one thing lies on another the
- * smaller lies over, so a press goes to it. A press says which thing and where
+ * smaller lies over, and a press goes to it unless it is on the middle or
+ * mark point of the thing beneath (`nameAt`). A press says which thing and where
  * (the screen's pixels); one made by a key on a thing that holds focus, as
  * when a ring closes and gives it back, opens at the middle of the thing. The
  * words and buttons over the picture cover it as they cover the picture.
@@ -87,6 +88,26 @@ function labelOf(entry: PlacedName): string {
     : entry.label
 }
 
+/**
+ * The thing a pointer press on `entry`'s button `el` is for: the one `nameAt`
+ * finds under it, which may lie beneath this button. The button's own place on
+ * the screen against its place in the layer maps the press, drift and all.
+ */
+function pressedThing(
+  entry: PlacedName,
+  el: HTMLElement,
+  at: { x: number; y: number },
+): PlacedName {
+  const box = el.getBoundingClientRect()
+  if (box.width <= 0 || box.height <= 0) return entry
+  const x = entry.rect.x + ((at.x - box.left) / box.width) * entry.rect.w
+  const y = entry.rect.y + ((at.y - box.top) / box.height) * entry.rect.h
+  const things = stops.value
+    .map((stop) => stop.entry)
+    .filter((e) => e.kind !== 'exit' && !isFigureless(e.areaId))
+  return nameAt(things, x, y) ?? entry
+}
+
 /** A press or a key on a thing; a key (no pointer, `detail` 0) opens at the middle of the thing. */
 function onClick(entry: PlacedName, event: MouseEvent): void {
   const byKey = event.detail === 0
@@ -97,8 +118,9 @@ function onClick(entry: PlacedName, event: MouseEvent): void {
     byKey && box
       ? { x: box.left + box.width / 2, y: box.top + box.height / 2 }
       : { x: event.clientX, y: event.clientY }
-  const { x: _x, y: _y, rect: _rect, ...thing } = entry
-  emit('press', thing, at, isFigureless(entry.areaId))
+  const target = byKey || !el ? entry : pressedThing(entry, el, at)
+  const { x: _x, y: _y, rect: _rect, ...thing } = target
+  emit('press', thing, at, isFigureless(target.areaId))
 }
 </script>
 

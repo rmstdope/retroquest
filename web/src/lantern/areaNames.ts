@@ -6,6 +6,7 @@
  * of the picture that can be seen. Knows nothing of Vue or the game.
  */
 import type { AreaThing } from './areaThings'
+import { isFigureless } from './roomAreas'
 import type { AreaBox } from './roomMotion'
 import {
   boxRect,
@@ -543,18 +544,45 @@ export function keepMarksApart(
   return result
 }
 
-/** The placed thing under (`x`, `y`): the smallest when several overlap, null over nothing. */
+/** How near a thing's middle or mark point a press must be to be that thing's whatever lies over it, in px. */
+const HEART_REACH = 22
+
+/** How far (`x`, `y`) is from the nearer of a thing's middle and its mark point; a figureless area has neither. */
+function fromHeart(entry: PlacedName, x: number, y: number): number {
+  if (isFigureless(entry.areaId)) return Infinity
+  const { rect, point } = entry
+  const middle = Math.hypot(rect.x + rect.w / 2 - x, rect.y + rect.h / 2 - y)
+  return point ? Math.min(middle, Math.hypot(point.x - x, point.y - y)) : middle
+}
+
+/**
+ * The placed thing under (`x`, `y`), null over nothing. Where several overlap,
+ * the one whose middle or mark point is nearest wins if that is within
+ * `HEART_REACH`, so a larger thing is not lost under a smaller one lying on
+ * its middle; elsewhere the smallest wins.
+ */
 export function nameAt(
   placed: readonly PlacedName[],
   x: number,
   y: number,
 ): PlacedName | null {
-  let found: PlacedName | null = null
-  for (const entry of placed) {
-    const { rect } = entry
-    if (x < rect.x || x > rect.x + rect.w || y < rect.y || y > rect.y + rect.h)
-      continue
-    if (!found || rect.w * rect.h < found.rect.w * found.rect.h) found = entry
+  const under = placed
+    .filter(
+      ({ rect }) =>
+        x >= rect.x &&
+        x <= rect.x + rect.w &&
+        y >= rect.y &&
+        y <= rect.y + rect.h,
+    )
+    .sort((a, b) => a.rect.w * a.rect.h - b.rect.w * b.rect.h)
+  let found = under[0] ?? null
+  let nearest = HEART_REACH
+  for (const entry of under) {
+    const distance = fromHeart(entry, x, y)
+    if (distance < nearest || (distance === nearest && entry === found)) {
+      found = entry
+      nearest = distance
+    }
   }
   return found
 }
@@ -592,8 +620,8 @@ export function closedWayThings(
 }
 
 /**
- * The way a press at (`x`, `y`) goes: the smallest named thing or open way
- * there wins (a thing that is not a way means no way); only over nothing
+ * The way a press at (`x`, `y`) goes: the named thing or open way `nameAt`
+ * finds there wins (a thing that is not a way means no way); only over nothing
  * named does a closed way answer, so one never answers from beneath a thing.
  */
 export function pressAt(

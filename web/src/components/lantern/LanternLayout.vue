@@ -1937,8 +1937,10 @@ function dragTarget(x: number, y: number): DragOver | null {
   const mark = under?.closest<HTMLElement>(
     '[data-area-press], [data-area-mark], [data-area-name]',
   )
-  const areaId =
-    mark?.dataset.areaPress ?? mark?.dataset.areaMark ?? mark?.dataset.areaName
+  // A thing's button may lie over the thing meant (`nameAt`); a mark or name is its own.
+  const areaId = mark?.dataset.areaPress
+    ? (areaNamesEl.value?.thingAt(x, y) ?? mark.dataset.areaPress)
+    : (mark?.dataset.areaMark ?? mark?.dataset.areaName)
   const thing = game.roomAreas.things.find((t) => t.areaId === areaId)
   if (!thing || thing.kind === 'exit') return null
   return {

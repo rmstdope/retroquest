@@ -131,7 +131,7 @@ Act I has one main quest (_Shadows over Willowbrook_), one checklist quest (_Pre
   - _Extended magnetic fishing rod_: while the well is murky, "You can't see anything to retrieve."
   - Lead while unstarted: "far down in the well, something still glints".
 - **Needed to complete:**
-  1. The `fishing rod` and `magnet` from the shed, and the `stick` from the Forest Path alcove (`use sharp knife with vines`, which needs the knife Borin sharpened for the hoe's coin).
+  1. The `fishing rod` and `magnet` from the shed, and the `stick` from the Forest Path alcove (`use sharp knife with vines`, which needs the knife Borin sharpened for the trowel's coin).
   2. `use fishing rod with magnet`, which works only once `purify` is known (_Fishing expedition_), then `use magnetic fishing rod with stick`.
   3. `cast purify on well`, which needs the well examined first and Mira's teaching for the spell to work.
   4. `use extended magnetic fishing rod with well`: the rod is used up, and the `shiny ring` and the `rune token` come up (`found_rune_token`).
@@ -483,7 +483,7 @@ Optional virtue moments; none blocks the golden path, none adds a puzzle or comb
 5.  **Village Well:**
 
     - Examine the well. _Elior peers into the depths, noticing the stonework and the faint, unsettling shimmer on the water's surface. This observation hints that the well is not as pure as it seems and might need cleansing._
-    - Use bucket to draw water from the well. _The water comes up murky, with a sour smell, hinting that the well is not as pure as it seems and might need cleansing._
+    - Use the bucket with the well (`Use with...`, then Well) to draw water. _The water comes up murky, with a sour smell, hinting that the well is not as pure as it seems and might need cleansing._
       - Item used: `bucket` (for observation)
 
 6.  **Blacksmith’s Forge:**

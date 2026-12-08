@@ -21,6 +21,8 @@ import {
   pressAt,
   visiblePart,
 } from './areaNames'
+import type { AreaBox } from './roomMotion'
+import manifest from '../../public/images/generated/manifest.json'
 
 const PICTURE = { width: 1920, height: 1080 }
 const VIEW = { width: 960, height: 540 }
@@ -120,6 +122,41 @@ describe('nameAt', () => {
   })
   it('finds nothing over nothing', () => {
     expect(nameAt(placed, 900, 500)).toBeNull()
+  })
+})
+
+describe('nameAt where two things lie on each other', () => {
+  const images = manifest as unknown as Record<
+    string,
+    { areas: Record<string, AreaBox> }
+  >
+  const SIZE = { width: 1512, height: 806 }
+  const placedIn = (image: string, ids: string[]) =>
+    placeNames(
+      ids.map((areaId) => ({
+        areaId,
+        name: areaId,
+        label: areaId,
+        kind: 'item' as const,
+      })),
+      images[image].areas,
+      SIZE,
+      PICTURE,
+    )
+
+  it.each([
+    ['act1-village-well', 'well', 'scenery-village-well-moss'],
+    ['act1-riverbank', 'river', 'smooth-stone'],
+    ['act1-forest-path', 'snare', 'scenery-forest-path-alcove'],
+  ])('gives each thing its own middle and mark in %s', (image, a, b) => {
+    const placed = placedIn(image, [a, b])
+    for (const entry of placed) {
+      expect(nameAt(placed, entry.x, entry.y)?.areaId).toBe(entry.areaId)
+      if (entry.point) {
+        const { x, y } = entry.point
+        expect(nameAt(placed, x, y)?.areaId).toBe(entry.areaId)
+      }
+    }
   })
 })
 

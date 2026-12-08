@@ -239,3 +239,40 @@ describe('AreaPress', () => {
     expect(w.findAll('button')).toHaveLength(0)
   })
 })
+
+describe('AreaPress where a smaller thing lies over a larger one', () => {
+  /** The board's middle is at (480, 189) of the layer; the notice's button covers it. */
+  const lying = {
+    'scenery-board': { x: 0.4, y: 0.2, width: 0.2, height: 0.3 },
+    'old-notice': { x: 0.48, y: 0.3, width: 0.05, height: 0.08 },
+  }
+
+  async function pressNotice(x: number, y: number): Promise<unknown> {
+    const wrapper = mount(AreaPress, {
+      attachTo: document.body,
+      props: {
+        things,
+        boxes: lying,
+        pictureSize: { width: 1920, height: 1080 },
+      },
+    })
+    wrappers.push(wrapper)
+    await nextTick()
+    // The notice's button as drawn: where its box is in the layer.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(460.8, 162, 48, 43.2),
+    )
+    click(wrapper, 'old-notice', 1, x, y)
+    return wrapper.emitted('press')?.[0]?.[0]
+  }
+
+  it('gives a press on the middle of the thing beneath to that thing', async () => {
+    expect(await pressNotice(480, 189)).toMatchObject({
+      areaId: 'scenery-board',
+    })
+  })
+
+  it('keeps a press on its own middle', async () => {
+    expect(await pressNotice(485, 184)).toMatchObject({ areaId: 'old-notice' })
+  })
+})
