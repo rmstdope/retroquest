@@ -424,7 +424,7 @@ export class Mira extends Character {
     return (
       `${characterName('Mira')} holds it by the edges, the way you do, and ` +
       'looks at it a long time. ' +
-      speech('You were a loud baby.') +
+      speech('Your mother is trying not to laugh.') +
       ' She gives it back. That is all she says.'
     )
   }

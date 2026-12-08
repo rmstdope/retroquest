@@ -4055,11 +4055,6 @@
     "text": "Your grandmother brushes the flour from her hands."
   },
   {
-    "id": "189694e46d5920",
-    "speaker": "mira",
-    "text": "You were a loud baby."
-  },
-  {
     "id": "18a27f35740368",
     "speaker": "priest",
     "text": "I have heard a great many words in this chapel, child. Not all of them were meant for me."
@@ -4578,6 +4573,11 @@
     "id": "1bcce557e73274",
     "speaker": "mira",
     "text": "Still here? Go and say a proper goodbye to your grandmother. Then go."
+  },
+  {
+    "id": "1bccefd152b6d9",
+    "speaker": "mira",
+    "text": "Your mother is trying not to laugh."
   },
   {
     "id": "1bf036c9236f26",
