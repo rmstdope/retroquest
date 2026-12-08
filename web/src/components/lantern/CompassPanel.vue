@@ -9,11 +9,13 @@ import { usePanelFlash } from '@/composables/usePanelFlash'
  * The map compass of the page's Map section (a phone, a tall or a short
  * window): the exits laid out around the current room in a 3 × 3 grid
  * (up/down in the top/bottom-right corners), other named exits listed below.
- * Each exit is a button that moves there. As a section it gets a "Map"
+ * Each exit is a button that asks to move there (`go`); the layout decides
+ * whether the press moves or only hurries what is being told. As a section it gets a "Map"
  * heading (`heading`). (The menu's Map, and M, open the bigger map,
  * `BiggerMapDialog`, on every screen.)
  */
 defineProps<{ heading?: boolean }>()
+const emit = defineEmits<{ go: [direction: string] }>()
 const game = useGameStore()
 const { flashing, endFlash } = usePanelFlash(['place'])
 
@@ -43,7 +45,7 @@ const otherExits = computed(() =>
 const hasExits = computed(() => Object.keys(game.exits).length > 0)
 
 function go(direction: string): void {
-  if (game.acceptInput) game.submitCommand(`go ${direction}`)
+  if (game.acceptInput) emit('go', direction)
 }
 </script>
 

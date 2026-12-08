@@ -252,11 +252,17 @@ const areaNamesEl = ref<InstanceType<typeof AreaNames> | null>(null)
 const pointingWay = ref<string | null>(null)
 /** The direction of the open way whose mark or name the pointer is over, or null; a new room or the names going clears it. */
 const nameWay = ref<string | null>(null)
-/** A press on an open way goes now: the game takes actions and no scene is changing or waiting. */
+/** The words are still being told (the narrator reads, or a line on the picture is still to appear): a press hurries them, opens no ring and takes no way out. */
+const telling = computed(() => narration.isNarrating || speech.stillToShow)
+/** A press on an open way goes now: the game takes actions, nothing is being told and no scene is changing or waiting. */
 const wayGoes = computed<boolean>(
-  () => game.acceptInput && scene.turn === null && !speech.sceneChange,
+  () =>
+    game.acceptInput &&
+    !telling.value &&
+    scene.turn === null &&
+    !speech.sceneChange,
 )
-/** The arrow over an open way: only while a press would go (the game takes actions, no scene is changing or waiting). */
+/** The arrow over an open way: only while a press would go (see `wayGoes`). */
 const wayArrow = computed<string | null>(() =>
   wayGoes.value && !beltDrag.drag.value
     ? (nameWay.value ?? pointingWay.value)
@@ -438,6 +444,11 @@ function goWay(direction: string): void {
   belt.emptyHand()
   pressSent = true
   game.submitCommand(`go ${direction}`)
+}
+
+/** A way out pressed on the compass: gone, unless the press only hurries the story or brings a scene up. */
+function onCompassGo(direction: string): void {
+  pressOn('compass', { way: true }, direction)
 }
 
 /**
@@ -763,7 +774,8 @@ function onWordsPointer(event: PointerEvent): void {
 /**
  * A press or tap on a dot that shows through the words' faded edge is a press
  * on its thing, as on the picture, and never hurries the narration (rq-njoa);
- * a press anywhere else on the words goes on to the cards as before.
+ * a way out's dot only hurries while words are told (rq-ea1q). A press
+ * anywhere else on the words goes on to the cards as before.
  */
 function onWordsPress(event: MouseEvent): void {
   const dot = areaNamesEl.value?.spotAt(event.clientX, event.clientY)
@@ -1756,8 +1768,6 @@ const ringItems = computed(() => {
   }
   return ringActions(open.thing as AreaThing, ringContext.value)
 })
-/** The words are still being told (the narrator reads, or a line on the picture is still to appear): a press hurries them and opens no ring. */
-const telling = computed(() => narration.isNarrating || speech.stillToShow)
 /** A press of `kind` as `decidePointerPress` hears it: the story's state now, with the details of this press in `over`. */
 function pressOf(
   kind: PressKind,
@@ -3444,7 +3454,12 @@ watch(namesBlocked, (blocked) => {
               v-if="phoneStage && section !== 'story'"
               class="lq-phone-section"
             >
-              <CompassPanel v-if="section === 'map'" heading data-panel />
+              <CompassPanel
+                v-if="section === 'map'"
+                heading
+                data-panel
+                @go="onCompassGo"
+              />
               <JournalPanel
                 v-else
                 :key="`journal-${game.gameNumber}`"
@@ -3454,7 +3469,12 @@ watch(namesBlocked, (blocked) => {
               />
             </div>
             <template v-else>
-              <CompassPanel v-if="section === 'map'" heading data-panel />
+              <CompassPanel
+                v-if="section === 'map'"
+                heading
+                data-panel
+                @go="onCompassGo"
+              />
               <JournalPanel
                 v-else-if="section !== 'story'"
                 :key="`journal-${game.gameNumber}`"
