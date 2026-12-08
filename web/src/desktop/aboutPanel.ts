@@ -2,6 +2,7 @@
 import type { AboutPanelOptionsOptions } from 'electron'
 // The file itself, not '@/engine': the main process needs none of the engine.
 import { GAME_NAME, GAME_SUBTITLE } from '../engine/gameName'
+import { COPYRIGHT } from './gameCredits'
 
 /**
  * The words of the About window for `version`, under the app's icon. macOS has
@@ -13,6 +14,6 @@ export function aboutPanel(version: string): AboutPanelOptionsOptions {
     applicationVersion: version,
     // Empty: no build number in brackets after the version.
     version: '',
-    copyright: '© 2026 Henrik Kurelid',
+    copyright: COPYRIGHT,
   }
 }
