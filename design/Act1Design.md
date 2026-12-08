@@ -238,9 +238,9 @@ Act I has one main quest (_Shadows over Willowbrook_), one checklist quest (_Pre
 ### 2. Vegetable Field
 
 - **Description:** Rows of withered crops under a gray sky. Once watered with purified well water, the description shows green crops and dark, soft earth (story flag `vegetable_field_watered`).
-- **Items:** rusty hoe (start), dull knife (start), Withered carrot (start), coin (1st) (later), carrot (later).
+- **Items:** rusty trowel (start), dull knife (start), Withered carrot (start), coin (1st) (later), carrot (later).
 - **Spells:** None.
-- **Usable Items:** Hoe (uncovers a hidden coin, once), `revive` spell (on `Withered carrot` to transform it into `carrot`), bucket of purified water (optional: `use bucket`, or `use bucket with carrot`, makes the whole field recover; murky water is refused).
+- **Usable Items:** Rusty trowel with the earth (uncovers a hidden coin, once), `revive` spell (on `Withered carrot` to transform it into `carrot`), bucket of purified water (optional: `use bucket`, or `use bucket with carrot`, makes the whole field recover; murky water is refused).
 - **Characters:** None.
 - **Exits:** Elior’s Cottage (north), Village Well (east), Chicken Coop (south)
 
@@ -705,8 +705,8 @@ This list tracks items obtained in the Golden Path and their subsequent uses wit
     - Shown to the Fisherman in Step 12, who tells of the tin under the smooth stone.
 4.  **`Elior's Journal`** (Revealed in Step 1):
     - Read in Step 1 to open a further conversation with Grandmother and learn `revive`. The dream entry ends with Elior sure he knew the voice, though he cannot remember from where (the voice stays unplaced; in the journal it called for help, and Grandmother's reaction to it is in _Story Beats_).
-5.  **`Rusty Hoe`** (Obtained: Step 2):
-    - Used in Step 2 to uncover the first `coin`. Tilling again finds nothing more.
+5.  **`Rusty Trowel`** (Obtained: Step 2):
+    - Used with the earth in Step 2 to uncover the first `coin`. Digging again finds nothing more.
 6.  **`Coin` (1st)** (Obtained: Step 2):
     - Used in Step 6 to pay the Blacksmith to sharpen the `dull knife`.
 7.  **`Dull Knife`** (Obtained: Step 2):
