@@ -450,33 +450,37 @@ test.describe('Lantern UI (the default)', () => {
     await expect(journal).toHaveCount(0)
   })
 
-  test('keeps every journey window inside a short, narrow screen, with a margin', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 600, height: 340 })
-    await page.goto('/')
-    await injectMockState(page)
-    for (const [key, name] of [
-      ['j', 'Journal'],
-      ['q', 'Quests'],
-      ['m', 'Map'],
-    ]) {
-      await gameKey(page, key!)
-      const pane = page.getByRole('dialog', { name })
-      await expect(pane).toBeVisible()
-      await expect
-        .poll(async () => {
-          const box = (await pane.boundingBox())!
-          return (
-            box.x >= 8 &&
-            box.y >= 8 &&
-            box.x + box.width <= 592 &&
-            box.y + box.height <= 332
-          )
-        })
-        .toBe(true)
-      await page.keyboard.press('Escape')
-    }
+  test.describe('on a phone', () => {
+    test.use({ hasTouch: true, isMobile: true })
+
+    test('keeps every journey window inside a phone on its side, with a margin', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 640, height: 360 })
+      await page.goto('/')
+      await injectMockState(page)
+      for (const [key, name] of [
+        ['j', 'Journal'],
+        ['q', 'Quests'],
+        ['m', 'Map'],
+      ]) {
+        await gameKey(page, key!)
+        const pane = page.getByRole('dialog', { name })
+        await expect(pane).toBeVisible()
+        await expect
+          .poll(async () => {
+            const box = (await pane.boundingBox())!
+            return (
+              box.x >= 8 &&
+              box.y >= 8 &&
+              box.x + box.width <= 632 &&
+              box.y + box.height <= 352
+            )
+          })
+          .toBe(true)
+        await page.keyboard.press('Escape')
+      }
+    })
   })
 
   test('opens the journal and the quests from the menu, and closing them goes back to the menu', async ({

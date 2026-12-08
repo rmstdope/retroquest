@@ -49,7 +49,7 @@ async function inQuests(
   await expect(drawer).toHaveCount(0)
 }
 
-/** Open one quest's log from the drawer, hand it to `read`, and close it. */
+/** Open one quest's log from the Quests window, hand it to `read`, and close it. */
 async function inQuestLog(
   page: Page,
   quest: string,
@@ -60,7 +60,8 @@ async function inQuestLog(
     const log = page.getByRole('dialog')
     await read(log)
     await page.keyboard.press('Escape')
-    await expect(log).toHaveCount(0)
+    // Back to the Quests window the log was opened from.
+    await expect(drawer).toBeVisible()
   })
 }
 
