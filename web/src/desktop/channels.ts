@@ -1,0 +1,9 @@
+/** The messages between the desktop game's main process and its page. */
+export const CHANNELS = {
+  askBeforeClose: 'ask-before-close',
+  closeRequest: 'close-request',
+  quit: 'quit',
+  isFullscreen: 'is-fullscreen',
+  toggleFullscreen: 'toggle-fullscreen',
+  fullscreen: 'fullscreen',
+} as const

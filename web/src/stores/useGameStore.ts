@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
+import { desktopShell } from '@/desktop/shell'
 import type {
   NamedItem,
   RoomExits,
@@ -1364,6 +1365,14 @@ export const useGameStore = defineStore('game', () => {
 
   /** The UI asks before `quit` / `exit` (see QuitDialog). */
   const quitAsked = ref(false)
+  /** What the question quits: to the main menu, or (desktop only) the game itself. */
+  const quitKind = ref<'mainMenu' | 'game'>('mainMenu')
+
+  /** Ask before quitting to the main menu, or before closing the desktop game. */
+  function askQuit(kind: 'mainMenu' | 'game'): void {
+    quitKind.value = kind
+    quitAsked.value = true
+  }
   /** Counts restarts, so views can start afresh with a new game. */
   const gameNumber = ref(0)
   /** Counts loads, so views that hold open panels (the journey's windows) close them. */
@@ -1449,7 +1458,7 @@ export const useGameStore = defineStore('game', () => {
     if (routeSaveOrLoad(command)) return
     if (routeLook(command)) return
     if (typedAs(command, 'quit') !== null) {
-      quitAsked.value = true
+      askQuit(desktopShell() ? 'game' : 'mainMenu')
       return
     }
     if (import.meta.env.DEV) {
@@ -2211,6 +2220,8 @@ export const useGameStore = defineStore('game', () => {
     canOpen,
     readInfo,
     quitAsked,
+    quitKind,
+    askQuit,
     finishAsked,
     ending,
     continueChapter,

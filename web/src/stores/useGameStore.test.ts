@@ -2599,6 +2599,18 @@ describe('useGameStore', () => {
       expect(bridge.controller.takeTurn).not.toHaveBeenCalled()
     })
 
+    it('asks about the main menu in a browser, about the game on the desktop', () => {
+      store.submitCommand('quit')
+      expect(store.quitKind).toBe('mainMenu')
+
+      vi.stubGlobal('window', { desktopShell: {} })
+      store.quitAsked = false
+      store.submitCommand('exit')
+      vi.unstubAllGlobals()
+
+      expect(store.quitKind).toBe('game')
+    })
+
     it('starts again from Act I', () => {
       store.submitCommand('look')
       store.bagHasNew = true

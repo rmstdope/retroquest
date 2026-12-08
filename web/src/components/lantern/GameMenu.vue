@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { desktopShell } from '@/desktop/shell'
 import { canTakeFocus } from '@/composables/canTakeFocus'
 import { computed, ref, useId } from 'vue'
 import { useGameStore } from '@/stores/useGameStore'
@@ -15,7 +16,7 @@ import type { KeyHint } from './KeyLine.vue'
  * open them from the game too). Then Quick save and Quick load side by side as
  * amber tiles, then Save, Load, Settings and Help as glass rows that each end
  * in an arrow (they open a window), then Send feedback (its key, F2, at its end)
- * and Quit. Every entry has a quiet icon,
+ * and Quit (in the desktop game, Main menu and Quit game). Every entry has a quiet icon,
  * hidden from screen readers, so each is named by its word alone (a tile's
  * count is its description).
  * Quick load is dimmed, and says why, when the quick save is from an older
@@ -36,13 +37,14 @@ export type JourneyKind = 'journal' | 'quests' | 'map'
 export type MenuKind =
   'save' | 'load' | 'settings' | 'feedback' | InfoKind | JourneyKind
 /** The entries that hand focus back to themselves: a window's kind, or `quit`. */
-export type MenuEntry = MenuKind | 'quit'
+export type MenuEntry = MenuKind | 'quit' | 'quitGame'
 
 const props = defineProps<{ focus?: MenuEntry | null }>()
 const emit = defineEmits<{
   close: []
   open: [kind: MenuKind]
   quit: []
+  quitGame: []
 }>()
 const game = useGameStore()
 const quickSaveOld = game.getQuickSave()?.outdated === true
@@ -68,7 +70,10 @@ function quickLoad(): void {
 
 /** The icons' outlines (24×24, drawn with a 2px line); the journey's are with its tiles. */
 const ICONS: Record<
-  Exclude<MenuEntry, JourneyKind> | 'quickSave' | 'quickLoad',
+  | Exclude<MenuEntry, JourneyKind | 'quitGame'>
+  | 'mainMenu'
+  | 'quickSave'
+  | 'quickLoad',
   string
 > = {
   quickSave: 'M12 4v11M8 11l4 4 4-4M5 20h14',
@@ -78,6 +83,7 @@ const ICONS: Record<
   feedback: 'M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16zM13.5 6.5l4 4',
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
   help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01',
+  mainMenu: 'M4 11l8-7 8 7M6 10v10h12V10',
   quit: 'M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9',
 }
 
@@ -128,10 +134,14 @@ const ROWS: Array<{
   { kind: 'help', label: 'Help' },
 ]
 
+/** The desktop game offers Main menu and Quit game where the web has Quit. */
+const desktop = !!desktopShell()
+
 /** An entry chosen: the latch, then the window it opens (or `quit`). */
-function choose(event: 'quit' | MenuKind): void {
+function choose(event: 'quit' | 'quitGame' | MenuKind): void {
   ring.choose()
   if (event === 'quit') emit('quit')
+  else if (event === 'quitGame') emit('quitGame')
   else emit('open', event)
 }
 
@@ -274,9 +284,22 @@ function onKeydown(event: KeyboardEvent): void {
         @click="choose('quit')"
       >
         <svg class="lq-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path :d="desktop ? ICONS.mainMenu : ICONS.quit" />
+        </svg>
+        <span class="lq-menu-label">{{ desktop ? 'Main menu' : 'Quit' }}</span>
+      </button>
+      <button
+        v-if="desktop"
+        type="button"
+        class="lq-menu-entry lq-menu-row lq-menu-quit"
+        data-ring
+        :data-autofocus="starts('quitGame') || undefined"
+        @click="choose('quitGame')"
+      >
+        <svg class="lq-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path :d="ICONS.quit" />
         </svg>
-        <span class="lq-menu-label">Quit</span>
+        <span class="lq-menu-label">Quit game</span>
       </button>
     </div>
   </LanternDialog>

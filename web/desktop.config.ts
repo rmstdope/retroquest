@@ -1,15 +1,27 @@
 /**
- * Builds the desktop shell's main process (`src/desktop/main.ts`) to
- * `dist-desktop/main.js`. The game itself is the ordinary web build in `dist/`.
+ * Builds the desktop shell: the main process (`src/desktop/main.ts`) to
+ * `dist-desktop/main.js` and, in `preload` mode, the page's preload script to
+ * `dist-desktop/preload.cjs` (a sandboxed preload must be CommonJS). The game
+ * itself is the ordinary web build in `dist/`.
  */
 import { defineConfig } from 'vite'
 
-export default defineConfig({
-  publicDir: false,
-  build: {
-    ssr: 'src/desktop/main.ts',
-    outDir: 'dist-desktop',
-    target: 'node22',
-    rolldownOptions: { external: ['electron'] },
-  },
+export default defineConfig(({ mode }) => {
+  const preload = mode === 'preload'
+  return {
+    publicDir: false,
+    build: {
+      ssr: preload ? 'src/desktop/preload.ts' : 'src/desktop/main.ts',
+      outDir: 'dist-desktop',
+      // The preload is built second and keeps the main process beside it.
+      emptyOutDir: !preload,
+      target: 'node22',
+      rolldownOptions: {
+        external: ['electron'],
+        output: preload
+          ? { format: 'cjs' as const, entryFileNames: 'preload.cjs' }
+          : {},
+      },
+    },
+  }
 })

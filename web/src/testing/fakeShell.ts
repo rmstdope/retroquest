@@ -1,0 +1,38 @@
+/** A stand-in for the desktop game's shell, put on the window for a test. */
+import { vi } from 'vitest'
+import type { DesktopShell } from '@/desktop/shell'
+
+/** The fake shell, and what a test asks of it. Delete `window.desktopShell` afterwards. */
+export function fakeShell({ fullscreen = false } = {}) {
+  let on = fullscreen
+  const heardFullscreen = new Set<(on: boolean) => void>()
+  const heardClose = new Set<() => void>()
+  const shell = {
+    isFullscreen: vi.fn(() => on),
+    toggleFullscreen: vi.fn(() => {
+      on = !on
+      heardFullscreen.forEach((heard) => heard(on))
+    }),
+    onFullscreen: (heard: (on: boolean) => void) => {
+      heardFullscreen.add(heard)
+      return () => {
+        heardFullscreen.delete(heard)
+      }
+    },
+    setAskBeforeClose: vi.fn(),
+    onCloseRequest: (heard: () => void) => {
+      heardClose.add(heard)
+      return () => {
+        heardClose.delete(heard)
+      }
+    },
+    quit: vi.fn(),
+  } satisfies DesktopShell
+  window.desktopShell = shell
+  return {
+    shell,
+    /** The player closes the window from outside. */
+    close: (): void => heardClose.forEach((heard) => heard()),
+    fullscreenHeard: (): number => heardFullscreen.size,
+  }
+}

@@ -68,6 +68,7 @@ import TutorialNote from './TutorialNote.vue'
 import TutorialRings from './TutorialRings.vue'
 import { provideFocusReturn } from '@/composables/useFocusReturn'
 import { useFullscreen } from '@/composables/useFullscreen'
+import { useDesktopQuit } from '@/composables/useDesktopQuit'
 import { nameActions, type NameAction } from '@/lantern/nameActions'
 import { parseCountedName } from '@/lantern/inventoryChanges'
 import { useStoryFollow } from '@/composables/useStoryFollow'
@@ -2420,16 +2421,28 @@ watch(
 )
 
 /** Quit asked from the menu: the question takes its place, and Cancel brings it back. */
-function askQuitFromMenu(): void {
-  menuEntry.value = 'quit'
-  game.quitAsked = true
+function askQuitFromMenu(entry: 'quit' | 'quitGame'): void {
+  menuEntry.value = entry
+  game.askQuit(entry === 'quitGame' ? 'game' : 'mainMenu')
 }
 
 /** The quit question was cancelled: back to the menu it came from, or to the game. */
 function cancelQuit(): void {
   game.quitAsked = false
-  if (gameDialog.value === 'menu') focusMenuEntry.value = 'quit'
+  if (gameDialog.value === 'menu')
+    focusMenuEntry.value = game.quitKind === 'game' ? 'quitGame' : 'quit'
 }
+
+/**
+ * The desktop game's own quit question. It can be asked from outside at any
+ * moment in play, so it stands over a chapter page, a window or feedback.
+ */
+const quittingGame = computed(() => game.quitAsked && game.quitKind === 'game')
+useDesktopQuit()
+// A name's menu lies above the dialogs: it goes.
+watch(quittingGame, (asked) => {
+  if (asked) nameMenu.value = null
+})
 
 /** The entry of the menu that takes focus when it comes back (null: Save). */
 const focusMenuEntry = ref<MenuEntry | null>(null)
@@ -2533,7 +2546,7 @@ function onMenuKey(event: KeyboardEvent): void {
  */
 function openFeedback(): void {
   if (game.showTitle || game.ending || turnPage.value) return
-  if (feedback.open) return
+  if (feedback.open || quittingGame.value) return
   feedback.begin(captureScreen(rootEl.value ?? document.body))
 }
 
@@ -2773,6 +2786,7 @@ const chapterPage = ref<InstanceType<typeof ChapterPage> | null>(null)
 // --- The newcomer's tutorial (see `useTutorial`) ---
 const tutorial = useTutorial({
   covered: () =>
+    quittingGame.value ||
     game.showTitle ||
     game.showModal ||
     !!game.ending ||
@@ -3045,7 +3059,7 @@ watch(
 /** Focus the open chapter page's button. */
 function focusPopUp(): void {
   // The title page comes first; the page under it gets focus after Start.
-  if (game.showTitle || passage.phase !== 'idle') return
+  if (game.showTitle || quittingGame.value || passage.phase !== 'idle') return
   chapterPage.value?.focus()
 }
 
@@ -3536,7 +3550,7 @@ watch(namesBlocked, (blocked) => {
         </div>
 
         <!-- Dialogs the player opens (a game pop-up takes precedence). -->
-        <template v-if="!game.showModal">
+        <template v-if="!game.showModal && !quittingGame">
           <QuitDialog v-if="game.quitAsked" @cancel="cancelQuit" />
           <QuestDialog
             v-else-if="shownQuestView"
@@ -3549,7 +3563,8 @@ watch(namesBlocked, (blocked) => {
             :focus="focusMenuEntry"
             @close="closeAllGameDialogs"
             @open="openFromMenu"
-            @quit="askQuitFromMenu"
+            @quit="askQuitFromMenu('quit')"
+            @quit-game="askQuitFromMenu('quitGame')"
           />
           <JournalDialog
             v-else-if="gameDialog === 'journal'"
@@ -3628,6 +3643,7 @@ watch(namesBlocked, (blocked) => {
           @close="feedback.close()"
           @send="sendFeedback"
         />
+        <QuitDialog v-if="quittingGame" @cancel="cancelQuit" />
       </template>
     </div>
     <!-- The dark the screen goes through into a started or loaded game. -->

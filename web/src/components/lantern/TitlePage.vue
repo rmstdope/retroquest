@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { desktopShell } from '@/desktop/shell'
 import { takeFocusStops } from '@/composables/canTakeFocus'
 import {
   computed,
@@ -50,7 +51,8 @@ import SaveThumb from './SaveThumb.vue'
  * other listeners, so the music starts on it. Under Reduce motion the same
  * screen is still: the picture and the name are there at once, the hint
  * appears 5 seconds after the page shows, and a press shows the menu at once.
- * Focus then lands on the main button. Enter on Start or Escape goes on.
+ * Focus then lands on the main button. Enter on Start or Escape goes on. The
+ * desktop game's page ends with Quit.
  *
  * The ring (a cream outline) is the focus on a choice. ↑ and ↓ move it between
  * the choices in the order on screen, wrapping round (from the credit link they
@@ -109,6 +111,8 @@ const continueName = computed(() =>
 )
 const loadButton = ref<HTMLButtonElement | null>(null)
 const sounds = useUiSounds()
+/** The desktop game's shell: with it the page offers Quit, which closes at once. */
+const shell = desktopShell()
 
 /** True while focus is put back on Load game, which is no move of the ring. */
 let returning = false
@@ -325,7 +329,11 @@ onBeforeUnmount(() => {
       <p v-if="error" class="lq-title-error" role="alert">{{ error }}</p>
       <div
         class="lq-title-buttons lq-title-dock"
-        :class="{ 'is-single': !hasSaves, 'is-pair': hasSaves && !card }"
+        :class="{
+          'is-single': !hasSaves,
+          'is-pair': hasSaves && !card,
+          'has-quit': shell,
+        }"
         :inert="opened ? undefined : true"
         @focusin="onChoiceFocus"
       >
@@ -382,6 +390,15 @@ onBeforeUnmount(() => {
             <span class="lq-title-icon" aria-hidden="true">☰</span>Load game
           </button>
         </template>
+        <button
+          v-if="shell"
+          type="button"
+          class="lq-title-second lq-title-quit"
+          @mouseenter="onChoiceHover"
+          @click="press(() => shell?.quit())"
+        >
+          <span class="lq-title-icon" aria-hidden="true">⏻</span>Quit
+        </button>
       </div>
       <p
         class="lq-title-hint"
@@ -632,6 +649,26 @@ onBeforeUnmount(() => {
   grid-row: span 2;
   justify-content: center;
   height: auto;
+}
+/* The desktop game's Quit: a third row under Load game, or beside Start. */
+.lq-title-dock.has-quit {
+  grid-template-rows: repeat(3, 1fr);
+}
+.lq-title-dock.has-quit > .lq-title-continue,
+.lq-title-dock.has-quit > .lq-title-start {
+  grid-row: span 3;
+}
+.lq-title-dock.has-quit > .lq-title-second {
+  min-height: 44px;
+}
+.lq-title-dock.has-quit.is-pair > .lq-title-second {
+  grid-row: auto;
+}
+.lq-title-dock.has-quit.is-pair {
+  grid-template-rows: repeat(2, 1fr);
+}
+.lq-title-dock.has-quit.is-pair > .lq-title-start {
+  grid-row: span 2;
 }
 /* The main choice when there is no save to continue: amber, filling its place. */
 .lq-title-dock > .lq-title-start {

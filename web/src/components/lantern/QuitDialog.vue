@@ -1,12 +1,18 @@
 <script setup lang="ts">
+import { desktopShell } from '@/desktop/shell'
+import { GAME_NAME } from '@/engine'
 import { takeFocusStops } from '@/composables/canTakeFocus'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useGameStore } from '@/stores/useGameStore'
 import { useMenuRing } from '@/composables/useMenuRing'
 import LanternDialog from './LanternDialog.vue'
 import type { KeyHint } from './KeyLine.vue'
 
 /**
+ * In the desktop game the same question also asks before closing the game
+ * itself (`quitKind` is `game`): Quit game, a close from outside, or a typed
+ * `quit`. Then either quit button closes the game.
+ *
  * Asked when the player picks Quit in the menu or types `quit` or `exit`:
  * save first (quick save), quit without saving, or cancel. Quitting goes back
  * to the main menu (the title page; a browser tab cannot close itself). If
@@ -19,6 +25,9 @@ import type { KeyHint } from './KeyLine.vue'
 const emit = defineEmits<{ cancel: [] }>()
 const game = useGameStore()
 const saveFailed = ref(false)
+const title = computed(() =>
+  game.quitKind === 'game' ? `Quit ${GAME_NAME}?` : 'Quit to the main menu?',
+)
 const buttons = ref<HTMLElement | null>(null)
 const ring = useMenuRing('.lq-quit-buttons > button')
 const KEYS: KeyHint[] = [
@@ -53,15 +62,21 @@ function cancel(): void {
   emit('cancel')
 }
 
+/** Quit what was asked about: the desktop game closes, else the main menu comes. */
+function leave(): void {
+  if (game.quitKind === 'game') desktopShell()?.quit()
+  else game.restartGame()
+}
+
 function saveAndQuit(): void {
-  if (game.saveGame()) game.restartGame()
+  if (game.saveGame()) leave()
   else saveFailed.value = true
 }
 </script>
 
 <template>
   <LanternDialog
-    title="Quit to the main menu?"
+    :title="title"
     eyebrow="Menu"
     centered
     glass
@@ -92,7 +107,7 @@ function saveAndQuit(): void {
           data-ring
           type="button"
           class="lq-quit-plain"
-          @click="choose(() => game.restartGame())"
+          @click="choose(leave)"
         >
           Quit without saving
         </button>

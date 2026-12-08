@@ -13,9 +13,9 @@
     "format": "prettier --write \"src/**/*.{ts,vue}\" \"*.config.*\"",
     "format:check": "prettier --check \"src/**/*.{ts,vue}\" \"*.config.*\"",
     "test:e2e": "playwright test",
-    "desktop": "npm run build && vite build --config desktop.config.ts && node src/desktop/devBundle.ts",
-    "desktop:windows": "npm run build && vite build --config desktop.config.ts && node src/desktop/windowsPackage.ts",
-    "desktop:mac": "npm run build && vite build --config desktop.config.ts && node src/desktop/macPackage.ts"
+    "desktop": "npm run build && vite build --config desktop.config.ts && vite build --config desktop.config.ts --mode preload && node src/desktop/devBundle.ts",
+    "desktop:windows": "npm run build && vite build --config desktop.config.ts && vite build --config desktop.config.ts --mode preload && node src/desktop/windowsPackage.ts",
+    "desktop:mac": "npm run build && vite build --config desktop.config.ts && vite build --config desktop.config.ts --mode preload && node src/desktop/macPackage.ts"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",
