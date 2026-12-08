@@ -2,6 +2,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import QuestDialog from './QuestDialog.vue'
+import LanternDialog from './LanternDialog.vue'
 import type { QuestView } from './QuestDialog.vue'
 
 describe('QuestDialog', () => {
@@ -38,7 +39,12 @@ describe('QuestDialog', () => {
     const w = mountQuest(JOURNAL)
 
     expect(w.get('.lq-dialog-layer').classes()).toContain('lq-dialog-centered')
-    expect(w.get('.lq-keyline').text()).toMatch(/Esc\s*back/)
+    expect(
+      w
+        .getComponent(LanternDialog)
+        .props('keyLine')
+        .map((hint) => hint.word),
+    ).toEqual(['back'])
   })
 
   it('names the quest and tells what kind it is', () => {
