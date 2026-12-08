@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import CompassPanel from './CompassPanel.vue'
@@ -7,7 +7,6 @@ import { useGameStore } from '@/stores/useGameStore'
 
 describe('CompassPanel', () => {
   let wrapper: VueWrapper | undefined
-  let submit: ReturnType<typeof vi.fn<(command: string) => void>>
 
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -20,8 +19,6 @@ describe('CompassPanel', () => {
       up: 'Bell Tower',
       secret_passage: 'Hidden Library',
     }
-    submit = vi.fn<(command: string) => void>()
-    vi.spyOn(game, 'submitCommand').mockImplementation(submit)
   })
 
   afterEach(() => {
@@ -50,7 +47,7 @@ describe('CompassPanel', () => {
 
     await w.get('[data-dir="north"]').trigger('click')
 
-    expect(submit).toHaveBeenCalledWith('go north')
+    expect(w.emitted('go')).toEqual([['north']])
   })
 
   it('shows up and down in the grid too', () => {
@@ -64,7 +61,7 @@ describe('CompassPanel', () => {
     expect(other.text()).toContain('Secret Passage')
     expect(other.text()).toContain('Hidden Library')
     await other.trigger('click')
-    expect(submit).toHaveBeenCalledWith('go secret_passage')
+    expect(w.emitted('go')).toEqual([['secret_passage']])
   })
 
   it('disables the exits while the game is not accepting input', () => {

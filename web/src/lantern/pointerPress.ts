@@ -2,7 +2,8 @@
  * Who owns a press of the pointer while the story is told.
  *
  * A click or tap on the room's picture, a thing on it, a picture of the belt,
- * a way out's dot showing through the words, the speech or the story text
+ * a way out's dot showing through the words, a way out on the compass, the
+ * speech or the story text
  * can bring a change of scene up, go a way, hurry the narrator, open a ring
  * or do nothing. This module is the one place that decides which, from what
  * the press landed on and what is going on; the layout only describes the
@@ -23,7 +24,7 @@
 
 /** What a press landed on. */
 export type PressKind =
-  'picture' | 'thing' | 'belt' | 'exit-dot' | 'speech' | 'story'
+  'picture' | 'thing' | 'belt' | 'exit-dot' | 'compass' | 'speech' | 'story'
 
 /** A press as the layout hears it: what it landed on, and what is going on. */
 export interface PointerPress {
@@ -41,7 +42,7 @@ export interface PointerPress {
   sceneBusy: boolean
   /** A dialog, drawer or sheet is in the way. */
   blocked: boolean
-  /** For the picture and a way's dot: a way out was pressed. For a thing: a way out lies under the press, and the press is not on the thing's own mark. */
+  /** For the picture, a way's dot and the compass: a way out was pressed. For a thing: a way out lies under the press, and the press is not on the thing's own mark. */
   way: boolean
   /** A thing is in hand on the belt. */
   hand: boolean
@@ -111,18 +112,18 @@ function thingPress(press: PointerPress): PointerPressDecision {
   return { action: press.hand ? 'send-hand' : 'open-ring' }
 }
 
-/** A belt picture's press: a scene first, then hurry the words, then like a thing. */
+/** A belt picture's press once nothing is told: like a thing. */
 function beltPress(press: PointerPress): PointerPressDecision {
-  if (press.telling) return { action: 'hurry' }
   if (!takesMove(press)) return { action: 'none' }
   return { action: press.hand ? 'send-hand' : 'open-ring' }
 }
 
 /**
  * Decide what a press does while the story is told. A change of scene (or a
- * talk's still to come) comes up first, for the picture, the belt and a way's
- * dot, and a press never walks from the old room. After that a way goes at
- * once, the words are hurried, or a thing takes the press.
+ * talk's still to come) comes up first, for the picture, the belt, a way's
+ * dot and the compass, and a press never walks from the old room. While words
+ * are being told those presses only hurry them, a way out's too. After that a
+ * way goes at once or a thing takes the press.
  */
 export function decidePointerPress(press: PointerPress): PointerPressDecision {
   switch (press.kind) {
@@ -137,8 +138,9 @@ export function decidePointerPress(press: PointerPress): PointerPressDecision {
   }
   if (press.scene) return { action: 'continue-scene' }
   if (press.sceneChange) return { action: 'scene-now' }
+  if (press.telling) return { action: 'hurry' }
   if (press.kind === 'belt') return beltPress(press)
-  if (press.kind === 'exit-dot')
+  if (press.kind === 'exit-dot' || press.kind === 'compass')
     return { action: press.way && press.acceptInput ? 'go-way' : 'none' }
   if (press.way && press.acceptInput) return { action: 'go-way' }
   return { action: 'hurry' }

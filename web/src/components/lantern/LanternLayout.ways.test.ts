@@ -128,6 +128,8 @@ describe('LanternLayout: leaving by pressing a way out in the picture', () => {
     }
     store.releasePanels(store.turns.at(-1)!.id, [...PANEL_GROUPS], false)
     await w.vm.$nextTick()
+    // The talk is over: nothing is left to hurry.
+    useStageSpeechStore().revealAll()
     const submit = vi.spyOn(store, 'submitCommand')
     await point(600, 100)
     expect(w.get('.lq-stage').attributes('style')).toContain('cursor')
@@ -150,6 +152,8 @@ describe('LanternLayout: leaving by pressing a way out in the picture', () => {
     store.releasePanels(store.turns.at(-1)!.id, [...PANEL_GROUPS], false)
     useAreaNamesStore().showing = true
     await w.vm.$nextTick()
+    // The talk is over: nothing is left to hurry.
+    useStageSpeechStore().revealAll()
     const submit = vi.spyOn(store, 'submitCommand')
     w.get('[data-area-name="exit-east"]').element.dispatchEvent(
       new MouseEvent('click', { bubbles: true }),
@@ -171,6 +175,8 @@ describe('LanternLayout: leaving by pressing a way out in the picture', () => {
     }
     store.releasePanels(store.turns.at(-1)!.id, [...PANEL_GROUPS], false)
     await w.vm.$nextTick()
+    // The talk is over: nothing is left to hurry.
+    useStageSpeechStore().revealAll()
     const labels = w
       .findAll('.lq-area-press-way')
       .map((b) => b.attributes('aria-label'))
@@ -204,6 +210,8 @@ describe('LanternLayout: leaving by pressing a way out in the picture', () => {
     store.releasePanels(store.turns.at(-1)!.id, [...PANEL_GROUPS], false)
     useAreaNamesStore().showing = true
     await w.vm.$nextTick()
+    // The talk is over: nothing is left to hurry.
+    useStageSpeechStore().revealAll()
     const submit = vi.spyOn(store, 'submitCommand')
     // A mark stepped off the plate can stand over another thing's way: the press is still the mark's thing.
     w.get('[data-area-mark="bread"]').element.dispatchEvent(
@@ -229,7 +237,51 @@ describe('LanternLayout: leaving by pressing a way out in the picture', () => {
     }
     store.releasePanels(store.turns.at(-1)!.id, [...PANEL_GROUPS], false)
     await w.vm.$nextTick()
+    // The talk is over: nothing is left to hurry.
+    useStageSpeechStore().revealAll()
   }
+
+  it.each([
+    ['painted place', 'picture'],
+    ['screen reader button', 'button'],
+    ['compass exit', 'compass'],
+  ])(
+    'only hurries a dialog when the %s of a way is pressed while it is told, and goes once it is over (rq-ea1q)',
+    async (_what, how) => {
+      const store = await cottage(how !== 'compass')
+      for (const command of [
+        'use lantern',
+        'take bread',
+        'take lantern',
+        'talk to grandmother',
+        'use journal',
+      ])
+        store.submitCommand(command)
+      store.releasePanels(store.turns.at(-1)!.id, [...PANEL_GROUPS], false)
+      const speech = useStageSpeechStore()
+      // Grandmother's answer is several lines, written out one by one.
+      store.submitCommand('talk to grandmother')
+      store.releasePanels(store.turns.at(-1)!.id, [...PANEL_GROUPS], false)
+      await w.vm.$nextTick()
+      expect(speech.stillToShow).toBe(true)
+      if (how === 'compass')
+        await w.get('[data-section="map"]').trigger('click')
+      const submit = vi.spyOn(store, 'submitCommand')
+      const exit = async (): Promise<void> => {
+        if (how === 'picture') return press(600, 100)
+        const selector =
+          how === 'button'
+            ? '.lq-area-press-way[data-way="east"]'
+            : '.lq-compass [data-dir="east"]'
+        await w.get(selector).trigger('click')
+      }
+      await exit()
+      expect(submit).not.toHaveBeenCalled()
+      expect(speech.stillToShow).toBe(false)
+      await exit()
+      expect(submit).toHaveBeenCalledWith('go east')
+    },
+  )
 
   it.each([
     ['name', '[data-area-name="exit-east"]'],

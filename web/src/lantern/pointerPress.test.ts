@@ -4,7 +4,7 @@ import { decidePointerPress, quietPress, type PressKind } from './pointerPress'
 const press = quietPress
 
 /** The kinds that bring a change of scene up before anything else. */
-const SCENE_KINDS: PressKind[] = ['picture', 'belt', 'exit-dot']
+const SCENE_KINDS: PressKind[] = ['picture', 'belt', 'exit-dot', 'compass']
 
 describe('decidePointerPress', () => {
   describe('during a change of scene', () => {
@@ -42,15 +42,20 @@ describe('decidePointerPress', () => {
       )
     })
 
-    it('leaves a thing to do nothing, and a way dot still goes', () => {
+    it('leaves a thing to do nothing', () => {
       expect(decidePointerPress(press('thing', { telling: true })).action).toBe(
         'none',
       )
-      expect(
-        decidePointerPress(press('exit-dot', { telling: true, way: true }))
-          .action,
-      ).toBe('go-way')
     })
+
+    it.each(['picture', 'exit-dot', 'compass'] as const)(
+      'only hurries when a way out is pressed on the %s (rq-ea1q)',
+      (kind) => {
+        expect(
+          decidePointerPress(press(kind, { telling: true, way: true })).action,
+        ).toBe('hurry')
+      },
+    )
   })
 
   describe('a narrated turn without speech (the module tells it from one with speech by nothing: both are `telling`)', () => {
@@ -85,6 +90,9 @@ describe('decidePointerPress', () => {
         'go-way',
       )
       expect(decidePointerPress(press('exit-dot', { way: true })).action).toBe(
+        'go-way',
+      )
+      expect(decidePointerPress(press('compass', { way: true })).action).toBe(
         'go-way',
       )
     })
