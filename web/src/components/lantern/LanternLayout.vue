@@ -522,10 +522,19 @@ function goWay(direction: string): void {
   game.submitCommand(`go ${direction}`)
 }
 
+/** The newest turn as a click reached the stage, before anything on the picture took it. */
+let turnAtPress: number | undefined
+/** Note the newest turn on a click's way in (see `onPicturePress`). */
+function onPicturePressStart(): void {
+  turnAtPress = game.turns.at(-1)?.id
+}
+
 /**
  * A press on the picture itself shows the rest of an unnarrated turn's speech
  * at once, and a narrated turn is tapped on like the story, whether or not
- * anyone speaks in it (one block hurried; held, it skips the telling).
+ * anyone speaks in it (one block hurried; held, it skips the telling). A press
+ * that a thing on the picture has already sent as a command (what is in hand)
+ * hurries nothing: its answer has only just begun to be told.
  */
 function onPicturePress(event: MouseEvent): void {
   if (!(event.target instanceof Element)) return
@@ -537,6 +546,7 @@ function onPicturePress(event: MouseEvent): void {
   )
     return
   tapOnPicture()
+  if (game.turns.at(-1)?.id !== turnAtPress) return
   const way = wayPressed(event)
   if (!onPicture && way === null) return
   pressOn('picture', { way: way !== null }, way)
@@ -3211,6 +3221,7 @@ watch(namesBlocked, (blocked) => {
               ...(belt.hand ? { cursor: 'crosshair' } : {}),
               ...(wayArrow ? { cursor: wayCursor(wayArrow) } : {}),
             }"
+            @click.capture="onPicturePressStart"
             @click="onPicturePress"
             @pointermove="onStagePointer"
             @pointerdown="onStageTouch"

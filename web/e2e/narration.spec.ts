@@ -1,5 +1,7 @@
 import {
   beginActOnceRecorded,
+  closeTypingBox,
+  toTheCottage,
   test,
   expect,
   enterCommand,
@@ -538,3 +540,69 @@ for (const { name, width, height } of [
     )
   })
 }
+
+test("a thing pressed with the photograph in hand has its answer's first line read to the end (rq-11t0)", async ({
+  page,
+}): Promise<void> => {
+  // When each narration clip started, and which.
+  await page.addInitScript(() => {
+    const plays: { clip: string; at: number }[] = []
+    Object.assign(window, { narrationPlays: plays })
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      if (this.src.includes('/audio/narration/')) {
+        plays.push({
+          clip: this.src.split('/').pop()!.split('.')[0],
+          at: performance.now(),
+        })
+        setTimeout(() => this.dispatchEvent(new Event('ended')), 3000)
+      }
+      return Promise.resolve()
+    }
+  })
+  const plays = () =>
+    page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            narrationPlays: { clip: string; at: number }[]
+          }
+        ).narrationPlays,
+    )
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await toTheCottage(page, {
+    areas: { grandmother: { x: 0.8, y: 0.2, width: 0.1, height: 0.3 } },
+  })
+  for (const command of [
+    'search',
+    'take faded photograph',
+    'examine faded photograph',
+  ]) {
+    await enterCommand(page, command)
+    await closeTypingBox(page)
+    await skipTelling(page)
+  }
+  // The belt takes the press only once the last answer's words are gone.
+  const use = page.getByRole('menuitem', { name: /Use with/ })
+  await expect(async () => {
+    await page.locator('[data-belt-pic="item:faded photograph"]').click()
+    await expect(use).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await use.click()
+  // Her press sends the hand once nothing is being told; until then it only hurries.
+  let before = 0
+  await expect(async () => {
+    before = (await plays()).length
+    await page.locator('[data-area-press="grandmother"]').click({ force: true })
+    await expect(page.getByText('Use Faded Photograph with…')).toHaveCount(0, {
+      timeout: 500,
+    })
+  }).toPass()
+
+  // "Your grandmother turns the photograph over…" is read before the next line starts.
+  await expect
+    .poll(async () => (await plays()).length, { timeout: 10_000 })
+    .toBeGreaterThan(before + 1)
+  const [first, second] = (await plays()).slice(before)
+  expect(first.clip).toBe('00372589396b2b')
+  expect(second.at - first.at).toBeGreaterThan(2500)
+})
