@@ -447,6 +447,10 @@ function toggle(name: string): void {
   text-align: left;
   cursor: pointer;
 }
+/* Room between the focus ring and the words. */
+.lq-bare .lq-quest-row {
+  padding-inline: 8px;
+}
 .lq-quest-name {
   flex: 1;
   min-width: 0;
