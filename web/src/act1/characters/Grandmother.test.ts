@@ -45,6 +45,23 @@ describe('Grandmother, a line at a time', () => {
   })
 })
 
+describe('Grandmother’s first greeting and the loaf', () => {
+  const GREETING = 'There you are. Sit down a minute before you go rushing off.'
+
+  it.each([
+    ['on the table', []],
+    ['in Elior’s bag', ['take bread']],
+  ])('does not say it is still baking when it lies %s', (_where, before) => {
+    const game = cottageGame()
+    executeCommands(game, before)
+
+    const answer = executeCommands(game, ['talk to grandmother'])
+
+    expect(game.state.hasItem('bread')).toBe(before.length > 0)
+    expect(quotesOf(answer)[0]).toBe(GREETING)
+  })
+})
+
 describe('Grandmother and the locket', () => {
   it('recognises the locket as her daughter’s founders’ heirloom', () => {
     const game = cottageGame()

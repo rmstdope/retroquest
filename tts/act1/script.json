@@ -2080,6 +2080,11 @@
     "text": "The amulet was your parents'. And someone has come to Willowbrook looking for it."
   },
   {
+    "id": "0ceaa13cb985cb",
+    "speaker": "grandmother",
+    "text": "There you are. Sit down a minute before you go rushing off."
+  },
+  {
     "id": "0d05746e865a18",
     "speaker": "narrator",
     "text": "The faded photograph: The line on the back says to seek the truth where the river bends. Your grandmother knew your mother's hand better than anyone."
@@ -3633,11 +3638,6 @@
     "id": "16327c5981dd9b",
     "speaker": "narrator",
     "text": "A warm light envelops you, and you feel your wounds mending."
-  },
-  {
-    "id": "1638fe58e0bba6",
-    "speaker": "grandmother",
-    "text": "There you are. Sit down a minute, the bread's nearly done."
   },
   {
     "id": "16439f5be9340b",

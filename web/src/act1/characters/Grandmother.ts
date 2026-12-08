@@ -90,7 +90,7 @@ export class Grandmother extends Character {
     if (this.dialogueState.initial_talk) {
       dialogue += dialogue ? '\n' : ''
       dialogue +=
-        speech("There you are. Sit down a minute, the bread's nearly done.") +
+        speech('There you are. Sit down a minute before you go rushing off.') +
         '\nShe does not sit down herself.\n' +
         speech(
           "The village is on edge, you'll have noticed. Folk keep their " +
