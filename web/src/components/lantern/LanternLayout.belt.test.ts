@@ -233,6 +233,18 @@ describe('LanternLayout: the belt of pictures', () => {
     expect(store.turns.at(-1)?.command).toBe('use bread with grandmother')
   })
 
+  it('hurries nothing with the press that sent what was in hand, and does with the next (rq-11t0)', async () => {
+    await cottage()
+    await click(tile('item:bread').element)
+    await coin('usewith').trigger('click')
+    await flushPromises()
+    const tap = vi.spyOn(useNarrationStore(), 'tap')
+    await click(hit('grandmother').element)
+    expect(tap).not.toHaveBeenCalled()
+    await click(w.get('.lq-stage-picture').element)
+    expect(tap).toHaveBeenCalledOnce()
+  })
+
   it("moves focus to the hand's Cancel when something is taken in hand, not onto the picture", async () => {
     await cottage()
     await click(tile('item:bread').element)
