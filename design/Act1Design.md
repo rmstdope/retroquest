@@ -92,7 +92,7 @@ Act I has one main quest (_Shadows over Willowbrook_), one checklist quest (_Pre
 - **Mentioned by:**
   - _Grandmother_: given the photograph before its back is read, she talks of the two of them and Elior's mother half a blur. After she has been asked, her line between other news is "Have you been down to the river yet?" While Elior carries the letter, "Keep that dry." Given the letter, she reads it twice.
   - _Fisherman_: shown the photograph before its back is read: "Turn it over sometime, lad." After he has told of the tin, he points to the stone. Once the letter is found, "I reckon I can stop now." Given the letter, he will not read it.
-  - _Mira_: given the photograph, "You were a loud baby." Given the letter, she reads it to the end (and, once Elior carries the amulet, "I kept it. Now you keep it."). Carried into her hut, the letter makes the amulet on its stand glow brighter.
+  - _Mira_: given the photograph, "Your mother is trying not to laugh." Given the letter, she reads it to the end (and, once Elior carries the amulet, "I kept it. Now you keep it."). Carried into her hut, the letter makes the amulet on its stand glow brighter.
   - Lead while unstarted: "a drawer at home still holds something you have not seen".
 - **Needed to complete:**
   1. `search` in Elior's Cottage.
