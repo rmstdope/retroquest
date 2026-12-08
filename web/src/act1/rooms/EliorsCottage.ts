@@ -119,8 +119,8 @@ export class EliorsCottage extends Room {
       return clue(
         `${grandmother} looks up before you reach the door. ` +
           speech(
-            "Not with the bread nearly out, you don't. And that room of " +
-              "yours is still dark; you've not even lit the lantern.",
+            "Not yet, you don't. And that room of yours is still dark; " +
+              "you've not even lit the lantern.",
           ),
       )
     }
