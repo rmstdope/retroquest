@@ -157,7 +157,13 @@ const contentRestrictions = [
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'dist-desktop/**', 'node_modules/**', 'js/**', 'css/**'],
+    ignores: [
+      'dist/**',
+      'dist-desktop/**',
+      'node_modules/**',
+      'js/**',
+      'css/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
