@@ -116,7 +116,7 @@ jobs:
         runs-on: ubuntu-latest
         # An empty image is no container: a run that skips the checks pulls nothing.
         container:
-            image: ${{ needs.changes.outputs.run != 'false' && 'mcr.microsoft.com/playwright:v1.65.1-noble' || '' }}
+            image: ${{ needs.changes.outputs.run != 'false' && 'mcr.microsoft.com/playwright:v1.65.2-noble' || '' }}
             options: --user 1001 --init --ipc=host
         strategy:
             fail-fast: false
@@ -154,7 +154,7 @@ jobs:
         if: ${{ !cancelled() && needs.changes.outputs.run != 'false' }}
         runs-on: ubuntu-latest
         container:
-            image: mcr.microsoft.com/playwright:v1.65.1-noble
+            image: mcr.microsoft.com/playwright:v1.65.2-noble
             options: --user 1001 --init --ipc=host
         defaults:
             run:
