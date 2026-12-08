@@ -1,9 +1,9 @@
 /**
  * Packages the built desktop game for the Mac: `npm run desktop:mac` builds,
- * then runs this file with `node`, on a Mac. The result, `dist-desktop/mac/Tales
- * of Twinmoor/`, is what Steam uploads as a depot: `Tales of Twinmoor.app` at
- * the top, for Apple-chip and Intel Macs alike, and no installer. It is not
- * signed with Apple.
+ * then runs this file with `node`, on a Mac. The result, the game's folder in
+ * `dist-desktop/mac/`, is what Steam uploads as a depot: the app at the top, for
+ * Apple-chip and Intel Macs alike, and no installer. It is not signed with
+ * Apple.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
