@@ -2465,6 +2465,11 @@
     "text": "Borin has nothing to sell you."
   },
   {
+    "id": "0f126e039dd0e6",
+    "speaker": "narrator",
+    "text": "Curiosity killed the cat: The notice on the village board says Patches, the Hemlock family's cat, has vanished, last seen near the old well, and a small reward is offered. By the well, a locked shed keeps its secrets. What will you discover if you find a way inside?"
+  },
+  {
     "id": "0f18f3e913cf82",
     "speaker": "mira",
     "text": "That was dear, that herb. Now there is more of it. I will not complain."
@@ -3998,6 +4003,11 @@
     "id": "186f6d735b5495",
     "speaker": "narrator",
     "text": "The blade finds no seam to work and no keyhole to pick. The runes around the lid are the only way in, and they do not answer to steel."
+  },
+  {
+    "id": "187023d6569d00",
+    "speaker": "narrator",
+    "text": "The notice on the village board says Patches, the Hemlock family's cat, has vanished, last seen near the old well, and a small reward is offered. By the well, a locked shed keeps its secrets. What will you discover if you find a way inside?"
   },
   {
     "id": "18708bfe81a990",
