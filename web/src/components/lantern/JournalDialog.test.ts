@@ -128,7 +128,7 @@ describe('JournalDialog', () => {
     expect(follow.defaultPrevented).toBe(true)
   })
 
-  it('keeps focus in the drawer when the pill it was pressed on goes', async () => {
+  it('keeps focus in the window when the pill it was pressed on goes', async () => {
     const drawer = open()
     size(drawer, 0)
     await drawer.get('.lq-journal-body').trigger('scroll')

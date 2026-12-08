@@ -456,7 +456,7 @@ test.describe('Lantern UI (the default)', () => {
     test('keeps every journey window inside a phone on its side, with a margin', async ({
       page,
     }) => {
-      await page.setViewportSize({ width: 640, height: 360 })
+      await page.setViewportSize({ width: 568, height: 320 })
       await page.goto('/')
       await injectMockState(page)
       for (const [key, name] of [
@@ -473,8 +473,8 @@ test.describe('Lantern UI (the default)', () => {
             return (
               box.x >= 8 &&
               box.y >= 8 &&
-              box.x + box.width <= 632 &&
-              box.y + box.height <= 352
+              box.x + box.width <= 560 &&
+              box.y + box.height <= 312
             )
           })
           .toBe(true)

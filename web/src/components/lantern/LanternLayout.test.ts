@@ -925,7 +925,7 @@ describe('LanternLayout', () => {
       expect(w.find('.lq-quests-pane').exists()).toBe(false)
     })
 
-    describe('the story drawer', () => {
+    describe('the Journal window', () => {
       const STORY = '.lq-journal-pane'
       const stageTurns = () => {
         useGameStore().turns = [
@@ -1116,7 +1116,7 @@ describe('LanternLayout', () => {
       expect(w.find('[data-testid="speech-line"]').exists()).toBe(false)
     })
 
-    it('lets Escape close an open drawer and leaves the words alone', async () => {
+    it('lets Escape close an open window and leaves the words alone', async () => {
       const w = mountLayout()
       await say(w, WORDS, 'Grandmother')
       await key('q')

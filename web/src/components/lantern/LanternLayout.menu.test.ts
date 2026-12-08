@@ -98,7 +98,7 @@ describe('LanternLayout: the Escape menu', () => {
     expect(heading()).toBeUndefined()
   })
 
-  it('first closes an open drawer: the menu needs another press', async () => {
+  it('first closes an open window: the menu needs another press', async () => {
     await press('q')
     expect(w.find('.lq-quests-pane').exists()).toBe(true)
     await press('Escape', document.activeElement!)
@@ -151,7 +151,7 @@ describe('LanternLayout: the Escape menu', () => {
       },
     )
 
-    it('comes back to the menu when the drawer opened from it closes with its ✕', async () => {
+    it('comes back to the menu when the window opened from it closes with its ✕', async () => {
       await press('Escape')
       tile('Journal').click()
       await flushPromises()
@@ -177,7 +177,7 @@ describe('LanternLayout: the Escape menu', () => {
       ['j', '.lq-journal-pane'],
       ['q', '.lq-quests-pane'],
     ])(
-      '%s opens its drawer from the game, again closes it, and Escape leaves no menu',
+      '%s opens its window from the game, again closes it, and Escape leaves no menu',
       async (key, drawer) => {
         await press(key)
         expect(w.find(drawer).exists()).toBe(true)
@@ -343,7 +343,7 @@ describe('LanternLayout: the Escape menu', () => {
       )
     })
 
-    it('keeps the voice paused while what the menu opened is up, the map and the drawers alike', async () => {
+    it('keeps the voice paused while what the menu opened is up, the map and the others alike', async () => {
       const narration = useNarrationStore()
       const resume = vi.spyOn(narration, 'resume')
       await press('Escape')
@@ -397,7 +397,7 @@ describe('LanternLayout: the Escape menu', () => {
       expect(w.find('.lq-journal-pane').exists()).toBe(false)
     })
 
-    it('puts a drawer away when the menu opens the map', async () => {
+    it('puts a window away when the menu opens the map', async () => {
       await press('q')
       expect(w.find('.lq-quests-pane').exists()).toBe(true)
       w.get('[data-button="menu"]').element.dispatchEvent(

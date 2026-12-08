@@ -59,7 +59,7 @@ describe('LanternLayout: one thing open on the stage', () => {
     expect(mapOpen()).toBe(false)
   })
 
-  it('keeps one drawer at a time, and M puts the drawer away for the map', async () => {
+  it('keeps one window at a time, and M puts the drawer away for the map', async () => {
     await key('q')
     expect(w.find('.lq-quests-pane').exists()).toBe(true)
     await key('j')
@@ -84,7 +84,7 @@ describe('LanternLayout: one thing open on the stage', () => {
     outsideStage('.lq-journal-pane')
   })
 
-  it('shows the Quests alone in the drawer, and a second Q closes it', async () => {
+  it('shows the Quests alone in their window, and a second Q closes it', async () => {
     await key('q')
     expect(w.find('.lq-quests-pane [role="tab"]').exists()).toBe(false)
     expect(w.get('.lq-quests-pane').text()).toContain('Quests')
@@ -97,7 +97,7 @@ describe('LanternLayout: one thing open on the stage', () => {
     expect(w.find('.lq-quests-pane').exists()).toBe(false)
   })
 
-  it('hands focus back to what had it when the drawer opened', async () => {
+  it('hands focus back to what had it when the window opened', async () => {
     const menu = w.get<HTMLElement>('[data-button="menu"]').element
     menu.focus()
     await key('q')
