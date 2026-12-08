@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { clue, Game, type Item } from '@/engine'
 import { executeCommands, expectMarkupWellFormed } from '@/testing/gameHelpers'
 import { Act1 } from '../Act1'
+import { FLAG_VEGETABLE_FIELD_WATERED } from '../Act1StoryFlags'
 import { Bread } from './Bread'
 import { Candle } from './Candle'
 import { DullKnife } from './DullKnife'
@@ -445,23 +446,71 @@ describe('more natural tries at Act I puzzles', () => {
       "The bell is the priest's to ring.",
   )
 
-  it('digs the field when the trowel is used with any name for the ground', () => {
-    const wrong: string[] = []
-    for (const target of ['earth', 'soil', 'ground', 'crops', 'rows']) {
+  const NUDGE = clue(
+    'You turn the [item_name]trowel[/item_name] in your hand. ' +
+      'Where would be a good place to dig?',
+  )
+  const ROOTS = clue(
+    'The roots are all that is holding the rows up. ' +
+      'You keep the blade out of them.',
+  )
+
+  it.each(['earth', 'soil', 'ground'])(
+    'digs the coin when the trowel is used with the %s',
+    (target) => {
       const game = gameIn('VegetableField', [new RustyTrowel()])
       const text = executeCommands(game, [`use rusty trowel with ${target}`])
-      if (!text.includes('you unearth a small, tarnished'))
-        wrong.push(`${target}: ${text}`)
-      if (!game.state.hasItem('coin')) wrong.push(`${target}: no coin`)
-    }
-    expect(wrong).toEqual([])
-  })
+      expect(text).toContain('you unearth a small, tarnished')
+      expect(game.state.hasItem('coin')).toBe(true)
+    },
+  )
 
-  it('digs the field again with the trowel and the earth like use trowel', () => {
+  it.each([false, true])(
+    'asks where to dig on use trowel before the coin (watered: %s)',
+    (watered) => {
+      const game = gameIn('VegetableField', [new RustyTrowel()])
+      game.state.setStoryFlag(FLAG_VEGETABLE_FIELD_WATERED, watered)
+      expect(executeCommands(game, ['use trowel'])).toBe(NUDGE)
+      expect(game.state.hasItem('coin')).toBe(false)
+    },
+  )
+
+  it.each(['crops', 'rows', 'leaves'])(
+    'keeps the trowel out of the %s, before and after the coin',
+    (target) => {
+      const game = gameIn('VegetableField', [new RustyTrowel()])
+      const command = `use trowel with ${target}`
+      expect(executeCommands(game, [command])).toBe(ROOTS)
+      expect(game.state.hasItem('coin')).toBe(false)
+      executeCommands(game, ['use trowel with earth'])
+      expect(executeCommands(game, [command])).toBe(ROOTS)
+    },
+  )
+
+  it.each(['use trowel', 'use trowel with earth'])(
+    'says the coin is already found on %s after it',
+    (command) => {
+      const game = gameIn('VegetableField', [new RustyTrowel()])
+      executeCommands(game, ['use trowel with earth'])
+      const again = executeCommands(game, [command])
+      expect(again).toContain("you've already found what was hidden here")
+      expect(game.state.getItemCount('coin')).toBe(1)
+    },
+  )
+
+  it('shows a glint in the dry earth only until the coin is found', () => {
+    const DRY = 'The earth is cracked into plates. It is dry a finger deep.'
+    const GLINT = 'In one crack, something small catches the light.'
     const game = gameIn('VegetableField', [new RustyTrowel()])
-    executeCommands(game, ['use trowel'])
-    const again = executeCommands(game, ['use trowel with earth'])
-    expect(again).toContain("you've already found what was hidden here")
+    const look = (): string => executeCommands(game, ['examine earth'])
+    expect(look()).toContain(`${DRY} ${GLINT}`)
+    game.state.setStoryFlag(FLAG_VEGETABLE_FIELD_WATERED, true)
+    expect(look()).toContain('The earth is dark and gives under your boot.')
+    expect(look()).not.toContain(GLINT)
+    game.state.setStoryFlag(FLAG_VEGETABLE_FIELD_WATERED, false)
+    executeCommands(game, ['use trowel with earth'])
+    expect(look()).toContain(DRY)
+    expect(look()).not.toContain(GLINT)
   })
 
   /** A game on the Riverbank with the rod, taught by the fisherman or not. */

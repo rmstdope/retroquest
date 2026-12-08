@@ -34,26 +34,40 @@ export class RustyTrowel extends Item {
     return DESCRIPTION
   }
 
-  /** Dig the field to find its one coin, otherwise fail. */
+  /**
+   * In the Vegetable Field, ask where to dig until the coin is found (the
+   * coin takes `dig`, through the field's earth); elsewhere dig to no effect.
+   */
   override use(gameState: GameState): string {
     if (gameState.currentRoom instanceof VegetableField) {
-      if (!gameState.getStoryFlag(FLAG_RUSTY_HOE_FIRST_COIN_FOUND)) {
-        gameState.setStoryFlag(FLAG_RUSTY_HOE_FIRST_COIN_FOUND, true)
-        gameState.addItemToInventory(new Coin())
-        return (
-          'The ground is tough, and you unearth a small, tarnished ' +
-          '[item_name]coin[/item_name]! ' +
-          'You quickly pocket it.'
-        )
+      if (gameState.getStoryFlag(FLAG_RUSTY_HOE_FIRST_COIN_FOUND)) {
+        return this.dig(gameState)
       }
-      return (
-        '[failure]You dig the soil again with the [item_name]trowel[/item_name], but it ' +
-        "seems you've already found what was hidden here.[/failure]"
+      return clue(
+        'You turn the [item_name]trowel[/item_name] in your hand. ' +
+          'Where would be a good place to dig?',
       )
     }
     return clue(
       "You dig at the ground with the [item_name]rusty trowel[/item_name], but it doesn't seem to " +
         "have much effect here. It's a sturdy (but rusty) tool, though.",
+    )
+  }
+
+  /** Dig the field's earth, which gives up its one coin the first time. */
+  dig(gameState: GameState): string {
+    if (!gameState.getStoryFlag(FLAG_RUSTY_HOE_FIRST_COIN_FOUND)) {
+      gameState.setStoryFlag(FLAG_RUSTY_HOE_FIRST_COIN_FOUND, true)
+      gameState.addItemToInventory(new Coin())
+      return (
+        'The ground is tough, and you unearth a small, tarnished ' +
+        '[item_name]coin[/item_name]! ' +
+        'You quickly pocket it.'
+      )
+    }
+    return (
+      '[failure]You dig the soil again with the [item_name]trowel[/item_name], but it ' +
+      "seems you've already found what was hidden here.[/failure]"
     )
   }
 

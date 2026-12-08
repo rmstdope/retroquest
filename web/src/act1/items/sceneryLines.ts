@@ -11,6 +11,7 @@ import {
   FLAG_COOP_KEY_FELL,
   FLAG_PATCHES_FOUND,
   FLAG_PATCHES_RETURNED,
+  FLAG_RUSTY_HOE_FIRST_COIN_FOUND,
   FLAG_VEGETABLE_FIELD_WATERED,
 } from '../Act1StoryFlags'
 import { Candle } from './Candle'
@@ -197,9 +198,32 @@ function gladeLit(gameState: GameState): boolean {
   return 'lightSpellCast' in room && room.lightSpellCast === true
 }
 
-/** The trowel used with the field's earth or crops digs, as `use trowel` does. */
-function trowelDigs(gameState: GameState, item: Item): string {
-  return item instanceof RustyTrowel ? item.use(gameState) : ''
+/** The trowel used with the field's earth digs for the coin. */
+function earthUseFrom(gameState: GameState, item: Item): string {
+  return item instanceof RustyTrowel ? item.dig(gameState) : ''
+}
+
+/** The trowel stays out of the crops' roots. */
+function cropsUseFrom(_gameState: GameState, item: Item): string {
+  if (!(item instanceof RustyTrowel)) return ''
+  return clue(
+    'The roots are all that is holding the rows up. ' +
+      'You keep the blade out of them.',
+  )
+}
+
+/** The field's earth: watered, or dry with a glint until the coin is dug up. */
+function earthLine(gameState: GameState): string {
+  if (gameState.getStoryFlag(FLAG_VEGETABLE_FIELD_WATERED)) {
+    return (
+      'The earth is dark and gives under your boot. ' +
+      'Water still shines in the furrows.'
+    )
+  }
+  const dry = 'The earth is cracked into plates. It is dry a finger deep.'
+  return gameState.getStoryFlag(FLAG_RUSTY_HOE_FIRST_COIN_FOUND)
+    ? dry
+    : `${dry} In one crack, something small catches the light.`
 }
 
 /**
@@ -250,18 +274,14 @@ export const SCENERY_BY_ROOM: Record<string, SceneryDef[]> = {
             'The stalks bend in the breeze and come back.'
           : 'The leaves curl brown at the edges and break when you touch them. ' +
             'The stalks are still standing.',
-      trowelDigs,
+      cropsUseFrom,
     ),
     staged(
       'VegetableField.earth',
       'earth',
       ['soil', 'ground'],
-      (gs) =>
-        gs.getStoryFlag(FLAG_VEGETABLE_FIELD_WATERED)
-          ? 'The earth is dark and gives under your boot. ' +
-            'Water still shines in the furrows.'
-          : 'The earth is cracked into plates. It is dry a finger deep.',
-      trowelDigs,
+      earthLine,
+      earthUseFrom,
     ),
   ],
   ChickenCoop: [

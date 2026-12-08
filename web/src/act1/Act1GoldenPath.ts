@@ -35,7 +35,7 @@ export const ACT1_GOLDEN: MarkedPath = markedPath([
   'go south',
   'take rusty trowel',
   '@take-rusty-trowel',
-  'use trowel',
+  'use trowel with earth',
   '@use-trowel',
   'take knife',
   '@take-knife',
