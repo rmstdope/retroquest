@@ -53,7 +53,8 @@ if (!app.requestSingleInstanceLock()) {
   void app.whenReady().then(() => {
     const root = join(import.meta.dirname, '../dist')
     protocol.handle(APP_SCHEME, (request) => appFileResponse(root, request))
-    // The packaged app's version is the game's.
+    // The packaged app's version is the game's; `npm run desktop` has no
+    // manifest, so there it is Electron's.
     app.setAboutPanelOptions(aboutPanel(app.getVersion()))
     openWindow()
   })
