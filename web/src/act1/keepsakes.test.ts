@@ -60,7 +60,7 @@ const LETTER_TO_MIRA_AFTER =
 
 const PHOTOGRAPH_TO_MIRA =
   `${MIRA} holds it by the edges, the way you do, and looks at it a long time. ` +
-  speech('You were a loud baby.') +
+  speech('Your mother is trying not to laugh.') +
   ' She gives it back. That is all she says.'
 
 const CLOAK_TO_GRANDMOTHER =
@@ -219,7 +219,7 @@ describe('family keepsakes', () => {
     const rope = new Rope()
     for (const who of [new Grandmother(), new Mira(), new Fisherman()]) {
       expect(withoutLabel(who.giveItem(game.state, rope))).not.toMatch(
-        /Greendale|Wear it|loud baby|Wasn't mine/,
+        /Greendale|Wear it|trying not to laugh|Wasn't mine/,
       )
     }
   })
