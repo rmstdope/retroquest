@@ -262,6 +262,26 @@ describe('LanternLayout: the belt of pictures', () => {
     expect(tap).toHaveBeenCalledOnce()
   })
 
+  it("leaves Grandmother's answer to the read photograph to be told from its first line (rq-11t0)", async () => {
+    const store = await cottage(Act1, [
+      'search',
+      'examine faded photograph',
+      'take faded photograph',
+    ])
+    await click(tile('item:faded photograph').element)
+    await coin('usewith').trigger('click')
+    await flushPromises()
+    const tap = vi.spyOn(useNarrationStore(), 'tap')
+    await click(hit('grandmother').element)
+    expect(store.turns.at(-1)?.command).toBe(
+      'use faded photograph with grandmother',
+    )
+    expect(JSON.stringify(store.turns.at(-1))).toContain(
+      'turns the photograph over',
+    )
+    expect(tap).not.toHaveBeenCalled()
+  })
+
   it("moves focus to the hand's Cancel when something is taken in hand, not onto the picture", async () => {
     await cottage()
     await click(tile('item:bread').element)
