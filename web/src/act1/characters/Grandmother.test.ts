@@ -111,6 +111,18 @@ describe('Grandmother and other gifts', () => {
 })
 
 describe('Grandmother and the faded photograph', () => {
+  it('speaks of the two in it, not of Elior, before the back is read', () => {
+    const game = cottageGame()
+    game.state.addItemToInventory(new FadedPhotograph())
+
+    const response = executeCommands(game, [
+      'use faded photograph with grandmother',
+    ])
+
+    expect(response).toContain('The two of them.')
+    expect(response).not.toMatch(/three of you|not have been two/)
+  })
+
   it('points Elior to the fisherman at the Riverbank once the message is read', () => {
     const game = cottageGame()
     game.state.addItemToInventory(new FadedPhotograph())

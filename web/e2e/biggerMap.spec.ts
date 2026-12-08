@@ -30,8 +30,8 @@ async function wake(page: Page): Promise<void> {
     'use journal',
     'talk to grandmother',
     'search',
-    'take faded photograph',
     'examine faded photograph',
+    'take faded photograph',
     'use faded photograph with grandmother',
   ]
   for (const command of opening) {

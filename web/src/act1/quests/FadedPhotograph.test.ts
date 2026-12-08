@@ -56,7 +56,7 @@ describe('The faded photograph quest', () => {
       playPath(game, ACT1_GOLDEN_PATH, played, next)
       played = next
     }
-    to('take faded photograph')
+    to('search')
     const hints = [hint()]
 
     to('examine faded photograph')

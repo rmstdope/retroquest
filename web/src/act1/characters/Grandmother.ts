@@ -547,8 +547,8 @@ export class Grandmother extends Character {
           `Your ${characterName('grandmother')} takes the photograph and ` +
           'holds it close to the window. ' +
           speech(
-            "The three of you. You'd not have been two. Your mother wouldn't " +
-              "stand still for it; that's why she's half a blur.",
+            "The two of them. Your mother wouldn't stand still for it; " +
+              "that's why she's half a blur.",
           ) +
           '\nShe hands it back, and turns to the bread.'
         )

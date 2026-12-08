@@ -11,8 +11,8 @@ import {
 } from '@/testing/holdGame'
 import { roomPictureUrl, setPictureProbe } from '@/lantern/roomPicture'
 import { useBridge, type ActClass } from '@/composables/useBridge'
+import { FadedPhotograph } from '@/act1/items/FadedPhotograph'
 import { Act1 } from '@/act1/Act1'
-import { ACT1_GOLDEN_PATH } from '@/act1/Act1GoldenPath'
 import { Key } from '@/act1/items/Key'
 import { Game } from '@/engine'
 import { PANEL_GROUPS, useGameStore } from './useGameStore'
@@ -202,18 +202,16 @@ describe('useGameStore: panels held while a turn is narrated', () => {
 
   it('shows what an Examine tells of a carried thing in the bag at once, while the bag is held (rq-d19b)', async () => {
     const store = useGameStore()
-    store.setBridge(useBridge(async (): Promise<ActClass[]> => [Act1]))
+    const bridge = useBridge(async (): Promise<ActClass[]> => [Act1])
+    store.setBridge(bridge)
     await store.initGame()
     store.dismissModal()
     store.setPanelHold(true)
     store.setScenePicture(true)
-    for (const command of ACT1_GOLDEN_PATH.slice(
-      0,
-      ACT1_GOLDEN_PATH.indexOf('examine faded photograph'),
-    )) {
-      store.submitCommand(command)
-      store.releasePanels(store.turns.at(-1)!.id, [...PANEL_GROUPS], false)
-    }
+    // A save made before rq-2qkb can carry it with its back still unread.
+    bridge.controller.game.state.addItemToInventory(new FadedPhotograph())
+    store.submitCommand('look')
+    store.releasePanels(store.turns.at(-1)!.id, [...PANEL_GROUPS], false)
     const photograph = (): string =>
       store.rawInventory.find((entry) => entry.name.includes('photograph'))!
         .description

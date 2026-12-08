@@ -90,13 +90,13 @@ Act I has one main quest (_Shadows over Willowbrook_), one checklist quest (_Pre
 - **Trigger:** the first `search` in Elior's Cottage finds the `faded photograph` in a drawer (`found_photo`).
 - **Log:** a journal that gains one entry per step taken, so the hint names the next one: the photograph and the line on its back in the mother's hand → (examined) seek the truth where the river bends, and Grandmother knew her hand best → (Grandmother asked) the old fisherman at the Riverbank will remember → (fisherman asked) the tin under the `smooth stone` → (dug up) a letter in the mother's hand, not yet read. A step skipped leaves no entry: if Elior goes to the fisherman before Grandmother, her entry never appears, even when he asks her later.
 - **Mentioned by:**
-  - _Grandmother_: given the photograph before its back is read, she talks of the three of them and Elior's mother half a blur. After she has been asked, her line between other news is "Have you been down to the river yet?" While Elior carries the letter, "Keep that dry." Given the letter, she reads it twice.
+  - _Grandmother_: given the photograph before its back is read, she talks of the two of them and Elior's mother half a blur. After she has been asked, her line between other news is "Have you been down to the river yet?" While Elior carries the letter, "Keep that dry." Given the letter, she reads it twice.
   - _Fisherman_: shown the photograph before its back is read: "Turn it over sometime, lad." After he has told of the tin, he points to the stone. Once the letter is found, "I reckon I can stop now." Given the letter, he will not read it.
   - _Mira_: given the photograph, "You were a loud baby." Given the letter, she reads it to the end (and, once Elior carries the amulet, "I kept it. Now you keep it."). Carried into her hut, the letter makes the amulet on its stand glow brighter.
   - Lead while unstarted: "a drawer at home still holds something you have not seen".
 - **Needed to complete:**
-  1. `search` in Elior's Cottage, then `take faded photograph`.
-  2. `examine faded photograph`: reads _Seek the truth where the river bends._ (`read_photo_message`).
+  1. `search` in Elior's Cottage.
+  2. `examine faded photograph`: reads _Seek the truth where the river bends._ (`read_photo_message`). Then `take faded photograph`: until it has been examined, taking it is refused.
   3. _Optional in the code, on the golden path:_ `use faded photograph with grandmother`: her daughter's hand, "They went toward something", and the fisherman at the Riverbank (`talked_to_grandmother_about_photo`).
   4. `use faded photograph with fisherman`: this spot is the bend, and his promise to watch the tin under the smooth stone (`fisherman_told_of_tin`). The photograph stays with Elior.
   5. `search` at the Riverbank (or `take smooth stone`, or `use broken shovel with smooth stone`): the tin, and the `mother's letter` in it (`found_mothers_letter`). Before the fisherman has told of the tin, none of these finds anything.
@@ -459,8 +459,8 @@ Optional virtue moments; none blocks the golden path, none adds a puzzle or comb
       - Read journal. Opens up new conversion story with Grandmother. _The dream entry records the voice that called for help, achingly familiar but unplaced._
     - Speak to Grandmother for advice. _She is humming the cradle tune at the hearth and stops. Grandmother gives hints about the village and Elior’s destiny, and teaches you the `revive` spell. When Elior tells her the three words the voice said (the same talk, after the journal), she goes quiet and says only "Some voices are older than memory."_
       - Spell Learned: `revive` (can not be used until magic is learned for real)
-    - Search the cottage and take the faded photograph.
-    - Examine the photograph to read the message on its back, then show it to Grandmother to learn more about Elior's family. _She points him to the old fisherman at the Riverbank, who will remember his mother._
+    - Search the cottage and find the faded photograph.
+    - Examine the photograph to read the message on its back, take it, then show it to Grandmother to learn more about Elior's family. _She points him to the old fisherman at the Riverbank, who will remember his mother._
     - **Note:** You cannot leave Elior’s Cottage until you have completed the sub-quest _Hint of magic_ by learning the 'revive' spell from Grandmother.
 
 2.  **Vegetable Field:**

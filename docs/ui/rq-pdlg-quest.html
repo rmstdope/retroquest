@@ -1,0 +1,151 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where does a quest open from the Quests window? · The Journal, Quests, map and quest windows in the pause menu&#39;s look</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.qf{font-family:'DM Sans',system-ui,sans-serif;color:#222}
+.qf .flow{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.qf .arr{font-size:22px;color:#c92a2a;font-weight:600;text-align:center;width:120px}
+.qf .arr small{display:block;font-size:12px;font-weight:400}
+.qf .scr{position:relative;width:330px;height:260px;border-radius:8px;border:3px solid #333;overflow:hidden;background:linear-gradient(135deg,#2c3a2a,#4a3a22 45%,#1d2830)}
+.qf .scr::after{content:'';position:absolute;inset:0;background:rgb(5 8 11/.5)}
+.qf .pane{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:220px;box-sizing:border-box;border:1px solid rgb(236 230 214/.16);border-radius:14px;background:rgb(22 29 36/.88);color:#ece6d6;padding:10px 12px;font-size:11px;display:flex;flex-direction:column;gap:5px}
+.qf .pane.back{z-index:1;transform:translate(-58%,-56%);filter:brightness(.55)}
+.qf .eb{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:#ffb836;font-weight:600}
+.qf .tt{font-family:Georgia,serif;font-size:16px;line-height:1.1}
+.qf .x{position:absolute;right:10px;top:9px;color:#a39d8e}
+.qf .q{padding:5px 7px;border-radius:7px;background:rgb(236 230 214/.06);border:1px solid transparent}
+.qf .q.on{border-color:rgb(255 169 20/.6);background:rgb(236 230 214/.12)}
+.qf .tag{display:inline-block;padding:1px 6px;border-radius:9px;border:1px solid #a8740f;background:#36270a;color:#ffb836;font-size:8px}
+.qf .p{font-family:Georgia,serif;color:#d9d3c3;font-size:10px;line-height:1.35}
+.qf .kl{font-size:8px;color:#a39d8e;margin-top:4px}
+.qf .note{font-size:12px;color:#c92a2a;margin:10px 0 0}
+@media (max-width:480px){.qf .scr{zoom:.9}}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The Journal, Quests, map and quest windows in the pause menu&#39;s look</div>
+<h1 class="ux-heading">Where does a quest open from the Quests window?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — In its place<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — On top of the list</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — In its place<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">The Quests list goes out of sight while you read a quest.</p>
+<p class="ux-why">Recommended: This is how the menu already works: each window opens in its place, and Esc or ✕ comes back with focus on what you pressed. Only one pane is ever on the screen.</p>
+</div>
+<div class="ux-draw">
+<div class="qf"><div class="flow">
+ <div class="scr"><div class="pane"><span class="eb">Act I</span><span class="tt">Quests</span><span class="x">✕</span>
+  <div class="q on">The Lost Lantern</div><div class="q">Grandmother's Bread</div><div class="q">Mira's Herbs ✓</div>
+  <span class="kl">↑↓ move · Enter open · Esc back</span></div></div>
+ <div class="arr">→<small>press a quest</small></div>
+ <div class="scr"><div class="pane"><span class="eb">Quest</span><span class="tt">The Lost Lantern</span><span class="x">✕</span>
+  <span><span class="tag">Main quest</span></span><span class="p">Grandmother asked you to find the old lantern before nightfall…</span>
+  <span class="kl">Esc back</span></div></div>
+ <div class="arr">→<small>Esc or ✕</small></div>
+ <div class="scr"><div class="pane"><span class="eb">Act I</span><span class="tt">Quests</span><span class="x">✕</span>
+  <div class="q on">The Lost Lantern</div><div class="q">Grandmother's Bread</div><div class="q">Mira's Herbs ✓</div>
+  <span class="kl">↑↓ move · Enter open · Esc back</span></div></div>
+</div><p class="note">Back on the list, with the quest you read still picked out. Esc again goes back to the game, or to the menu if the menu opened it.</p></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — On top of the list</h2>
+<p class="ux-cost">Two panes are on the screen at once, which the menu never does, and the list peeks out behind.</p>
+</div>
+<div class="ux-draw">
+<div class="qf"><div class="flow">
+ <div class="scr"><div class="pane"><span class="eb">Act I</span><span class="tt">Quests</span><span class="x">✕</span>
+  <div class="q on">The Lost Lantern</div><div class="q">Grandmother's Bread</div><div class="q">Mira's Herbs ✓</div>
+  <span class="kl">↑↓ move · Enter open · Esc back</span></div></div>
+ <div class="arr">→<small>press a quest</small></div>
+ <div class="scr"><div class="pane back"><span class="eb">Act I</span><span class="tt">Quests</span>
+  <div class="q on">The Lost Lantern</div><div class="q">Grandmother's Bread</div><div class="q">Mira's Herbs ✓</div></div>
+  <div class="pane" style="transform:translate(-44%,-42%)"><span class="eb">Quest</span><span class="tt">The Lost Lantern</span><span class="x">✕</span>
+  <span><span class="tag">Main quest</span></span><span class="p">Grandmother asked you to find the old lantern before nightfall…</span>
+  <span class="kl">Esc back</span></div></div>
+</div><p class="note">Esc or ✕ closes the quest and the list is lit again underneath.</p></div>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
