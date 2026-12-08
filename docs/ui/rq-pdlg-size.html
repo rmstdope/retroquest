@@ -1,0 +1,159 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How wide is each window? · The Journal, Quests, map and quest windows in the pause menu&#39;s look</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.sz{--bg:#10151a;--surface:#161d24;--line:#26313b;--fg:#ece6d6;--prose:#d9d3c3;--muted:#a39d8e;--acc:#ffa914;--acct:#ffb836;--accs:#36270a;font-family:'DM Sans',system-ui,sans-serif;color:#222}
+.sz .row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;margin:0 0 22px}
+.sz .cap{width:100%;font-weight:600;font-size:14px;margin:0 0 -8px}
+.sz figure{margin:0}
+.sz figcaption{font-size:12px;color:#666;margin-top:4px}
+.sz .scr{position:relative;overflow:hidden;border-radius:8px;border:3px solid #333;background:linear-gradient(135deg,#2c3a2a,#4a3a22 45%,#1d2830);}
+.sz .lap{width:400px;height:250px}
+.sz .ph{width:400px;height:185px;border-radius:16px}
+.sz .scr::after{content:'';position:absolute;inset:0;background:rgb(5 8 11/.5)}
+.sz .pane{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;border:1px solid rgb(236 230 214/.16);border-radius:10px;background:rgb(22 29 36/.86);color:var(--fg);padding:7px 9px;display:flex;flex-direction:column;gap:3px;font-size:8px;overflow:hidden}
+.sz .eb{font-size:5.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--acct);font-weight:600}
+.sz .tt{font-family:Georgia,serif;font-size:11px;line-height:1}
+.sz .x{position:absolute;right:7px;top:6px;color:var(--muted);font-size:9px}
+.sz .ln{height:3px;border-radius:2px;background:rgb(217 211 195/.35);flex:none}
+.sz .ln.s{width:70%}
+.sz .tile{display:flex;gap:3px}.sz .tile i{flex:1;height:16px;border-radius:4px;background:rgb(236 230 214/.07)}
+.sz .ent{height:9px;border-radius:3px;background:rgb(236 230 214/.06);flex:none}
+.sz .kl{margin-top:auto;font-size:5.5px;color:var(--muted)}
+.sz .map{flex:1;position:relative}
+.sz .map b{position:absolute;width:30px;height:11px;border:1px solid #a8740f;border-radius:3px;background:#1d252d}
+.sz .map b.h{background:var(--accs);border:1.5px solid var(--acc)}
+@media (max-width:480px){.sz figure{zoom:.78}}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The Journal, Quests, map and quest windows in the pause menu&#39;s look</div>
+<h1 class="ux-heading">How wide is each window?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — Reading width<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — Menu width</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — Reading width<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">The Journal and quest windows are wider than the menu, so the menu&#39;s outline doesn&#39;t quite match theirs.</p>
+<p class="ux-why">Recommended: The Journal&#39;s story reads comfortably at this width, as a quest&#39;s details already do. The narrow menu would fit about seven words to a line.</p>
+</div>
+<div class="ux-draw">
+<div class="sz">
+ <div class="row"><p class="cap">For comparison: the pause menu as it is today (narrow)</p>
+  <figure><div class="scr lap"><div class="pane" style="width:131px;height:208px"><span class="eb">Paused</span><span class="tt">Menu</span><span class="x">✕</span><div class="tile"><i></i><i></i><i></i></div><div class="ent"></div><div class="ent"></div><div class="ent"></div><div class="ent"></div><div class="ent"></div><span class="kl">↑↓ move · Enter choose · Esc back</span></div></div><figcaption>Computer</figcaption></figure>
+  <figure><div class="scr ph"><div class="pane" style="width:199px;height:155px"><span class="eb">Paused</span><span class="tt">Menu</span><span class="x">✕</span><div class="tile"><i></i><i></i><i></i></div><div class="ent"></div><div class="ent"></div><div class="ent"></div><span class="kl">↑↓ move · Esc back</span></div></div><figcaption>Phone, on its side (the menu scrolls)</figcaption></figure>
+ </div>
+ <div class="row"><p class="cap">Journal, Quests and a quest's details: reading width, as tall as their content (up to most of the screen)</p>
+  <figure><div class="scr lap"><div class="pane" style="width:175px;height:208px"><span class="eb">Act I</span><span class="tt">Journal</span><span class="x">✕</span><div class="ln"></div><div class="ln"></div><div class="ln s"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln s"></div><div class="ln"></div><div class="ln"></div><span class="kl">↑↓ scroll · Esc back</span></div></div><figcaption>Computer</figcaption></figure>
+  <figure><div class="scr ph"><div class="pane" style="width:265px;height:155px"><span class="eb">Act I</span><span class="tt">Journal</span><span class="x">✕</span><div class="ln"></div><div class="ln"></div><div class="ln s"></div><div class="ln"></div><div class="ln"></div><span class="kl">↑↓ scroll · Esc back</span></div></div><figcaption>Phone, on its side</figcaption></figure>
+ </div>
+ <div class="row"><p class="cap">The bigger map: as wide as the map needs, up to the edges of the screen</p>
+  <figure><div class="scr lap"><div class="pane" style="width:340px;height:208px"><span class="eb">Act I</span><span class="tt">Map</span><span class="x">✕</span><div class="map"><b style="left:20px;top:20px"></b><b style="left:90px;top:20px"></b><b class="h" style="left:160px;top:60px"></b><b style="left:230px;top:60px"></b><b style="left:90px;top:100px"></b><b style="left:230px;top:120px"></b></div><span class="kl">Esc back</span></div></div><figcaption>Computer</figcaption></figure>
+  <figure><div class="scr ph"><div class="pane" style="width:385px;height:155px"><span class="eb">Act I</span><span class="tt">Map</span><span class="x">✕</span><div class="map"><b style="left:40px;top:10px"></b><b style="left:110px;top:10px"></b><b class="h" style="left:180px;top:45px"></b><b style="left:250px;top:45px"></b><b style="left:110px;top:80px"></b></div><span class="kl">Esc back</span></div></div><figcaption>Phone, on its side: centred with a margin all round, no longer a sheet from the bottom</figcaption></figure>
+ </div>
+</div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — Menu width</h2>
+<p class="ux-cost">The Journal&#39;s story wraps at about seven words a line and needs much more scrolling. A quest&#39;s details become narrower than they are today.</p>
+</div>
+<div class="ux-draw">
+<div class="sz">
+ <div class="row"><p class="cap">For comparison: the pause menu as it is today (narrow)</p>
+  <figure><div class="scr lap"><div class="pane" style="width:131px;height:208px"><span class="eb">Paused</span><span class="tt">Menu</span><span class="x">✕</span><div class="tile"><i></i><i></i><i></i></div><div class="ent"></div><div class="ent"></div><div class="ent"></div><div class="ent"></div><div class="ent"></div><span class="kl">↑↓ move · Enter choose · Esc back</span></div></div><figcaption>Computer</figcaption></figure>
+  <figure><div class="scr ph"><div class="pane" style="width:199px;height:155px"><span class="eb">Paused</span><span class="tt">Menu</span><span class="x">✕</span><div class="tile"><i></i><i></i><i></i></div><div class="ent"></div><div class="ent"></div><div class="ent"></div><span class="kl">↑↓ move · Esc back</span></div></div><figcaption>Phone, on its side</figcaption></figure>
+ </div>
+ <div class="row"><p class="cap">Journal, Quests and a quest's details: exactly the menu's width</p>
+  <figure><div class="scr lap"><div class="pane" style="width:131px;height:208px"><span class="eb">Act I</span><span class="tt">Journal</span><span class="x">✕</span><div class="ln"></div><div class="ln"></div><div class="ln s"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln s"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln s"></div><span class="kl">↑↓ scroll · Esc back</span></div></div><figcaption>Computer</figcaption></figure>
+  <figure><div class="scr ph"><div class="pane" style="width:199px;height:155px"><span class="eb">Act I</span><span class="tt">Journal</span><span class="x">✕</span><div class="ln"></div><div class="ln"></div><div class="ln s"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><span class="kl">↑↓ scroll · Esc back</span></div></div><figcaption>Phone, on its side</figcaption></figure>
+ </div>
+ <div class="row"><p class="cap">The bigger map: as wide as the map needs (a map can't be narrow)</p>
+  <figure><div class="scr lap"><div class="pane" style="width:340px;height:208px"><span class="eb">Act I</span><span class="tt">Map</span><span class="x">✕</span><div class="map"><b style="left:20px;top:20px"></b><b style="left:90px;top:20px"></b><b class="h" style="left:160px;top:60px"></b><b style="left:230px;top:60px"></b><b style="left:90px;top:100px"></b><b style="left:230px;top:120px"></b></div><span class="kl">Esc back</span></div></div><figcaption>Computer</figcaption></figure>
+  <figure><div class="scr ph"><div class="pane" style="width:385px;height:155px"><span class="eb">Act I</span><span class="tt">Map</span><span class="x">✕</span><div class="map"><b style="left:40px;top:10px"></b><b style="left:110px;top:10px"></b><b class="h" style="left:180px;top:45px"></b><b style="left:250px;top:45px"></b><b style="left:110px;top:80px"></b></div><span class="kl">Esc back</span></div></div><figcaption>Phone, on its side</figcaption></figure>
+ </div>
+</div>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
