@@ -175,36 +175,54 @@ describe('tutorial: what ends a note', () => {
 
 describe('tutorial: the lessons', () => {
   const items: TutorialScreen = { ...tall, subject: 'item:bread' }
-  const spells: TutorialScreen = { ...tall, subject: 'spell:revive' }
+  const spells: TutorialScreen = {
+    ...tall,
+    subject: 'spell:revive',
+    list: 'spells',
+  }
+  const studs = ['[data-belt-switch="bag"]', '[data-belt-switch="spells"]']
 
   it('says the agreed words', () => {
     expect(tutorialWords('items', tall)).toEqual({
       heading: 'Tutorial · using items',
       text: 'To use something you carry, press it in your Bag and choose Use, or Use with… to use it on something else.',
     })
-    expect(tutorialWords('spells', tall)).toEqual({
-      heading: 'Tutorial · spells',
-      text: 'You have learned a spell. Press the star to see your Spells, then press the spell and choose Cast, or Cast on… to cast it on something.',
+    expect(tutorialWords('cast', tall)).toEqual({
+      heading: 'Tutorial · casting spells',
+      text: 'You have learned a spell. Press Revive and choose Cast, or Cast on… to cast it on something.',
+    })
+    expect(tutorialWords('switch', tall)).toEqual({
+      heading: 'Tutorial · Bag and Spells',
+      text: 'Press the pouch to see your Bag, and the star to see your Spells.',
+    })
+    expect(tutorialWords('fold', tall)).toEqual({
+      heading: 'Tutorial · folding away',
+      text: 'Press the lit one again to fold the list away. Press the pouch or the star to bring it back.',
     })
   })
 
-  it('rings the thing taken, and the star for a spell', () => {
+  it('rings the thing, the spell, both studs, then the lit one', () => {
     expect(tutorialRings('items', items)).toEqual([
       '[data-belt-pic="item:bread"]',
     ])
-    expect(tutorialRings('spells', spells)).toEqual([
-      '[data-belt-switch="spells"]',
+    expect(tutorialRings('cast', spells)).toEqual([
+      '[data-belt-pic="spell:revive"]',
+    ])
+    expect(tutorialRings('switch', spells)).toEqual(studs)
+    expect(tutorialRings('fold', spells)).toEqual([studs[1]])
+    expect(tutorialRings('fold', { ...spells, list: 'bag' })).toEqual([
+      studs[0],
     ])
   })
 
-  it('opens Use and Examine, or Cast and the studs, never the …with and …on', () => {
+  it('opens Use and Examine, or Cast, never the …with and …on', () => {
     const open = tutorialGate('items', items).open
     expect(open).toContain('[data-belt-pic="item:bread"]')
     expect(open).toContain('[data-ring-action="use"]')
     expect(open).toContain('[data-ring-action="examine"]')
     expect(open).not.toContain('[data-belt-switch]')
-    const cast = tutorialGate('spells', spells).open
-    expect(cast).toContain('[data-belt-switch]')
+    const cast = tutorialGate('cast', spells).open
+    expect(cast).not.toContain('[data-belt-switch]')
     expect(cast).toContain('[data-belt-pic="spell:revive"]')
     expect(cast).toContain('[data-ring-action="cast"]')
     for (const list of [open, cast]) {
@@ -213,10 +231,19 @@ describe('tutorial: the lessons', () => {
     }
   })
 
+  it('opens the studs, and no picture, under the other two', () => {
+    for (const step of ['switch', 'fold'] as const) {
+      const open = tutorialGate(step, spells).open
+      expect(open).toContain('[data-belt-switch]')
+      expect(open).not.toContain('[data-belt-pic="spell:revive"]')
+    }
+  })
+
   it("leaves the strap's key working, and is outside the sequence", () => {
-    expect(tutorialBlocksKey('b', 'items', laptop)).toBe(false)
-    expect(tutorialBlocksKey('b', 'spells', laptop)).toBe(false)
-    expect(tutorialBlocksKey('j', 'spells', laptop)).toBe(true)
-    expect(stepAfter('items')).toBeNull()
+    for (const step of ['items', 'cast', 'switch', 'fold'] as const) {
+      expect(tutorialBlocksKey('b', step, laptop)).toBe(false)
+      expect(tutorialBlocksKey('j', step, laptop)).toBe(true)
+      expect(stepAfter(step)).toBeNull()
+    }
   })
 })

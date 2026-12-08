@@ -773,9 +773,9 @@ function onBeltKey(event: KeyboardEvent): void {
   if (target?.closest('input, textarea, select, [contenteditable]')) return
   event.preventDefault()
   const onBelt = !!beltEl.value?.root?.contains(document.activeElement)
-  // Under the item note the star is shut, so B does not switch lists.
+  // Under the item and casting notes the studs are shut, so B does not switch lists.
   if (onBelt) {
-    if (tutorialNote.value !== 'items')
+    if (tutorialNote.value !== 'items' && tutorialNote.value !== 'cast')
       belt.show(belt.list === 'bag' ? 'spells' : 'bag')
   } else {
     beltReturn =
@@ -2893,9 +2893,11 @@ const tutorial = useTutorial({
     !telling.value,
   appearing: (lesson) => {
     belt.emptyHand()
-    // The item note points into the Bag; the spell note at the star, which a folded strap unfolds on.
-    if (lesson === 'spells' && belt.away) belt.bringBack('spells')
-    else belt.bringBack('bag')
+    // The item note points into the Bag and the casting note into the Spells;
+    // the folding note speaks of a lit stud, so a folded strap unfolds.
+    if (lesson === 'items') belt.bringBack('bag')
+    else if (lesson === 'cast') beltEl.value?.turnTo('spells')
+    else if (lesson === 'fold' && belt.away) belt.bringBack()
   },
 })
 const tutorialNote = tutorial.note
@@ -2905,6 +2907,7 @@ const tutorialScreen = computed<TutorialScreen>(() => ({
   menu: gameDialog.value === 'menu',
   map: gameDialog.value === 'map',
   subject: tutorial.subject.value,
+  list: belt.list,
 }))
 /** What the note showing says, or null. */
 const noteWords = computed(() =>

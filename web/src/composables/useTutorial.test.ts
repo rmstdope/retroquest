@@ -230,12 +230,15 @@ describe('useTutorial', () => {
     tutorial.gotIt()
     useGameStore().exits = { south: 'Vegetable Field' }
     await play('talk to grandmother', [revive])
-    expect(tutorial.note.value).toBe('spells')
-    expect(tutorial.subject.value).toBe('spell:revive')
-    tutorial.gotIt()
-    await nextTick()
+    for (const lesson of ['cast', 'switch', 'fold']) {
+      expect(tutorial.note.value).toBe(lesson)
+      expect(tutorial.subject.value).toBe('spell:revive')
+      expect(tutorial.holdsStrap('spell')).toBe(false)
+      tutorial.gotIt()
+      await nextTick()
+    }
     expect(tutorial.note.value).toBe('move')
-    expect(appeared).toEqual(['items', 'spells'])
+    expect(appeared).toEqual(['items', 'cast', 'switch', 'fold'])
   })
 
   it('keeps a note already up until it has gone', async () => {

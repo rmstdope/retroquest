@@ -26,7 +26,8 @@ import {
  * leather tab that keeps the studs, pressing either while it is folded
  * unfurls it on that list, and pressing the other while one list shows folds
  * it, then unfurls the other (0.6 s each way, at once under reduced motion;
- * presses during the movement are ignored). ‹ and › show when more pictures
+ * presses during the movement are ignored). `turnTo` makes the same movement
+ * without a press (a tutorial note). ‹ and › show when more pictures
  * are carried than fit; the strip also scrolls by wheel, swipe and arrow keys.
  * The pictures are one Tab stop (arrows walk, Home and End jump); Enter or
  * Space presses. A press says which picture and where (a key: its middle);
@@ -167,8 +168,15 @@ function page(way: 'prev' | 'next'): void {
 /** A stud was pressed: fold the strap (the lit one), unfurl it on that list (folded away), or fold, then unfurl the other list. */
 function pick(list: BeltList): void {
   if (locked.value) return
-  if (belt.away) return belt.bringBack(list)
-  if (list === belt.list) return belt.putAway()
+  if (!belt.away && list === belt.list) return belt.putAway()
+  turnTo(list)
+}
+
+/** Show `list`: unfurl on it when folded away, else fold and unfurl on it. A switch under way is given up for this one. */
+function turnTo(list: BeltList): void {
+  clearTimeout(switchTimer)
+  switching.value = false
+  if (belt.away || list === belt.list) return belt.bringBack(list)
   const ms = strapMs()
   if (ms === 0) {
     belt.show(list)
@@ -544,7 +552,7 @@ onUnmounted(() => clearTimeout(glowTimer))
 function pictureFor(key: string): BeltPicture | null {
   return pictures.value.find((p) => p.key === key) ?? null
 }
-defineExpose({ focusBelt, focusPicture, has, pictureFor, root })
+defineExpose({ focusBelt, focusPicture, has, pictureFor, root, turnTo })
 </script>
 
 <template>

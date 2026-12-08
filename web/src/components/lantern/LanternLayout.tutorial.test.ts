@@ -203,7 +203,7 @@ describe('LanternLayout: the tutorial', () => {
   }
   const picture = (key: string): string => `[data-belt-pic="${key}"]`
 
-  it('explains items, then spells, unfolding a folded strap', async () => {
+  it('explains items, then casting, switching and folding', async () => {
     await newGame(false)
     await wake()
     await w.get('[data-section="quests"]').trigger('click')
@@ -233,7 +233,7 @@ describe('LanternLayout: the tutorial', () => {
     expect(w.findComponent(DragGhost).exists()).toBe(false)
     await gotIt()
     expect(note()).toBe('')
-    // Folded again: the spell note unfolds it on the Spells.
+    // Folded again: the casting note unfolds it on the Spells.
     belt.putAway()
 
     for (const text of [
@@ -243,15 +243,62 @@ describe('LanternLayout: the tutorial', () => {
       'talk to grandmother',
     ])
       await command(text)
-    await noteUp('Tutorial · spells')
+    // No note while the quest update that follows her words is still shown.
+    const arrival = useArrivalStore()
+    await vi.waitFor(
+      async () => {
+        useStageSpeechStore().revealAll()
+        await flushPromises()
+        // The spell's own news comes first.
+        if (arrival.newsUp?.spell) {
+          expect(note()).toBe('')
+          arrival.next()
+          await flushPromises()
+        }
+        expect(arrival.newsUp?.spell).toBe(false)
+      },
+      { timeout: 8000, interval: 50 },
+    )
+    expect(note()).toBe('')
+    await noteUp('Tutorial · casting spells')
     expect(belt.away).toBe(false)
     expect(belt.list).toBe('spells')
     expect(shut(picture('spell:revive'))).toBe(false)
-    belt.show('bag')
-    await settle()
+    expect(shut('[data-belt-switch="spells"]')).toBe(true)
+    await press('b')
+    await press('b')
+    expect(belt.list).toBe('spells')
+
+    await gotIt()
+    expect(note()).toContain('Tutorial · Bag and Spells')
+    expect(shut('[data-belt-switch="bag"]')).toBe(false)
     expect(shut('[data-belt-switch="spells"]')).toBe(false)
-    expect(shut(picture('item:bread'))).toBe(true)
+    expect(shut(picture('spell:revive'))).toBe(true)
+    // The strap folds and unfurls in its own time, and takes no press meanwhile.
+    const still = (): Promise<void> =>
+      new Promise((done) => setTimeout(done, 700))
+    await still()
+    await w.get('[data-belt-switch="bag"]').trigger('click')
+    await vi.waitFor(() => expect(belt.list).toBe('bag'), { timeout: 3000 })
+    await still()
+    await w.get('[data-belt-switch="bag"]').trigger('click')
+    await settle()
+    expect(belt.away).toBe(true)
+    expect(note()).toContain('Tutorial · Bag and Spells')
+
+    // Folded under the second note: the third unfolds it on the list last shown.
+    await gotIt()
+    expect(note()).toContain('Tutorial · folding away')
+    expect(belt.away).toBe(false)
+    expect(belt.list).toBe('bag')
+    await still()
+    await w.get('[data-belt-switch="bag"]').trigger('click')
+    await settle()
+    expect(belt.away).toBe(true)
+    expect(note()).toContain('Tutorial · folding away')
+
     await gotIt()
     expect(note()).toContain('Tutorial · moving')
+    expect(belt.away).toBe(true)
   }, 40_000)
 })
