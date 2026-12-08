@@ -1775,11 +1775,6 @@
     "text": "Have you been down to the river yet? He'll be at the bend; he always is."
   },
   {
-    "id": "0afff6a2d804d7",
-    "speaker": "grandmother",
-    "text": "Not with the bread nearly out, you don't. And that room of yours is still dark; you've not even lit the lantern."
-  },
-  {
     "id": "0b01a79754dcc0",
     "speaker": "fisherman",
     "text": "The night before she went away, she pressed a little tin into the mud under that smooth stone yonder, and made me promise to watch over it. Said if her boy ever came asking, he'd know where to look. I reckon you've come asking."
@@ -4308,6 +4303,11 @@
     "id": "1a21472deec87b",
     "speaker": "narrator",
     "text": "You can't unlock a person!"
+  },
+  {
+    "id": "1a35fe8ddc33f1",
+    "speaker": "grandmother",
+    "text": "Not yet, you don't. And that room of yours is still dark; you've not even lit the lantern."
   },
   {
     "id": "1a417e323b4711",

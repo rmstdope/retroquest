@@ -172,6 +172,21 @@ describe("Elior's Cottage door before the dream is told", () => {
     }
   })
 
+  it.each([
+    ['on the table', []],
+    ['in Elior’s bag', ['take bread']],
+  ])(
+    'does not say the loaf is still baking when it lies %s',
+    (_where, before) => {
+      const game = cottage()
+      executeCommands(game, before)
+      for (const answer of tryEveryDoor(game)) {
+        expect(answer).toContain("Not yet, you don't.")
+        expect(answer).not.toMatch(/bread|baking/i)
+      }
+    },
+  )
+
   it('points back to the journal once the lantern is lit', () => {
     const game = cottage()
     executeCommands(game, ['use lantern'])
