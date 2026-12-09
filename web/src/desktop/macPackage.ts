@@ -28,7 +28,7 @@ export function macPackagerOptions(version: string): Omit<Options, 'dir'> {
     buildVersion: version,
     appCopyright: COPYRIGHT,
     asar: true,
-    // The staged app has no dependencies: the shell is one built file.
+    // The staged app has no dependencies: the shell is two built files.
     prune: false,
     overwrite: true,
   }
