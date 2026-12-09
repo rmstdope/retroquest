@@ -36,6 +36,16 @@ export function macMenu(name: string): MenuItemConstructorOptions[] {
   ]
 }
 
+/**
+ * Stops macOS adding its own Full screen item (the 🌐F one) to the Window
+ * menu, which already has the game's. Call before the menu is set.
+ */
+export function withoutSystemFullScreenItem(preferences: {
+  setUserDefault(key: string, type: 'boolean', value: boolean): void
+}): void {
+  preferences.setUserDefault('NSFullScreenMenuItemEverywhere', 'boolean', false)
+}
+
 /** Whether `url` is a page for the player's own browser. */
 export function isExternalLink(url: string): boolean {
   return /^https?:\/\//i.test(url)
