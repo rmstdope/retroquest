@@ -12,8 +12,8 @@ import {
   nativeTheme,
   protocol,
   screen,
-  systemPreferences,
   shell,
+  systemPreferences,
 } from 'electron'
 import { aboutPanel } from './aboutPanel'
 import { APP_SCHEME, APP_URL, appFileResponse } from './appFiles'
