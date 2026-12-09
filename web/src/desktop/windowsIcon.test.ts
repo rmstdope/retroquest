@@ -2,9 +2,9 @@
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
-import { windowsIcon } from './windowsIcon'
+import { COVER_LARGE, COVER_SMALL, windowsIcon } from './windowsIcon'
 
-const PICTURE = join(import.meta.dirname, '../../public/icons/favicon.png')
+const PICTURE = join(import.meta.dirname, '../../desktop-icon/cover.jpg')
 
 /** The pictures inside an `.ico`, as its directory lists them. */
 function pictures(ico: Buffer): { size: number; png: Buffer }[] {
@@ -34,25 +34,20 @@ describe('windowsIcon', () => {
     }
   })
 
-  it('cuts the dark border away, so the frame reaches the sides', async () => {
-    const [largest] = pictures(await windowsIcon(PICTURE)).slice(-1)
-    const { data, info } = await sharp(largest!.png)
-      .removeAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true })
-    const background = [22, 16, 24]
-    const painted = (x: number, y: number): boolean =>
-      background.reduce(
-        (sum, value, c) =>
-          sum +
-          Math.abs(data[(y * info.width + x) * info.channels + c]! - value),
-        0,
-      ) > 40
-    const column = (x: number): boolean =>
-      Array.from({ length: info.height }, (_, y) => y).some((y) =>
-        painted(x, y),
+  it('cuts the whole cover for 256 and the figure and child below', async () => {
+    const found = pictures(await windowsIcon(PICTURE))
+    for (const { size, png } of found) {
+      const cut = size === 256 ? COVER_LARGE : COVER_SMALL
+      const expected = await sharp(PICTURE)
+        .extract(cut)
+        .resize(size, size)
+        .ensureAlpha()
+        .png()
+        .toBuffer()
+      const [a, b] = await Promise.all(
+        [png, expected].map((p) => sharp(p).raw().toBuffer()),
       )
-    expect(column(1)).toBe(true)
-    expect(column(info.width - 2)).toBe(true)
+      expect(a!.equals(b!)).toBe(true)
+    }
   })
 })

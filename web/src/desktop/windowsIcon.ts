@@ -1,14 +1,21 @@
 /**
- * The Windows icon of the game: the picture it already has, trimmed to its gold
- * frame, at every size Windows asks for.
+ * The Windows icon of the game: the Tales of Twinmoor cover, cut by size, at every
+ * size Windows asks for.
  */
 import sharp from 'sharp'
 
 /**
- * The smallest square of `public/icons/favicon.png` holding its whole frame.
- * It belongs to that exact picture: a new picture needs a new square.
+ * The two cuts of `desktop-icon/cover.jpg` (1024 × 1024): the whole cover, just
+ * inside its dark outer edge so the bronze frame is the border, and the hooded
+ * figure and child alone, with no lettering and no frame.
  */
-export const FRAME = { left: 156, top: 133, width: 747, height: 747 }
+export const COVER_LARGE = { left: 14, top: 14, width: 996, height: 996 }
+export const COVER_SMALL = { left: 330, top: 500, width: 480, height: 480 }
+
+/** The cut shown at `size` points: the small one below 128, else the large. */
+export function coverCut(size: number): typeof COVER_LARGE {
+  return size < 128 ? COVER_SMALL : COVER_LARGE
+}
 
 /** The sizes Windows shows an icon at. */
 const SIZES = [16, 24, 32, 48, 256]
@@ -22,7 +29,7 @@ export async function windowsIcon(picture: string): Promise<Buffer> {
   const pngs = await Promise.all(
     SIZES.map((size) =>
       sharp(picture)
-        .extract(FRAME)
+        .extract(coverCut(size))
         .resize(size, size)
         .ensureAlpha()
         .png()

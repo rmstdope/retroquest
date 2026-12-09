@@ -1,10 +1,10 @@
 /**
- * The Mac icon of the game: the Windows copy's picture, cut to the Mac's rounded
+ * The Mac icon of the game: the Windows copy's two cuts of the cover, each cut to the Mac's rounded
  * square with its usual margin and shadow, at every size macOS asks for.
  */
 import sharp from 'sharp'
 // With its extension: `node` runs this file as it is.
-import { FRAME } from './windowsIcon.ts'
+import { COVER_LARGE, coverCut } from './windowsIcon.ts'
 
 /** Apple's icon grid: the canvas, the rounded square on it and its corners. */
 const CANVAS = 1024
@@ -33,10 +33,13 @@ function roundedSquare(
   )
 }
 
-/** The icon at its largest, made from `picture`. */
-async function master(picture: string): Promise<Buffer> {
+/** The icon at its largest, made from `cut` of `picture`. */
+export async function macMaster(
+  picture: string,
+  cut: typeof COVER_LARGE,
+): Promise<Buffer> {
   const art = await sharp(picture)
-    .extract(FRAME)
+    .extract(cut)
     .resize(SQUARE, SQUARE)
     .ensureAlpha()
     .composite([{ input: roundedSquare(SQUARE, 0, 0, 1), blend: 'dest-in' }])
@@ -58,12 +61,15 @@ async function master(picture: string): Promise<Buffer> {
 export async function macIconset(
   picture: string,
 ): Promise<{ file: string; png: Buffer }[]> {
-  const icon = await master(picture)
+  const icons = new Map<number, Buffer>()
+  for (const size of SIZES) {
+    icons.set(size, await macMaster(picture, coverCut(size)))
+  }
   return Promise.all(
     SIZES.flatMap((size) =>
       [1, 2].map(async (scale) => ({
         file: `icon_${size}x${size}${scale === 2 ? '@2x' : ''}.png`,
-        png: await sharp(icon)
+        png: await sharp(icons.get(size)!)
           .resize(size * scale)
           .png()
           .toBuffer(),
