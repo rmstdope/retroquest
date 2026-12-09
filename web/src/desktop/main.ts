@@ -5,6 +5,7 @@
  */
 import { join } from 'node:path'
 import { app, BrowserWindow, nativeTheme, protocol, screen } from 'electron'
+import { aboutPanel } from './aboutPanel'
 import { APP_SCHEME, APP_URL, appFileResponse } from './appFiles'
 import { APP_NAME, windowOptions } from './windowOptions'
 
@@ -52,6 +53,9 @@ if (!app.requestSingleInstanceLock()) {
   void app.whenReady().then(() => {
     const root = join(import.meta.dirname, '../dist')
     protocol.handle(APP_SCHEME, (request) => appFileResponse(root, request))
+    // The packaged app's version is the game's; `npm run desktop` has no
+    // manifest, so there it is Electron's.
+    app.setAboutPanelOptions(aboutPanel(app.getVersion()))
     openWindow()
   })
 }

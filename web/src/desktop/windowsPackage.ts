@@ -17,11 +17,8 @@ import { join } from 'node:path'
 import { packager, type Options } from '@electron/packager'
 // With their extensions: `node` runs this file as it is.
 import { GAME_FULL_NAME, GAME_NAME } from '../engine/gameName.ts'
+import { AUTHOR, COPYRIGHT } from './gameCredits.ts'
 import { windowsIcon } from './windowsIcon.ts'
-
-/** Who the program's Properties say it belongs to. */
-const AUTHOR = 'Henrik Kurelid'
-const COPYRIGHT = `© 2026 ${AUTHOR}`
 
 /** What the program is called and what its Properties say, for `version`. */
 export function packagerOptions(version: string): Omit<Options, 'dir'> {
@@ -67,7 +64,7 @@ export function stageApp(web: string, stage: string, version: string): void {
 }
 
 /** The `version` a `package.json` declares. */
-function versionOf(manifest: string): string {
+export function versionOf(manifest: string): string {
   return (JSON.parse(readFileSync(manifest, 'utf8')) as { version: string })
     .version
 }

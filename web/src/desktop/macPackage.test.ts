@@ -1,0 +1,17 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest'
+import { macPackagerOptions } from './macPackage'
+
+describe('macPackagerOptions', () => {
+  it('names one app for both kinds of Mac, with the agreed version and copyright', () => {
+    expect(macPackagerOptions('1.0.0')).toMatchObject({
+      name: 'Tales of Twinmoor',
+      platform: 'darwin',
+      arch: 'universal',
+      appBundleId: 'se.kurelid.talesoftwinmoor',
+      appVersion: '1.0.0',
+      buildVersion: '1.0.0',
+      appCopyright: '© 2026 Henrik Kurelid',
+    })
+  })
+})
