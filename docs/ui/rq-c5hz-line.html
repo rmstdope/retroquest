@@ -1,0 +1,143 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What does the desktop game say about where saves are kept? · The desktop game&#39;s save windows say where saves really live</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.w{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;font-family:'DM Sans',system-ui,sans-serif;color:#2b2418}
+.cap{font-size:13px;font-weight:600;margin:0 0 6px;color:#4b4232}
+.w>div{flex:0 1 420px;min-width:0}
+.dlg{width:100%;box-sizing:border-box;background:#fffcf5;border:1px solid #e2b866;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.14);overflow:hidden}
+.dh{display:flex;justify-content:space-between;padding:14px 18px 10px;border-bottom:1px solid #e3dccb}
+.eb{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#9a5b10}
+.tt{font-family:Fraunces,Georgia,serif;font-size:21px}
+.x{width:30px;height:30px;border-radius:15px;border:1px solid #cfc5b0;display:flex;align-items:center;justify-content:center;color:#7a6f5c}
+.dc{padding:14px 18px}
+.intro{margin:0 0 10px;font-size:14px;color:#7a6f5c}
+.err{margin:0 0 10px;padding:8px 12px;border-radius:8px;background:#fbe3dc;color:#a8361b;font-size:14px}
+.sl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.s{border-radius:12px;border:1px dashed #cfc5b0;display:flex;align-items:center;gap:12px;padding:10px 12px;font-size:14px;color:#7a6f5c}
+.s.f{border-style:solid;background:#fbf6ea;color:#2b2418}
+.b{width:30px;height:30px;border-radius:15px;border:1px solid #cfc5b0;display:flex;align-items:center;justify-content:center;font-family:Fraunces,Georgia,serif}
+.foot{margin:14px 0 0;font-size:12px;color:#7a6f5c}
+.new{background:#fdf1d8;outline:2px solid #f29e00;outline-offset:2px;border-radius:4px}
+.gone{font-size:12px;color:#c0392b;font-style:italic;margin:14px 0 0}
+.web{opacity:.75}
+.note{font-size:13px;color:#4b4232;max-width:420px;margin:4px 0 0}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The desktop game&#39;s save windows say where saves really live</div>
+<h1 class="ux-heading">What does the desktop game say about where saves are kept?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — On this computer<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — No line</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — On this computer<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">One more line to keep true if saves ever sync through Steam later.</p>
+<p class="ux-why">Recommended: It answers the question a player has (where is my game?) truthfully, the same way the web line does.</p>
+</div>
+<div class="ux-draw">
+<div class=w>
+<div><p class=cap>Desktop · Save game</p><div class=dlg><div class=dh><div><div class=eb>Game</div><div class=tt>Save game</div></div><div class=x>✕</div></div><div class=dc><p class=intro>Pick a slot. A slot in use asks before it is replaced.</p><ul class=sl><li class="s f"><span class=b>1</span>Act II · The Old Mill</li><li class="s f"><span class=b>2</span>Act I · Willowbrook</li><li class=s><span class=b>3</span>Empty slot</li></ul><p class="foot new">Saves are kept on this computer.</p></div></div></div>
+<div><p class=cap>Desktop · Load game</p><div class=dlg><div class=dh><div><div class=eb>Game</div><div class=tt>Load game</div></div><div class=x>✕</div></div><div class=dc><p class=intro>Pick a save to go back to.</p><ul class=sl><li class="s f"><span class=b>1</span>Act II · The Old Mill</li><li class="s f"><span class=b>2</span>Act I · Willowbrook</li><li class=s><span class=b>3</span>Empty slot</li></ul><p class="foot new">Saves are kept on this computer.</p></div></div></div>
+<div><p class=cap>Desktop · Save game, when saving fails</p><div class=dlg><div class=dh><div><div class=eb>Game</div><div class=tt>Save game</div></div><div class=x>✕</div></div><div class=dc><p class=intro>Pick a slot. A slot in use asks before it is replaced.</p><p class="err new">Your game could not be saved: this computer's storage is full or blocked.</p><ul class=sl><li class="s f"><span class=b>1</span>Act II · The Old Mill</li><li class="s f"><span class=b>2</span>Act I · Willowbrook</li><li class=s><span class=b>3</span>Empty slot</li></ul><p class="foot new">Saves are kept on this computer.</p></div></div></div>
+<div><p class=cap>Desktop · Load game from the title page, when saves can't be read</p><div class=dlg><div class=dh><div><div class=eb>Game</div><div class=tt>Load game</div></div><div class=x>✕</div></div><div class=dc><p class=intro>Pick a save to go back to.</p><p class="err new">Your saves could not be read: this computer's storage is blocked.</p><ul class=sl><li class="s f"><span class=b>1</span>Act II · The Old Mill</li><li class="s f"><span class=b>2</span>Act I · Willowbrook</li><li class=s><span class=b>3</span>Empty slot</li></ul><p class="foot new">Saves are kept on this computer.</p></div></div></div>
+<div class=web><p class=cap>Web game · unchanged, every word</p><div class=dlg><div class=dh><div><div class=eb>Game</div><div class=tt>Save game</div></div><div class=x>✕</div></div><div class=dc><p class=intro>Pick a slot. A slot in use asks before it is replaced.</p><p class="err ">Your game could not be saved: this browser's storage is full or blocked.</p><ul class=sl><li class="s f"><span class=b>1</span>Act II · The Old Mill</li><li class="s f"><span class=b>2</span>Act I · Willowbrook</li><li class=s><span class=b>3</span>Empty slot</li></ul><p class="foot ">Saves are kept in this browser only.</p></div></div><p class=note>The web game keeps all three of its lines exactly as today.</p></div>
+</div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — No line</h2>
+<p class="ux-cost">The player is never told where saves live; errors still need new words.</p>
+</div>
+<div class="ux-draw">
+<div class=w>
+<div><p class=cap>Desktop · Save game</p><div class=dlg><div class=dh><div><div class=eb>Game</div><div class=tt>Save game</div></div><div class=x>✕</div></div><div class=dc><p class=intro>Pick a slot. A slot in use asks before it is replaced.</p><ul class=sl><li class="s f"><span class=b>1</span>Act II · The Old Mill</li><li class="s f"><span class=b>2</span>Act I · Willowbrook</li><li class=s><span class=b>3</span>Empty slot</li></ul><p class=gone>(no line here)</p></div></div></div>
+<div><p class=cap>Desktop · Load game</p><div class=dlg><div class=dh><div><div class=eb>Game</div><div class=tt>Load game</div></div><div class=x>✕</div></div><div class=dc><p class=intro>Pick a save to go back to.</p><ul class=sl><li class="s f"><span class=b>1</span>Act II · The Old Mill</li><li class="s f"><span class=b>2</span>Act I · Willowbrook</li><li class=s><span class=b>3</span>Empty slot</li></ul><p class=gone>(no line here)</p></div></div></div>
+<div><p class=cap>Desktop · Save game, when saving fails</p><div class=dlg><div class=dh><div><div class=eb>Game</div><div class=tt>Save game</div></div><div class=x>✕</div></div><div class=dc><p class=intro>Pick a slot. A slot in use asks before it is replaced.</p><p class="err new">Your game could not be saved: there's no room to save it, or saving is blocked.</p><ul class=sl><li class="s f"><span class=b>1</span>Act II · The Old Mill</li><li class="s f"><span class=b>2</span>Act I · Willowbrook</li><li class=s><span class=b>3</span>Empty slot</li></ul><p class=gone>(no line here)</p></div></div></div>
+<div><p class=cap>Desktop · Load game from the title page, when saves can't be read</p><div class=dlg><div class=dh><div><div class=eb>Game</div><div class=tt>Load game</div></div><div class=x>✕</div></div><div class=dc><p class=intro>Pick a save to go back to.</p><p class="err new">Your saves could not be read: saving is blocked.</p><ul class=sl><li class="s f"><span class=b>1</span>Act II · The Old Mill</li><li class="s f"><span class=b>2</span>Act I · Willowbrook</li><li class=s><span class=b>3</span>Empty slot</li></ul><p class=gone>(no line here)</p></div></div></div>
+<div class=web><p class=cap>Web game · unchanged, every word</p><div class=dlg><div class=dh><div><div class=eb>Game</div><div class=tt>Save game</div></div><div class=x>✕</div></div><div class=dc><p class=intro>Pick a slot. A slot in use asks before it is replaced.</p><p class="err ">Your game could not be saved: this browser's storage is full or blocked.</p><ul class=sl><li class="s f"><span class=b>1</span>Act II · The Old Mill</li><li class="s f"><span class=b>2</span>Act I · Willowbrook</li><li class=s><span class=b>3</span>Empty slot</li></ul><p class="foot ">Saves are kept in this browser only.</p></div></div><p class=note>The web game keeps all three of its lines exactly as today.</p></div>
+</div>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
