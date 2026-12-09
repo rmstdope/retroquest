@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import { desktopShell } from '@/desktop/shell'
+import { saveWords } from '@/desktop/saveWords'
 import type {
   NamedItem,
   RoomExits,
@@ -1253,8 +1254,7 @@ export const useGameStore = defineStore('game', () => {
             ? b.quickLoadGame()
             : b.loadFromSlot(slot)
     } catch {
-      titleLoadError.value =
-        "Your saves could not be read: this browser's storage is blocked."
+      titleLoadError.value = saveWords().readFailed
       return false
     }
     if (result.includes('[failure]')) {

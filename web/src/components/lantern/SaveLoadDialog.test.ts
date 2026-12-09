@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { DesktopShell } from '@/desktop/shell'
 import { emptyPicture, savedPictureOf } from '@/lantern/pictureState'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
@@ -326,6 +327,34 @@ describe('SaveLoadDialog', () => {
     expect(mountDialog('save').text()).toContain(
       'Saves are kept in this browser only.',
     )
+  })
+
+  describe('in the desktop game', () => {
+    beforeEach(() => {
+      window.desktopShell = {} as DesktopShell
+    })
+    afterEach(() => {
+      delete window.desktopShell
+    })
+
+    it('says the saves are kept on this computer', () => {
+      for (const mode of ['save', 'load'] as const) {
+        const text = mountDialog(mode).text()
+        expect(text).toContain('Saves are kept on this computer.')
+        expect(text).not.toContain('browser')
+      }
+    })
+
+    it("blames this computer's storage when a save fails", async () => {
+      vi.mocked(useGameStore().saveToSlot).mockReturnValue(false)
+      const w = mountDialog('save')
+
+      await card(w, '1').get('button').trigger('click')
+
+      expect(w.get('[role="alert"]').text()).toBe(
+        "Your game could not be saved: this computer's storage is full or blocked.",
+      )
+    })
   })
 
   describe('a save from an older version', () => {

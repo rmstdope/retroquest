@@ -16,6 +16,7 @@ import type { SaveSlot } from '@/types/bridge'
 import LanternDialog from './LanternDialog.vue'
 import type { KeyHint } from './KeyLine.vue'
 import SaveThumb from './SaveThumb.vue'
+import { saveWords } from '@/desktop/saveWords'
 
 /**
  * Save or load a game: the 8 slots (and, when loading, the quick save
@@ -244,6 +245,9 @@ function cardLabel(card: SaveSlot): string {
   const label = details ? `${action}: ${details}` : action
   return card.outdated ? `${label}. ${OUTDATED}` : label
 }
+
+/** The lines naming where saves are kept, here. */
+const words = saveWords()
 </script>
 
 <template>
@@ -265,7 +269,7 @@ function cardLabel(card: SaveSlot): string {
       }}
     </p>
     <p v-if="saveFailed" class="lq-save-error" role="alert">
-      Your game could not be saved: this browser's storage is full or blocked.
+      {{ words.saveFailed }}
     </p>
     <p
       v-if="fromTitle && game.titleLoadError"
@@ -414,7 +418,7 @@ function cardLabel(card: SaveSlot): string {
         </ul>
       </template>
     </div>
-    <p class="lq-footnote">Saves are kept in this browser only.</p>
+    <p class="lq-footnote">{{ words.footnote }}</p>
   </LanternDialog>
 </template>
 

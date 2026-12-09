@@ -222,6 +222,20 @@ describe('useBridge', () => {
       )
     })
 
+    it("blames this computer's storage on the desktop", async () => {
+      const bridge = await runningBridge()
+      storageFull()
+      vi.stubGlobal('window', { desktopShell: {} })
+      try {
+        expect(bridge.quickSaveGame()).toBe(
+          "[failure]The game could not be saved: this computer's storage is " +
+            'full or blocked.[/failure]',
+        )
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    })
+
     it('drops the old details when the new ones cannot be stored', async () => {
       const bridge = await runningBridge()
       localStorageMock._setRaw(

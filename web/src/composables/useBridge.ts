@@ -2,6 +2,7 @@
  * Vue composable wrapping the TypeScript game engine. Provides typed access
  * to the game and its controller, and keeps saves in the browser's storage.
  */
+import { saveWords } from '@/desktop/saveWords'
 import { Game, GameController, isOutdatedSave, type Act } from '@/engine'
 import type { SaveSlot } from '@/types/bridge'
 import { areaThingsOf } from '@/lantern/areaThings'
@@ -52,9 +53,10 @@ const SLOT_COUNT = 8
 /** The `slot` of a card for a save made under a name. */
 const NAMED_SLOT = -1
 
-/** A save the browser could not keep (storage full or blocked). */
-const SAVE_FAILED =
-  "[failure]The game could not be saved: this browser's storage is full or blocked.[/failure]"
+/** The story's line for a save that could not be kept (storage full or blocked). */
+function saveFailedLine(): string {
+  return `[failure]${saveWords().commandFailed}[/failure]`
+}
 const NO_SAVE = '[failure]No save file found.[/failure]'
 const SAVED = 'Game saved.'
 
@@ -301,7 +303,7 @@ export function useBridge(loader: () => Promise<ActClass[]> = loadActs) {
         appStorage.removeItem(QUICK_STORY_KEY)
       }
     } catch {
-      return SAVE_FAILED
+      return saveFailedLine()
     }
     return SAVED
   }
@@ -383,7 +385,7 @@ export function useBridge(loader: () => Promise<ActClass[]> = loadActs) {
   /**
    * Run `write` with the story, and when the storage cannot hold it, again
    * without: the game is kept even when its story is not. SAVED, or
-   * SAVE_FAILED when even the game cannot be stored.
+   * the failure line when even the game cannot be stored.
    */
   function withStoryIfRoom(
     story: unknown,
@@ -392,11 +394,11 @@ export function useBridge(loader: () => Promise<ActClass[]> = loadActs) {
     try {
       write(story)
     } catch {
-      if (story === null) return SAVE_FAILED
+      if (story === null) return saveFailedLine()
       try {
         write(null)
       } catch {
-        return SAVE_FAILED
+        return saveFailedLine()
       }
     }
     return SAVED
