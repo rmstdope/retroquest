@@ -137,3 +137,84 @@ test('on a tall screen the longest room name keeps its ▾ beside Journal and th
   expect(nameBox!.x + nameBox!.width).toBeLessThanOrEqual(story!.x)
   expect(story!.x + story!.width).toBeLessThanOrEqual(menu!.x)
 })
+
+/** Whether the menu's list scrolls, and where its Quit and key line sit. */
+async function menuFit(page: Page): Promise<{
+  scrolls: boolean
+  quitBottom: number
+  contentBottom: number
+  keysTop: number
+  journeyHeight: number
+}> {
+  return page.evaluate(() => {
+    const dialog = document.querySelector('[role="dialog"]') as HTMLElement
+    const content = dialog.querySelector('.lq-dialog-content') as HTMLElement
+    const quit = dialog.querySelector('.lq-menu-quit') as HTMLElement
+    const keys = dialog.querySelector('.lq-dialog-keys') as HTMLElement
+    const journey = dialog.querySelector('.lq-menu-journey') as HTMLElement
+    return {
+      scrolls: content.scrollHeight > content.clientHeight,
+      quitBottom: quit.getBoundingClientRect().bottom,
+      contentBottom: content.getBoundingClientRect().bottom,
+      keysTop: keys.getBoundingClientRect().top,
+      journeyHeight: journey.getBoundingClientRect().height,
+    }
+  })
+}
+
+test('the menu fits a short window without scrolling, and keeps its spacing in a tall one', async ({
+  page,
+}): Promise<void> => {
+  await start(page)
+  for (const height of [800, 740]) {
+    await page.setViewportSize({ width: 1280, height })
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
+    const fit = await menuFit(page)
+    expect(fit.scrolls, `no scrolling at ${height}`).toBe(false)
+    expect(fit.quitBottom).toBeLessThanOrEqual(fit.contentBottom)
+    expect(fit.keysTop).toBeGreaterThanOrEqual(fit.contentBottom)
+    expect(fit.journeyHeight).toBe(72)
+    await page.keyboard.press('Escape')
+  }
+  await page.setViewportSize({ width: 1280, height: 1000 })
+  await page.keyboard.press('Escape')
+  expect((await menuFit(page)).journeyHeight).toBe(92)
+})
+
+test('a very small window scrolls the list and keeps the key line at the foot', async ({
+  page,
+}): Promise<void> => {
+  await start(page)
+  await page.setViewportSize({ width: 1280, height: 480 })
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
+  const fit = await menuFit(page)
+  expect(fit.scrolls).toBe(true)
+  expect(fit.keysTop).toBeGreaterThanOrEqual(fit.contentBottom)
+})
+
+test('in the desktop game at 1280×800 with its title bar, Quit game is visible without scrolling', async ({
+  page,
+}): Promise<void> => {
+  await page.addInitScript(() => {
+    window.desktopShell = {
+      system: 'mac',
+      isFullscreen: () => false,
+      toggleFullscreen: () => undefined,
+      onFullscreen: () => () => undefined,
+      setAskBeforeClose: () => undefined,
+      onCloseRequest: () => () => undefined,
+      quit: () => undefined,
+    }
+  })
+  await start(page)
+  await page.setViewportSize({ width: 1280, height: 772 })
+  await page.keyboard.press('Escape')
+  await expect(
+    page.getByRole('button', { name: 'Quit game', exact: true }),
+  ).toBeVisible()
+  const fit = await menuFit(page)
+  expect(fit.scrolls).toBe(false)
+  expect(fit.keysTop).toBeGreaterThanOrEqual(fit.contentBottom)
+})

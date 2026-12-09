@@ -454,8 +454,15 @@ function onKeydown(event: KeyboardEvent): void {
   line-height: 1.35;
   color: var(--lq-muted);
 }
-/* A short screen: lower entries, so the wider gaps between them cost no height. */
-@media (max-height: 640px) {
+/* A short window (the desktop game's 1280×800, a short browser window): the menu
+   packs closer, with smaller gaps and lower tiles and rows, so every entry fits. */
+@media (max-height: 860px) {
+  .lq-menu,
+  .lq-journey,
+  .lq-quick,
+  .lq-menu-rows {
+    gap: 8px;
+  }
   .lq-menu-entry {
     min-height: 44px;
   }
