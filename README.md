@@ -15,6 +15,35 @@ npm run dev
 
 This opens the game at `http://localhost:5173`. The game engine and all acts are TypeScript (see `web/README.md`); they started out in Python and were ported in October 2026 (`docs/typescript-engine-plan.md`).
 
+### The desktop game (Mac and Windows)
+
+The same game also runs in its own window as a desktop program (Electron). Saves, and whether the window was left full screen or at what size, are kept in the `Tales of Twinmoor` folder of the system's application data, so they stay between launches.
+
+To build and start it from a checkout, on a Mac or on Windows:
+
+```bash
+npm install --prefix web
+npm run desktop --prefix web
+```
+
+Nothing is installed or packaged; the first run downloads Electron.
+
+To package a copy to hand out or upload to Steam as a depot:
+
+| Command | Builds | Where |
+|---|---|---|
+| `npm run desktop:mac --prefix web` | The Mac app, for Apple-chip and Intel Macs in one. Only works on a Mac. | `web/dist-desktop/mac/Tales of Twinmoor/` |
+| `npm run desktop:windows --prefix web` | The 64-bit Windows program, with everything it needs beside it and no installer. Works on Windows or from a Mac. | `web/dist-desktop/windows/Tales of Twinmoor/` |
+
+The first run of each downloads Electron for that platform. To play a packaged copy, open `Tales of Twinmoor.app` on the Mac, or run `Tales of Twinmoor.exe` on Windows.
+
+You do not have to build them yourself: every CI run of `main` offers `Tales-of-Twinmoor-<version>-Mac.zip` and `Tales-of-Twinmoor-<version>-Windows.zip` on the run's page for 90 days.
+
+Neither copy is signed, so the first launch is stopped by the system:
+
+- **Mac:** right-click the app and choose **Open**, or allow it under **System Settings › Privacy & Security** (**Open Anyway**).
+- **Windows:** in the SmartScreen dialog choose **More info**, then **Run anyway**.
+
 ### Commands
 
 The game supports a variety of commands to navigate and interact with the world. However, the only command you will need to use to complete the game is:
