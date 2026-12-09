@@ -35,7 +35,8 @@ export function windowOptions(
     // The page colours of index.html's theme-color, so no other colour flashes.
     backgroundColor: dark ? '#10151a' : '#f5f0e6',
     webPreferences: {
-      autoplayPolicy: 'document-user-activation-required',
+      // The desktop game is not a browser: its music starts as the window opens.
+      autoplayPolicy: 'no-user-gesture-required',
       preload,
     },
   }
