@@ -59,7 +59,7 @@ async function packageMac(): Promise<string> {
       ...macPackagerOptions(version),
       dir: stage,
       out: work,
-      icon: await macIcon(join(web, 'public/icons/favicon.png'), work),
+      icon: await macIcon(join(web, 'desktop-icon/cover.jpg'), work),
       electronVersion: versionOf(
         createRequire(import.meta.url).resolve('electron/package.json'),
       ),

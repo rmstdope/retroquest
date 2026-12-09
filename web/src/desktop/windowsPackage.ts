@@ -81,10 +81,7 @@ async function packageWindows(): Promise<string> {
   try {
     stageApp(web, stage, version)
     const icon = join(work, 'icon.ico')
-    writeFileSync(
-      icon,
-      await windowsIcon(join(web, 'public/icons/favicon.png')),
-    )
+    writeFileSync(icon, await windowsIcon(join(web, 'desktop-icon/cover.jpg')))
     const [packed] = await packager({
       ...packagerOptions(version),
       dir: stage,

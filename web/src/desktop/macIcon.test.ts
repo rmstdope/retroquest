@@ -2,9 +2,10 @@
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
-import { macIconset } from './macIcon'
+import { macIconset, macMaster } from './macIcon'
+import { COVER_LARGE, COVER_SMALL } from './windowsIcon'
 
-const PICTURE = join(import.meta.dirname, '../../public/icons/favicon.png')
+const PICTURE = join(import.meta.dirname, '../../desktop-icon/cover.jpg')
 
 /** The alpha of the pixel at `x`, `y` of a picture. */
 async function alphaAt(png: Buffer, x: number, y: number): Promise<number> {
@@ -44,5 +45,26 @@ describe('macIconset', () => {
     const shadow = await alphaAt(largest, 512, 932)
     expect(shadow).toBeGreaterThan(0)
     expect(shadow).toBeLessThan(255)
+  })
+
+  it('uses the small cut up to 32 points and the whole cover from 128', async () => {
+    const found = await macIconset(PICTURE)
+    const pixels = async (png: Buffer): Promise<Buffer> =>
+      sharp(png).ensureAlpha().raw().toBuffer()
+    const pick = (file: string): Buffer =>
+      found.find((f) => f.file === file)!.png
+    const small = await macMaster(PICTURE, COVER_SMALL)
+    const large = await macMaster(PICTURE, COVER_LARGE)
+    for (const [file, master, size] of [
+      ['icon_16x16.png', small, 16],
+      ['icon_32x32@2x.png', small, 64],
+      ['icon_128x128.png', large, 128],
+      ['icon_512x512@2x.png', large, 1024],
+    ] as const) {
+      const expected = await sharp(master).resize(size).png().toBuffer()
+      expect((await pixels(pick(file))).equals(await pixels(expected))).toBe(
+        true,
+      )
+    }
   })
 })
