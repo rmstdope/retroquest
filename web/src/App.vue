@@ -3,6 +3,7 @@ import { onMounted } from 'vue'
 import { useGameStore } from './stores/useGameStore'
 import { useBridge } from './composables/useBridge'
 import { useAppearance } from './composables/useAppearance'
+import { desktopShell } from './desktop/shell'
 import LanternLayout from './components/lantern/LanternLayout.vue'
 import LanternLoading from './components/lantern/LanternLoading.vue'
 
@@ -16,7 +17,9 @@ function reload(): void {
 }
 
 function requestFullscreenOnFirstInteraction() {
+  // The desktop game keeps full screen the way the player left it.
   if (
+    desktopShell() ||
     !('ontouchstart' in window) ||
     !document.documentElement.requestFullscreen
   )

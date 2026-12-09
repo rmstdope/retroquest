@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { emptyPicture, savedPictureOf } from '@/lantern/pictureState'
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
+import { fakeShell } from '@/testing/fakeShell'
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import TitlePage from './TitlePage.vue'
@@ -699,5 +700,36 @@ describe('TitlePage', () => {
       await flushPromises()
       expect(w.find('.lq-continue-picture').exists()).toBe(true)
     })
+  })
+})
+
+describe('TitlePage in the desktop game', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+  afterEach(() => {
+    delete window.desktopShell
+  })
+
+  const labels = () => {
+    const w = mount(TitlePage)
+    const found = w
+      .findAll('.lq-title-buttons > button')
+      .map((button) => button.text())
+    w.unmount()
+    return found
+  }
+
+  it('offers no Quit in a browser', () => {
+    expect(labels()).toEqual(['Start'])
+  })
+
+  it('ends with Quit, which closes the game', async () => {
+    const desktop = fakeShell()
+    expect(labels()).toEqual(['Start', '⏻Quit'])
+
+    const w = mount(TitlePage)
+    await w.get('.lq-title-quit').trigger('click')
+
+    expect(desktop.shell.quit).toHaveBeenCalled()
+    w.unmount()
   })
 })

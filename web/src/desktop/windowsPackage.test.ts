@@ -18,6 +18,7 @@ mkdirSync(join(web, 'dist'))
 mkdirSync(join(web, 'dist-desktop'))
 writeFileSync(join(web, 'dist', 'index.html'), 'game')
 writeFileSync(join(web, 'dist-desktop', 'main.js'), 'main')
+writeFileSync(join(web, 'dist-desktop', 'preload.cjs'), 'preload')
 afterAll(() => rmSync(web, { recursive: true, force: true }))
 
 describe('packagerOptions', () => {
@@ -49,7 +50,10 @@ describe('stageApp', () => {
       'package.json',
     ])
     expect(existsSync(join(stage, 'dist', 'index.html'))).toBe(true)
-    expect(existsSync(join(stage, 'dist-desktop', 'main.js'))).toBe(true)
+    expect(readdirSync(join(stage, 'dist-desktop')).sort()).toEqual([
+      'main.js',
+      'preload.cjs',
+    ])
     const manifest = JSON.parse(
       readFileSync(join(stage, 'package.json'), 'utf8'),
     ) as unknown

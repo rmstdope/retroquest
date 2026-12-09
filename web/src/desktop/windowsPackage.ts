@@ -37,7 +37,7 @@ export function packagerOptions(version: string): Omit<Options, 'dir'> {
       OriginalFilename: `${GAME_NAME}.exe`,
     },
     asar: true,
-    // The staged app has no dependencies: the shell is one built file.
+    // The staged app has no dependencies: the shell is two built files.
     prune: false,
     overwrite: true,
   }
@@ -51,7 +51,9 @@ export function stageApp(web: string, stage: string, version: string): void {
   rmSync(stage, { recursive: true, force: true })
   mkdirSync(join(stage, 'dist-desktop'), { recursive: true })
   cpSync(join(web, 'dist'), join(stage, 'dist'), { recursive: true })
-  cpSync(join(web, 'dist-desktop/main.js'), join(stage, 'dist-desktop/main.js'))
+  for (const file of ['dist-desktop/main.js', 'dist-desktop/preload.cjs']) {
+    cpSync(join(web, file), join(stage, file))
+  }
   writeFileSync(
     join(stage, 'package.json'),
     JSON.stringify({
