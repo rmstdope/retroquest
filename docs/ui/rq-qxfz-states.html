@@ -1,0 +1,178 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The states — packed a little closer · The menu fits the desktop game&#39;s window</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.mq-z{zoom:.55}
+@media (max-width:760px){.mq-z{zoom:.26}}
+.mq-win{position:relative;width:1280px;background:linear-gradient(#3b4a52,#25302f);display:flex;align-items:center;justify-content:center;border-radius:10px;overflow:hidden;font-family:system-ui,sans-serif}
+.mq-winlabel{position:absolute;left:16px;top:12px;color:#cfd6d4;font-size:20px}
+.mq-pane{width:420px;display:flex;flex-direction:column;background:#f3efe6;border-radius:22px;box-shadow:0 10px 40px #0008;overflow:hidden}
+.mq-head{position:relative;padding:18px 22px 4px}
+.mq-head small{color:#9a5b12;font-weight:700;letter-spacing:.1em;font-size:11px}
+.mq-head h3{margin:0;font:700 22px Georgia,serif;color:#2a2219}
+.mq-x{position:absolute;right:22px;top:26px;color:#555}
+.mq-body{padding:14px 22px 10px;overflow:auto;min-height:0}
+.mq-list{display:flex;flex-direction:column}
+.mq-three{display:grid;grid-template-columns:repeat(3,1fr)}
+.mq-two{display:grid;grid-template-columns:1fr 1fr}
+.mq-rows{display:flex;flex-direction:column}
+.mq-jt{position:relative;background:#e6e1d7;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;gap:6px;color:#2a2219}
+.mq-jt i{width:20px;height:20px;border:2px solid #9a5b12;border-radius:4px}
+.mq-k{position:absolute;right:8px;top:8px;border:1px solid #bbb;border-bottom-width:2px;border-radius:6px;padding:0 6px;font:600 12px monospace;color:#777}
+.mq-q{background:#fbe3b0;border:1px solid #e3b25c;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:600;color:#7a4508}
+.mq-row{background:#e6e1d7;border-radius:14px;display:flex;align-items:center;gap:12px;padding:0 14px;color:#2a2219}
+.mq-row i{width:14px;height:14px;border:2px solid #9a5b12;border-radius:3px}
+.mq-row b{margin-left:auto;font-weight:400;color:#888}
+.mq-out{display:flex;align-items:center;padding:0 14px;color:#b5452f}
+.mq-foot{padding:10px 22px 14px;text-align:right;color:#777;font-size:13px;border-top:1px solid #0001}
+.mq-foot kbd{border:1px solid #bbb;border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11px;margin:0 2px}
+.mq-clip{box-shadow:inset 0 -18px 14px -12px #0003}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The menu fits the desktop game&#39;s window</div>
+<h1 class="ux-heading">The states — packed a little closer</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="1" id="ux-tab-1" aria-controls="ux-panel-1" aria-selected="true" tabindex="0">A tall window</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="2" id="ux-tab-2" aria-controls="ux-panel-2" aria-selected="false" tabindex="-1">The desktop game&#39;s usual window</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="3" id="ux-tab-3" aria-controls="ux-panel-3" aria-selected="false" tabindex="-1">A very small window</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-1" aria-labelledby="ux-tab-1">
+<div class="ux-intro">
+<h2 class="ux-name">A tall window</h2>
+<p class="ux-cost">Nothing changes where the menu already fits: the same spacing as today.</p>
+</div>
+<div class="ux-draw">
+<div class="mq-z"><div class="mq-win" style="height:1000px"><div class="mq-winlabel">A tall window (1280 × 1000)</div>
+<div class="mq-pane" style="max-height:840px">
+<div class="mq-head"><small>PAUSED</small><h3>Menu</h3><span class="mq-x">✕</span></div>
+<div class="mq-body"><div class="mq-list" style="gap:14px">
+<div class="mq-three" style="gap:14px"><div class="mq-jt" style="height:92px"><span class="mq-k">J</span><i></i>Journal</div><div class="mq-jt" style="height:92px"><span class="mq-k">Q</span><i></i>Quests</div><div class="mq-jt" style="height:92px"><span class="mq-k">M</span><i></i>Map</div></div>
+<div class="mq-two" style="gap:14px"><div class="mq-q" style="height:56px">⤓ Quick save</div><div class="mq-q" style="height:56px">↺ Quick load</div></div>
+<div class="mq-rows" style="gap:14px"><div class="mq-row" style="height:48px"><i></i>Save<b>›</b></div><div class="mq-row" style="height:48px"><i></i>Load<b>›</b></div><div class="mq-row" style="height:48px"><i></i>Settings<b>›</b></div><div class="mq-row" style="height:48px"><i></i>Help<b>›</b></div><div class="mq-row" style="height:48px"><i></i>Send feedback<b>F2</b></div></div>
+<div class="mq-out" style="height:48px">⌂ Main menu</div>
+<div class="mq-out" style="height:48px">⏻ Quit game</div>
+</div></div>
+<div class="mq-foot"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>Enter</kbd> choose <kbd>Esc</kbd> back</div>
+</div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-2" aria-labelledby="ux-tab-2" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">The desktop game&#39;s usual window</h2>
+<p class="ux-cost">The window is short, so the menu packs closer: smaller gaps, lower tiles and rows. Every entry, Quit game included, and the key line show with no scrolling and nothing covering anything. The order, words, icons and keys stay as they are.</p>
+</div>
+<div class="ux-draw">
+<div class="mq-z"><div class="mq-win" style="height:772px"><div class="mq-winlabel">The desktop game's usual window (1280 × 800)</div>
+<div class="mq-pane" style="max-height:648px">
+<div class="mq-head"><small>PAUSED</small><h3>Menu</h3><span class="mq-x">✕</span></div>
+<div class="mq-body"><div class="mq-list" style="gap:8px">
+<div class="mq-three" style="gap:8px"><div class="mq-jt" style="height:72px"><span class="mq-k">J</span><i></i>Journal</div><div class="mq-jt" style="height:72px"><span class="mq-k">Q</span><i></i>Quests</div><div class="mq-jt" style="height:72px"><span class="mq-k">M</span><i></i>Map</div></div>
+<div class="mq-two" style="gap:8px"><div class="mq-q" style="height:48px">⤓ Quick save</div><div class="mq-q" style="height:48px">↺ Quick load</div></div>
+<div class="mq-rows" style="gap:8px"><div class="mq-row" style="height:44px"><i></i>Save<b>›</b></div><div class="mq-row" style="height:44px"><i></i>Load<b>›</b></div><div class="mq-row" style="height:44px"><i></i>Settings<b>›</b></div><div class="mq-row" style="height:44px"><i></i>Help<b>›</b></div><div class="mq-row" style="height:44px"><i></i>Send feedback<b>F2</b></div></div>
+<div class="mq-out" style="height:44px">⌂ Main menu</div>
+<div class="mq-out" style="height:44px">⏻ Quit game</div>
+</div></div>
+<div class="mq-foot"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>Enter</kbd> choose <kbd>Esc</kbd> back</div>
+</div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-3" aria-labelledby="ux-tab-3" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">A very small window</h2>
+<p class="ux-cost">Even packed, the menu is too tall. The list scrolls inside the pane, as it does today, and the key line stays at the foot below the list, never on top of an entry.</p>
+</div>
+<div class="ux-draw">
+<div class="mq-z"><div class="mq-win" style="height:560px"><div class="mq-winlabel">A very small window (1280 × 560)</div>
+<div class="mq-pane" style="max-height:470px">
+<div class="mq-head"><small>PAUSED</small><h3>Menu</h3><span class="mq-x">✕</span></div>
+<div class="mq-body mq-clip"><div class="mq-list" style="gap:8px">
+<div class="mq-three" style="gap:8px"><div class="mq-jt" style="height:72px"><span class="mq-k">J</span><i></i>Journal</div><div class="mq-jt" style="height:72px"><span class="mq-k">Q</span><i></i>Quests</div><div class="mq-jt" style="height:72px"><span class="mq-k">M</span><i></i>Map</div></div>
+<div class="mq-two" style="gap:8px"><div class="mq-q" style="height:48px">⤓ Quick save</div><div class="mq-q" style="height:48px">↺ Quick load</div></div>
+<div class="mq-rows" style="gap:8px"><div class="mq-row" style="height:44px"><i></i>Save<b>›</b></div><div class="mq-row" style="height:44px"><i></i>Load<b>›</b></div><div class="mq-row" style="height:44px"><i></i>Settings<b>›</b></div><div class="mq-row" style="height:44px"><i></i>Help<b>›</b></div><div class="mq-row" style="height:44px"><i></i>Send feedback<b>F2</b></div></div>
+<div class="mq-out" style="height:44px">⌂ Main menu</div>
+<div class="mq-out" style="height:44px">⏻ Quit game</div>
+</div></div>
+<div class="mq-foot"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>Enter</kbd> choose <kbd>Esc</kbd> back</div>
+</div></div></div>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
