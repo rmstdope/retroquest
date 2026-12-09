@@ -176,7 +176,12 @@ function onKeydown(event: KeyboardEvent): void {
     @focusin="ring.onFocusIn"
     @mousemove="ring.onMove"
   >
-    <div ref="list" class="lq-menu" @keydown="onKeydown">
+    <div
+      ref="list"
+      class="lq-menu"
+      :class="{ 'lq-menu-noted': quickSaveOld }"
+      @keydown="onKeydown"
+    >
       <div class="lq-journey">
         <button
           v-for="tile in JOURNEY"
@@ -454,8 +459,15 @@ function onKeydown(event: KeyboardEvent): void {
   line-height: 1.35;
   color: var(--lq-muted);
 }
-/* A short screen: lower entries, so the wider gaps between them cost no height. */
-@media (max-height: 640px) {
+/* A short window (the desktop game's 1280×800, a short browser window): the menu
+   packs closer, with smaller gaps and lower tiles and rows, so every entry fits. */
+@media (max-height: 940px) {
+  .lq-menu,
+  .lq-journey,
+  .lq-quick,
+  .lq-menu-rows {
+    gap: 8px;
+  }
   .lq-menu-entry {
     min-height: 44px;
   }
@@ -465,6 +477,17 @@ function onKeydown(event: KeyboardEvent): void {
   .lq-journey .lq-menu-journey {
     min-height: 72px;
     gap: 4px;
+  }
+  .lq-menu-quit {
+    margin-top: 0;
+  }
+  /* The note under Quick save and Quick load takes a line: the gaps give it room. */
+  .lq-menu-noted,
+  .lq-menu-noted .lq-menu-rows {
+    gap: 6px;
+  }
+  .lq-menu-noted .lq-note {
+    margin-top: -6px;
   }
 }
 /* A narrow phone: the Quick tiles drop their icons so the words stay on one line. */
