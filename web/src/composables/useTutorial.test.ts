@@ -112,6 +112,10 @@ describe('useTutorial', () => {
     useGameStore().exits = { south: 'Vegetable Field' }
     await nextTick()
     expect(tutorial.note.value).toBe('move')
+    dialogOpen.value = true
+    await nextTick()
+    expect(tutorial.note.value).toBe('move')
+    dialogOpen.value = false
     await enter('Vegetable Field')
     expect(tutorial.note.value).toBe('save')
     tutorial.gotIt()
@@ -149,6 +153,9 @@ describe('useTutorial', () => {
     await play('take bread')
     expect(tutorial.note.value).toBeNull()
     await enter('Vegetable Field')
+    expect(tutorial.note.value).toBe('save')
+    dialogOpen.value = true
+    await nextTick()
     expect(tutorial.note.value).toBe('save')
   })
 
