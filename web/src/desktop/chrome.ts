@@ -26,24 +26,18 @@ export function macMenu(name: string): MenuItemConstructorOptions[] {
       label: 'Window',
       submenu: [
         { label: 'Minimise', role: 'minimize', accelerator: 'Command+M' },
+        // A plain item, not the `togglefullscreen` role: on a Window menu with
+        // the role's item macOS adds its own Full screen (🌐F) beside it, and
+        // no setting stops that. With a plain item it adds nothing.
         {
           label: 'Full screen',
-          role: 'togglefullscreen',
           accelerator: 'Control+Command+F',
+          click: (_item, window) =>
+            window?.setFullScreen(!window.isFullScreen()),
         },
       ],
     },
   ]
-}
-
-/**
- * Stops macOS adding its own Full screen item (the 🌐F one) to the Window
- * menu, which already has the game's. Call before the menu is set.
- */
-export function withoutSystemFullScreenItem(preferences: {
-  setUserDefault(key: string, type: 'boolean', value: boolean): void
-}): void {
-  preferences.setUserDefault('NSFullScreenMenuItemEverywhere', 'boolean', false)
 }
 
 /** Whether `url` is a page for the player's own browser. */

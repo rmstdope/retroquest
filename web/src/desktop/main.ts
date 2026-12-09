@@ -13,17 +13,10 @@ import {
   protocol,
   screen,
   shell,
-  systemPreferences,
 } from 'electron'
 import { aboutPanel } from './aboutPanel'
 import { APP_SCHEME, APP_URL, appFileResponse } from './appFiles'
-import {
-  editingShortcut,
-  isExternalLink,
-  isOwnPage,
-  macMenu,
-  withoutSystemFullScreenItem,
-} from './chrome'
+import { editingShortcut, isExternalLink, isOwnPage, macMenu } from './chrome'
 import { controlWindow } from './windowControl'
 import { readWindowState, writeWindowState } from './windowState'
 import { APP_NAME, windowOptions } from './windowOptions'
@@ -113,9 +106,6 @@ if (!app.requestSingleInstanceLock()) {
     // The packaged app's version is the game's; `npm run desktop` has no
     // manifest, so there it is Electron's.
     app.setAboutPanelOptions(aboutPanel(app.getVersion()))
-    if (process.platform === 'darwin') {
-      withoutSystemFullScreenItem(systemPreferences)
-    }
     Menu.setApplicationMenu(
       process.platform === 'darwin'
         ? Menu.buildFromTemplate(macMenu(APP_NAME))

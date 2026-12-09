@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import {
-  editingShortcut,
-  isExternalLink,
-  isOwnPage,
-  macMenu,
-  withoutSystemFullScreenItem,
-} from './chrome'
+import type {
+  BrowserWindow,
+  MenuItem,
+  MenuItemConstructorOptions,
+} from 'electron'
+import { editingShortcut, isExternalLink, isOwnPage, macMenu } from './chrome'
 
 describe('the Mac menu bar', () => {
   const menus = macMenu('Tales of Twinmoor')
@@ -33,7 +32,7 @@ describe('the Mac menu bar', () => {
         'Window',
         [
           ['Minimise', 'minimize'],
-          ['Full screen', 'togglefullscreen'],
+          ['Full screen', undefined],
         ],
       ],
     ])
@@ -111,12 +110,37 @@ describe('editing keys without an Edit menu', () => {
   })
 })
 
-describe('the system full screen menu item', () => {
-  it('is switched off, so the Window menu keeps its one Full screen', () => {
-    const set: unknown[][] = []
-    withoutSystemFullScreenItem({
-      setUserDefault: (...args: unknown[]) => set.push(args),
-    })
-    expect(set).toEqual([['NSFullScreenMenuItemEverywhere', 'boolean', false]])
+describe('the Full screen menu item', () => {
+  const item = (
+    macMenu('Tales of Twinmoor')[1].submenu as MenuItemConstructorOptions[]
+  )[1]
+
+  // macOS adds its own Full screen item (🌐F) to a Window menu whose item
+  // is the role's, so the item has to be a plain one.
+  it('has no role, which would make macOS add a second one', () => {
+    expect(item.role).toBeUndefined()
+  })
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])('on a window with full screen %s sets it to %s', (now, next) => {
+    const set: boolean[] = []
+    const window = {
+      isFullScreen: () => now,
+      setFullScreen: (on: boolean) => set.push(on),
+    }
+    item.click?.(
+      {} as MenuItem,
+      window as unknown as BrowserWindow,
+      {} as KeyboardEvent,
+    )
+    expect(set).toEqual([next])
+  })
+
+  it('does nothing with no window', () => {
+    expect(() =>
+      item.click?.({} as MenuItem, undefined, {} as KeyboardEvent),
+    ).not.toThrow()
   })
 })
