@@ -179,6 +179,7 @@ test('the menu fits a short window without scrolling, and keeps its spacing in a
   }
   await page.setViewportSize({ width: 1280, height: 1000 })
   await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
   expect((await menuFit(page)).journeyHeight).toBe(92)
 })
 
@@ -194,9 +195,8 @@ test('a very small window scrolls the list and keeps the key line at the foot', 
   expect(fit.keysTop).toBeGreaterThanOrEqual(fit.contentBottom)
 })
 
-test('in the desktop game at 1280×800 with its title bar, Quit game is visible without scrolling', async ({
-  page,
-}): Promise<void> => {
+/** The desktop game's shell, as the page sees it, stubbed in before the page loads. */
+async function stubDesktopShell(page: Page): Promise<void> {
   await page.addInitScript(() => {
     window.desktopShell = {
       system: 'mac',
@@ -208,13 +208,44 @@ test('in the desktop game at 1280×800 with its title bar, Quit game is visible 
       quit: () => undefined,
     }
   })
-  await start(page)
-  await page.setViewportSize({ width: 1280, height: 772 })
-  await page.keyboard.press('Escape')
-  await expect(
-    page.getByRole('button', { name: 'Quit game', exact: true }),
-  ).toBeVisible()
-  const fit = await menuFit(page)
-  expect(fit.scrolls).toBe(false)
-  expect(fit.keysTop).toBeGreaterThanOrEqual(fit.contentBottom)
-})
+}
+
+/** Seed a quick save from an older version, so the menu shows its note. */
+async function seedOldQuickSave(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const old = JSON.stringify({ version: 2, actIndex: 2, state: {} })
+    localStorage.setItem('retroquest_settings', '{"narrationVolume":0}')
+    localStorage.setItem('retroquest_save', old)
+    localStorage.setItem(
+      'retroquest_save_meta',
+      JSON.stringify({ act: 'Act 3', timestamp: '2026-10-20T21:14:00.000Z' }),
+    )
+  })
+}
+
+for (const note of [false, true]) {
+  test(`in the desktop game, Quit game is visible without scrolling in every window up to a tall one${note ? ', with the old quick save note' : ''}`, async ({
+    page,
+  }): Promise<void> => {
+    await stubDesktopShell(page)
+    if (note) await seedOldQuickSave(page)
+    await page.setViewportSize({ width: 1280, height: 772 })
+    await page.goto('/')
+    await page
+      .getByRole('button', { name: note ? 'New game' : 'Start', exact: true })
+      .click()
+    await page.locator('.lq-chapter-button').click()
+    for (const height of [772, 800, 861, 880, 900, 940]) {
+      await page.setViewportSize({ width: 1280, height })
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
+      await expect(
+        page.getByText('The quick save is from an older version'),
+      ).toHaveCount(note ? 1 : 0)
+      const fit = await menuFit(page)
+      expect(fit.scrolls, `no scrolling at ${height}`).toBe(false)
+      expect(fit.keysTop).toBeGreaterThanOrEqual(fit.contentBottom)
+      await page.keyboard.press('Escape')
+    }
+  })
+}
