@@ -216,7 +216,7 @@ jobs:
     # the zip as made: an artifact's own zipping loses the Mac app's links and permissions.
     windows-copy:
         name: Windows copy
-        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         defaults:
             run:
@@ -256,7 +256,7 @@ jobs:
 
     mac-copy:
         name: Mac copy
-        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         runs-on: macos-latest
         defaults:
             run:
