@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { editingShortcut, isExternalLink, isOwnPage, macMenu } from './chrome'
+import {
+  editingShortcut,
+  isExternalLink,
+  isOwnPage,
+  macMenu,
+  withoutSystemFullScreenItem,
+} from './chrome'
 
 describe('the Mac menu bar', () => {
   const menus = macMenu('Tales of Twinmoor')
@@ -102,5 +108,15 @@ describe('editing keys without an Edit menu', () => {
     expect(press('c', { meta: false })).toBeNull()
     expect(press('c', { control: true })).toBeNull()
     expect(press('c', { type: 'keyUp' })).toBeNull()
+  })
+})
+
+describe('the system full screen menu item', () => {
+  it('is switched off, so the Window menu keeps its one Full screen', () => {
+    const set: unknown[][] = []
+    withoutSystemFullScreenItem({
+      setUserDefault: (...args: unknown[]) => set.push(args),
+    })
+    expect(set).toEqual([['NSFullScreenMenuItemEverywhere', 'boolean', false]])
   })
 })
