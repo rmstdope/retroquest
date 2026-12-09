@@ -49,10 +49,8 @@ describe('windowOptions', () => {
     expect(windowOptions(screen, false).backgroundColor).toBe('#f5f0e6')
   })
 
-  it('holds sound back until a key or click, as a browser does', () => {
+  it('lets sound start at launch, with no key or click, unlike a browser', () => {
     const made = windowOptions({ width: 1440, height: 900 }, true)
-    expect(made.webPreferences?.autoplayPolicy).toBe(
-      'document-user-activation-required',
-    )
+    expect(made.webPreferences?.autoplayPolicy).toBe('no-user-gesture-required')
   })
 })
