@@ -1,6 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useFeedbackStore } from './useFeedbackStore'
+import { fakeShell } from '@/testing/fakeShell'
 
 const CONTEXT = {
   saveData: '{"version":4}',
@@ -76,7 +78,7 @@ describe('useFeedbackStore', () => {
       type: 'bug',
       title: 'The door sticks',
       description: 'The door sticks\nand will not open',
-      appVersion: '1.0.0 · Act I · Riverbank',
+      appVersion: '1.0.0 · Web · Act I · Riverbank',
     })
     expect(body.save).toEqual({ data: btoa(CONTEXT.saveData) })
     expect(body.screenshots).toHaveLength(1)
@@ -230,6 +232,46 @@ function slowPicture(): {
     },
   }
 }
+
+describe('useFeedbackStore: where the report came from', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.unstubAllGlobals()
+  })
+  afterEach(() => {
+    delete window.desktopShell
+  })
+
+  /** Send one report from a page at `href`, and give back what the service got. */
+  async function sendFrom(href: string): Promise<Record<string, unknown>> {
+    vi.stubGlobal('location', { href })
+    const mock = answer(201, { reference: 1 })
+    const feedback = useFeedbackStore()
+    feedback.begin(Promise.resolve(null))
+    feedback.text = 'The door sticks'
+    await feedback.send(CONTEXT)
+    return sent(mock)
+  }
+
+  it.each([
+    ['windows', 'Desktop (Windows)'],
+    ['mac', 'Desktop (Mac)'],
+  ] as const)(
+    'says %s desktop reports are from %s, with no page',
+    async (system, origin) => {
+      fakeShell({ system })
+      const body = await sendFrom('app://retroquest/')
+      expect(body.appVersion).toBe(`1.0.0 · ${origin} · Act I · Riverbank`)
+      expect(body).not.toHaveProperty('pageUrl')
+    },
+  )
+
+  it('says a browser report is from the Web, and keeps its page', async () => {
+    const body = await sendFrom('https://example.test/play?x=1')
+    expect(body.appVersion).toBe('1.0.0 · Web · Act I · Riverbank')
+    expect(body.pageUrl).toBe('https://example.test/play')
+  })
+})
 
 describe('useFeedbackStore: the picture arrives after the window opens', () => {
   beforeEach(() => {

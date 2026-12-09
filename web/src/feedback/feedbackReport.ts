@@ -1,3 +1,4 @@
+import type { DesktopSystem } from '@/desktop/shell'
 import type { BeaconError } from './beacon'
 
 /** The most characters the feedback box takes (the service's limit on a report's text). */
@@ -39,16 +40,26 @@ export function headingFrom(text: string): string {
   return space > 0 ? cut.slice(0, space).trimEnd() : line.slice(0, HEADING_MAX)
 }
 
+/** Where a report came from, as the team reads it: the desktop game's system, or else the web. */
+export function reportOrigin(system?: DesktopSystem): string {
+  if (system === undefined) return 'Web'
+  return system === 'mac' ? 'Desktop (Mac)' : 'Desktop (Windows)'
+}
+
 /**
- * The version field of a report: the game's version, then the act and the room, since the service
- * has no fields of their own for those. At most 64 characters; the room is cut first.
+ * The version field of a report: the game's version, then where the report came from, the act and
+ * the room, since the service has no fields of their own for those. At most 64 characters; the
+ * room is cut first.
  */
 export function versionLabel(
   version: string,
+  origin: string,
   act: string,
   room: string,
 ): string {
-  const label = [version, act, room].filter((part) => part !== '').join(' · ')
+  const label = [version, origin, act, room]
+    .filter((part) => part !== '')
+    .join(' · ')
   return label.slice(0, VERSION_MAX).trimEnd()
 }
 

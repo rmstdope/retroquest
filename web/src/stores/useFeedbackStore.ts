@@ -1,11 +1,13 @@
 import { defineStore } from 'pinia'
 import { computed, onScopeDispose, ref } from 'vue'
+import { desktopShell } from '@/desktop/shell'
 import { createBeacon } from '@/feedback/beacon'
 import {
   FEEDBACK_MIN_LETTERS,
   failureText,
   headingFrom,
   lettersIn,
+  reportOrigin,
   versionLabel,
 } from '@/feedback/feedbackReport'
 
@@ -125,7 +127,12 @@ export const useFeedbackStore = defineStore('feedback', () => {
     const pictured = includePicture.value && picture.value !== null
     const beacon = createBeacon({
       clientId: CLIENT_ID,
-      appVersion: versionLabel(context.version, context.act, context.room),
+      appVersion: versionLabel(
+        context.version,
+        reportOrigin(desktopShell()?.system),
+        context.act,
+        context.room,
+      ),
     })
     const result = await beacon.report({
       type: kind.value,
