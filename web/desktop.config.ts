@@ -13,8 +13,10 @@ export default defineConfig(({ mode }) => {
     build: {
       ssr: preload ? 'src/desktop/preload.ts' : 'src/desktop/main.ts',
       outDir: 'dist-desktop',
-      // The preload is built second and keeps the main process beside it.
-      emptyOutDir: !preload,
+      // Never emptied: `dist-desktop/windows` and `dist-desktop/mac` live here
+      // too, and building one package must not delete the other. The two
+      // builds overwrite `main.js` and `preload.cjs` themselves.
+      emptyOutDir: false,
       target: 'node22',
       rolldownOptions: {
         external: ['electron'],
