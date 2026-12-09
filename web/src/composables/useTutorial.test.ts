@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { useGameStore, type Turn } from '@/stores/useGameStore'
 import { useTutorialSwitchStore } from '@/stores/useTutorialSwitchStore'
 import { appStorage } from '@/storage/appStorage'
+import { COTTAGE_ROOM } from '@/lantern/tutorial'
 import { TURNED_OFF_MS, useTutorial, type Tutorial } from './useTutorial'
 
 describe('useTutorial', () => {
