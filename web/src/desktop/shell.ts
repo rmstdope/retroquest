@@ -3,8 +3,21 @@
  * missing shell means "in a browser".
  */
 
+/** The systems the desktop game is built for. */
+export type DesktopSystem = 'windows' | 'mac'
+
+/**
+ * The system the desktop game runs on, from Node's `process.platform`. No build
+ * ships for anything but Windows and the Mac, so what is not a Mac is Windows.
+ */
+export function desktopSystem(platform: string): DesktopSystem {
+  return platform === 'darwin' ? 'mac' : 'windows'
+}
+
 /** The desktop game's window, as the page sees it. */
 export interface DesktopShell {
+  /** The system the game runs on. */
+  readonly system: DesktopSystem
   /** Whether the window is full screen now. */
   isFullscreen(): boolean
   /** Switch between full screen and a window. */

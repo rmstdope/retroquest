@@ -64,7 +64,7 @@ test('F2 opens the window, and a report goes out with the save and a picture', a
     type: 'bug',
     title: 'The door sticks',
   })
-  expect(String(received[0].appVersion)).toContain('Act I')
+  expect(String(received[0].appVersion)).toContain(' · Web · Act I')
   expect(received[0].save).toBeDefined()
   expect(received[0].screenshots).toHaveLength(1)
 

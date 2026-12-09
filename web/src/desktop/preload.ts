@@ -4,7 +4,7 @@
  */
 import { contextBridge, ipcRenderer } from 'electron'
 import { CHANNELS } from './channels'
-import type { DesktopShell } from './shell'
+import { desktopSystem, type DesktopShell } from './shell'
 
 /** Listen on `channel`; returns what stops listening. */
 function listen(channel: string, heard: (value: unknown) => void): () => void {
@@ -16,6 +16,7 @@ function listen(channel: string, heard: (value: unknown) => void): () => void {
 }
 
 const shell: DesktopShell = {
+  system: desktopSystem(process.platform),
   isFullscreen: () => ipcRenderer.sendSync(CHANNELS.isFullscreen) === true,
   toggleFullscreen: () => ipcRenderer.send(CHANNELS.toggleFullscreen),
   onFullscreen: (heard) =>

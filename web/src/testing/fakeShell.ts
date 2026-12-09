@@ -1,13 +1,17 @@
 /** A stand-in for the desktop game's shell, put on the window for a test. */
 import { vi } from 'vitest'
-import type { DesktopShell } from '@/desktop/shell'
+import type { DesktopShell, DesktopSystem } from '@/desktop/shell'
 
 /** The fake shell, and what a test asks of it. Delete `window.desktopShell` afterwards. */
-export function fakeShell({ fullscreen = false } = {}) {
+export function fakeShell({
+  fullscreen = false,
+  system = 'windows' as DesktopSystem,
+} = {}) {
   let on = fullscreen
   const heardFullscreen = new Set<(on: boolean) => void>()
   const heardClose = new Set<() => void>()
   const shell = {
+    system,
     isFullscreen: vi.fn(() => on),
     toggleFullscreen: vi.fn(() => {
       on = !on

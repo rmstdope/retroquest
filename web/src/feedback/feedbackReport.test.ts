@@ -4,6 +4,7 @@ import {
   failureText,
   headingFrom,
   lettersIn,
+  reportOrigin,
   versionLabel,
 } from './feedbackReport'
 
@@ -49,21 +50,36 @@ describe('lettersIn', () => {
   })
 })
 
+describe('reportOrigin', () => {
+  it('is Web in a browser, and names the system in the desktop game', () => {
+    expect(reportOrigin()).toBe('Web')
+    expect(reportOrigin('windows')).toBe('Desktop (Windows)')
+    expect(reportOrigin('mac')).toBe('Desktop (Mac)')
+  })
+})
+
 describe('versionLabel', () => {
-  it('joins version, act and room', () => {
-    expect(versionLabel('1.0.0+abc', 'Act I', 'Riverbank')).toBe(
-      '1.0.0+abc · Act I · Riverbank',
+  it('joins version, origin, act and room', () => {
+    expect(versionLabel('1.0.0+abc', 'Web', 'Act I', 'Riverbank')).toBe(
+      '1.0.0+abc · Web · Act I · Riverbank',
     )
   })
 
   it('is at most 64 characters, cutting the room first', () => {
-    const label = versionLabel('1.0.0+abc', 'Act I', 'R'.repeat(100))
+    const label = versionLabel(
+      '1.0.0+abc',
+      'Desktop (Windows)',
+      'Act III',
+      'R'.repeat(100),
+    )
     expect(label.length).toBeLessThanOrEqual(64)
-    expect(label.startsWith('1.0.0+abc · Act I · R')).toBe(true)
+    expect(
+      label.startsWith('1.0.0+abc · Desktop (Windows) · Act III · R'),
+    ).toBe(true)
   })
 
   it('leaves out an act and room that are not known yet', () => {
-    expect(versionLabel('1.0.0', '', '')).toBe('1.0.0')
+    expect(versionLabel('1.0.0', 'Web', '', '')).toBe('1.0.0 · Web')
   })
 })
 
