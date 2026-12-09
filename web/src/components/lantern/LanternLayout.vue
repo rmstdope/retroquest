@@ -2810,6 +2810,7 @@ const tutorial = useTutorial({
     !nameMenu.value &&
     !game.shownQuest,
   textPage: () => textPage.value,
+  dialogOpen: () => !!gameDialog.value,
   questsOpen: () => gameDialog.value === 'quests' || section.value === 'quests',
   ready: (lesson) =>
     !game.groupHeld('stock') &&

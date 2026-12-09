@@ -5,12 +5,14 @@ import { createPinia, setActivePinia } from 'pinia'
 import { useGameStore, type Turn } from '@/stores/useGameStore'
 import { useTutorialSwitchStore } from '@/stores/useTutorialSwitchStore'
 import { appStorage } from '@/storage/appStorage'
+import { COTTAGE_ROOM } from '@/lantern/tutorial'
 import { TURNED_OFF_MS, useTutorial, type Tutorial } from './useTutorial'
 
 describe('useTutorial', () => {
   let settled: Ref<boolean>
   let clear: Ref<boolean>
   let questsOpen: Ref<boolean>
+  let dialogOpen: Ref<boolean>
   let textPage: Ref<boolean>
   let ready: Ref<boolean>
   let appeared: string[]
@@ -23,6 +25,7 @@ describe('useTutorial', () => {
     settled = ref(true)
     clear = ref(true)
     questsOpen = ref(false)
+    dialogOpen = ref(false)
     textPage = ref(false)
     ready = ref(true)
     appeared = []
@@ -33,6 +36,7 @@ describe('useTutorial', () => {
         covered: () => false,
         textPage: () => textPage.value,
         questsOpen: () => questsOpen.value,
+        dialogOpen: () => dialogOpen.value,
         ready: () => ready.value,
         appearing: (lesson) => appeared.push(lesson),
       })
@@ -57,6 +61,29 @@ describe('useTutorial', () => {
     tutorial.begin()
     await nextTick()
   }
+
+  it('shows no picture note over an open menu, and brings it back when the menu closes', async () => {
+    await begin()
+    expect(tutorial.note.value).toBe('look')
+    dialogOpen.value = true
+    await nextTick()
+    expect(tutorial.note.value).toBeNull()
+    dialogOpen.value = false
+    await nextTick()
+    expect(tutorial.note.value).toBe('look')
+  })
+
+  it('keeps the quests note over the menu it asks the player to open', async () => {
+    await begin()
+    await play('examine man')
+    await play('hint')
+    await play('talk to voice')
+    await enter(COTTAGE_ROOM)
+    expect(tutorial.note.value).toBe('quests')
+    dialogOpen.value = true
+    await nextTick()
+    expect(tutorial.note.value).toBe('quests')
+  })
 
   it('gives the notes in order, each ended by what it asks for', async () => {
     await begin()
@@ -85,6 +112,10 @@ describe('useTutorial', () => {
     useGameStore().exits = { south: 'Vegetable Field' }
     await nextTick()
     expect(tutorial.note.value).toBe('move')
+    dialogOpen.value = true
+    await nextTick()
+    expect(tutorial.note.value).toBe('move')
+    dialogOpen.value = false
     await enter('Vegetable Field')
     expect(tutorial.note.value).toBe('save')
     tutorial.gotIt()
@@ -122,6 +153,9 @@ describe('useTutorial', () => {
     await play('take bread')
     expect(tutorial.note.value).toBeNull()
     await enter('Vegetable Field')
+    expect(tutorial.note.value).toBe('save')
+    dialogOpen.value = true
+    await nextTick()
     expect(tutorial.note.value).toBe('save')
   })
 
