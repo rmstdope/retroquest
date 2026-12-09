@@ -1,6 +1,6 @@
 /**
- * The Windows icon of the game: the Tales of Twinmoor cover, cut by size, at every
- * size Windows asks for.
+ * The Windows icon of the game: the game's cover, cut by size, at every size
+ * Windows asks for.
  */
 import sharp from 'sharp'
 
