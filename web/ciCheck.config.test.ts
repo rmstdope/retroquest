@@ -62,7 +62,7 @@ describe('ci.yml and the web-check job', () => {
 
   it('holds the image back when it fails', () => {
     expect(job('publish-image')).toContain(
-      'needs: [web-check, web-test, web-e2e, container-smoke]\n',
+      'needs: [web-check, web-test, web-e2e, container-smoke, windows-copy, mac-copy]\n',
     )
   })
 })

@@ -175,6 +175,8 @@ describe('ci.yml', () => {
       'web-e2e',
       'web-e2e-quarantine',
       'container-smoke',
+      'windows-copy',
+      'mac-copy',
       'publish-image',
     ])
   })

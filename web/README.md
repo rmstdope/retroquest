@@ -48,6 +48,11 @@ The game loads at `http://localhost:5173` and starts at once.
 | `npm run lint` | Run ESLint |
 | `npm run format` | Format code with Prettier |
 
+Every CI run of `main` builds both desktop copies: the run's page offers
+`Tales-of-Twinmoor-<version>-Windows.zip` and `Tales-of-Twinmoor-<version>-Mac.zip`
+beside the deployment manifest for 90 days. `<version>` is `version` in `package.json`.
+If either cannot be built the run is red and has no deployment manifest.
+
 CI runs the E2E tests in the Playwright container image
 (`mcr.microsoft.com/playwright:v<version>-noble`), which already holds the browser, so no
 job installs one. The `<version>` in `.github/workflows/ci.yml` must be the `@playwright/test`

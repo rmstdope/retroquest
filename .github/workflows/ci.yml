@@ -210,9 +210,93 @@ jobs:
                   REVISION: ${{ github.sha }}
               run: python3 deploy/test_container.py retroquest:smoke --revision "$REVISION"
 
+    # The desktop copies of each build of main, downloadable from the run's own page beside
+    # the deployment manifest. publish-image needs both, so a copy that cannot be built
+    # leaves nothing to release (rq-mfmu.6). A single-file upload (`archive: false`) keeps
+    # the zip as made: an artifact's own zipping loses the Mac app's links and permissions.
+    windows-copy:
+        name: Windows copy
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: web
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: "26"
+                  cache: npm
+                  cache-dependency-path: web/package-lock.json
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Windows copy
+              run: npm run desktop:windows
+
+            - name: Zip the Windows copy
+              id: zip
+              run: |
+                  FILE="Tales-of-Twinmoor-$(node -p "require('./package.json').version")-Windows.zip"
+                  (cd dist-desktop/windows && zip -q -r "../$FILE" "Tales of Twinmoor")
+                  echo "file=$FILE" >> "$GITHUB_OUTPUT"
+
+            - name: Upload the Windows copy
+              uses: actions/upload-artifact@v7
+              with:
+                  name: ${{ steps.zip.outputs.file }}
+                  path: web/dist-desktop/${{ steps.zip.outputs.file }}
+                  archive: false
+                  if-no-files-found: error
+                  retention-days: 90
+                  overwrite: true
+
+    mac-copy:
+        name: Mac copy
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        runs-on: macos-latest
+        defaults:
+            run:
+                working-directory: web
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: "26"
+                  cache: npm
+                  cache-dependency-path: web/package-lock.json
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Mac copy
+              run: npm run desktop:mac
+
+            - name: Zip the Mac copy
+              id: zip
+              run: |
+                  FILE="Tales-of-Twinmoor-$(node -p "require('./package.json').version")-Mac.zip"
+                  ditto -c -k --keepParent "dist-desktop/mac/Tales of Twinmoor" "dist-desktop/$FILE"
+                  echo "file=$FILE" >> "$GITHUB_OUTPUT"
+
+            - name: Upload the Mac copy
+              uses: actions/upload-artifact@v7
+              with:
+                  name: ${{ steps.zip.outputs.file }}
+                  path: web/dist-desktop/${{ steps.zip.outputs.file }}
+                  archive: false
+                  if-no-files-found: error
+                  retention-days: 90
+                  overwrite: true
+
     publish-image:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        needs: [web-check, web-test, web-e2e, container-smoke]
+        needs: [web-check, web-test, web-e2e, container-smoke, windows-copy, mac-copy]
         runs-on: ubuntu-latest
         permissions:
             contents: read
