@@ -28,6 +28,8 @@ export interface TutorialContext {
   covered: () => boolean
   /** There is no picture (a short window's text page). */
   textPage: () => boolean
+  /** A menu or window the player opened is up over the story. */
+  dialogOpen: () => boolean
   /** The Quests are open (window or section). */
   questsOpen: () => boolean
   /** What the lesson is about is on the strap and the words about it are told. */
@@ -103,8 +105,17 @@ export function useTutorial(context: TutorialContext): Tutorial {
     }
   }
 
+  /** Whether a note of `due` may stay over an open menu: only the ones that send the player into it. */
+  function showsOverMenu(due: TutorialStep): boolean {
+    return due === 'quests' || due === 'move' || due === 'save'
+  }
+
   const due = computed(
-    () => active.value && !context.covered() && moment(current.value),
+    () =>
+      active.value &&
+      !context.covered() &&
+      (!context.dialogOpen() || showsOverMenu(current.value)) &&
+      moment(current.value),
   )
   watch(
     () => {
