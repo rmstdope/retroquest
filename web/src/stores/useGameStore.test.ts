@@ -636,6 +636,21 @@ describe('useGameStore', () => {
       expect(store.showTitle).toBe(true)
     })
 
+    it("blames this computer's storage on the desktop", () => {
+      bridge.loadFromSlot.mockImplementation(() => {
+        throw new Error('blocked')
+      })
+      vi.stubGlobal('window', { desktopShell: {} })
+      try {
+        store.loadFromTitle(2)
+      } finally {
+        vi.unstubAllGlobals()
+      }
+      expect(store.titleLoadError).toBe(
+        "Your saves could not be read: this computer's storage is blocked.",
+      )
+    })
+
     it('loads a named save by its name', () => {
       expect(store.loadFromTitle(-1, 'before-boss')).toBe(true)
       expect(bridge.loadNamedGame).toHaveBeenCalledWith('before-boss')
