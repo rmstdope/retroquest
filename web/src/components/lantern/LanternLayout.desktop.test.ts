@@ -70,7 +70,7 @@ describe('LanternLayout in the desktop game', () => {
     expect(titles(w)).toContain('Quit Tales of Twinmoor?')
   })
 
-  it('stands over Send feedback, which F2 then leaves alone', async () => {
+  it('stands over Send feedback', async () => {
     const w = mountLayout()
     useFeedbackStore().begin(Promise.resolve(null))
     await nextTick()
