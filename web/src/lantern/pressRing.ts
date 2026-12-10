@@ -90,7 +90,10 @@ export function commandOf(verbId: string, args: string[]): string {
   return buildCommand(verbById(verbId), args) ?? ''
 }
 
-/** A button that fans out the choices of the verb's slot, or null when there are none. */
+/**
+ * A button that fans out the choices of the verb's slot, or null when there are none. An item
+ * or spell choice carries its name as `picture`, so its disc can show its picture (rq-o6lp).
+ */
 export function fanned(
   verbId: string,
   label: string,
@@ -217,6 +220,8 @@ const RING_GAP = 8
 const MIN_RADIUS = 60
 /** The room kept between a button and the edge of the picture. */
 const EDGE = 2
+/** The room a disc's word takes beneath it, so the lowest disc's word stays on the picture (rq-o6lp). */
+const WORD_BELOW = 20
 /** The least gap kept between a button and the name in the middle. */
 const NAME_GAP = 4
 
@@ -251,9 +256,14 @@ export function ringLayout(
     Math.min(Math.max(wanted, MIN_RADIUS, clear), room),
   )
   const reach = radius + half + EDGE
-  const clamp = (value: number, size: number): number =>
-    size < reach * 2 ? size / 2 : Math.max(reach, Math.min(size - reach, value))
-  const center = { x: clamp(at.x, bounds.w), y: clamp(at.y, bounds.h) }
+  const clamp = (value: number, size: number, below = 0): number =>
+    size < reach * 2
+      ? size / 2
+      : Math.max(reach, Math.min(size - reach - below, value))
+  const center = {
+    x: clamp(at.x, bounds.w),
+    y: clamp(at.y, bounds.h, WORD_BELOW),
+  }
   const place = (start: number): Point[] =>
     Array.from({ length: count }, (_, i) => {
       const angle = (i * 2 * Math.PI) / count + start

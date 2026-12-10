@@ -50,6 +50,18 @@ const withItems: ActionContext = {
 }
 
 describe('ringActions, the pictures of second choices (rq-o6lp)', () => {
+  it('gives a ware its item picture, and a Say word or a person none', () => {
+    const shop: ActionContext = {
+      ...withItems,
+      wares: [{ name: 'rope', price: 1, seller: 'tilda' }],
+    }
+    const actions = ringActions(tilda, shop)
+    const buy = actions.find((a) => a.id === 'buy')
+    expect(buy?.choices?.[0]?.picture).toEqual({ kind: 'item', name: 'rope' })
+    const say = actions.find((a) => a.id === 'say')
+    expect(say?.choices?.[0]).not.toHaveProperty('picture')
+  })
+
   it('names the item a Use with choice is, and the spell a Cast on choice is', () => {
     const actions = ringActions(bucket, withItems)
     const cast = actions.find((a) => a.id === 'caston')
@@ -217,6 +229,13 @@ describe('ringActions', () => {
 })
 
 describe('ringLayout', () => {
+  it('keeps the word under the lowest disc inside the picture, however low the press', () => {
+    const bounds = { w: 568, h: 320 }
+    const { buttons } = ringLayout({ x: 300, y: 318 }, 5, bounds)
+    const lowest = Math.max(...buttons.map((b) => b.y))
+    expect(lowest + RING_BUTTON / 2 + 20).toBeLessThanOrEqual(bounds.h)
+  })
+
   const bounds = { w: 568, h: 320 }
   it('spreads buttons evenly round the spot, the first at the top, clockwise', () => {
     const { center, buttons } = ringLayout({ x: 284, y: 160 }, 4, bounds)

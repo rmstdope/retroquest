@@ -27,7 +27,8 @@ import {
  * stand above it.
  * Pressing an action that has second choices
  * (Use with…, Cast on…, Buy…) lights it, dims the others and fans the
- * choices out as name pills on its outer side (Say… fans out its words the
+ * choices out as small discs with their name beneath, on its outer side
+ * (a choice of an item or spell shows its picture in its disc; Say… fans out its words the
  * same way, a new word and the button carrying a small dot). A
  * command is sent with `pick` and nothing else is sent or saved. Escape steps
  * back (fan to the ring, ring closed, with `close(true)`);

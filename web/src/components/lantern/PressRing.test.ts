@@ -39,6 +39,7 @@ let wrappers: VueWrapper[] = []
 afterEach(() => {
   for (const w of wrappers) w.unmount()
   wrappers = []
+  setPictureProbe(null)
 })
 
 async function ring(thing: AreaThing = tilda): Promise<VueWrapper> {
@@ -406,6 +407,12 @@ describe('PressRing, the rune ring look (rq-o6lp)', () => {
     await flushPromises()
     const rope = w.get('.lq-ring-fan [role="menuitem"]')
     expect(rope.get('img').attributes('src')).toMatch(/item-rope\.png$/)
+    expect(
+      rope.get('.lq-ring-choice-disc').attributes('data-letter'),
+    ).toBeUndefined()
+  })
+
+  it('shows the letter of a choice whose picture is not made, and no picture', async () => {
     setPictureProbe(() => Promise.resolve(false))
     const u = await ring(tilda)
     await coin(u, 'usewith').trigger('click')
@@ -414,6 +421,5 @@ describe('PressRing, the rune ring look (rq-o6lp)', () => {
     expect(
       u.get('.lq-ring-fan .lq-ring-choice-disc').attributes('data-letter'),
     ).toBe('R')
-    setPictureProbe(null)
   })
 })
