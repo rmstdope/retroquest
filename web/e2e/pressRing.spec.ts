@@ -12,6 +12,7 @@ import {
   showNames,
   toTheCottage,
 } from './fixtures'
+import { contrastRatio } from '../src/lantern/tokens'
 
 /** Stand in the cottage with a few things placed on its picture (and `more`). */
 async function toThePlacedCottage(
@@ -290,4 +291,43 @@ test('a press the game refuses keeps the ring open, marks its button red, and sa
     'take',
   )
   await expect(page.locator('.lq-ring-note')).toContainText("You can't take")
+})
+
+/** A computed `rgb(…)` colour as `#rrggbb`. */
+function hex(css: string): string {
+  const [r, g, b] = (css.match(/[\d.]+/g) ?? []).map(Number)
+  return `#${[r, g, b].map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`
+}
+
+test('a dimmed disc reads at 4.5:1 against its stone, and its word against its shadow (rq-pye9)', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await toThePlacedCottage(page)
+  await pressThing(page, 'hearth')
+  const ring = page.getByRole('menu', { name: 'Hearth' })
+  // Nothing is carried and no spell is known: Use with… and Cast on… are dimmed.
+  const dimmed = ring.locator('.lq-ring-coin.lq-ring-empty')
+  await expect(dimmed).toHaveCount(2)
+  const glyphs: string[] = []
+  for (const disc of await dimmed.all()) {
+    // Dimmed by colour, not by fading: a faded disc lets the picture through.
+    await expect(disc).toHaveCSS('opacity', '1')
+    const glyph = hex(await disc.evaluate((el) => getComputedStyle(el).color))
+    const word = hex(
+      await disc
+        .locator('.lq-ring-word')
+        .evaluate((el) => getComputedStyle(el).color),
+    )
+    // The stone runs from #1a1f25 to its lightest highlight, #3a4048.
+    for (const stone of ['#3a4048', '#1a1f25'])
+      expect(contrastRatio(glyph, stone), stone).toBeGreaterThanOrEqual(4.5)
+    // The word sits on the picture over a black shadow.
+    expect(contrastRatio(word, '#000000')).toBeGreaterThanOrEqual(4.5)
+    glyphs.push(glyph)
+  }
+  // It still reads as dimmed beside a live disc.
+  const live = ring.locator('.lq-ring-coin:not(.lq-ring-empty)').first()
+  const liveGlyph = hex(await live.evaluate((el) => getComputedStyle(el).color))
+  for (const glyph of glyphs) expect(liveGlyph).not.toBe(glyph)
 })
