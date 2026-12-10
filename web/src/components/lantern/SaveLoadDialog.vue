@@ -39,8 +39,9 @@ import { saveWords } from '@/desktop/saveWords'
  * It works from the keyboard. The cream ring starts on the first empty slot
  * when saving (the oldest save when every slot is full) and on the newest
  * save when loading (with nothing loadable there is no ring, and the dialog
- * itself holds focus). The arrows walk the slots as the grid is drawn, round
- * the ends, passing over the ones that cannot be used; Enter or Space picks
+ * itself holds focus). The arrows walk the slots as the grid is drawn,
+ * stopping at its edges (nothing wraps round) and passing over the ones that
+ * cannot be used; Enter or Space picks
  * the ringed slot as a click does; a pointer entering a slot takes the ring.
  * While a question is open the arrows move only between Cancel and its
  * answer, and Escape answers Cancel and puts the ring back on the slot.

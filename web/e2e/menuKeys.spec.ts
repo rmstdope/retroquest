@@ -178,3 +178,31 @@ test('The menu: only the ringed entry looks picked when the pointer rests on ano
   expect(await fill(quit)).toBe(quitPlain)
   await expect.poll(() => fill(save)).not.toBe(plain)
 })
+
+test('The menu: the arrows follow its rows of tiles and its column, stopping at the ends', async ({
+  page,
+}): Promise<void> => {
+  await openMenu(page)
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  const entry = (name: string): ReturnType<Page['getByRole']> =>
+    menu.getByRole('button', { name, exact: true })
+  await expect(entry('Save')).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(entry('Save')).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(entry('Quick save')).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(entry('Journal')).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowLeft')
+  await expect(entry('Journal')).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(entry('Map')).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(entry('Map')).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(entry('Quick load')).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(entry('Save')).toBeFocused()
+})
