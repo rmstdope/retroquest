@@ -43,6 +43,37 @@ const tilda: AreaThing = {
 const labels = (thing: AreaThing, ctx: ActionContext): string[] =>
   ringActions(thing, ctx).map((a) => a.label)
 
+const withItems: ActionContext = {
+  ...EMPTY,
+  inventory: ['rope', "Elior's Journal"],
+  spells: ['light'],
+}
+
+describe('ringActions, the pictures of second choices (rq-o6lp)', () => {
+  it('gives a ware its item picture, and a Say word or a person none', () => {
+    const shop: ActionContext = {
+      ...withItems,
+      wares: [{ name: 'rope', price: 1, seller: 'tilda' }],
+    }
+    const actions = ringActions(tilda, shop)
+    const buy = actions.find((a) => a.id === 'buy')
+    expect(buy?.choices?.[0]?.picture).toEqual({ kind: 'item', name: 'rope' })
+    const say = actions.find((a) => a.id === 'say')
+    expect(say?.choices?.[0]).not.toHaveProperty('picture')
+  })
+
+  it('names the item a Use with choice is, and the spell a Cast on choice is', () => {
+    const actions = ringActions(bucket, withItems)
+    const cast = actions.find((a) => a.id === 'caston')
+    expect(cast?.choices?.[0]?.picture).toEqual({
+      kind: 'spell',
+      name: 'light',
+    })
+    const use = actions.find((a) => a.id === 'usewith')
+    expect(use?.choices?.[0]?.picture).toEqual({ kind: 'item', name: 'rope' })
+  })
+})
+
 describe('ringActions', () => {
   it('offers a thing Take, Use and Examine with nothing carried and no spells, and never Close', () => {
     expect(labels(bucket, EMPTY)).toEqual(['Take', 'Use', 'Examine'])
@@ -123,10 +154,10 @@ describe('ringActions', () => {
     )
     expect(byLabel['Take'].command).toBe('take bucket (full)')
     expect(byLabel['Examine'].command).toBe('examine bucket (full)')
-    expect(byLabel['Use with…'].choices).toEqual([
+    expect(byLabel['Use with…'].choices).toMatchObject([
       { label: 'Rope', command: 'use rope with bucket (full)' },
     ])
-    expect(byLabel['Cast on…'].choices).toEqual([
+    expect(byLabel['Cast on…'].choices).toMatchObject([
       { label: 'Light', command: 'cast light on bucket (full)' },
     ])
   })
@@ -149,11 +180,11 @@ describe('ringActions', () => {
       ringActions(tilda, ctx).map((a) => [a.label, a]),
     )
     expect(byLabel['Give…']).toBeUndefined()
-    expect(byLabel['Use with…'].choices).toEqual([
+    expect(byLabel['Use with…'].choices).toMatchObject([
       { label: 'Apple ×2', command: 'use apple with tilda' },
       { label: "Elior's Journal", command: "use Elior's Journal with tilda" },
     ])
-    expect(byLabel['Buy…'].choices).toEqual([
+    expect(byLabel['Buy…'].choices).toMatchObject([
       { label: 'Rope · 1 coin', command: 'buy rope from tilda' },
       { label: 'Lantern oil · 2 coins', command: 'buy Lantern oil from tilda' },
     ])
@@ -198,6 +229,13 @@ describe('ringActions', () => {
 })
 
 describe('ringLayout', () => {
+  it('keeps the word under the lowest disc inside the picture, however low the press', () => {
+    const bounds = { w: 568, h: 320 }
+    const { buttons } = ringLayout({ x: 300, y: 318 }, 5, bounds)
+    const lowest = Math.max(...buttons.map((b) => b.y))
+    expect(lowest + RING_BUTTON / 2 + 20).toBeLessThanOrEqual(bounds.h)
+  })
+
   const bounds = { w: 568, h: 320 }
   it('spreads buttons evenly round the spot, the first at the top, clockwise', () => {
     const { center, buttons } = ringLayout({ x: 284, y: 160 }, 4, bounds)

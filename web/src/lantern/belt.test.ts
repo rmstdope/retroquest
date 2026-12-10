@@ -127,7 +127,7 @@ describe('carriedRing', () => {
   it('fans the spells known for Cast on… and sends cast <spell> on <thing>', () => {
     const ctx = { ...EMPTY, inventory: ['bread'], spells: ['light'] }
     const cast = carriedRing(bread, ctx, 0).find((a) => a.id === 'caston')
-    expect(cast?.choices).toEqual([
+    expect(cast?.choices).toMatchObject([
       { label: 'Light', command: 'cast light on bread' },
     ])
   })

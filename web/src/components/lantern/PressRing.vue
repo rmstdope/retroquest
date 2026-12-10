@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { canTakeFocus } from '@/composables/canTakeFocus'
+import RingChoiceDisc from './RingChoiceDisc.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   fanLayout,
@@ -14,7 +15,10 @@ import {
 
 /**
  * The ring of round action buttons round a thing or person pressed on the
- * picture, with its name in the middle in its usual colour. `at` is the spot
+ * picture. The buttons are carved stone discs with a brass rim (the pressed
+ * one glows gold, and so does one under the pointer), each with its word
+ * beneath the disc; the name sits in the
+ * middle on a parchment banner in its kind's colour (rq-o6lp). `at` is the spot
  * pressed and `bounds` the picture, both in the layer's pixels; the ring
  * slides inward to stay inside, turned off the spot when it had to slide, and
  * grows so its name shows in full with no button over it (on a picture too
@@ -23,7 +27,8 @@ import {
  * stand above it.
  * Pressing an action that has second choices
  * (Use with…, Cast on…, Buy…) lights it, dims the others and fans the
- * choices out as name pills on its outer side (Say… fans out its words the
+ * choices out as small discs with their name beneath, on its outer side
+ * (a choice of an item or spell shows its picture in its disc; Say… fans out its words the
  * same way, a new word and the button carrying a small dot). A
  * command is sent with `pick` and nothing else is sent or saved. Escape steps
  * back (fan to the ring, ring closed, with `close(true)`);
@@ -139,6 +144,11 @@ function stepBack(): void {
   )
 }
 
+/** The word on a disc: its label without the dots that say more follows; the dots stay in its accessible name. */
+function wordOf(action: RingAction): string {
+  return action.label.replace('…', '')
+}
+
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
     event.preventDefault()
@@ -204,7 +214,7 @@ onBeforeUnmount(() =>
   >
     <span
       ref="nameEl"
-      class="lq-ring-name"
+      class="lq-ring-name lq-ring-banner"
       :class="`lq-ring-${thing.kind}`"
       :style="nameStyle"
       aria-hidden="true"
@@ -215,7 +225,7 @@ onBeforeUnmount(() =>
       :key="action.id"
       type="button"
       role="menuitem"
-      class="lq-ring-coin"
+      class="lq-ring-coin lq-ring-stone"
       :class="{
         'lq-ring-on': opened?.id === action.id,
         'lq-ring-dim': opened && opened.id !== action.id,
@@ -224,7 +234,7 @@ onBeforeUnmount(() =>
       :aria-label="
         action.dot
           ? `${action.label.replace('…', '')}, new words`
-          : action.id === 'usewith'
+          : action.label.includes('…')
             ? action.label
             : undefined
       "
@@ -279,11 +289,12 @@ onBeforeUnmount(() =>
         <path d="M3 21h18" />
         <circle cx="15.5" cy="12" r="0.9" fill="currentColor" stroke="none" />
       </svg>
-      <i v-else aria-hidden="true">{{ action.icon }}</i><template
-        v-if="action.id === 'usewith'"
-        >Use<br />with…</template
-      ><template v-else>{{ action.label }}</template
-      ><span v-if="action.dot" class="lq-ring-dot" aria-hidden="true"></span>
+      <i v-else aria-hidden="true">{{ action.icon }}</i>
+      <span class="lq-ring-word">{{ wordOf(action) }}</span><span
+        v-if="action.dot"
+        class="lq-ring-dot"
+        aria-hidden="true"
+      ></span>
     </button>
     <div
       v-if="fan && opened"
@@ -307,7 +318,8 @@ onBeforeUnmount(() =>
         }"
         @click="emit('pick', choice.command)"
       >
-        {{ choice.label }}
+        <RingChoiceDisc :label="choice.label" :picture="choice.picture" />
+        <span class="lq-ring-choice-name">{{ choice.label }}</span>
         <span v-if="choice.dot" class="lq-ring-dot" aria-hidden="true"></span>
       </button>
     </div>
@@ -388,6 +400,69 @@ onBeforeUnmount(() =>
   outline: 3px solid var(--lq-accent);
   outline-offset: 2px;
 }
+/* The discs are carved stone with a brass rim; the pressed one glows gold (rq-o6lp). */
+.lq-ring-coin.lq-ring-stone {
+  background: radial-gradient(circle at 35% 30%, #3a4048, #1a1f25 70%);
+  border: 2px solid #b08a3e;
+  color: #e6c97e;
+  box-shadow:
+    inset 0 0 0 3px #1a1f25,
+    inset 0 0 0 4px #5a4a26,
+    0 6px 14px rgb(0 0 0 / 0.6);
+}
+.lq-ring-coin.lq-ring-stone.lq-ring-on {
+  border-color: var(--lq-accent);
+  color: #ffd27a;
+  box-shadow:
+    inset 0 0 0 3px #1a1f25,
+    0 0 18px rgb(255 169 20 / 0.7);
+}
+/* The word sits beneath its disc on the picture, in capitals, as the drawings show. */
+.lq-ring-word {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 4px;
+  width: 84px;
+  font: 600 10px/1.1 var(--lq-font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fbf6ea;
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+}
+/* A disc under the pointer glows gold, to show what a press will pick (rq-o6lp). */
+.lq-ring-coin.lq-ring-stone:hover {
+  border-color: var(--lq-accent);
+  color: #ffd27a;
+  box-shadow:
+    inset 0 0 0 3px #1a1f25,
+    0 0 18px rgb(255 169 20 / 0.7);
+}
+/* The name sits on a parchment banner in its kind's colour, with a torn edge (rq-o6lp). */
+.lq-ring-name.lq-ring-banner {
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 0;
+  /* The clip also cuts off any box-shadow, so the banner has none. */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  color: #2b261d;
+  font: 600 15px/1.1 var(--lq-font-display);
+}
+.lq-ring-banner.lq-ring-item {
+  background: #d9efcd;
+}
+.lq-ring-banner.lq-ring-character {
+  background: #d7e5f8;
+}
+.lq-ring-banner.lq-ring-spell {
+  background: #e7daf7;
+}
+.lq-ring-banner.lq-ring-scenery {
+  background: #f4ecd2;
+}
 .lq-ring-on {
   background: var(--lq-accent-soft);
   border-color: var(--lq-accent);
@@ -414,21 +489,51 @@ onBeforeUnmount(() =>
   align-items: flex-end;
   padding-left: 12px;
 }
+/* A second choice is a small carved disc with its name beneath it (rq-o6lp). */
 .lq-ring-pill {
   flex: none;
-  max-width: 100%;
   box-sizing: border-box;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--lq-line);
-  background: var(--lq-raised);
-  color: var(--lq-fg);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
-  font: 13px var(--lq-font-ui);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 96px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fbf6ea;
+  font: 600 11px/1.1 var(--lq-font-ui);
+  text-shadow: 0 1px 4px #000;
+  cursor: pointer;
+}
+.lq-ring-choice-disc {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3a4048, #1a1f25 70%);
+  border: 2px solid #b08a3e;
+  box-shadow:
+    inset 0 0 0 3px #1a1f25,
+    inset 0 0 0 4px #5a4a26,
+    0 6px 14px rgb(0 0 0 / 0.6);
+}
+.lq-ring-pill:hover .lq-ring-choice-disc {
+  border-color: var(--lq-accent);
+  box-shadow:
+    inset 0 0 0 3px #1a1f25,
+    0 0 18px rgb(255 169 20 / 0.7);
+}
+.lq-ring-choice-name {
+  display: block;
+  max-width: 96px;
+  margin-top: 3px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  cursor: pointer;
 }
 /* A word met and not yet said: a small dot on its pill, and on Say… while any pill has one. */
 .lq-ring-dot {

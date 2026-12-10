@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketches, round 1 · States of the rune ring</title>
+<style>
+  :root { --bg:#10151a; --fg:#ece6d6; --muted:#a39d8e; --line:#26313b; --accent:#ffa914; --ink:#2b261d; --display:'Fraunces',Georgia,serif; --ui:'DM Sans',system-ui,sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 var(--ui); padding:24px; }
+  h1 { font:600 22px/1.2 var(--display); margin:0 0 4px; }
+  .lede { color:var(--muted); margin:0 0 8px; max-width:70ch; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:18px; }
+  .card { border:1px solid var(--line); border-radius:14px; background:#131a20; overflow:hidden; }
+  .card.rec { border-color:var(--accent); }
+  .stage { position:relative; height:270px; background:radial-gradient(ellipse at 50% 35%,#2a3a2a 0%,#151d17 60%,#0c110d 100%); }
+  .card p { margin:0; padding:10px 12px 12px; font-size:13px; color:var(--muted); }
+  .card p b { display:block; color:var(--fg); font-size:14px; margin-bottom:2px; }
+  .tag { position:absolute; right:8px; top:8px; font:600 11px/1 var(--ui); background:var(--accent); color:#1a1408; padding:4px 7px; border-radius:999px; z-index:2; }
+  .anchor { position:absolute; width:10px; height:10px; margin:-5px; border-radius:50%; background:#fff; box-shadow:0 0 0 4px rgba(255,255,255,.2); }
+  .banner { position:absolute; left:50%; transform:translateX(-50%); top:12px; padding:6px 18px; background:#d9efcd; color:var(--ink); font:600 15px/1.1 var(--display); clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%); white-space:nowrap; }
+  .stone { position:absolute; width:62px; height:62px; margin:-31px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; font:600 10px/1.1 var(--ui); text-transform:uppercase; letter-spacing:.04em; text-align:center; background:radial-gradient(circle at 35% 30%,#3a4048,#1a1f25 70%); border:2px solid #b08a3e; color:#e6c97e; box-shadow:inset 0 0 0 3px #1a1f25,inset 0 0 0 4px #5a4a26,0 6px 14px rgba(0,0,0,.6); }
+  .stone.on { border-color:var(--accent); color:#ffd27a; box-shadow:inset 0 0 0 3px #1a1f25,0 0 18px rgba(255,169,20,.7); }
+  .stone.off { opacity:.4; }
+  .stone i { font-style:normal; font-size:18px; margin-bottom:2px; }
+  .note { position:absolute; left:50%; transform:translateX(-50%); bottom:14px; width:88%; text-align:center; font:600 13px/1.35 var(--ui); color:#fbf6ea; background:rgba(0,0,0,.55); padding:7px 10px; border-radius:8px; }
+  .pill { position:absolute; padding:5px 12px; border-radius:999px; background:#1c242c; border:1px solid var(--line); color:var(--fg); font:13px/1 var(--ui); white-space:nowrap; }
+  .fan { position:absolute; display:flex; flex-direction:column; gap:4px; align-items:flex-start; }
+  .fade { position:absolute; left:0; right:0; bottom:0; height:40px; background:linear-gradient(rgba(0,0,0,0),#0c110d); pointer-events:none; }
+  .empty-line { position:absolute; left:50%; transform:translateX(-50%); top:58%; width:80%; text-align:center; font:italic 14px/1.4 var(--ui); color:#fbf6ea; }
+</style>
+</head>
+<body>
+<h1>States of the rune ring</h1>
+<p class="lede">The ring in each state it can be in. The words in quotes are placeholders for the team to check.</p>
+
+<div class="grid">
+
+  <div class="card rec">
+    <div class="stage">
+      <span class="tag">Normal</span>
+      <div class="banner">Lantern</div>
+      <div class="anchor" style="left:50%;top:52%"></div>
+      <div class="stone" style="left:34%;top:52%"><i>✎</i>Look</div>
+      <div class="stone on" style="left:50%;top:30%;"><i>✦</i>Use</div>
+      <div class="stone" style="left:66%;top:52%"><i>⇄</i>Use with</div>
+    </div>
+    <p><b>Normal</b>Several things to do. Shown for comparison.</p>
+  </div>
+
+  <div class="card">
+    <div class="stage">
+      <div class="banner">Old map</div>
+      <div class="anchor" style="left:50%;top:52%"></div>
+      <div class="stone" style="left:50%;top:30%"><i>✎</i>Look</div>
+      <div class="note">"There is nothing more you can do with this."</div>
+    </div>
+    <p><b>Only Look</b>An item with nothing else to do: one disc, and a line saying so. Nothing fans out.</p>
+  </div>
+
+  <div class="card">
+    <div class="stage">
+      <div class="banner" style="background:#d7e5f8">Elior</div>
+      <div class="anchor" style="left:50%;top:52%"></div>
+      <div class="stone" style="left:34%;top:52%"><i>✎</i>Look</div>
+      <div class="stone" style="left:66%;top:52%"><i>☏</i>Talk</div>
+      <div class="stone off" style="left:50%;top:30%"><i>⇄</i>Give</div>
+      <div class="note">"You have nothing to give him yet."</div>
+    </div>
+    <p><b>A disc that can't be used yet</b>Dimmed, not hidden, so the player knows it exists. Pressing it says why, in the same line.</p>
+  </div>
+
+  <div class="card">
+    <div class="stage">
+      <div class="banner" style="background:#e7daf7">Ember</div>
+      <div class="anchor" style="left:50%;top:52%"></div>
+      <div class="stone off" style="left:34%;top:52%"><i>✎</i>Look</div>
+      <div class="stone on" style="left:66%;top:52%;border-color:#c79bf0;color:#d9b8ff"><i>✦</i>Cast</div>
+      <div class="fan" style="left:calc(66% + 44px);top:calc(52% - 18px)">
+        <span class="pill" style="opacity:.6">"Nothing here to cast it on."</span>
+      </div>
+    </div>
+    <p><b>Cast with nothing to cast on</b>Cast opens, and the fan says there is nowhere to aim it. Only Escape or a press outside closes it.</p>
+  </div>
+
+  <div class="card">
+    <div class="stage">
+      <div class="banner" style="background:#e7daf7">Ember</div>
+      <div class="anchor" style="left:50%;top:52%"></div>
+      <div class="stone" style="left:34%;top:52%"><i>✎</i>Look</div>
+      <div class="stone on" style="left:66%;top:52%;border-color:#c79bf0;color:#d9b8ff"><i>✦</i>Cast</div>
+      <div class="fan" style="left:calc(66% + 44px);top:calc(52% - 90px);max-height:150px;overflow:hidden">
+        <span class="pill">Cast on the sword</span>
+        <span class="pill">Cast on the rope</span>
+        <span class="pill">Cast on the door</span>
+        <span class="pill">Cast on Elior</span>
+        <span class="pill">Cast on the boat</span>
+        <span class="pill">Cast on the well</span>
+      </div>
+      <div class="fade"></div>
+    </div>
+    <p><b>Too many choices</b>The fan stops at the picture's edge and scrolls; a soft fade shows there is more below.</p>
+  </div>
+
+  <div class="card">
+    <div class="stage">
+      <div class="banner">Lantern</div>
+      <div class="anchor" style="left:50%;top:52%"></div>
+      <div class="stone" style="left:34%;top:52%"><i>✎</i>Look</div>
+      <div class="stone" style="left:50%;top:30%;border-color:#c0604a;color:#f0a58c"><i>!</i>Use</div>
+      <div class="stone" style="left:66%;top:52%"><i>⇄</i>Use with</div>
+      <div class="note">"Something went wrong. Try again, or press Escape."</div>
+    </div>
+    <p><b>Something failed</b>The press could not be carried out. The ring stays open with a red mark on the disc and one line saying what to do.</p>
+  </div>
+
+</div>
+</body>
+</html>
