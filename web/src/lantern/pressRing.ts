@@ -93,8 +93,9 @@ export function commandOf(verbId: string, args: string[]): string {
 }
 
 /**
- * A button that fans out the choices of the verb's slot, or null when there are none. An item
- * or spell choice carries its name as `picture`, so its disc can show its picture (rq-o6lp).
+ * A button that fans out the choices of the verb's slot. With none, it is a dimmed button
+ * carrying `empty` as its `reason` (rq-doxb) when `empty` is given, else null. An item or spell
+ * choice carries its name as `picture`, so its disc can show its picture (rq-o6lp).
  */
 export function fanned(
   verbId: string,

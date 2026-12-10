@@ -339,6 +339,36 @@ describe('PressRing, the empty states (rq-doxb)', () => {
     )
     expect(w.emitted('pick')).toBeUndefined()
     expect(w.emitted('hand')).toBeUndefined()
+    expect(w.find('.lq-ring-fan').exists()).toBe(false)
+  })
+
+  it('closes an open fan when a dimmed action is pressed, so the reason stands alone', async () => {
+    const w = mount(PressRing, {
+      attachTo: document.body,
+      props: {
+        thing: tilda,
+        actions: ringActions(tilda, {
+          roomItems: [],
+          characters: [],
+          inventory: [],
+          spells: [],
+          exits: {},
+          wares: [],
+          sayWords: [{ word: 'Yes', isNew: false }],
+        }),
+        at: { x: 300, y: 160 },
+        bounds: { w: 568, h: 320 },
+      },
+    })
+    wrappers.push(w)
+    await nextTick()
+    await coin(w, 'say').trigger('click')
+    expect(w.find('.lq-ring-fan').exists()).toBe(true)
+    await coin(w, 'usewith').trigger('click')
+    expect(w.find('.lq-ring-fan').exists()).toBe(false)
+    expect(w.get('.lq-ring-note').text()).toBe(
+      'You have nothing to use it with yet.',
+    )
   })
 
   it('says there is nothing more to do with a thing that has only Look', async () => {
