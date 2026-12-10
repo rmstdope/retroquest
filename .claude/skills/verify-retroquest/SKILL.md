@@ -109,7 +109,7 @@ Neither is a question for the navigator. Work round both, and say so in the repo
 
 ## Protect the navigator's saves
 
-The browser is the navigator's own Chrome (its window is theirs, see *Desktop and phone*), and `localhost:5173` shares its `localStorage` with
+The browser is the navigator's own Chrome (its window is theirs, see *Desktop and laptop*), and `localhost:5173` shares its `localStorage` with
 every game they have played there. On a fallback port (see above) the origin is new and may hold none
 of their saves, but snapshot and restore anyway, on that origin. Before the first save, load or settings change in a batch,
 snapshot RetroQuest's keys through the Chrome integration's JavaScript tool:
@@ -140,10 +140,14 @@ On top of verify-bead's *Look*, check what the acceptance touches:
   launched on (5173 unless it was taken). Open it in
   a second tab of the window you verify in and compare it with the game side by side, and
   screenshot both. When the look is at a particular screen size, that window is the verifier's own
-  (see *Desktop and phone*), never a tab in the navigator's.
-- **Desktop and phone.** "Working" includes reading well on a phone. Look at desktop width, then
-  at phone width (about 390×844), and look again. A bead that changes layout,
-  dialogs, the input row or long text always gets both. **Never resize the navigator's Chrome
+  (see *Desktop and laptop*), never a tab in the navigator's.
+- **Desktop and laptop.** "Working" includes reading well on a wide desktop screen and on a laptop.
+  Look at a wide desktop width (about 1440×900), then at a laptop width (about 1280×800), and look
+  again. A bead that changes layout, dialogs, the input row or long text always gets both. Phones
+  and tablets are not targets: do not check phone sizes, and a phone-only problem is not a finding.
+  For a bead that touches what the desktop app shows, look at the desktop app too (`launch_desktop`
+  in `.cerebro/project.conf`), since it is the primary target. Its window is then the verifier's
+  own, as the browser's is. **Never resize the navigator's Chrome
   window, and never open a verification tab in it while sizes are checked**, because they are
   using it at the same time. Do every sized look in a Chrome window of your own, and there set
   each size with Chrome's device emulation (the developer tools' device mode, at the width and
@@ -177,12 +181,12 @@ everything first so their part takes a minute:
   the network log, an `audio` element playing). Whether it sounds right is theirs to judge.
 - **"Good enough"**: whether prose reads well in the game's voice, whether a layout or animation
   feels right, whether a puzzle's hint lands. The acceptance cannot pin these down.
-- **Anything you could not reach**: a real phone, a theme your browser will not show, a state the
-  debug commands cannot build.
+- **Anything you could not reach**: a theme your browser will not show, or a state the debug
+  commands cannot build.
 
 The hand-off, once per batch, after your own checks and before the verdict:
 
-1. Leave the server running and the game **in the exact state** to judge, in a tab you name (and say which window it is in, when the state is at phone size).
+1. Leave the server running and the game **in the exact state** to judge, in a tab you name (and say which window it is in, when the state is at a particular window size).
    Settings such as Narration on and volume up should already be set. Restore their saves only
    after they answer.
 2. Write `asking`, then ask in **one** call of the question tool, one question per human check
@@ -212,7 +216,7 @@ what changed, as a curious player would. No script; aim at the change's edges:
 - doing things in the wrong order, repeating them, or undoing them (drop and take, leave and come
   back);
 - save and load across the change, and reloading the page mid-dialog or with a dialog open;
-- phone width on the screens next to the change, long words wrapping, and the keyboard-only path;
+- a narrow laptop window (about 1024 px wide) on the screens next to the change, long words wrapping, and the keyboard-only path;
 - rapid input while narration or an animation runs.
 
 Log each finding with steps, what appeared and a screenshot. Then sort it:

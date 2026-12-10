@@ -23,6 +23,6 @@ Agreed with the navigator 2026-11-27.
   Enough is:       each rule about a list once; each script's outcomes once
 
 ## System           web/e2e/*.spec.ts (Playwright, on the production build; the dev-only specs on the dev server)
-  Belongs here:    one requirement each, named by its ID; and what only a real browser shows: layout at each screen size, real focus, real storage, a reload
+  Belongs here:    one requirement each, named by its ID; and what only a real browser shows: layout at each screen size the targets use (a laptop and a wide desktop; phones are not a target), real focus, real storage, a reload
   Not here:        text or logic that a unit or component test asserts on the same path; a sleep on the real clock where the browser's clock can be stepped
   Enough is:       every requirement once; each layout rule once per screen size it differs at

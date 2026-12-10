@@ -2,11 +2,19 @@
 
 This document outlines the design rules and guidelines for both the game story and the implementation of the game, focusing on key design patterns, technical considerations, and content guidelines to ensure a cohesive and engaging player experience.
 
-RetroQuest is a TypeScript web application. The game engine (`web/src/engine/`), the acts (`web/src/act1/` … `web/src/act4/`) and the Vue 3 user interface (`web/src/components/`, `web/src/stores/`, `web/src/composables/`) all live under `web/` and run in the browser. There is no server-side code.
+RetroQuest is a TypeScript web application. The game engine (`web/src/engine/`), the acts (`web/src/act1/` … `web/src/act4/`) and the Vue 3 user interface (`web/src/components/`, `web/src/stores/`, `web/src/composables/`) all live under `web/` and run in the browser, or in the desktop app's window. There is no server-side code.
 
 ## The project
 
-RetroQuest is a retro-style text adventure played in the browser. Players explore rooms, talk to characters, collect items, learn spells and complete the quests of each act, and their progress is saved in the browser's storage. "Working" means a player can play every act from start to finish along its golden path, that saves made at any point load back correctly, and that the game reads well on both desktop and phone.
+RetroQuest is a retro-style text adventure. Players explore rooms, talk to characters, collect items, learn spells and complete the quests of each act, and their progress is saved in the browser's storage (or in the desktop app's own storage).
+
+Its targets, in order:
+
+- **Primary and commercial: the desktop application.** The Electron build (`npm run desktop --prefix web`, packaged for Mac and Windows, and the Steam depot). Work is judged there first.
+- **Secondary: the web game on a laptop or computer**, in a desktop browser.
+- **Not a target: phones and tablets.** No layout, input or test work is done for them, and a problem seen only on a phone is not a defect. A bead that asks for phone support is out of scope unless the navigator says otherwise.
+
+"Working" means a player can play every act from start to finish along its golden path, that saves made at any point load back correctly, and that the game reads well in the desktop app and on a laptop or computer screen.
 
 ## Producer review
 

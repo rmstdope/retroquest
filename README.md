@@ -6,7 +6,7 @@ Welcome to Tales of Twinmoor: Wardens of the Dawn, a retro inspired text adventu
 
 ### Starting the game
 
-Tales of Twinmoor runs in the browser. From a checkout:
+Tales of Twinmoor is played as a desktop program (below), which is its main target, or in a browser on a laptop or computer. Phones and tablets are not supported. From a checkout, to play in the browser:
 
 ```bash
 npm install --prefix web
