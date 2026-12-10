@@ -93,14 +93,12 @@ SND-3  Music, effects and narration each have a volume in Settings. Volume 0 sil
        that sound, and the volumes are kept between visits.
        Proven by: web/e2e/sound.spec.ts
 
-## Phone and screen sizes (PHN)
+## Screen sizes (SCR)
 
-PHN-1  On a phone held sideways the game is played on the picture by touch, with no
-       typing box.
-       Proven by: web/e2e/phoneSideways.spec.ts
-PHN-2  A phone held upright shows only a page asking the player to turn it.
-       Proven by: web/e2e/phoneSideways.spec.ts
-PHN-3  On a phone, a laptop and a wide desktop alike, no control or name covers
+Phones and tablets are not targets, so no requirement covers them. The targets are the
+desktop app and the web game on a laptop or computer.
+
+SCR-1  On a laptop and on a wide desktop screen, in the browser, no control or name covers
        another control or the words being read.
        Proven by: web/e2e/coverUps.spec.ts
 

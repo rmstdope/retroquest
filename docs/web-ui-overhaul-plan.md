@@ -59,20 +59,22 @@ tight type). Mockups live on the design canvas
     inventory, spells, map, stats, help, save/load); Actions | Type toggle reusing the
     current completion. Unit test per verb → command string.
 13. Laptop layout: scene card, story, aside with compass and Bag/Spells/Quests.
-14. Phone layout: bottom tabs, dock bar, action sheet capped at 62% height, fold only when an
+14. ~~Phone layout: bottom tabs, dock bar, action sheet capped at 62% height, fold only when an
     answer is too long, long turns open at their start with a "More below" pill.
-    Playwright at 390×844, 320×568 and 844×390 (tabs move to the header).
+    Playwright at 390×844, 320×568 and 844×390 (tabs move to the header).~~
+    Dropped: phones and tablets are not targets (see `CLAUDE.md`, *The project*). The laptop and
+    desktop layouts of steps 11–13 carry the story view.
 
 ### Phase 4 · Feedback moments
 
 15. New/updated quests as non-blocking cards in the story, with the chime.
-16. Quest complete pop-up (bottom sheet on small phones); the card stays in the story.
+16. Quest complete pop-up (a centred dialog on a laptop or desktop); the card stays in the story.
 17. Act intro/complete chapter pages with stats.
 18. Failure style + shake (off with reduce motion), event style, save/load toast.
 
 ### Phase 5 · Dialogs
 
-19. Dialog shell: centered on laptop, bottom sheet on phone; focus trap, Esc closes.
+19. Dialog shell: centered on laptop and desktop; focus trap, Esc closes.
 20. Game menu.
 21. Save/load: inline confirm in the slot card; slots store the quest count, and older saves
     still load.
