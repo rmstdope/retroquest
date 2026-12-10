@@ -2103,7 +2103,10 @@ function closeRing(byKey: boolean): void {
   if (byKey && id) void nextTick(() => nextTick(() => focusAfterRing(id)))
 }
 
-/** Send a command as a typed one, with the ring and the hand put away, and put focus back on `id`'s thing (or the belt's first picture, once it has gone), quietly: no belt caption stands over what the command does. */
+/**
+ * Send a command as a typed one, with the ring and the hand put away, and put focus back on `id`'s thing (or the belt's first picture, once it has gone), quietly: no belt caption stands over what the command does.
+ * With `pressedOn` (a press from the ring) and a refusal from the game, the ring instead stays open on that thing with the pressed button marked and focus left where it is (rq-doxb).
+ */
 function sendFrom(
   command: string,
   id: string | undefined,

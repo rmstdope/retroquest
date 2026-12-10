@@ -1408,7 +1408,10 @@ export const useGameStore = defineStore('game', () => {
     openFirstAct(b)
   }
 
-  /** A command typed or pressed: it goes once no gain is left to fly. */
+  /**
+   * A command typed or pressed: it goes once no gain is left to fly. Clears `lastTurnFailure`
+   * first; a command held back (a gain still flying) has not reported its refusal yet when this returns.
+   */
   function submitCommand(cmd: string): void {
     lastTurnFailure.value = null
     // Gained things still to fly (their narration is cut short) go first; a

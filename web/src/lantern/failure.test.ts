@@ -10,6 +10,12 @@ describe('failureReason (rq-doxb)', () => {
     ).toBe("There is no 'hearth' here to take.")
   })
 
+  it('gives null for a clue, which is narration and not a refusal', () => {
+    expect(
+      failureReason('[failure][clue]Not into your bag yet.[/clue][/failure]'),
+    ).toBeNull()
+  })
+
   it('gives null for an answer that refuses nothing', () => {
     expect(failureReason('You take the bread.')).toBeNull()
     expect(failureReason('')).toBeNull()

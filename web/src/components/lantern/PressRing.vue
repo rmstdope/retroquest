@@ -525,7 +525,6 @@ onBeforeUnmount(() =>
 .lq-ring-empty {
   opacity: 0.45;
 }
-/* The line beneath the ring: why a press did nothing, or what a thing with only Look offers. */
 /* A press the game refused: the button glows red, so it reads as a no (rq-doxb). */
 .lq-ring-coin.lq-ring-stone.lq-ring-failed {
   border-color: #c0604a;
@@ -534,6 +533,7 @@ onBeforeUnmount(() =>
     inset 0 0 0 3px #1a1f25,
     0 0 16px rgb(192 96 74 / 0.7);
 }
+/* The line beneath the ring: why a press did nothing, or what a thing with only Look offers. */
 .lq-ring-note-empty {
   opacity: 0;
 }
