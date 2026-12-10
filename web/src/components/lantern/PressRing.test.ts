@@ -311,6 +311,39 @@ describe('PressRing', () => {
   })
 })
 
+describe('PressRing, a refused press (rq-doxb)', () => {
+  it('marks the button the game refused in red, and says why beneath the ring', async () => {
+    const w = mount(PressRing, {
+      attachTo: document.body,
+      props: {
+        thing: bucket,
+        actions: ringActions(bucket, {
+          roomItems: [],
+          characters: [],
+          inventory: ['rope'],
+          spells: [],
+          exits: {},
+          wares: [],
+          sayWords: [],
+        }),
+        at: { x: 300, y: 160 },
+        bounds: { w: 568, h: 320 },
+        failed: {
+          command: 'take bucket',
+          reason: "There is no 'bucket' here to take.",
+        },
+      },
+    })
+    wrappers.push(w)
+    await nextTick()
+    expect(coin(w, 'take').classes()).toContain('lq-ring-failed')
+    expect(coin(w, 'use').classes()).not.toContain('lq-ring-failed')
+    expect(w.get('.lq-ring-note').text()).toBe(
+      "There is no 'bucket' here to take.",
+    )
+  })
+})
+
 describe('PressRing, the empty states (rq-doxb)', () => {
   it('a dimmed action says why when pressed, and sends nothing', async () => {
     const w = mount(PressRing, {

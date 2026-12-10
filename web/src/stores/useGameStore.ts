@@ -42,6 +42,7 @@ import {
   type SpellNews,
 } from '@/lantern/spellNews'
 import { parseActIntro, type ActIntro } from '@/lantern/parseActIntro'
+import { failureReason } from '@/lantern/failure'
 import { actFolder } from '@/lantern/narrationManifest'
 import { roomTrackId } from '@/lantern/musicLists'
 import {
@@ -425,6 +426,8 @@ export const useGameStore = defineStore('game', () => {
   let currentAct: ActIntro | null = null
   /** The answer to the player's latest command (the end screen's text). */
   let lastAnswer = ''
+  /** What the game refused in the last turn, or null: the press ring shows it (rq-doxb). */
+  const lastTurnFailure = ref<string | null>(null)
 
   // --- The end of the game (after the last act) ---
   /** The save dialog over the last act's chapter page is open. */
@@ -1407,6 +1410,7 @@ export const useGameStore = defineStore('game', () => {
 
   /** A command typed or pressed: it goes once no gain is left to fly. */
   function submitCommand(cmd: string): void {
+    lastTurnFailure.value = null
     // Gained things still to fly (their narration is cut short) go first; a
     // load replaces the game they belong to, so it does not wait for them.
     const isLoad = typedAs(cmd, 'load') !== null
@@ -1504,6 +1508,7 @@ export const useGameStore = defineStore('game', () => {
     const b = requireBridge()
     const result = b.controller.takeTurn(command)
     lastAnswer = result
+    lastTurnFailure.value = failureReason(result)
     showOutput(command, result, {
       description: b.controller.lastTurnRoomDescription(),
       narrate: true,
@@ -2310,6 +2315,7 @@ export const useGameStore = defineStore('game', () => {
     setAudioPlayer,
     initGame,
     submitCommand,
+    lastTurnFailure,
     refreshPanels,
     saveGame,
     saveData,
