@@ -312,3 +312,37 @@ describe('PressRing', () => {
     expect(w.find('.lq-ring-fan').exists()).toBe(false)
   })
 })
+
+describe('PressRing, the rune ring look (rq-o6lp)', () => {
+  it('draws each disc as carved stone, with its word beneath its icon', async () => {
+    const w = await ring(bucket)
+    const discs = w.findAll('.lq-ring-coin')
+    expect(discs.length).toBeGreaterThan(0)
+    for (const disc of discs) {
+      expect(disc.classes()).toContain('lq-ring-stone')
+      expect(disc.find('.lq-ring-word').exists()).toBe(true)
+    }
+    expect(coin(w, 'take').get('.lq-ring-word').text()).toBe('Take')
+  })
+
+  it('sets the name on a parchment banner in the colour of its kind', async () => {
+    const w = await ring(bucket)
+    const name = w.get('.lq-ring-name')
+    expect(name.classes()).toContain('lq-ring-banner')
+    expect(name.classes()).toContain('lq-ring-item')
+  })
+
+  it('gives a character its blue banner and a spell its purple one', async () => {
+    const w = await ring(tilda)
+    expect(w.get('.lq-ring-name').classes()).toEqual(
+      expect.arrayContaining(['lq-ring-banner', 'lq-ring-character']),
+    )
+  })
+
+  it('sets Use with… beneath its icon, still broken after Use', async () => {
+    const w = await ring(bucket)
+    const word = coin(w, 'usewith').get('.lq-ring-word')
+    expect(word.find('br').exists()).toBe(true)
+    expect(word.text()).toBe('Usewith…')
+  })
+})

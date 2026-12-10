@@ -14,7 +14,9 @@ import {
 
 /**
  * The ring of round action buttons round a thing or person pressed on the
- * picture, with its name in the middle in its usual colour. `at` is the spot
+ * picture. The buttons are carved stone discs with a brass rim (the pressed
+ * one glows gold), each with its word beneath its icon; the name sits in the
+ * middle on a parchment banner in its kind's colour (rq-o6lp). `at` is the spot
  * pressed and `bounds` the picture, both in the layer's pixels; the ring
  * slides inward to stay inside, turned off the spot when it had to slide, and
  * grows so its name shows in full with no button over it (on a picture too
@@ -204,7 +206,7 @@ onBeforeUnmount(() =>
   >
     <span
       ref="nameEl"
-      class="lq-ring-name"
+      class="lq-ring-name lq-ring-banner"
       :class="`lq-ring-${thing.kind}`"
       :style="nameStyle"
       aria-hidden="true"
@@ -215,7 +217,7 @@ onBeforeUnmount(() =>
       :key="action.id"
       type="button"
       role="menuitem"
-      class="lq-ring-coin"
+      class="lq-ring-coin lq-ring-stone"
       :class="{
         'lq-ring-on': opened?.id === action.id,
         'lq-ring-dim': opened && opened.id !== action.id,
@@ -279,10 +281,10 @@ onBeforeUnmount(() =>
         <path d="M3 21h18" />
         <circle cx="15.5" cy="12" r="0.9" fill="currentColor" stroke="none" />
       </svg>
-      <i v-else aria-hidden="true">{{ action.icon }}</i><template
-        v-if="action.id === 'usewith'"
-        >Use<br />with…</template
-      ><template v-else>{{ action.label }}</template
+      <i v-else aria-hidden="true">{{ action.icon }}</i>
+      <span class="lq-ring-word"
+        ><template v-if="action.id === 'usewith'">Use<br />with…</template
+        ><template v-else>{{ action.label }}</template></span
       ><span v-if="action.dot" class="lq-ring-dot" aria-hidden="true"></span>
     </button>
     <div
@@ -387,6 +389,52 @@ onBeforeUnmount(() =>
 .lq-ring-pill:focus-visible {
   outline: 3px solid var(--lq-accent);
   outline-offset: 2px;
+}
+/* The discs are carved stone with a brass rim; the pressed one glows gold (rq-o6lp). */
+.lq-ring-coin.lq-ring-stone {
+  background: radial-gradient(circle at 35% 30%, #3a4048, #1a1f25 70%);
+  border: 2px solid #b08a3e;
+  color: #e6c97e;
+  box-shadow:
+    inset 0 0 0 3px #1a1f25,
+    inset 0 0 0 4px #5a4a26,
+    0 6px 14px rgb(0 0 0 / 0.6);
+}
+.lq-ring-coin.lq-ring-stone.lq-ring-on {
+  border-color: var(--lq-accent);
+  color: #ffd27a;
+  box-shadow:
+    inset 0 0 0 3px #1a1f25,
+    0 0 18px rgb(255 169 20 / 0.7);
+}
+/* The word sits beneath the icon, in capitals. */
+.lq-ring-word {
+  display: block;
+  font: 600 10px/1.1 var(--lq-font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* The name sits on a parchment banner in its kind's colour, with a torn edge (rq-o6lp). */
+.lq-ring-name.lq-ring-banner {
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.4);
+  color: #2b261d;
+  font: 600 15px/1.1 var(--lq-font-display);
+}
+.lq-ring-banner.lq-ring-item {
+  background: #d9efcd;
+}
+.lq-ring-banner.lq-ring-character {
+  background: #d7e5f8;
+}
+.lq-ring-banner.lq-ring-spell {
+  background: #e7daf7;
+}
+.lq-ring-banner.lq-ring-scenery {
+  background: #f4ecd2;
 }
 .lq-ring-on {
   background: var(--lq-accent-soft);
