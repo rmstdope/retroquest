@@ -59,6 +59,14 @@ describe('SaveLoadDialog from the keyboard', () => {
     // jsdom draws nothing: lay the cards out as a grid of `columns`.
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
       function (this: Element) {
+        // The question's two buttons sit side by side, inside their slot.
+        if (this.matches('.lq-ask-cancel, .lq-ask-ok'))
+          return {
+            left: this.matches('.lq-ask-ok') ? 60 : 0,
+            top: 500,
+            width: 50,
+            height: 20,
+          } as DOMRect
         const all = [...document.querySelectorAll('.lq-slot')]
         const at = all.indexOf(this.closest('.lq-slot') ?? this)
         return {
@@ -127,21 +135,33 @@ describe('SaveLoadDialog from the keyboard', () => {
     expect(ringed()).toBe('Q')
   })
 
-  it('follows the grid with the arrows and wraps', async () => {
+  it('follows the grid with the arrows and stops at every edge', async () => {
     await open('save') // slots 1..8, two columns, ring on 1
     expect(ringed()).toBe('1')
     press('ArrowRight')
     expect(ringed()).toBe('2')
     press('ArrowRight')
+    expect(ringed()).toBe('2')
+    press('ArrowLeft')
+    press('ArrowLeft')
     expect(ringed()).toBe('1')
     press('ArrowDown')
     expect(ringed()).toBe('3')
     press('ArrowUp')
-    expect(ringed()).toBe('1')
     press('ArrowUp')
-    expect(ringed()).toBe('8')
-    press('ArrowDown')
     expect(ringed()).toBe('1')
+    for (let i = 0; i < 5; i++) press('ArrowDown')
+    expect(ringed()).toBe('7')
+  })
+
+  it('a row with fewer saves: down lands on the nearest save in the row below', async () => {
+    columns = 3
+    await open('save')
+    press('ArrowRight')
+    press('ArrowRight')
+    press('ArrowDown')
+    press('ArrowDown')
+    expect(ringed()).toBe('8')
   })
 
   it('one column on a phone: left and right move nothing', async () => {
@@ -206,19 +226,23 @@ describe('SaveLoadDialog from the keyboard', () => {
     expect(sounds.choose).toHaveBeenCalledOnce()
   })
 
-  it('a full slot asks with the ring on Cancel; arrows cycle the two buttons; Escape returns', async () => {
+  it('a full slot asks with the ring on Cancel; left and right move between the two buttons, stopping at the ends; Escape returns', async () => {
     slots = slots.map((_, i) => made(i + 1, 10 + i))
     slots[2] = made(3, 1)
     const w = await open('save')
     await w.findAll('.lq-slot-btn')[2].trigger('click')
     await flushPromises()
     expect(document.activeElement?.textContent?.trim()).toBe('Cancel')
+    press('ArrowLeft')
+    expect(document.activeElement?.textContent?.trim()).toBe('Cancel')
     press('ArrowRight')
     expect(document.activeElement?.textContent?.trim()).toBe('Replace')
+    press('ArrowRight')
     press('ArrowDown')
-    expect(document.activeElement?.textContent?.trim()).toBe('Cancel')
-    press('ArrowLeft')
+    press('ArrowUp')
     expect(document.activeElement?.textContent?.trim()).toBe('Replace')
+    press('ArrowLeft')
+    expect(document.activeElement?.textContent?.trim()).toBe('Cancel')
     press('Escape')
     await flushPromises()
     expect(ringed()).toBe('3')
@@ -273,5 +297,23 @@ describe('SaveLoadDialog from the keyboard', () => {
       { keys: ['Enter'], word: 'choose' },
       { keys: ['Esc'], word: 'back' },
     ])
+  })
+
+  it('while the question is open its key line carries only left and right', async () => {
+    slots = slots.map((_, i) => made(i + 1, 10 + i))
+    const w = await open('save')
+    await w.findAll('.lq-slot-btn')[2].trigger('click')
+    await flushPromises()
+    expect(w.getComponent({ name: 'KeyLine' }).props('hints')).toEqual([
+      { keys: ['←', '→'], word: 'move' },
+      { keys: ['Enter'], word: 'choose' },
+      { keys: ['Esc'], word: 'back' },
+    ])
+    press('Escape')
+    await flushPromises()
+    expect(w.getComponent({ name: 'KeyLine' }).props('hints')[0]).toEqual({
+      keys: ['↑', '↓', '←', '→'],
+      word: 'move',
+    })
   })
 })
