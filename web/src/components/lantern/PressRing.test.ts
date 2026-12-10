@@ -528,6 +528,60 @@ describe('PressRing, the rune ring look (rq-o6lp)', () => {
     }
   })
 
+  it('keeps every disc of a long fan on one arc round the button, the discs in sight bowing round it as it scrolls (rq-my2s)', async () => {
+    const inventory = Array.from({ length: 11 }, (_, i) => `thing ${i}`)
+    const w = mount(PressRing, {
+      attachTo: document.body,
+      props: {
+        thing: tilda,
+        actions: ringActions(tilda, { ...ctx, inventory }),
+        at: { x: 300, y: 160 },
+        bounds: { w: 568, h: 320 },
+      },
+    })
+    wrappers.push(w)
+    await nextTick()
+    await coin(w, 'usewith').trigger('click')
+    const fanEl = w.get('.lq-ring-fan')
+    expect(fanEl.classes()).toContain('lq-ring-scrolls')
+    const visible = Math.round(
+      parseFloat((fanEl.element as HTMLElement).style.maxHeight) / 66,
+    )
+    const side = fanEl.classes().includes('lq-ring-fan-right')
+      ? 'marginLeft'
+      : 'marginRight'
+    const bows = (): number[] =>
+      w
+        .findAll('.lq-ring-fan [role="menuitem"]')
+        .map((c) => parseFloat((c.element as HTMLElement).style[side]))
+    /** The discs in sight from `first` on bow evenly round the window's middle. */
+    const bowsRoundWindow = (first: number): void => {
+      const all = bows()
+      expect(all).toHaveLength(11)
+      const inSight = all.slice(first, first + visible)
+      expect(inSight).toEqual([...inSight].reverse())
+      // Every disc, in sight or not, on the same arc: one even step between neighbours.
+      for (let i = 1; i < all.length; i++) {
+        expect(Math.abs(all[i]! - all[i - 1]!)).toBeLessThanOrEqual(4)
+      }
+      expect(Math.max(...inSight)).toBeLessThanOrEqual(visible * 2)
+    }
+    bowsRoundWindow(0)
+    let scrolled = 0
+    Object.defineProperty(fanEl.element, 'scrollTop', {
+      get: () => scrolled,
+      configurable: true,
+    })
+    scrolled = 3 * 66
+    await fanEl.trigger('scroll')
+    bowsRoundWindow(3)
+    // Another action's fan opens at its own top, bowing round it again.
+    await coin(w, 'say').trigger('click')
+    await coin(w, 'usewith').trigger('click')
+    expect((w.get('.lq-ring-fan').element as HTMLElement).scrollTop).toBe(0)
+    bowsRoundWindow(0)
+  })
+
   it('shows the picture of the item or spell each choice is, and its letter while none is made', async () => {
     setPictureProbe(() => Promise.resolve(true))
     const w = await ring(tilda)

@@ -301,7 +301,7 @@ export function ringLayout(
 
 /** The height of one name in a fan, and the pitch between two. */
 export const FAN_PILL = 62
-const FAN_PITCH = 66
+export const FAN_PITCH = 66
 /** The gap between the pressed button and its fan. */
 const FAN_GAP = 10
 /** The room a fan wants on its outer side before it bends toward the other. */
