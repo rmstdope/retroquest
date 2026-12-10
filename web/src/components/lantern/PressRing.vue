@@ -419,8 +419,8 @@ onBeforeUnmount(() =>
   padding: 6px 18px;
   border: 0;
   border-radius: 0;
+  /* The clip also cuts off any box-shadow, so the banner has none. */
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.4);
   color: #2b261d;
   font: 600 15px/1.1 var(--lq-font-display);
 }

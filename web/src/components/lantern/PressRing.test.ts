@@ -332,14 +332,34 @@ describe('PressRing, the rune ring look (rq-o6lp)', () => {
     expect(name.classes()).toContain('lq-ring-item')
   })
 
-  it('gives a character its blue banner and a spell its purple one', async () => {
+  it('gives a character a banner of its kind, and a spell one too', async () => {
     const w = await ring(tilda)
     expect(w.get('.lq-ring-name').classes()).toEqual(
       expect.arrayContaining(['lq-ring-banner', 'lq-ring-character']),
     )
+    const spell: RingSubject = {
+      areaId: 'belt:spell:light',
+      name: 'light',
+      label: 'Light',
+      kind: 'spell',
+    }
+    const s = mount(PressRing, {
+      attachTo: document.body,
+      props: {
+        thing: spell,
+        actions: carriedRing(spell, ctx, 1),
+        at: { x: 300, y: 160 },
+        bounds: { w: 568, h: 320 },
+      },
+    })
+    wrappers.push(s)
+    await nextTick()
+    expect(s.get('.lq-ring-name').classes()).toEqual(
+      expect.arrayContaining(['lq-ring-banner', 'lq-ring-spell']),
+    )
   })
 
-  it('sets Use with… beneath its icon, still broken after Use', async () => {
+  it('puts the word beneath the icon of Use with…, broken after Use as before', async () => {
     const w = await ring(bucket)
     const word = coin(w, 'usewith').get('.lq-ring-word')
     expect(word.find('br').exists()).toBe(true)
