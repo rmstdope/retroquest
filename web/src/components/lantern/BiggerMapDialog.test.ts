@@ -342,6 +342,17 @@ describe('BiggerMapDialog', () => {
       expect(wrapper!.emitted('done')).toBeUndefined()
     })
 
+    it('brings the ring back to You are here when an arrow is pressed away from the places', async () => {
+      const w = mountMap()
+      await flushPromises()
+      for (const away of ['.lq-dialog-close', '[role="dialog"]']) {
+        const el = w.get(away)
+        ;(el.element as HTMLElement).focus()
+        await el.trigger('keydown', { key: 'ArrowRight' })
+        expect(ringed()).toBe('Village Well')
+      }
+    })
+
     it('leaves the places out of the Tab order', () => {
       const w = mountMap()
       for (const button of w.findAll('button[data-place]'))

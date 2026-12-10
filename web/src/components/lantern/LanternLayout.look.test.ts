@@ -54,9 +54,6 @@ describe('LanternLayout: the typed map and inventory', () => {
     await flushPromises()
     expect(heading()).toBe('Map')
     expect(turns()).toBe(before)
-    // The clock is frozen: let it tick, or Vue takes the Escape for one
-    // dispatched while the dialog's handlers were attached and skips them.
-    await vi.advanceTimersByTimeAsync(1)
     document.activeElement?.dispatchEvent(
       new KeyboardEvent('keydown', {
         key: 'Escape',

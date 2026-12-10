@@ -134,7 +134,12 @@ function drawnBox(stop: HTMLElement): DOMRect {
   )
 }
 
-/** Each arrow moves the ring to the visited place lying that way, never round the edges; Elior stays put. */
+/**
+ * Each arrow moves the ring to the visited place lying that way, never round
+ * the edges; Elior stays put. Heard across the whole window: with focus away
+ * from the places (on ×, or on the pane after a click) an arrow brings the
+ * ring back to "You are here".
+ */
 function onKeydown(event: KeyboardEvent): void {
   const key = event.key
   if (!isGridKey(key)) return
@@ -142,7 +147,12 @@ function onKeydown(event: KeyboardEvent): void {
   const stops = takeFocusStops(
     map.value?.querySelectorAll<HTMLElement>('[data-map-stop]') ?? [],
   )
-  const to = ringTarget(stops, document.activeElement, key, drawnBox)
+  const from = document.activeElement
+  if (!stops.some((stop) => stop === from)) {
+    ring.ringTo(map.value?.querySelector<HTMLElement>('[data-current="true"]'))
+    return
+  }
+  const to = ringTarget(stops, from, key, drawnBox)
   if (to) ring.ringTo(to)
 }
 
@@ -178,6 +188,7 @@ onMounted(() => {
     glass
     :key-line="KEYS"
     @close="emit('close')"
+    @keydown="onKeydown"
   >
     <div class="lq-bigmap-scroll">
       <div
@@ -187,7 +198,6 @@ onMounted(() => {
           width: `${size.width + MARGIN * 2}px`,
           height: `${size.height + MARGIN * 2}px`,
         }"
-        @keydown="onKeydown"
         @focusin="ring.onFocusIn"
       >
         <svg
