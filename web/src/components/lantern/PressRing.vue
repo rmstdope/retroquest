@@ -36,7 +36,8 @@ import {
  * a press anywhere outside closes and nothing else happens with it. A dimmed action (nothing to
  * choose from, rq-doxb) closes an open fan and shows its reason beneath the ring, sending nothing.
  * A press the game refused (`failed`) keeps the ring open with that button marked red
- * and the reason beneath the ring (rq-doxb), until the next press in the ring (rq-tz3b). Arrow
+ * and the reason beneath the ring (rq-doxb), until the next press in the ring (rq-tz3b). The
+ * line beneath the ring stands above `footClear`, so on a belt ring it clears the belt (rq-te96). Arrow
  * keys go round the ring and up and down a fan; focus lands on the first
  * action when it opens. The ring may be round a carried thing or spell on
  * the belt (`RingSubject`, a spell in purple); an action that takes it in hand
@@ -50,6 +51,8 @@ const props = defineProps<{
   bounds: { w: number; h: number }
   /** A press the game refused: the command, and why (rq-doxb). Its button is marked red. */
   failed?: { command: string; reason: string }
+  /** How far up from the foot of `bounds` something covers it (the belt, on a belt ring): the line beneath the ring stands above that (rq-te96). */
+  footClear?: number
 }>()
 const emit = defineEmits<{
   pick: [command: string]
@@ -125,6 +128,8 @@ function stops(): HTMLElement[] {
   ].filter(canTakeFocus)
 }
 
+/** The gap between the line beneath the ring and the foot it stands on: the picture's, or the top of what covers it. */
+const NOTE_GAP = 12
 /** What a thing with only Look says, shown beneath the ring (rq-doxb). */
 const ONLY_LOOK_NOTE = 'There is nothing more you can do with this.'
 /** The line beneath the ring: the reason of the last dimmed press, else the only-Look line. */
@@ -369,6 +374,7 @@ onBeforeUnmount(() =>
     <div
       class="lq-ring-note"
       :class="{ 'lq-ring-note-empty': shownNote === null }"
+      :style="{ bottom: `${NOTE_GAP + (footClear ?? 0)}px` }"
       role="status"
     >
       {{ shownNote ?? '' }}
@@ -578,7 +584,6 @@ onBeforeUnmount(() =>
 .lq-ring-note {
   position: absolute;
   left: 50%;
-  bottom: 12px;
   transform: translateX(-50%);
   width: 88%;
   padding: 7px 10px;

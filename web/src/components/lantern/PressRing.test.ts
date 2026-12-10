@@ -694,3 +694,20 @@ describe('PressRing on the narrowest phones (rq-lrmj)', () => {
     })
   }
 })
+
+describe('the line beneath the ring (rq-te96)', () => {
+  it('stands 12px above the foot of the layer when nothing covers it', async () => {
+    const w = await ring()
+    expect(w.get<HTMLElement>('.lq-ring-note').element.style.bottom).toBe(
+      '12px',
+    )
+  })
+
+  it('stands 12px above what covers the foot of the layer, such as the belt', async () => {
+    const w = await ring()
+    await w.setProps({ footClear: 90 })
+    expect(w.get<HTMLElement>('.lq-ring-note').element.style.bottom).toBe(
+      '102px',
+    )
+  })
+})

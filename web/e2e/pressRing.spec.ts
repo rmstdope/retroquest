@@ -10,6 +10,7 @@ import {
   type Page,
   closeTypingBox,
   showNames,
+  skipTelling,
   toTheCottage,
 } from './fixtures'
 import { contrastRatio } from '../src/lantern/tokens'
@@ -291,6 +292,44 @@ test('a press the game refuses keeps the ring open, marks its button red, and sa
     'take',
   )
   await expect(page.locator('.lq-ring-note')).toContainText("You can't take")
+})
+
+test("a belt ring's reason line stands above the belt, clear of its pictures and its Hide button (rq-te96)", async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await toThePlacedCottage(page)
+  // A lit lantern carried on the belt: Use on it again is refused, with a reason.
+  await enterCommand(page, 'use lantern')
+  await enterCommand(page, 'take lantern')
+  await skipTelling(page)
+  await closeTypingBox(page)
+  await page
+    .getByRole('region', { name: 'Bag and spells' })
+    .getByRole('button', { name: /Lantern/i })
+    .click()
+  const ring = page.getByRole('menu', { name: /Lantern/i })
+  await expect(ring).toBeVisible()
+  await ring.getByRole('menuitem', { name: /^Use$/ }).click()
+  await expect(page.locator('.lq-ring-coin.lq-ring-failed')).toHaveAttribute(
+    'data-ring-action',
+    'use',
+  )
+  const note = page.locator('.lq-ring-note')
+  await expect(note).toContainText('already lit')
+  const hide = page.getByRole('button', { name: '▾ Hide' })
+  await expect(hide).toBeVisible()
+  const below = await page.evaluate(() =>
+    Math.min(
+      ...[...document.querySelectorAll('.lq-belt, .lq-words-hide')].map(
+        (el) => el.getBoundingClientRect().top,
+      ),
+    ),
+  )
+  const box = await note.boundingBox()
+  expect(box).not.toBeNull()
+  expect(box!.y + box!.height).toBeLessThanOrEqual(below)
+  await page.screenshot({ path: 'test-results/belt-ring-note.png' })
 })
 
 /** A computed `rgb(…)` colour as `#rrggbb`. */
