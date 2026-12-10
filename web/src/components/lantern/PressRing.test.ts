@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
+import { setPictureProbe } from '@/lantern/roomPicture'
 import { nextTick } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import PressRing from './PressRing.vue'
@@ -395,5 +397,23 @@ describe('PressRing, the rune ring look (rq-o6lp)', () => {
     for (const choice of choices) {
       expect(choice.find('.lq-ring-choice-disc').exists()).toBe(true)
     }
+  })
+
+  it('shows the picture of the item or spell each choice is, and its letter while none is made', async () => {
+    setPictureProbe(() => Promise.resolve(true))
+    const w = await ring(tilda)
+    await coin(w, 'usewith').trigger('click')
+    await flushPromises()
+    const rope = w.get('.lq-ring-fan [role="menuitem"]')
+    expect(rope.get('img').attributes('src')).toMatch(/item-rope\.png$/)
+    setPictureProbe(() => Promise.resolve(false))
+    const u = await ring(tilda)
+    await coin(u, 'usewith').trigger('click')
+    await flushPromises()
+    expect(u.find('.lq-ring-fan img').exists()).toBe(false)
+    expect(
+      u.get('.lq-ring-fan .lq-ring-choice-disc').attributes('data-letter'),
+    ).toBe('R')
+    setPictureProbe(null)
   })
 })

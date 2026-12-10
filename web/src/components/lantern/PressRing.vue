@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { canTakeFocus } from '@/composables/canTakeFocus'
+import RingChoiceDisc from './RingChoiceDisc.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   fanLayout,
@@ -316,7 +317,7 @@ onBeforeUnmount(() =>
         }"
         @click="emit('pick', choice.command)"
       >
-        <span class="lq-ring-choice-disc" aria-hidden="true"></span>
+        <RingChoiceDisc :label="choice.label" :picture="choice.picture" />
         <span class="lq-ring-choice-name">{{ choice.label }}</span>
         <span v-if="choice.dot" class="lq-ring-dot" aria-hidden="true"></span>
       </button>
@@ -505,6 +506,10 @@ onBeforeUnmount(() =>
 }
 .lq-ring-choice-disc {
   flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
   width: 44px;
   height: 44px;
   border-radius: 50%;

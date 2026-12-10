@@ -43,6 +43,25 @@ const tilda: AreaThing = {
 const labels = (thing: AreaThing, ctx: ActionContext): string[] =>
   ringActions(thing, ctx).map((a) => a.label)
 
+const withItems: ActionContext = {
+  ...EMPTY,
+  inventory: ['rope', "Elior's Journal"],
+  spells: ['light'],
+}
+
+describe('ringActions, the pictures of second choices (rq-o6lp)', () => {
+  it('names the item a Use with choice is, and the spell a Cast on choice is', () => {
+    const actions = ringActions(bucket, withItems)
+    const cast = actions.find((a) => a.id === 'caston')
+    expect(cast?.choices?.[0]?.picture).toEqual({
+      kind: 'spell',
+      name: 'light',
+    })
+    const use = actions.find((a) => a.id === 'usewith')
+    expect(use?.choices?.[0]?.picture).toEqual({ kind: 'item', name: 'rope' })
+  })
+})
+
 describe('ringActions', () => {
   it('offers a thing Take, Use and Examine with nothing carried and no spells, and never Close', () => {
     expect(labels(bucket, EMPTY)).toEqual(['Take', 'Use', 'Examine'])
@@ -123,10 +142,10 @@ describe('ringActions', () => {
     )
     expect(byLabel['Take'].command).toBe('take bucket (full)')
     expect(byLabel['Examine'].command).toBe('examine bucket (full)')
-    expect(byLabel['Use with…'].choices).toEqual([
+    expect(byLabel['Use with…'].choices).toMatchObject([
       { label: 'Rope', command: 'use rope with bucket (full)' },
     ])
-    expect(byLabel['Cast on…'].choices).toEqual([
+    expect(byLabel['Cast on…'].choices).toMatchObject([
       { label: 'Light', command: 'cast light on bucket (full)' },
     ])
   })
@@ -149,11 +168,11 @@ describe('ringActions', () => {
       ringActions(tilda, ctx).map((a) => [a.label, a]),
     )
     expect(byLabel['Give…']).toBeUndefined()
-    expect(byLabel['Use with…'].choices).toEqual([
+    expect(byLabel['Use with…'].choices).toMatchObject([
       { label: 'Apple ×2', command: 'use apple with tilda' },
       { label: "Elior's Journal", command: "use Elior's Journal with tilda" },
     ])
-    expect(byLabel['Buy…'].choices).toEqual([
+    expect(byLabel['Buy…'].choices).toMatchObject([
       { label: 'Rope · 1 coin', command: 'buy rope from tilda' },
       { label: 'Lantern oil · 2 coins', command: 'buy Lantern oil from tilda' },
     ])

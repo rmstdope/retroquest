@@ -40,6 +40,8 @@ export interface RingChoice {
   command: string
   /** A small dot on the pill: a word met and not yet said. */
   dot?: boolean
+  /** The item or spell the choice is, whose picture its disc shows (rq-o6lp). */
+  picture?: { kind: 'item' | 'spell'; name: string }
 }
 
 /** One button of the ring. */
@@ -105,9 +107,14 @@ export function fanned(
   )
   const choices = targetsFor(slot, ctx).map((target) => {
     const count = counts ? (counted.get(target.value.toLowerCase()) ?? 1) : 1
+    const picture =
+      target.kind === 'item' || target.kind === 'spell'
+        ? { kind: target.kind, name: target.value }
+        : undefined
     return {
       label: count > 1 ? `${target.label} ×${count}` : target.label,
       command: commandOf(verbId, second(target.value)),
+      ...(picture ? { picture } : {}),
     }
   })
   return choices.length
