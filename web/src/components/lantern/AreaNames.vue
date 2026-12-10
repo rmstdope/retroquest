@@ -41,9 +41,12 @@ import type { PictureSize, Rect } from '@/lantern/roomMotionScene'
  * corner button steps to the nearest spot just outside that panel
  * (out from under the words when it can; its name and line follow it, and a
  * press on it is a press on its thing), so no mark is ever hidden; the plate
- * growing or folding moves it at once. Otherwise the one thing under the `pointer` has its name just under
- * the pointer, above it near the foot of what can be seen, and has none while a ring is open (`ringOpen`): the ring
- * has the name. Marks and names stay on the part of the picture that can
+ * growing or folding moves it at once. The one thing under the `pointer` has its name just under
+ * the pointer, above it near the foot of what can be seen, whether every name is up or not (rq-4dif), and has none
+ * while a ring is open (`ringOpen`): the ring has the name. While every name is up, it is the thing's own name that
+ * leaves its mark (the mark stays, and nothing else moves) and glides to the pointer in a quarter second, then follows
+ * it directly; leaving the thing, it glides home. When the names were not up it is at the pointer at once, and it
+ * stays there while the others fade on rest. Marks and names stay on the part of the picture that can
  * be seen at every moment of its drift, above the `footCover` pixels the
  * action bar lies over; a thing wholly outside that part has its mark and
  * name on the nearest spot of it, so it can still be found and pressed. The
@@ -391,6 +394,7 @@ watch(
   () => props.things.map((thing) => thing.areaId).join('|'),
   () => {
     held.value = null
+    stopHandOvers()
     glide.value = false
     clearTimeout(glideTimer)
     glideTimer = setTimeout(() => (glide.value = true), 50)
@@ -564,6 +568,40 @@ const HANDOVER_MS = 250
 /** The things whose name is gliding between its mark and the pointer right now. */
 const handing = ref<Record<string, true>>({})
 const handTimers: Record<string, ReturnType<typeof setTimeout>> = {}
+
+/** Let the thing's name glide to where it is drawn next, for `HANDOVER_MS`. */
+function handOver(areaId: string): void {
+  clearTimeout(handTimers[areaId])
+  handing.value = { ...handing.value, [areaId]: true }
+  handTimers[areaId] = setTimeout(() => {
+    const { [areaId]: _done, ...rest } = handing.value
+    handing.value = rest
+    delete handTimers[areaId]
+  }, HANDOVER_MS)
+}
+
+/** Stop every glide at once (a new room). */
+function stopHandOvers(): void {
+  for (const id of Object.keys(handTimers)) clearTimeout(handTimers[id])
+  for (const id of Object.keys(handTimers)) delete handTimers[id]
+  handing.value = {}
+}
+
+/** Whether the thing has a name shown by its mark while every name is up. */
+function shownByMark(areaId: string): boolean {
+  return named.value.some((spot) => spot.areaId === areaId)
+}
+
+// The pointer takes a thing's name, or gives it back, while the names are up: it glides there (none when the names were not up: it is at the pointer at once).
+watch(
+  () => [pointed.value?.areaId ?? null, props.showing] as const,
+  ([now, showing], [was, wasShowing]) => {
+    if (now === was || !showing) return
+    if (was && shownByMark(was)) handOver(was)
+    if (now && wasShowing && shownByMark(now)) handOver(now)
+  },
+)
+onUnmounted(stopHandOvers)
 
 /** Whether the thing's name is away from its mark: at the pointer or gliding there or back. */
 function gone(areaId: string): boolean {
@@ -773,6 +811,18 @@ function gone(areaId: string): boolean {
 .lq-area-enter-active {
   transition: opacity calc(0.25s * var(--lq-motion)) ease;
 }
+/* The name by the pointer: over the other names, and taking no press (what is under it takes it). */
+.lq-area-pointer {
+  z-index: 1; /* local */
+  pointer-events: none;
+}
+/* A name gliding between its mark and the pointer (none under Reduce motion); otherwise the name by the pointer follows it directly. */
+.lq-area-handover {
+  transition:
+    opacity calc(0.2s * var(--lq-motion)) ease,
+    left calc(0.25s * var(--lq-motion)) ease,
+    top calc(0.25s * var(--lq-motion)) ease;
+}
 /* They come in quickly and leave slowly, and a mark that is leaving can no longer be pressed. */
 .lq-area-leave-active {
   transition: opacity calc(1.5s * var(--lq-motion)) ease;
@@ -781,5 +831,13 @@ function gone(areaId: string): boolean {
 .lq-area-enter-from,
 .lq-area-leave-to {
   opacity: 0;
+}
+/* The name by the pointer comes and goes at once, and stays when the others fade. */
+.lq-area-pointer.lq-area-enter-active,
+.lq-area-pointer.lq-area-leave-active {
+  transition: none;
+}
+.lq-area-pointer.lq-area-enter-from {
+  opacity: 1;
 }
 </style>
