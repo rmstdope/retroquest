@@ -86,6 +86,32 @@ test('the name follows the mouse over a thing, and no name shows over nothing', 
   await expect(page.locator('[data-area-pointer]')).toHaveCount(0)
 })
 
+test('while every name is up, the thing under the mouse has its name by the mouse and not by its mark (rq-4dif)', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await toTheCottage(page, { areas: COTTAGE_AREAS })
+  await showNames(page)
+  await expect(page.locator('[data-area-name="bread"]')).toHaveText('Bread')
+  const stage = await page.locator('.lq-stage').boundingBox()
+  const scale = Math.max(stage!.width / 1920, stage!.height / 1080)
+  const x = stage!.x + stage!.width / 2 + (0.55 - 0.5) * 1920 * scale
+  const y = stage!.y + stage!.height / 2 + (0.65 - 0.5) * 1080 * scale
+  await page.mouse.move(x, y)
+  // Well before the 4 seconds of rest: the marks are still up.
+  await expect(page.locator('[data-area-pointer]')).toHaveText('Bread', {
+    timeout: 2_000,
+  })
+  await expect(page.locator('[data-area-mark]')).toHaveCount(3)
+  await expect(page.locator('[data-area-mark="bread"]')).toHaveCount(1)
+  await expect(page.locator('[data-area-name="bread"]')).toHaveCount(0)
+  await expect(page.getByText('Bread', { exact: true })).toHaveCount(1)
+  // Away from it, the name goes home beside its mark.
+  await page.mouse.move(stage!.x + 14, stage!.y + 10)
+  await expect(page.locator('[data-area-pointer]')).toHaveCount(0)
+  await expect(page.locator('[data-area-name="bread"]')).toHaveText('Bread')
+})
+
 test.describe('at the edges of a laptop picture (rq-5hs1)', () => {
   /**
    * On a 1842×580 laptop the 16:9 picture is trimmed to the stage and its foot

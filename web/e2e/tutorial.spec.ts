@@ -30,6 +30,26 @@ async function startGame(page: Page): Promise<void> {
 
 const note = (page: Page): Locator => page.locator('.lq-tutorial-note')
 
+/**
+ * Press a name on the picture where a player's mouse would: at its spot, once
+ * it has stopped gliding. A locator click cannot, since a name over its own
+ * thing leaves for the pointer as soon as the mouse is on it (rq-4dif); the
+ * press goes to the thing beneath.
+ */
+async function pressName(page: Page, name: Locator): Promise<void> {
+  // The names glide to their places as the screen settles, and a ring opened
+  // where a name only passes can lie under the note: press once it rests.
+  await expect(async () => {
+    const before = await name.boundingBox()
+    expect(before).not.toBeNull()
+    await page.waitForTimeout(500)
+    expect(await name.boundingBox()).toEqual(before)
+  }).toPass({ timeout: 10_000 })
+  const box = await name.boundingBox()
+  expect(box).not.toBeNull()
+  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2)
+}
+
 /** Read on what is told until the note headed `heading` is up. */
 async function waitForNote(page: Page, heading: string): Promise<void> {
   await expect(async () => {
@@ -45,14 +65,7 @@ async function pressThing(
   action: string,
 ): Promise<void> {
   const name = page.locator(`.lq-area-name[data-area-name="${id}"]`)
-  // The names glide to their places as the screen settles, and a ring opened
-  // where a name only passes can lie under the note: press once it rests.
-  await expect(async () => {
-    const before = await name.boundingBox()
-    await page.waitForTimeout(500)
-    expect(await name.boundingBox()).toEqual(before)
-  }).toPass({ timeout: 10_000 })
-  await name.click()
+  await pressName(page, name)
   await page.locator(`[data-ring-action="${action}"]`).click()
 }
 
@@ -74,7 +87,10 @@ for (const screen of [
     await expect(page.locator('.lq-tutorial-ring')).toHaveCount(1)
     await shot('1-looking')
     // Talk is shown but shut, so the Dream cannot end early.
-    await page.locator('.lq-area-name[data-area-name="dream-voice"]').click()
+    await pressName(
+      page,
+      page.locator('.lq-area-name[data-area-name="dream-voice"]'),
+    )
     await expect(page.locator('[data-ring-action="talk"]')).toHaveAttribute(
       'inert',
       '',
@@ -194,7 +210,10 @@ for (const screen of [
       await shot('8-moving-map')
       await page.keyboard.press('Escape')
     }
-    await page.locator('.lq-area-name[data-area-name="exit-south"]').click()
+    await pressName(
+      page,
+      page.locator('.lq-area-name[data-area-name="exit-south"]'),
+    )
 
     await waitForNote(page, 'Tutorial · saving and settings')
     await shot('9-saving')
@@ -328,7 +347,7 @@ for (const screen of [
     await expect(ring).toHaveCount(0)
 
     // The voice's name and its dot still open them.
-    await voice.click()
+    await pressName(page, voice)
     await expect(page.locator('[data-ring-action="talk"]')).toHaveCount(1)
     await page.keyboard.press('Escape')
     await expect(ring).toHaveCount(0)

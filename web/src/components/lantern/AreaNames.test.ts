@@ -445,10 +445,202 @@ describe('AreaNames', () => {
     expect(spotAtPoint(w, 816, 405)).toBeNull()
   })
 
-  it('adds no second name under the pointer while everything is shown', async () => {
-    const w = mountNames({ showing: true, pointer: { x: 140, y: 250 } })
-    await nextTick()
-    expect(w.find('[data-area-pointer]').exists()).toBe(false)
+  describe('the pointed thing’s own name while every name is up (rq-4dif)', () => {
+    /** The pixels of a style's `left` or `top`. */
+    const px = (style: string | undefined, side: string): number =>
+      parseFloat(new RegExp(`${side}: ([\\d.-]+)px`).exec(style ?? '')![1])
+
+    it('hangs it by the pointer and keeps its mark, never shown twice', async () => {
+      const w = mountNames({ showing: true })
+      await nextTick()
+      await w.setProps({ pointer: { x: 140, y: 250 } })
+      const name = w.get('[data-area-pointer]')
+      expect(name.text()).toBe('Tilda')
+      expect(px(name.attributes('style'), 'top')).toBeGreaterThan(250)
+      expect(name.classes()).toContain('lq-area-character')
+      expect(w.find('[data-area-name="villager"]').exists()).toBe(false)
+      expect(w.find('[data-area-mark="villager"]').exists()).toBe(true)
+      expect(
+        w.findAll('.lq-area-name').filter((e) => e.text() === 'Tilda'),
+      ).toHaveLength(1)
+    })
+
+    it('moves no other mark or name when the pointer takes a name', async () => {
+      const w = mountNames({ showing: true })
+      await nextTick()
+      const styles = (): Record<string, string | undefined> =>
+        Object.fromEntries(
+          w
+            .findAll('[data-area-mark], [data-area-name]')
+            .filter((e) => !/villager/.test(e.html()))
+            .map((e) => [
+              e.attributes('data-area-mark') ??
+                `name-${e.attributes('data-area-name')}`,
+              e.attributes('style'),
+            ]),
+        )
+      const before = styles()
+      await w.setProps({ pointer: { x: 140, y: 250 } })
+      expect(styles()).toEqual(before)
+      expect(w.find('.lq-area-faded').exists()).toBe(false)
+    })
+
+    it('keeps the name by the pointer, the same element, when the names fade', async () => {
+      const w = mountNames({ showing: true })
+      await nextTick()
+      await w.setProps({ pointer: { x: 140, y: 250 } })
+      const el = w.get('[data-area-pointer]').element
+      await w.setProps({ showing: false })
+      expect(w.get('[data-area-pointer]').element).toBe(el)
+      expect(w.find('[data-area-name]').exists()).toBe(false)
+      expect(w.find('[data-area-mark]').exists()).toBe(false)
+    })
+
+    it('glides the name from its mark to the pointer, then follows it directly, and glides it home on leaving', async () => {
+      const w = mountNames({ showing: true })
+      await nextTick()
+      await w.setProps({ pointer: { x: 140, y: 250 } })
+      expect(w.get('[data-area-pointer]').classes()).toContain(
+        'lq-area-handover',
+      )
+      await vi.advanceTimersByTimeAsync(260)
+      const name = w.get('[data-area-pointer]')
+      expect(name.classes()).not.toContain('lq-area-handover')
+      // Following the pointer: no glide on its place at all.
+      expect(name.classes()).not.toContain('lq-area-glide')
+      await w.setProps({ pointer: { x: 700, y: 100 } })
+      const home = w.get('[data-area-name="villager"]')
+      expect(home.classes()).toContain('lq-area-handover')
+      expect(px(home.attributes('style'), 'top')).toBe(235)
+      await vi.advanceTimersByTimeAsync(260)
+      expect(w.get('[data-area-name="villager"]').classes()).not.toContain(
+        'lq-area-handover',
+      )
+    })
+
+    it('puts the name at the pointer at once when the names were not up', async () => {
+      const w = mountNames({ showing: false })
+      await nextTick()
+      await w.setProps({ showing: true, pointer: { x: 140, y: 250 } })
+      expect(w.get('[data-area-pointer]').classes()).not.toContain(
+        'lq-area-handover',
+      )
+    })
+
+    it('glides the old name home and the new one over, moving from place to place', async () => {
+      const w = mountNames({ showing: true })
+      await nextTick()
+      await w.setProps({ pointer: { x: 140, y: 250 } })
+      await vi.advanceTimersByTimeAsync(260)
+      await w.setProps({ pointer: { x: 480, y: 270 } })
+      expect(w.get('[data-area-pointer]').text()).toBe('Fountain')
+      expect(w.get('[data-area-pointer]').classes()).toContain(
+        'lq-area-handover',
+      )
+      expect(w.get('[data-area-name="villager"]').classes()).toContain(
+        'lq-area-handover',
+      )
+    })
+
+    it('leaves the name where it is, with no glide, when the pointer leaves while the names are faded', async () => {
+      const w = mountNames({ showing: false, pointer: { x: 140, y: 250 } })
+      await nextTick()
+      await w.setProps({ pointer: { x: 700, y: 100 } })
+      expect(w.find('[data-area-pointer]').exists()).toBe(false)
+      expect(w.find('.lq-area-handover').exists()).toBe(false)
+    })
+
+    it('takes the line from a mark to its name away while the name is at the pointer', async () => {
+      const w = mountNames({
+        showing: true,
+        things: [
+          { areaId: 'a', name: 'a', label: 'Notice Board', kind: 'scenery' },
+          { areaId: 'b', name: 'b', label: 'Old Notice', kind: 'item' },
+          { areaId: 'c', name: 'c', label: 'Third Notice', kind: 'item' },
+        ],
+        boxes: {
+          a: { x: 0.45, y: 0.45, width: 0.1, height: 0.1 },
+          b: { x: 0.45, y: 0.45, width: 0.1, height: 0.1 },
+          c: { x: 0.45, y: 0.45, width: 0.1, height: 0.1 },
+        },
+      })
+      await nextTick()
+      const lined = w
+        .findAll('line')
+        .map((line) => Number(line.attributes('x1')))
+      expect(lined.length).toBeGreaterThan(0)
+      const id = ['a', 'b', 'c'].find(
+        (each) => markAt(w, each)!.x === lined[0],
+      )!
+      const dot = markAt(w, id)!
+      // On the line's own mark: that thing's name goes to the pointer, and its line with it.
+      await w.setProps({ pointer: { x: dot.x, y: dot.y } })
+      const starts = w
+        .findAll('line')
+        .map((line) => Number(line.attributes('x1')))
+      expect(starts).not.toContain(dot.x)
+    })
+
+    it('lets the pointer through every other name while one hangs by it, so a press goes to the thing it names', async () => {
+      // Another thing's label can lie over the pointed thing's box: it must not take the press meant for what the pointer names.
+      const w = mountNames({ showing: true })
+      await nextTick()
+      await w.setProps({ pointer: { x: 140, y: 250 } })
+      for (const id of ['bucket', 'scenery-x-fountain', 'exit-north'])
+        expect(w.get(`[data-area-name="${id}"]`).classes()).toContain(
+          'lq-area-through',
+        )
+      await w.setProps({ pointer: { x: 700, y: 100 } })
+      expect(w.find('.lq-area-through').exists()).toBe(false)
+    })
+
+    it('stops a glide in flight when the room changes', async () => {
+      const w = mountNames({ showing: true })
+      await nextTick()
+      await w.setProps({ pointer: { x: 140, y: 250 } })
+      expect(w.find('.lq-area-handover').exists()).toBe(true)
+      await w.setProps({
+        things: things.filter((t) => t.areaId !== 'bucket'),
+        pointer: null,
+      })
+      expect(w.find('.lq-area-handover').exists()).toBe(false)
+    })
+
+    it('takes no press on the name by the pointer', async () => {
+      const w = mountNames({ showing: true })
+      await nextTick()
+      await w.setProps({ pointer: { x: 140, y: 250 } })
+      const name = w.get('[data-area-pointer]')
+      expect(name.classes()).not.toContain('lq-area-live')
+      await name.trigger('click')
+      expect(w.emitted('press')).toBeUndefined()
+    })
+
+    it('names a figureless thing by the pointer only on its dot, so its name stays to be pressed', async () => {
+      const voice: AreaThing = {
+        areaId: 'dream-voice',
+        name: 'voice',
+        label: 'Voice',
+        kind: 'character',
+      }
+      const w = mountNames({
+        showing: true,
+        things: [voice],
+        boxes: { 'dream-voice': { x: 0, y: 0, width: 1, height: 1 } },
+      })
+      await nextTick()
+      const dot = markAt(w, 'dream-voice')!
+      // Anywhere on its box, which is the whole picture: no name moves.
+      await w.setProps({ pointer: { x: 60, y: 60 } })
+      expect(w.find('[data-area-pointer]').exists()).toBe(false)
+      expect(w.get('[data-area-name="dream-voice"]').text()).toBe('Voice')
+      // On its dot: its name goes to the pointer.
+      await w.setProps({ pointer: { x: dot.x, y: dot.y } })
+      expect(w.get('[data-area-pointer]').text()).toBe('Voice')
+      // Resting on bare picture, as today, the pointer names it.
+      await w.setProps({ pointer: { x: 60, y: 60 }, showing: false })
+      expect(w.get('[data-area-pointer]').text()).toBe('Voice')
+    })
   })
 
   it('moves a crowded name apart with a line back to its mark', async () => {
@@ -1386,8 +1578,9 @@ describe('AreaNames holds the name under the pointer (rq-74xp)', () => {
     const w = mountNames({ showing: true })
     await settle(w, 'a')
     const before = nameAt(w, 'bucket')
+    // On the name's top edge, just above the bucket's own box (378..432): a pointer in the box would take the name to itself (rq-4dif).
     if (pointerOnBucket)
-      await w.setProps({ pointer: { x: before.x + 20, y: before.y + 10 } })
+      await w.setProps({ pointer: { x: before.x + 20, y: before.y + 3 } })
     plateAt(before.x - 10, before.y - 4, 120, 40)
     await settle(w, 'b')
     return { w, before }
@@ -1464,7 +1657,7 @@ describe('AreaNames holds the name under the pointer (rq-74xp)', () => {
     const w = mountNames({ showing: true })
     await settle(w, 'a')
     const before = nameAt(w, 'bucket')
-    const at = { x: before.x + 20, y: before.y + 10 }
+    const at = { x: before.x + 20, y: before.y + 3 }
     await w.setProps({ pointer: at })
     plateAt(before.x - 10, before.y - 4, 120, 40)
     const words = document.createElement('div')

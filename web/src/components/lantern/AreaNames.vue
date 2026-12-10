@@ -22,6 +22,7 @@ import {
 } from '@/lantern/areaNames'
 import { obstacleElements, readObstacles } from '@/lantern/obstacles'
 import type { AreaThing } from '@/lantern/areaThings'
+import { isFigureless } from '@/lantern/roomAreas'
 import type { AreaBox } from '@/lantern/roomMotion'
 import type { PictureSize, Rect } from '@/lantern/roomMotionScene'
 
@@ -41,9 +42,12 @@ import type { PictureSize, Rect } from '@/lantern/roomMotionScene'
  * corner button steps to the nearest spot just outside that panel
  * (out from under the words when it can; its name and line follow it, and a
  * press on it is a press on its thing), so no mark is ever hidden; the plate
- * growing or folding moves it at once. Otherwise the one thing under the `pointer` has its name just under
- * the pointer, above it near the foot of what can be seen, and has none while a ring is open (`ringOpen`): the ring
- * has the name. Marks and names stay on the part of the picture that can
+ * growing or folding moves it at once. The one thing under the `pointer` has its name just under
+ * the pointer, above it near the foot of what can be seen, whether every name is up or not (rq-4dif), and has none
+ * while a ring is open (`ringOpen`): the ring has the name. While every name is up, it is the thing's own name that
+ * leaves its mark (the mark stays, and nothing else moves) and glides to the pointer in a quarter second, then follows
+ * it directly; leaving the thing, it glides home. When the names were not up it is at the pointer at once, and it
+ * stays there while the others fade on rest. Marks and names stay on the part of the picture that can
  * be seen at every moment of its drift, above the `footCover` pixels the
  * action bar lies over; a thing wholly outside that part has its mark and
  * name on the nearest spot of it, so it can still be found and pressed. The
@@ -51,7 +55,8 @@ import type { PictureSize, Rect } from '@/lantern/roomMotionScene'
  * stylesheet's `--lq-motion` carries) and are hidden from assistive
  * technology (the room's corner names list what is here, and `AreaPress` has
  * the buttons). A mark or name of something that can be pressed takes a
- * press as a press on its thing (`press`); one of a way out goes the way out (below).
+ * press as a press on its thing (`press`); one of a way out goes the way out (below). While a
+ * name hangs by the pointer, the other names let the pointer through, so a press goes to what it names.
  * Keyboard focus on a thing shows nothing here: the marks and names show only
  * while the player asks for them, and the pointer names the one it is over.
  * While the words are open a name keeps within about 150px of its dot with its
@@ -391,6 +396,7 @@ watch(
   () => props.things.map((thing) => thing.areaId).join('|'),
   () => {
     held.value = null
+    stopHandOvers()
     glide.value = false
     clearTimeout(glideTimer)
     glideTimer = setTimeout(() => (glide.value = true), 50)
@@ -448,7 +454,7 @@ const named = computed<NamedSpot[]>(() =>
 )
 
 /** A press on a mark or name is a press on its thing; a way out's press is the stage's (`wayAt`), so it is let through. */
-function press(spot: NamedSpot, event: MouseEvent): void {
+function press(spot: AreaThing, event: MouseEvent): void {
   if (spot.kind === 'exit') return
   emit(
     'press',
@@ -465,19 +471,20 @@ function press(spot: NamedSpot, event: MouseEvent): void {
 
 /**
  * A name hung at (`x`, `y`): under it, or above it near the foot of what can be seen, in the first spot clear of
- * the cards, panels and every name already showing (`hangName`); with none beside it, the nearest clear spot with a
+ * the cards, panels and the `shown` names (`hangName`); with none beside it, the nearest clear spot with a
  * line back to the dot; with none at all it hangs beside the dot, off the panels where it can, and the names it lies over fade back (`covers`).
  */
 function hangAt(
-  entry: { label: string; kind: string },
+  entry: { label: string; kind: AreaThing['kind'] },
   x: number,
   y: number,
-): Hung {
+  shown: readonly NamedSpot[],
+): { label: string; kind: AreaThing['kind'] } & HungName {
   const hung = hangName(
     sizeOf(entry.label),
     { x, y },
     obstacles.value,
-    named.value.map((s) => ({
+    shown.map((s) => ({
       areaId: s.areaId,
       rect: { x: s.left, y: s.top, w: s.width, h: s.height },
     })),
@@ -487,30 +494,133 @@ function hangAt(
   return { label: entry.label, kind: entry.kind, ...hung }
 }
 
-/** A revealed name with its place, the line back to its dot and the shown names it lies over. */
-type Hung = { label: string; kind: string } & HungName
+/** A revealed name with its thing, its place, the line back to its dot and the shown names it lies over. */
+type Hung = {
+  areaId: string
+  name: string
+  label: string
+  kind: AreaThing['kind']
+  direction?: string
+} & HungName
 
 /**
- * The one name that hangs by the pointer: the thing it is over, when not
- * everything is shown (or, while everything is shown, when that thing's name is
- * left off for want of room near it) and no ring is open.
+ * The one name that hangs by the pointer, whether every name is up or not,
+ * unless a ring is open (it has the name). A left-off thing's dot under the
+ * pointer (which may have stepped out of its thing's box) hangs its name by
+ * the dot, clear of the shown names; otherwise the thing whose shown dot or
+ * whose box is under the pointer hangs its name at the pointer, laid out as
+ * when nothing is shown, so no other name moves or fades for it. While the
+ * names are up a figureless thing (the Dream's voice) is named only by its
+ * dot, since it is pressed at its mark and name and its box is the picture.
  */
 const pointed = computed<Hung | null>(() => {
   if (props.ringOpen || !props.pointer) return null
   const frame = frameOf()
   const x = (props.pointer.x - frame.left) / frame.ratio
   const y = (props.pointer.y - frame.top) / frame.ratio
-  if (props.showing) {
-    // Every name is up: only a left-off one is wanted, found by its dot (which may have stepped out of its thing's box).
-    const dot = allSpots.value.find(
-      (s) => s.leftOff && Math.hypot(s.x - x, s.y - y) <= DOT_HIT,
-    )
-    return dot ? hangAt(dot, dot.x, dot.y) : null
-  }
-  const entry = nameAt(inView.value, x, y)
+  const dot = props.showing
+    ? allSpots.value.find((s) => Math.hypot(s.x - x, s.y - y) <= DOT_HIT)
+    : undefined
+  if (dot?.leftOff)
+    return {
+      areaId: dot.areaId,
+      name: dot.name,
+      ...hangAt(dot, dot.x, dot.y, named.value),
+    }
+  const under = nameAt(inView.value, x, y)
+  // A figureless thing's place is its mark, so while the names are up only its
+  // dot names it: its box (the whole picture) leaves its name to be pressed.
+  const entry =
+    dot ?? (props.showing && under && isFigureless(under.areaId) ? null : under)
   if (!entry) return null
-  return hangAt(entry, x, y)
+  return {
+    areaId: entry.areaId,
+    name: entry.name,
+    direction: entry.direction,
+    ...hangAt(entry, x, y, []),
+  }
 })
+
+/** One name drawn on the picture: by its mark, or by the pointer (`atPointer`). */
+type DrawnName = {
+  areaId: string
+  name: string
+  label: string
+  kind: AreaThing['kind']
+  direction?: string
+  left: number
+  top: number
+  atPointer: boolean
+}
+
+/**
+ * The names drawn: every shown name by its mark while they are up, but the
+ * pointed thing's at the pointer (the same element, so it glides between the
+ * two and is never shown twice), and the pointed thing's alone while they
+ * are not.
+ */
+const drawn = computed<DrawnName[]>(() => {
+  const at = pointed.value
+  const list: DrawnName[] = named.value.map((spot) =>
+    spot.areaId === at?.areaId
+      ? { ...spot, left: at.left, top: at.top, atPointer: true }
+      : { ...spot, atPointer: false },
+  )
+  if (at && !list.some((n) => n.atPointer))
+    list.push({ ...at, atPointer: true })
+  return list
+})
+
+/** How long a name takes to glide between its mark and the pointer (as long as the names' own glide). */
+const HANDOVER_MS = 250
+/** The things whose name is gliding between its mark and the pointer right now. */
+const handing = ref<Record<string, true>>({})
+const handTimers: Record<string, ReturnType<typeof setTimeout>> = {}
+
+/** Let the thing's name glide to where it is drawn next, for `HANDOVER_MS`. */
+function handOver(areaId: string): void {
+  clearTimeout(handTimers[areaId])
+  handing.value = { ...handing.value, [areaId]: true }
+  handTimers[areaId] = setTimeout(() => {
+    const { [areaId]: _done, ...rest } = handing.value
+    handing.value = rest
+    delete handTimers[areaId]
+  }, HANDOVER_MS)
+}
+
+/** Stop every glide at once (a new room). */
+function stopHandOvers(): void {
+  for (const id of Object.keys(handTimers)) clearTimeout(handTimers[id])
+  for (const id of Object.keys(handTimers)) delete handTimers[id]
+  handing.value = {}
+}
+
+/** Whether the thing has a name shown by its mark while every name is up. */
+function shownByMark(areaId: string): boolean {
+  return named.value.some((spot) => spot.areaId === areaId)
+}
+
+// The pointer takes a thing's name, or gives it back, while the names are up: it glides there (none when the names were not up: it is at the pointer at once).
+watch(
+  () =>
+    [
+      pointed.value?.areaId ?? null,
+      props.showing,
+      props.things.map((thing) => thing.areaId).join('|'),
+    ] as const,
+  ([now, showing, room], [was, wasShowing, wasRoom]) => {
+    // A new room starts fresh: nothing glides in from the last one.
+    if (now === was || !showing || room !== wasRoom) return
+    if (was && shownByMark(was)) handOver(was)
+    if (now && wasShowing && shownByMark(now)) handOver(now)
+  },
+)
+onUnmounted(stopHandOvers)
+
+/** Whether the thing's name is away from its mark: at the pointer or gliding there or back. */
+function gone(areaId: string): boolean {
+  return pointed.value?.areaId === areaId || !!handing.value[areaId]
+}
 </script>
 
 <template>
@@ -559,7 +669,7 @@ const pointed = computed<Hung | null>(() => {
     >
       <template v-for="spot in spots" :key="spot.areaId">
         <line
-          v-if="spot.leader"
+          v-if="spot.leader && !gone(spot.areaId)"
           :x1="spot.leader.x1"
           :y1="spot.leader.y1"
           :x2="spot.leader.x2"
@@ -578,41 +688,34 @@ const pointed = computed<Hung | null>(() => {
     </svg>
     <TransitionGroup name="lq-area">
       <span
-        v-for="spot in named"
-        :key="spot.areaId"
+        v-for="name in drawn"
+        :key="name.areaId"
         class="lq-area-name"
         :class="[
-          `lq-area-${spot.kind}`,
-          {
-            'lq-area-way': spot.direction,
-            'lq-area-live': showing && !spot.direction,
-            'lq-area-faded': pointed?.covers.includes(spot.areaId),
-            'lq-area-glide': glide,
-          },
+          `lq-area-${name.kind}`,
+          name.atPointer
+            ? 'lq-area-pointer'
+            : {
+                'lq-area-way': name.direction,
+                'lq-area-live': showing && !name.direction,
+                'lq-area-faded': pointed?.covers.includes(name.areaId),
+                'lq-area-glide': glide,
+                'lq-area-through': pointed,
+              },
+          { 'lq-area-handover': handing[name.areaId] },
         ]"
-        :data-area-name="spot.areaId"
-        :data-way="spot.direction"
+        :data-area-name="name.atPointer ? undefined : name.areaId"
+        :data-area-pointer="name.atPointer ? '' : undefined"
+        :data-way="name.atPointer ? undefined : name.direction"
         :style="{
-          left: `${spot.left}px`,
-          top: `${spot.top}px`,
+          left: `${name.left}px`,
+          top: `${name.top}px`,
           maxWidth: `${visible.w}px`,
         }"
-        @click="press(spot, $event)"
-        >{{ spot.label }}</span
+        @click="name.atPointer || press(name, $event)"
+        >{{ name.label }}</span
       >
     </TransitionGroup>
-    <span
-      v-if="pointed"
-      class="lq-area-name lq-area-pointer"
-      :class="`lq-area-${pointed.kind}`"
-      data-area-pointer
-      :style="{
-        left: `${pointed.left}px`,
-        top: `${pointed.top}px`,
-        maxWidth: `${visible.w}px`,
-      }"
-      >{{ pointed.label }}</span
-    >
   </div>
 </template>
 
@@ -723,6 +826,22 @@ const pointed = computed<Hung | null>(() => {
 .lq-area-enter-active {
   transition: opacity calc(0.25s * var(--lq-motion)) ease;
 }
+/* The name by the pointer: over the other names, and taking no press (what is under it takes it). */
+.lq-area-pointer {
+  z-index: 1; /* local */
+  pointer-events: none;
+}
+/* While a name hangs by the pointer the others let it through, so a label lying over the pointed thing does not take the press meant for it. */
+.lq-area-name.lq-area-through {
+  pointer-events: none;
+}
+/* A name gliding between its mark and the pointer (none under Reduce motion); otherwise the name by the pointer follows it directly. */
+.lq-area-handover {
+  transition:
+    opacity calc(0.2s * var(--lq-motion)) ease,
+    left calc(0.25s * var(--lq-motion)) ease,
+    top calc(0.25s * var(--lq-motion)) ease;
+}
 /* They come in quickly and leave slowly, and a mark that is leaving can no longer be pressed. */
 .lq-area-leave-active {
   transition: opacity calc(1.5s * var(--lq-motion)) ease;
@@ -731,5 +850,13 @@ const pointed = computed<Hung | null>(() => {
 .lq-area-enter-from,
 .lq-area-leave-to {
   opacity: 0;
+}
+/* The name by the pointer comes and goes at once, and stays when the others fade. */
+.lq-area-pointer.lq-area-enter-active,
+.lq-area-pointer.lq-area-leave-active {
+  transition: none;
+}
+.lq-area-pointer.lq-area-enter-from {
+  opacity: 1;
 }
 </style>
