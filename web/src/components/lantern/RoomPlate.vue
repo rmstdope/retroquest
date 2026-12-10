@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { listTarget } from '@/lantern/ringGrid'
 import { takeFocusStops } from '@/composables/canTakeFocus'
 import { nextTick, onUnmounted, ref, watch } from 'vue'
 import { useGameStore } from '@/stores/useGameStore'
@@ -21,7 +22,9 @@ import { useSendCommand } from '@/composables/useSendCommand'
  * press anywhere outside the plate, and when the room changes, a game begins
  * or a pop-up opens. While the game is busy they are dimmed (`aria-disabled`,
  * still focusable); the name still opens. Opened by keyboard, focus goes to
- * Look; ↑ ↓ ← → move between the pills and Escape gives focus back to the name.
+ * Look; the arrows along the pills move between them, stopping at the first and
+ * the last (↑ ↓ in the column, ← → in the compact row; the other two do
+ * nothing), and Escape gives focus back to the name.
  *
  * On the tall-screen stage (`storyButton`) "⟲ Journal" (the story so far) stands to the
  * right of the name, and stays while the name is away.
@@ -76,14 +79,22 @@ function press(command: string): void {
   send(command)
 }
 
-/** ↑ ← and ↓ → move focus between the pills, round the ends. */
-function movePill(event: KeyboardEvent, step: 1 | -1): void {
+/**
+ * Move focus to the next pill along the pills' layout (↑ ↓ in the column,
+ * ← → in the compact row), stopping at the ends; the other two arrows do nothing.
+ */
+function movePill(event: KeyboardEvent): void {
+  const [back, forward] = props.compact
+    ? ['ArrowLeft', 'ArrowRight']
+    : ['ArrowUp', 'ArrowDown']
+  if (event.key !== back && event.key !== forward) return
   event.preventDefault()
   const all = takeFocusStops(
     root.value?.querySelectorAll<HTMLElement>('.lq-pill') ?? [],
   )
   const at = all.indexOf(event.target as HTMLElement)
-  all[(at + step + all.length) % all.length]?.focus()
+  const to = listTarget(all.length, at, event.key === forward ? 1 : -1)
+  if (to >= 0) all[to]?.focus()
 }
 
 /** Escape folds the pills (taking the key) and returns focus to the name, but not under a dialog. */
@@ -179,10 +190,7 @@ defineExpose({ focusStoryButton, focusName })
           :aria-disabled="busy"
           :class="{ 'lq-busy': busy }"
           @click="press(pill.command)"
-          @keydown.down="movePill($event, 1)"
-          @keydown.right="movePill($event, 1)"
-          @keydown.up="movePill($event, -1)"
-          @keydown.left="movePill($event, -1)"
+          @keydown="movePill"
         >
           {{ pill.label }}
         </button>
