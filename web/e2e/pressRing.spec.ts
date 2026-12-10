@@ -56,6 +56,23 @@ test('pressing Grandmother opens a ring, and Examine sends what was typed', asyn
   )
 })
 
+test('Tab in an open ring does nothing: it stays open with focus where it was (rq-6xdd)', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await toThePlacedCottage(page)
+  await pressThing(page, 'grandmother')
+  const ring = page.getByRole('menu', { name: 'Grandmother' })
+  await expect(ring).toBeVisible()
+  const focused = (): Promise<string | undefined> =>
+    page.evaluate(() => document.activeElement?.textContent?.trim())
+  const before = await focused()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Shift+Tab')
+  await expect(ring).toBeVisible()
+  expect(await focused()).toBe(before)
+})
+
 test('every button of the ring can be pressed: none lies under the command bar or the words', async ({
   page,
 }): Promise<void> => {

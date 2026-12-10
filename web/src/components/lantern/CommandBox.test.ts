@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import CommandBox from './CommandBox.vue'
 import { useGameStore } from '@/stores/useGameStore'
+import { useNoTabWalk } from '@/composables/useNoTabWalk'
 
 describe('CommandBox', () => {
   let submit: ReturnType<typeof vi.fn<(command: string) => void>>
@@ -68,8 +70,26 @@ describe('CommandBox', () => {
     expect(value()).toBe('look ')
   })
 
-  it('keeps Tab for itself, where the rest of the game takes it (rq-6xdd)', () => {
-    expect(input().element.closest('[data-keeps-tab]')).not.toBeNull()
+  it('lets no Tab walk out of the box while the game is busy (rq-6xdd)', () => {
+    w.unmount()
+    useGameStore().acceptInput = false
+    const Host = defineComponent({
+      setup() {
+        useNoTabWalk()
+        return () => h(CommandBox)
+      },
+    })
+    w = mount(Host, { attachTo: document.body })
+    for (const shiftKey of [false, true]) {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        shiftKey,
+        bubbles: true,
+        cancelable: true,
+      })
+      input().element.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(true)
+    }
   })
 
   it('lists matching words, and Enter applies a highlighted one instead of sending', async () => {

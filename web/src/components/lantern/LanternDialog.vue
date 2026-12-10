@@ -7,8 +7,8 @@ import KeyLine, { type KeyHint } from './KeyLine.vue'
 /**
  * The Lantern dialog frame: centred on laptops, a bottom sheet on phones
  * (under 640px wide, with a grabber). The header (eyebrow, title, close)
- * stays put while the body scrolls; buttons go in the footer slot. Escape, the close button and the backdrop
- * emit `close` (the backdrop only when there is a close button: a game
+ * stays put while the body scrolls; buttons go in the footer slot. Escape,
+ * the close button and the backdrop emit `close` (the backdrop only when there is a close button: a game
  * pop-up goes on with its own button or Escape, not a stray tap, which
  * just puts focus back in the dialog). Focus starts on an element marked
  * `data-autofocus`, else on the first focusable one, else on the dialog

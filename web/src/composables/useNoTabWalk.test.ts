@@ -10,7 +10,7 @@ const Host = defineComponent({
     return () =>
       h('div', [
         h('button', { id: 'plain' }, 'plain'),
-        h('form', { 'data-keeps-tab': '' }, [h('input', { id: 'typed' })]),
+        h('form', [h('input', { id: 'typed' })]),
       ])
   },
 })
@@ -41,9 +41,14 @@ describe('useNoTabWalk', () => {
     expect(press('plain', true)).toBe(true)
   })
 
-  it('leaves Tab to a part marked data-keeps-tab (the command box)', () => {
+  it('takes Tab in the typing box too, whose own handler still sees it', () => {
     wrapper = mount(Host, { attachTo: document.body })
-    expect(press('typed')).toBe(false)
+    let seen = false
+    document.getElementById('typed')?.addEventListener('keydown', () => {
+      seen = true
+    })
+    expect(press('typed')).toBe(true)
+    expect(seen).toBe(true)
   })
 
   it('lets Tab go again once unmounted', () => {
