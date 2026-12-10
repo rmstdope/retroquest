@@ -1669,6 +1669,8 @@ const ring = ref<{
   from: 'room' | 'belt'
   at: { x: number; y: number }
   bounds: { w: number; h: number }
+  /** A press the game refused, with its command and why: the ring stays open with that button marked (rq-doxb). */
+  failed?: { command: string; reason: string }
   /** The part of the picture that can be seen, in the stage's pixels: the layer the ring is drawn in. */
   layer: { left: number; top: number; width: number; height: number }
 } | null>(null)
@@ -2101,14 +2103,27 @@ function closeRing(byKey: boolean): void {
   if (byKey && id) void nextTick(() => nextTick(() => focusAfterRing(id)))
 }
 
-/** Send a command as a typed one, with the ring and the hand put away, and put focus back on `id`'s thing (or the belt's first picture, once it has gone), quietly: no belt caption stands over what the command does. */
-function sendFrom(command: string, id: string | undefined): void {
+/**
+ * Send a command as a typed one, with the ring and the hand put away, and put focus back on `id`'s thing (or the belt's first picture, once it has gone), quietly: no belt caption stands over what the command does.
+ * With `pressedOn` (a press from the ring) and a refusal from the game, the ring instead stays open on that thing with the pressed button marked and focus left where it is (rq-doxb).
+ */
+function sendFrom(
+  command: string,
+  id: string | undefined,
+  pressedOn?: NonNullable<typeof ring.value>,
+): void {
   const wasOpen = ring.value !== null
   const before = whereWeAre()
   ring.value = null
   belt.emptyHand()
   pressSent = true
   game.submitCommand(command)
+  // The game refused a press from the ring: the ring stays open on its thing, the button marked and the reason said, and focus stays where it was (rq-doxb).
+  const reason = pressedOn ? game.lastTurnFailure : null
+  if (pressedOn && reason !== null) {
+    ring.value = { ...pressedOn, failed: { command, reason } }
+    return
+  }
   if (wasOpen) ringClosed(before)
   if (!id) return
   void nextTick(() => nextTick(() => focusAfterRing(id, true)))
@@ -2120,7 +2135,8 @@ function sendFrom(command: string, id: string | undefined): void {
 
 /** Send the ring's command. */
 function runRing(command: string): void {
-  sendFrom(command, ring.value?.thing.areaId)
+  const open = ring.value
+  sendFrom(command, open?.thing.areaId, open ?? undefined)
 }
 
 /** Send what the hand was holding; focus goes back to its picture on the belt, or the belt's first picture if it has gone. */
@@ -3238,6 +3254,7 @@ watch(namesBlocked, (blocked) => {
               :actions="ringItems"
               :at="ring.at"
               :bounds="ring.bounds"
+              :failed="ring.failed"
               @pick="runRing"
               @hand="takeInHand"
               @close="closeRing"

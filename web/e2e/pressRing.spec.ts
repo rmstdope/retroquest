@@ -157,6 +157,9 @@ test('Take on scenery is answered as typing it would, and a person fans out the 
   )
   await expect(ring).toBeVisible()
   await ring.getByRole('menuitem', { name: /Take/ }).click()
+  // The hearth cannot be taken: the ring stays open with Take marked, and the answer is told.
+  await expect(page.locator('.lq-ring-coin.lq-ring-failed')).toHaveCount(1)
+  await page.keyboard.press('Escape')
   await expect(ring).toHaveCount(0)
   await expect
     .poll(async () => (await story.innerText()).length)
@@ -269,4 +272,22 @@ test('a ring at the top edge shows its long name in full, on screen and clear of
     }
     expect(Math.hypot(c.x - near.x, c.y - near.y)).toBeGreaterThanOrEqual(r)
   }
+})
+
+test('a press the game refuses keeps the ring open, marks its button red, and says why (rq-doxb)', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await toThePlacedCottage(page)
+  await pressThing(page, 'hearth')
+  const ring = page.getByRole('menu', { name: 'Hearth' })
+  await expect(ring).toBeVisible()
+  await ring.getByRole('menuitem', { name: /Take/ }).click()
+  // The hearth cannot be taken: the ring comes back on it, Take marked red, and the reason beneath.
+  await expect(page.getByRole('menu', { name: 'Hearth' })).toBeVisible()
+  await expect(page.locator('.lq-ring-coin.lq-ring-failed')).toHaveAttribute(
+    'data-ring-action',
+    'take',
+  )
+  await expect(page.locator('.lq-ring-note')).toContainText("You can't take")
 })

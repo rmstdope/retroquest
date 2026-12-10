@@ -33,7 +33,9 @@ import {
  * command is sent with `pick` and nothing else is sent or saved. Escape steps
  * back (fan to the ring, ring closed, with `close(true)`);
  * a press anywhere outside closes and nothing else happens with it. A dimmed action (nothing to
- * choose from, rq-doxb) closes an open fan and shows its reason beneath the ring, sending nothing. Arrow
+ * choose from, rq-doxb) closes an open fan and shows its reason beneath the ring, sending nothing.
+ * A press the game refused (`failed`) keeps the ring open with that button marked red
+ * and the reason beneath the ring (rq-doxb). Arrow
  * keys go round the ring and up and down a fan; focus lands on the first
  * action when it opens. The ring may be round a carried thing or spell on
  * the belt (`RingSubject`, a spell in purple); an action that takes it in hand
@@ -45,6 +47,8 @@ const props = defineProps<{
   actions: RingAction[]
   at: Point
   bounds: { w: number; h: number }
+  /** A press the game refused: the command, and why (rq-doxb). Its button is marked red. */
+  failed?: { command: string; reason: string }
 }>()
 const emit = defineEmits<{
   pick: [command: string]
@@ -130,6 +134,25 @@ const shownNote = computed<string | null>(() => {
     props.actions.length === 1 && props.actions[0]?.id === 'examine'
   return onlyLook ? ONLY_LOOK_NOTE : null
 })
+/** The button whose press the game refused: its own command, or one of its choices. */
+const failedId = computed<string | null>(() => {
+  const failed = props.failed
+  if (!failed) return null
+  const match = props.actions.find(
+    (a) =>
+      a.command === failed.command ||
+      (a.choices?.some((c) => c.command === failed.command) ?? false),
+  )
+  return match?.id ?? null
+})
+// The ring keeps its instance when it reopens on the same thing, so its note follows the refusal here.
+watch(
+  () => props.failed,
+  (failed) => {
+    note.value = failed?.reason ?? null
+  },
+  { immediate: true },
+)
 
 /** Run an action: a command goes out at once, one that takes the subject in hand says so, others open their fan. A dimmed one only says why. */
 function press(action: RingAction): void {
@@ -248,6 +271,7 @@ onBeforeUnmount(() =>
         'lq-ring-on': opened?.id === action.id,
         'lq-ring-dim': opened && opened.id !== action.id,
         'lq-ring-empty': action.reason !== undefined,
+        'lq-ring-failed': action.id === failedId,
       }"
       :data-ring-action="action.id"
       :aria-label="
@@ -500,6 +524,14 @@ onBeforeUnmount(() =>
 /* Nothing to choose from: dimmed, and pressing it says why (rq-doxb). */
 .lq-ring-empty {
   opacity: 0.45;
+}
+/* A press the game refused: the button glows red, so it reads as a no (rq-doxb). */
+.lq-ring-coin.lq-ring-stone.lq-ring-failed {
+  border-color: #c0604a;
+  color: #f0a58c;
+  box-shadow:
+    inset 0 0 0 3px #1a1f25,
+    0 0 16px rgb(192 96 74 / 0.7);
 }
 /* The line beneath the ring: why a press did nothing, or what a thing with only Look offers. */
 .lq-ring-note-empty {
