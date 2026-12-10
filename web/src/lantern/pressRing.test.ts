@@ -405,6 +405,50 @@ describe('ringLayout', () => {
     ).toBe(Infinity)
   })
 
+  it('wraps a long name to two lines on the smallest sideways phone, clear of every button and inside the picture (rq-gvn6)', () => {
+    const name = { width: 260, height: 28.5, line: 16.5 }
+    const phone = { w: 568, h: 320 }
+    for (const count of [3, 4, 7])
+      for (const at of [
+        { x: 284, y: 160 },
+        { x: 20, y: 20 },
+        { x: 560, y: 310 },
+      ]) {
+        const { center, buttons, nameWidth, nameLines } = ringLayout(
+          at,
+          count,
+          phone,
+          name,
+        )
+        expect(nameLines).toBe(2)
+        // Two lines hold what one line would have cut.
+        expect(2 * nameWidth).toBeGreaterThan(name.width)
+        const box = { width: nameWidth, height: name.height + name.line }
+        expect(center.y - box.height / 2).toBeGreaterThanOrEqual(0)
+        expect(center.y + box.height / 2).toBeLessThanOrEqual(phone.h)
+        for (const b of buttons) expect(coversName(b, center, box)).toBe(false)
+      }
+  })
+
+  it('keeps a name on one line where the ring can grow round it, or where its line height is unknown (rq-gvn6)', () => {
+    const grown = ringLayout(
+      { x: 430, y: 300 },
+      7,
+      { w: 1512, h: 757 },
+      { width: 260, height: 28.5, line: 16.5 },
+    )
+    expect(grown.nameLines).toBe(1)
+    expect(grown.nameWidth).toBe(Infinity)
+    const unknown = ringLayout(
+      { x: 284, y: 160 },
+      4,
+      { w: 568, h: 320 },
+      { width: 260, height: 28.5 },
+    )
+    expect(unknown.nameLines).toBe(1)
+    expect(unknown.nameWidth).toBeLessThan(260)
+  })
+
   it('keeps a ring that slid only a little the usual way up, its first button at the top (rq-v29l.6)', () => {
     const { center, buttons } = ringLayout({ x: 90, y: 160 }, 4, bounds)
     expect(center.x).toBeGreaterThan(90)

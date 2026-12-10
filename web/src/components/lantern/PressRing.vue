@@ -22,7 +22,8 @@ import {
  * pressed and `bounds` the picture, both in the layer's pixels; the ring
  * slides inward to stay inside, turned off the spot when it had to slide, and
  * grows so its name shows in full with no button over it (on a picture too
- * short for that, the name is cut short to what fits). It says where its top
+ * short for that, as on a sideways phone, the name wraps to two lines in a
+ * taller banner, rq-gvn6, and only a name longer than two lines hold is cut short). It says where its top
  * is, an open fan's included (`top`, in the layer's pixels), so a caption can
  * stand above it.
  * Pressing an action that has second choices
@@ -64,13 +65,13 @@ const openedId = ref<string | null>(null)
 const opened = computed<RingAction | null>(
   () => props.actions.find((a) => a.id === openedId.value) ?? null,
 )
-/** The name in the middle, and its size once drawn: the ring keeps its buttons off it. */
+/** The name in the middle, its size on one line once drawn and the height of its lines: the ring keeps its buttons off it. */
 const nameEl = ref<HTMLElement | null>(null)
-const nameSize = ref({ width: 0, height: 0 })
+const nameSize = ref({ width: 0, height: 0, line: 0 })
 const layout = computed(() =>
   ringLayout(props.at, props.actions.length, props.bounds, nameSize.value),
 )
-/** The name is cut short only on a picture too short for the ring to grow round it. */
+/** The name is narrowed (wrapped to two lines) only on a picture too short for the ring to grow round it. */
 const nameStyle = computed(() => ({
   left: `${layout.value.center.x}px`,
   top: `${layout.value.center.y}px`,
@@ -236,6 +237,7 @@ onMounted(() => {
     nameSize.value = {
       width: nameEl.value.offsetWidth,
       height: nameEl.value.offsetHeight,
+      line: parseFloat(getComputedStyle(nameEl.value).lineHeight) || 0,
     }
   document.addEventListener('pointerdown', onOutside, true)
   void nextTick(() => stops()[0]?.focus({ preventScroll: true }))
@@ -256,7 +258,10 @@ onBeforeUnmount(() =>
     <span
       ref="nameEl"
       class="lq-ring-name lq-ring-banner"
-      :class="`lq-ring-${thing.kind}`"
+      :class="[
+        `lq-ring-${thing.kind}`,
+        { 'lq-ring-name-wraps': layout.nameLines === 2 },
+      ]"
       :style="nameStyle"
       aria-hidden="true"
       >{{ thing.label }}</span
@@ -496,10 +501,20 @@ onBeforeUnmount(() =>
   padding: 6px 18px;
   border: 0;
   border-radius: 0;
-  /* The clip also cuts off any box-shadow, so the banner has none. */
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  /* The clip also cuts off any box-shadow, so the banner has none. The notch is
+     as deep on two lines as on one, so it never bites into the second (rq-gvn6). */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 6px), 0 100%);
   color: #2b261d;
   font: 600 15px/1.1 var(--lq-font-display);
+}
+/* Too long for one line where the ring cannot grow: two centred lines, the banner taller (rq-gvn6). */
+.lq-ring-name.lq-ring-name-wraps {
+  white-space: normal;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .lq-ring-banner.lq-ring-item {
   background: #d9efcd;

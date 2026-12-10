@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { setPictureProbe } from '@/lantern/roomPicture'
 import { nextTick } from 'vue'
@@ -188,6 +188,45 @@ describe('PressRing', () => {
       (w.get('.lq-ring-name').element as HTMLElement).style.maxWidth
     expect(parseFloat(width(short))).toBeGreaterThanOrEqual(0)
     expect(width(tall)).toBe('')
+  })
+
+  it('wraps a long name to two lines on a picture too short to show it on one, and only there (rq-gvn6)', async () => {
+    // The name as a browser lays it out on one line: 260 wide, 28.5 high, its lines 16.5 apart.
+    const sizes = [
+      vi
+        .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+        .mockReturnValue(260),
+      vi
+        .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+        .mockReturnValue(28.5),
+    ]
+    const computed = window.getComputedStyle.bind(window)
+    const lines = vi
+      .spyOn(window, 'getComputedStyle')
+      .mockImplementation((el: Element) =>
+        el.classList.contains('lq-ring-name')
+          ? ({ lineHeight: '16.5px' } as CSSStyleDeclaration)
+          : computed(el),
+      )
+    const at = (h: number) => ({
+      thing: tilda,
+      actions: ringActions(tilda, ctx),
+      at: { x: 284, y: h / 2 },
+      bounds: { w: 568, h },
+    })
+    const phone = mount(PressRing, { attachTo: document.body, props: at(320) })
+    const wide = mount(PressRing, { attachTo: document.body, props: at(757) })
+    wrappers.push(phone, wide)
+    await nextTick()
+    for (const spy of sizes) spy.mockRestore()
+    lines.mockRestore()
+    const name = (w: VueWrapper) => w.get('.lq-ring-name')
+    expect(name(phone).classes()).toContain('lq-ring-name-wraps')
+    expect(
+      parseFloat((name(phone).element as HTMLElement).style.maxWidth),
+    ).toBeGreaterThan(130)
+    expect(name(wide).classes()).not.toContain('lq-ring-name-wraps')
+    expect((name(wide).element as HTMLElement).style.maxWidth).toBe('')
   })
 
   it('shows the ware and its price in a Buy… fan', async () => {

@@ -21,6 +21,7 @@ const DEV_ONLY_SPECS = [
   'redLine.spec.ts',
   'roomTitle.spec.ts',
   'biggerMap.spec.ts',
+  'longName.spec.ts',
 ]
 
 /** Reads `E2E_PORT`, defaulting to 5173 and rejecting a value that is not a usable port. */

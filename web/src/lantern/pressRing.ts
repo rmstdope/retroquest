@@ -245,14 +245,26 @@ const NAME_GAP = 4
  * the spot is turned so the spot lies in the gap between two buttons, and no
  * button sits on the thing pressed. A picture too small for the ring puts it
  * in the middle; one too short for it to grow round the whole name gives the
- * widest the name may be drawn (`nameWidth`, cut short), else Infinity.
+ * widest the name may be drawn (`nameWidth`), else Infinity. There, a name
+ * whose `line` height is known wraps to two lines (`nameLines`, rq-gvn6) and
+ * `nameWidth` is the widest a two-line name may be; without it, the one line
+ * is cut short to `nameWidth`.
  */
 export function ringLayout(
   at: Point,
   count: number,
   bounds: { w: number; h: number },
-  name: { width: number; height: number } = { width: 0, height: 0 },
-): { center: Point; radius: number; buttons: Point[]; nameWidth: number } {
+  name: { width: number; height: number; line?: number } = {
+    width: 0,
+    height: 0,
+  },
+): {
+  center: Point
+  radius: number
+  buttons: Point[]
+  nameWidth: number
+  nameLines: 1 | 2
+} {
   const half = RING_BUTTON / 2
   const wanted =
     count > 1
@@ -290,13 +302,15 @@ export function ringLayout(
   const buttons = onSpot
     ? place(Math.atan2(at.y - center.y, at.x - center.x) + Math.PI / count)
     : upright
-  // Too short a picture to grow round the whole name: it is drawn no wider than fits.
+  if (radius >= clear)
+    return { center, radius, buttons, nameWidth: Infinity, nameLines: 1 }
+  // Too short a picture to grow round the whole name: it wraps to two lines, or is cut short, no wider than fits.
+  const nameLines = (name.line ?? 0) > 0 ? 2 : 1
+  const height = nameLines === 2 ? name.height + (name.line ?? 0) : name.height
   const inner = Math.max(0, radius - half - NAME_GAP)
   const nameWidth =
-    radius >= clear
-      ? Infinity
-      : 2 * Math.sqrt(Math.max(0, inner * inner - (name.height / 2) ** 2))
-  return { center, radius, buttons, nameWidth }
+    2 * Math.sqrt(Math.max(0, inner * inner - (height / 2) ** 2))
+  return { center, radius, buttons, nameWidth, nameLines }
 }
 
 /** The height of one name in a fan, and the pitch between two. */
