@@ -359,6 +359,61 @@ describe('PressRing, a refused press (rq-doxb)', () => {
     ).toEqual(['Rope', "Elior's Journal"])
     expect(w.get('.lq-ring-note').text()).toBe('Tilda has no use for the rope.')
   })
+
+  /** A ring round Tilda whose Talk to the game refused. */
+  async function refusedTalk(): Promise<VueWrapper> {
+    const w = await ring()
+    await w.setProps({
+      failed: { command: 'talk to tilda', reason: 'Tilda turns away.' },
+    })
+    expect(coin(w, 'talk').classes()).toContain('lq-ring-failed')
+    return w
+  }
+
+  it('clears the red mark and the reason when another disc opens its fan (rq-tz3b)', async () => {
+    const w = await refusedTalk()
+    await coin(w, 'buy').trigger('click')
+    expect(w.findAll('.lq-ring-failed')).toHaveLength(0)
+    expect(w.get('.lq-ring-note').text()).toBe('')
+    expect(w.find('.lq-ring-fan').exists()).toBe(true)
+  })
+
+  it('clears the red mark and the reason when another disc sends its command (rq-tz3b)', async () => {
+    const w = await refusedTalk()
+    await coin(w, 'examine').trigger('click')
+    expect(w.emitted('pick')).toEqual([['examine tilda']])
+    expect(w.findAll('.lq-ring-failed')).toHaveLength(0)
+    expect(w.get('.lq-ring-note').text()).toBe('')
+  })
+
+  it('clears the red mark when a dimmed disc is pressed, which says its own reason (rq-tz3b)', async () => {
+    const actions = ringActions(bucket, {
+      roomItems: [],
+      characters: [],
+      inventory: [],
+      spells: [],
+      exits: {},
+      wares: [],
+      sayWords: [],
+    })
+    const dimmed = actions.find((a) => a.reason !== undefined)
+    expect(dimmed).toBeDefined()
+    const w = mount(PressRing, {
+      attachTo: document.body,
+      props: {
+        thing: bucket,
+        actions,
+        at: { x: 300, y: 160 },
+        bounds: { w: 568, h: 320 },
+        failed: { command: 'take bucket', reason: 'It is stuck fast.' },
+      },
+    })
+    wrappers.push(w)
+    await nextTick()
+    await coin(w, dimmed!.id).trigger('click')
+    expect(w.findAll('.lq-ring-failed')).toHaveLength(0)
+    expect(w.get('.lq-ring-note').text()).toBe(dimmed!.reason)
+  })
 })
 
 describe('PressRing, the empty states (rq-doxb)', () => {

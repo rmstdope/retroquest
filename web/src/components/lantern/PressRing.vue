@@ -35,7 +35,7 @@ import {
  * a press anywhere outside closes and nothing else happens with it. A dimmed action (nothing to
  * choose from, rq-doxb) closes an open fan and shows its reason beneath the ring, sending nothing.
  * A press the game refused (`failed`) keeps the ring open with that button marked red
- * and the reason beneath the ring (rq-doxb). Arrow
+ * and the reason beneath the ring (rq-doxb), until the next press in the ring (rq-tz3b). Arrow
  * keys go round the ring and up and down a fan; focus lands on the first
  * action when it opens. The ring may be round a carried thing or spell on
  * the belt (`RingSubject`, a spell in purple); an action that takes it in hand
@@ -135,8 +135,7 @@ const shownNote = computed<string | null>(() => {
   return onlyLook ? ONLY_LOOK_NOTE : null
 })
 /** The button whose press the game refused: its own command, or one of its choices. */
-const failedId = computed<string | null>(() => {
-  const failed = props.failed
+function refusedId(failed: { command: string } | undefined): string | null {
   if (!failed) return null
   const match = props.actions.find(
     (a) =>
@@ -144,19 +143,23 @@ const failedId = computed<string | null>(() => {
       (a.choices?.some((c) => c.command === failed.command) ?? false),
   )
   return match?.id ?? null
-})
-// The ring keeps its instance when it reopens on the same thing, so its note follows the refusal here.
+}
+/** The button marked red: set by a refusal, cleared by the next press in the ring (rq-tz3b). */
+const failedId = ref<string | null>(null)
+// The ring keeps its instance when it reopens on the same thing, so its mark and note follow the refusal here.
 watch(
   () => props.failed,
   (failed) => {
     note.value = failed?.reason ?? null
+    failedId.value = refusedId(failed)
   },
   { immediate: true },
 )
 
-/** Run an action: a command goes out at once, one that takes the subject in hand says so, others open their fan. A dimmed one only says why. */
+/** Run an action: a command goes out at once, one that takes the subject in hand says so, others open their fan. A dimmed one only says why. Any press clears a refusal's mark and reason (rq-tz3b). */
 function press(action: RingAction): void {
   note.value = null
+  failedId.value = null
   if (action.reason) {
     openedId.value = null
     note.value = action.reason

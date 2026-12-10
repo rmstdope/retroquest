@@ -150,6 +150,24 @@ describe('LanternLayout: pressing a thing on the picture', () => {
     expect(useAreaNamesStore().showing).toBe(false)
   })
 
+  it('brings the names in when a refused ring closes, as after a successful press (rq-tz3b)', async () => {
+    const store = await cottage()
+    vi.spyOn(bridge.controller, 'canOpenItem').mockImplementation(
+      (name: string) => name === 'bread',
+    )
+    await press('bread')
+    const open = coin('open').element as HTMLElement
+    open.focus()
+    open.click()
+    await flushPromises()
+    expect(store.lastTurnFailure).toBe("You can't open the bread.")
+    expect(useAreaNamesStore().showing).toBe(false)
+    await key('Escape')
+    await flushPromises()
+    expect(ring().exists()).toBe(false)
+    expect(useAreaNamesStore().showing).toBe(true)
+  })
+
   it('opens a ring for a thing, with its name, as the Actions row would offer it', async () => {
     await cottage()
     useAreaNamesStore().pointer = { x: 620, y: 350 }
