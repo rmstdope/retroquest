@@ -170,7 +170,11 @@ describe('LanternLayout: pressing a thing on the picture', () => {
     expect(useAreaNamesStore().showing).toBe(true)
   })
 
-  it('keeps the ring open on its thing after a press refused while a gain is still flying, as an immediate refusal does (rq-pj11)', async () => {
+  /** In the cottage, the bread is taken and flies to the Bag; the hearth is pressed and Open (which the game refuses) chosen meanwhile, so it waits for the flight. Returns the store and the turn count before Open. */
+  async function openHearthWhileBreadFlies(): Promise<{
+    store: ReturnType<typeof useGameStore>
+    turns: number
+  }> {
     const store = await cottage()
     vi.spyOn(bridge.controller, 'canOpenItem').mockImplementation(
       (name: string) => name === 'hearth',
@@ -198,6 +202,11 @@ describe('LanternLayout: pressing a thing on the picture', () => {
     )
     // The press waits for the bread's flight.
     expect(store.turns).toHaveLength(turns)
+    return { store, turns }
+  }
+
+  it('keeps the ring open on its thing after a press refused while a gain is still flying, as an immediate refusal does (rq-pj11)', async () => {
+    const { store, turns } = await openHearthWhileBreadFlies()
     await vi.waitFor(() => expect(store.turns).toHaveLength(turns + 1), {
       timeout: 4000,
     })
@@ -210,6 +219,20 @@ describe('LanternLayout: pressing a thing on the picture', () => {
     expect(coin('open').classes()).toContain('lq-ring-failed')
     expect(w.get('.lq-ring-note').text()).toBe("You can't open the hearth.")
     expect(document.activeElement).toBe(coin('open').element)
+  })
+
+  it('leaves a ring the player opened meanwhile alone when a held press is refused (rq-pj11)', async () => {
+    const { store, turns } = await openHearthWhileBreadFlies()
+    await press('grandmother')
+    expect(w.get('.lq-ring-name').text()).toBe('Grandmother')
+    await vi.waitFor(() => expect(store.turns).toHaveLength(turns + 1), {
+      timeout: 4000,
+    })
+    await flushPromises()
+    await w.vm.$nextTick()
+    expect(store.lastTurnFailure).toBe("You can't open the hearth.")
+    expect(w.get('.lq-ring-name').text()).toBe('Grandmother')
+    expect(w.find('.lq-ring-failed').exists()).toBe(false)
   })
 
   it('opens a ring for a thing, with its name, as the Actions row would offer it', async () => {

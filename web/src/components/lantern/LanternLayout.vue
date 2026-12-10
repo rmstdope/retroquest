@@ -2105,7 +2105,7 @@ function closeRing(byKey: boolean): void {
 
 /**
  * Send a command as a typed one, with the ring and the hand put away, and put focus back on `id`'s thing (or the belt's first picture, once it has gone), quietly: no belt caption stands over what the command does.
- * With `pressedOn` (a press from the ring) and a refusal from the game, the ring instead stays open on that thing with the pressed button marked and focus left where it is (rq-doxb); a press held back behind a gain still flying is refused when it is played, and the ring then opens again on its thing (rq-pj11).
+ * With `pressedOn` (a press from the ring) and a refusal from the game, the ring instead stays open on that thing with the pressed button marked and focus left where it is (rq-doxb); a press held back behind a gain still flying is refused when it is played, and the ring then opens again on its thing, unless another ring was opened meanwhile (rq-pj11).
  */
 function sendFrom(
   command: string,
@@ -2125,6 +2125,8 @@ function sendFrom(
     pressedOn &&
       ((reason: string): void => {
         refused = true
+        // A ring the player opened while the press waited is theirs now: the late refusal is only heard.
+        if (ring.value !== null) return
         pendingFocus = null
         clearTimeout(pendingTimer)
         ring.value = { ...pressedOn, failed: { command, reason } }
