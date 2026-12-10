@@ -330,4 +330,24 @@ test('a dimmed disc reads at 4.5:1 against its stone, and its word against its s
   const live = ring.locator('.lq-ring-coin:not(.lq-ring-empty)').first()
   const liveGlyph = hex(await live.evaluate((el) => getComputedStyle(el).color))
   for (const glyph of glyphs) expect(liveGlyph).not.toBe(glyph)
+
+  // With the bread carried, Grandmother's Use with… fans out; Cast on…, still empty, does not fade.
+  await page.keyboard.press('Escape')
+  await page.locator('[data-area-press="bread"]').focus()
+  await page.keyboard.press('Enter')
+  await page
+    .getByRole('menu', { name: 'Bread' })
+    .getByRole('menuitem', { name: /Take/ })
+    .click()
+  await expect(page.locator('[data-area-press="bread"]')).toHaveCount(0)
+  const person = page.getByRole('menu', { name: 'Grandmother' })
+  await expect(async () => {
+    await pressThing(page, 'grandmother')
+    await expect(person).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await person.getByRole('menuitem', { name: /Use with/ }).click()
+  await expect(person.locator('.lq-ring-fan')).toBeVisible()
+  const castOn = person.locator('.lq-ring-coin.lq-ring-empty.lq-ring-dim')
+  await expect(castOn).toHaveCount(1)
+  await expect(castOn).toHaveCSS('opacity', '1')
 })

@@ -518,7 +518,8 @@ onBeforeUnmount(() =>
   border-color: var(--lq-accent);
   color: var(--lq-accent-text);
 }
-.lq-ring-dim {
+/* An empty disc is already dimmed by its colour, and never fades (rq-pye9). */
+.lq-ring-dim:not(.lq-ring-empty) {
   opacity: 0.55;
 }
 /*
