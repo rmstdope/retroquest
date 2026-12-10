@@ -619,6 +619,13 @@ describe('PressRing, the rune ring look (rq-o6lp)', () => {
     scrolled = 66
     await fanEl.trigger('scroll')
     expect(fanEl.classes()).toContain('lq-ring-more')
+    // Scrolled to its end, then opened again: the new fan fades at its foot.
+    scrolled = whole - shown
+    await fanEl.trigger('scroll')
+    expect(fanEl.classes()).not.toContain('lq-ring-more')
+    await coin(w, 'say').trigger('click')
+    await coin(w, 'usewith').trigger('click')
+    expect(w.get('.lq-ring-fan').classes()).toContain('lq-ring-more')
   })
 
   it('a fan with room for every choice has no fade (rq-a69v)', async () => {
