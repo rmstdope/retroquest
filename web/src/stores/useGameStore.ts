@@ -1410,15 +1410,19 @@ export const useGameStore = defineStore('game', () => {
 
   /**
    * A command typed or pressed: it goes once no gain is left to fly. Clears `lastTurnFailure`
-   * first; a command held back (a gain still flying) has not reported its refusal yet when this returns.
+   * first. `onRefused` hears the game's refusal when the command is played, whether that is
+   * now or, held back behind a gain still flying, later (rq-pj11).
    */
-  function submitCommand(cmd: string): void {
+  function submitCommand(
+    cmd: string,
+    onRefused?: (reason: string) => void,
+  ): void {
     lastTurnFailure.value = null
     // Gained things still to fly (their narration is cut short) go first; a
     // load replaces the game they belong to, so it does not wait for them.
     const isLoad = typedAs(cmd, 'load') !== null
-    if (!isLoad && gainFlusher?.(() => submitNow(cmd))) return
-    submitNow(cmd)
+    if (!isLoad && gainFlusher?.(() => submitNow(cmd, onRefused))) return
+    submitNow(cmd, onRefused)
   }
 
   /**
@@ -1450,13 +1454,13 @@ export const useGameStore = defineStore('game', () => {
       }
   }
 
-  /** Run a typed command now, whatever is still told, as the passage allows. */
-  function submitNow(cmd: string): void {
-    passage.typed(cmd, () => runCommand(cmd))
+  /** Run a typed command now, whatever is still told, as the passage allows; `onRefused` as for `submitCommand`. */
+  function submitNow(cmd: string, onRefused?: (reason: string) => void): void {
+    passage.typed(cmd, () => runCommand(cmd, onRefused))
   }
 
-  /** Run a typed command once no passage holds it back. */
-  function runCommand(cmd: string): void {
+  /** Run a typed command once no passage holds it back; a played command the game refused is told to `onRefused`. */
+  function runCommand(cmd: string, onRefused?: (reason: string) => void): void {
     if (!acceptInput.value) return
     if (!cmd || !cmd.trim()) return
 
@@ -1476,6 +1480,7 @@ export const useGameStore = defineStore('game', () => {
       }
     }
     playCommand(command)
+    if (lastTurnFailure.value !== null) onRefused?.(lastTurnFailure.value)
   }
 
   /**

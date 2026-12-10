@@ -13,6 +13,7 @@ import {
 } from '@/stores/useStageSpeechStore'
 import { useNarrationStore } from '@/stores/useNarrationStore'
 import { useArrivalStore } from '@/stores/useArrivalStore'
+import { useFlightStore } from '@/stores/useFlightStore'
 import { HOLD_TO_SKIP_MS } from '@/composables/useHoldToSkip'
 import { useSceneStore } from '@/stores/useSceneStore'
 import { setPictureProbe } from '@/lantern/roomPicture'
@@ -30,6 +31,7 @@ describe('LanternLayout: pressing a thing on the picture', () => {
       height: 1080,
       areas: {
         bread: { x: 0.6, y: 0.6, width: 0.1, height: 0.1 },
+        hearth: { x: 0.1, y: 0.5, width: 0.2, height: 0.3 },
         grandmother: { x: 0.8, y: 0.3, width: 0.1, height: 0.2 },
       },
     },
@@ -166,6 +168,71 @@ describe('LanternLayout: pressing a thing on the picture', () => {
     await flushPromises()
     expect(ring().exists()).toBe(false)
     expect(useAreaNamesStore().showing).toBe(true)
+  })
+
+  /** In the cottage, the bread is taken and flies to the Bag; the hearth is pressed and Open (which the game refuses) chosen meanwhile, so it waits for the flight. Returns the store and the turn count before Open. */
+  async function openHearthWhileBreadFlies(): Promise<{
+    store: ReturnType<typeof useGameStore>
+    turns: number
+  }> {
+    const store = await cottage()
+    vi.spyOn(bridge.controller, 'canOpenItem').mockImplementation(
+      (name: string) => name === 'hearth',
+    )
+    // The bread is taken while its telling is still heard: its gain has not flown yet.
+    const narration = useNarrationStore()
+    const clip = { file: 'x.mp3', speaker: 'narrator', duration: 5, words: [] }
+    vi.spyOn(narration, 'manifestFor').mockReturnValue(
+      new Proxy({}, { get: () => clip }),
+    )
+    store.submitCommand('take bread')
+    await flushPromises()
+    expect(narration.isNarrating).toBe(true)
+    // The telling is over; the bread's flight to the Bag has begun.
+    narration.skipAll()
+    useStageSpeechStore().revealAll()
+    useArrivalStore().clear()
+    store.releasePanels(store.turns.at(-1)!.id, [...PANEL_GROUPS], false)
+    await flushPromises()
+    await vi.waitFor(() => expect(useFlightStore().current).not.toBeNull())
+    await press('hearth')
+    const turns = store.turns.length
+    coin('open').element.dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    )
+    // The press waits for the bread's flight.
+    expect(store.turns).toHaveLength(turns)
+    return { store, turns }
+  }
+
+  it('keeps the ring open on its thing after a press refused while a gain is still flying, as an immediate refusal does (rq-pj11)', async () => {
+    const { store, turns } = await openHearthWhileBreadFlies()
+    await vi.waitFor(() => expect(store.turns).toHaveLength(turns + 1), {
+      timeout: 4000,
+    })
+    await flushPromises()
+    await w.vm.$nextTick()
+    await w.vm.$nextTick()
+    expect(store.lastTurnFailure).toBe("You can't open the hearth.")
+    expect(ring().exists()).toBe(true)
+    expect(w.get('.lq-ring-name').text()).toBe('Hearth')
+    expect(coin('open').classes()).toContain('lq-ring-failed')
+    expect(w.get('.lq-ring-note').text()).toBe("You can't open the hearth.")
+    expect(document.activeElement).toBe(coin('open').element)
+  })
+
+  it('leaves a ring the player opened meanwhile alone when a held press is refused (rq-pj11)', async () => {
+    const { store, turns } = await openHearthWhileBreadFlies()
+    await press('grandmother')
+    expect(w.get('.lq-ring-name').text()).toBe('Grandmother')
+    await vi.waitFor(() => expect(store.turns).toHaveLength(turns + 1), {
+      timeout: 4000,
+    })
+    await flushPromises()
+    await w.vm.$nextTick()
+    expect(store.lastTurnFailure).toBe("You can't open the hearth.")
+    expect(w.get('.lq-ring-name').text()).toBe('Grandmother')
+    expect(w.find('.lq-ring-failed').exists()).toBe(false)
   })
 
   it('opens a ring for a thing, with its name, as the Actions row would offer it', async () => {

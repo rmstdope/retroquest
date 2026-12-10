@@ -2105,7 +2105,7 @@ function closeRing(byKey: boolean): void {
 
 /**
  * Send a command as a typed one, with the ring and the hand put away, and put focus back on `id`'s thing (or the belt's first picture, once it has gone), quietly: no belt caption stands over what the command does.
- * With `pressedOn` (a press from the ring) and a refusal from the game, the ring instead stays open on that thing with the pressed button marked and focus left where it is (rq-doxb).
+ * With `pressedOn` (a press from the ring) and a refusal from the game, the ring instead stays open on that thing with the pressed button marked and focus left where it is (rq-doxb); a press held back behind a gain still flying is refused when it is played, and the ring then opens again on its thing, unless another ring was opened meanwhile (rq-pj11).
  */
 function sendFrom(
   command: string,
@@ -2117,13 +2117,22 @@ function sendFrom(
   ring.value = null
   belt.emptyHand()
   pressSent = true
-  game.submitCommand(command)
-  // The game refused a press from the ring: the ring stays open on its thing, the button marked and the reason said, and focus stays where it was (rq-doxb).
-  const reason = pressedOn ? game.lastTurnFailure : null
-  if (pressedOn && reason !== null) {
-    ring.value = { ...pressedOn, failed: { command, reason } }
-    return
-  }
+  // The game refused a press from the ring: the ring stays open on its thing, the button marked and the reason said (rq-doxb).
+  // Refused at once, focus stays where it was; refused once a gain still flying has landed (rq-pj11), the ring comes back and nothing more moves focus.
+  let refused = false
+  game.submitCommand(
+    command,
+    pressedOn &&
+      ((reason: string): void => {
+        refused = true
+        // A ring the player opened while the press waited is theirs now: the late refusal is only heard.
+        if (ring.value !== null) return
+        pendingFocus = null
+        clearTimeout(pendingTimer)
+        ring.value = { ...pressedOn, failed: { command, reason } }
+      }),
+  )
+  if (refused) return
   if (wasOpen) ringClosed(before)
   if (!id) return
   void nextTick(() => nextTick(() => focusAfterRing(id, true)))

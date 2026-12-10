@@ -38,7 +38,7 @@ import {
  * A press the game refused (`failed`) keeps the ring open with that button marked red
  * and the reason beneath the ring (rq-doxb), until the next press in the ring (rq-tz3b). Arrow
  * keys go round the ring and up and down a fan; focus lands on the first
- * action when it opens. The ring may be round a carried thing or spell on
+ * action when it opens, or on the refused one when it opens already refused (rq-pj11). The ring may be round a carried thing or spell on
  * the belt (`RingSubject`, a spell in purple); an action that takes it in hand
  * (Use with…, Cast on…) says `hand` with its verb and sends nothing.
  * Reduce motion is carried by `--lq-motion`.
@@ -265,7 +265,15 @@ onMounted(() => {
       height: nameEl.value.offsetHeight,
     }
   document.addEventListener('pointerdown', onOutside, true)
-  void nextTick(() => stops()[0]?.focus({ preventScroll: true }))
+  // A ring that opens already refused (its press waited for a gain to land, rq-pj11) focuses the refused button.
+  void nextTick(() => {
+    const refused = failedId.value
+      ? root.value?.querySelector<HTMLElement>(
+          `[data-ring-action="${failedId.value}"]`,
+        )
+      : null
+    ;(refused ?? stops()[0])?.focus({ preventScroll: true })
+  })
 })
 onBeforeUnmount(() =>
   document.removeEventListener('pointerdown', onOutside, true),
