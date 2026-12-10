@@ -142,6 +142,11 @@ function stepBack(): void {
   )
 }
 
+/** The word on a disc: its label without the dots that say more follows; the dots stay in its accessible name. */
+function wordOf(action: RingAction): string {
+  return action.label.replace('…', '')
+}
+
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
     event.preventDefault()
@@ -227,7 +232,7 @@ onBeforeUnmount(() =>
       :aria-label="
         action.dot
           ? `${action.label.replace('…', '')}, new words`
-          : action.id === 'usewith'
+          : action.label.includes('…')
             ? action.label
             : undefined
       "
@@ -283,10 +288,11 @@ onBeforeUnmount(() =>
         <circle cx="15.5" cy="12" r="0.9" fill="currentColor" stroke="none" />
       </svg>
       <i v-else aria-hidden="true">{{ action.icon }}</i>
-      <span class="lq-ring-word"
-        ><template v-if="action.id === 'usewith'">Use<br />with</template
-        ><template v-else>{{ action.label }}</template></span
-      ><span v-if="action.dot" class="lq-ring-dot" aria-hidden="true"></span>
+      <span class="lq-ring-word">{{ wordOf(action) }}</span><span
+        v-if="action.dot"
+        class="lq-ring-dot"
+        aria-hidden="true"
+      ></span>
     </button>
     <div
       v-if="fan && opened"
@@ -310,7 +316,8 @@ onBeforeUnmount(() =>
         }"
         @click="emit('pick', choice.command)"
       >
-        {{ choice.label }}
+        <span class="lq-ring-choice-disc" aria-hidden="true"></span>
+        <span class="lq-ring-choice-name">{{ choice.label }}</span>
         <span v-if="choice.dot" class="lq-ring-dot" aria-hidden="true"></span>
       </button>
     </div>
@@ -480,21 +487,47 @@ onBeforeUnmount(() =>
   align-items: flex-end;
   padding-left: 12px;
 }
+/* A second choice is a small carved disc with its name beneath it (rq-o6lp). */
 .lq-ring-pill {
   flex: none;
-  max-width: 100%;
   box-sizing: border-box;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--lq-line);
-  background: var(--lq-raised);
-  color: var(--lq-fg);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
-  font: 13px var(--lq-font-ui);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 96px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fbf6ea;
+  font: 600 11px/1.1 var(--lq-font-ui);
+  text-shadow: 0 1px 4px #000;
+  cursor: pointer;
+}
+.lq-ring-choice-disc {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3a4048, #1a1f25 70%);
+  border: 2px solid #b08a3e;
+  box-shadow:
+    inset 0 0 0 3px #1a1f25,
+    inset 0 0 0 4px #5a4a26,
+    0 6px 14px rgb(0 0 0 / 0.6);
+}
+.lq-ring-pill:hover .lq-ring-choice-disc {
+  border-color: var(--lq-accent);
+  box-shadow:
+    inset 0 0 0 3px #1a1f25,
+    0 0 18px rgb(255 169 20 / 0.7);
+}
+.lq-ring-choice-name {
+  display: block;
+  max-width: 96px;
+  margin-top: 3px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  cursor: pointer;
 }
 /* A word met and not yet said: a small dot on its pill, and on Say… while any pill has one. */
 .lq-ring-dot {

@@ -77,7 +77,7 @@ describe('PressRing', () => {
         .findAll('.lq-ring-coin')
         .map((b) => b.text().replace(b.get('i').text(), '')),
     ).toEqual(
-      expect.arrayContaining(['Talk to', 'Say…', 'Buy…', 'Usewith', 'Examine']),
+      expect.arrayContaining(['Talk to', 'Say', 'Buy', 'Use with', 'Examine']),
     )
     expect(w.findAll('[role="menuitem"]')).toHaveLength(6)
   })
@@ -110,12 +110,12 @@ describe('PressRing', () => {
     expect(coin(wrapper, 'examine').find('svg').exists()).toBe(false)
   })
 
-  it('breaks Use with… after Use, and still speaks it whole (rq-52xk)', async () => {
+  it('shows Use with on one line, and still speaks it whole (rq-52xk)', async () => {
     const w = await ring()
     const button = coin(w, 'usewith')
     expect(button.attributes('aria-label')).toBe('Use with…')
-    expect(button.find('br').exists()).toBe(true)
-    expect(button.element.textContent).toContain('Usewith')
+    expect(button.find('br').exists()).toBe(false)
+    expect(button.element.textContent).toContain('Use with')
     expect(button.element.textContent).not.toContain('…')
     expect(coin(w, 'examine').find('br').exists()).toBe(false)
   })
@@ -354,10 +354,46 @@ describe('PressRing, the rune ring look (rq-o6lp)', () => {
     )
   })
 
-  it('puts the word beneath the icon of Use with…, broken after Use as before', async () => {
+  it('puts Use with on one line beneath its disc', async () => {
     const w = await ring(bucket)
     const word = coin(w, 'usewith').get('.lq-ring-word')
-    expect(word.find('br').exists()).toBe(true)
-    expect(word.text()).toBe('Usewith')
+    expect(word.find('br').exists()).toBe(false)
+    expect(word.text()).toBe('Use with')
+  })
+
+  it('shows Cast on on its disc without the dots, but keeps them for the name a reader hears', async () => {
+    const light: RingSubject = {
+      areaId: 'belt:spell:light',
+      name: 'light',
+      label: 'Light',
+      kind: 'spell',
+    }
+    const w = mount(PressRing, {
+      attachTo: document.body,
+      props: {
+        thing: light,
+        actions: carriedRing(light, ctx, 1),
+        at: { x: 300, y: 160 },
+        bounds: { w: 568, h: 320 },
+      },
+    })
+    wrappers.push(w)
+    await nextTick()
+    const button = coin(w, 'caston')
+    expect(button.get('.lq-ring-word').text()).toBe('Cast on')
+    expect(button.attributes('aria-label')).toBe('Cast on…')
+  })
+
+  it('fans the choices out as small discs with their name beneath each', async () => {
+    const w = await ring(tilda)
+    await coin(w, 'usewith').trigger('click')
+    const choices = w.findAll('.lq-ring-fan [role="menuitem"]')
+    expect(choices.map((c) => c.get('.lq-ring-choice-name').text())).toEqual([
+      'Rope',
+      "Elior's Journal",
+    ])
+    for (const choice of choices) {
+      expect(choice.find('.lq-ring-choice-disc').exists()).toBe(true)
+    }
   })
 })
