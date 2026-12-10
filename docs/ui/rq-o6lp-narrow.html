@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketches, round 1 · The rune ring on a narrow phone</title>
+<style>
+  :root { --bg:#10151a; --fg:#ece6d6; --muted:#a39d8e; --line:#26313b; --accent:#ffa914; --ink:#2b261d; --display:'Fraunces',Georgia,serif; --ui:'DM Sans',system-ui,sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 var(--ui); padding:24px; }
+  h1 { font:600 22px/1.2 var(--display); margin:0 0 4px; }
+  h2 { font:600 17px/1.2 var(--display); margin:26px 0 6px; }
+  .lede { color:var(--muted); margin:0 0 8px; max-width:70ch; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  .card { border:1px solid var(--line); border-radius:14px; background:#131a20; overflow:hidden; }
+  .card.rec { border-color:var(--accent); }
+  .card p { margin:0; padding:10px 12px 12px; font-size:13px; color:var(--muted); max-width:360px; }
+  .card p b { display:block; color:var(--fg); font-size:14px; margin-bottom:2px; }
+  /* phone-sized picture stages; the width is the point of the sketch */
+  .stage { position:relative; background:radial-gradient(ellipse at 50% 35%,#2a3a2a 0%,#151d17 60%,#0c110d 100%); overflow:hidden; }
+  .w360 { width:360px; height:420px; }
+  .w320 { width:320px; height:420px; }
+  .w280 { width:280px; height:420px; }
+  .tag { position:absolute; right:8px; top:8px; font:600 11px/1 var(--ui); background:var(--accent); color:#1a1408; padding:4px 7px; border-radius:999px; z-index:2; }
+  .anchor { position:absolute; width:10px; height:10px; margin:-5px; border-radius:50%; background:#fff; box-shadow:0 0 0 4px rgba(255,255,255,.2); }
+  .ghost { position:absolute; width:10px; height:10px; margin:-5px; border-radius:50%; border:1px dashed rgba(255,255,255,.6); }
+  .banner { position:absolute; transform:translateX(-50%); top:12px; padding:6px 16px; background:#d9efcd; color:var(--ink); font:600 15px/1.1 var(--display); clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%); white-space:nowrap; }
+  .banner.spell { background:#e7daf7; }
+  .stone { position:absolute; width:62px; height:62px; margin:-31px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; font:600 10px/1.1 var(--ui); text-transform:uppercase; letter-spacing:.04em; text-align:center; background:radial-gradient(circle at 35% 30%,#3a4048,#1a1f25 70%); border:2px solid #b08a3e; color:#e6c97e; box-shadow:inset 0 0 0 3px #1a1f25,inset 0 0 0 4px #5a4a26,0 6px 14px rgba(0,0,0,.6); }
+  .stone.on { border-color:var(--accent); color:#ffd27a; box-shadow:inset 0 0 0 3px #1a1f25,0 0 18px rgba(255,169,20,.7); }
+  .stone.spell { border-color:#c79bf0; color:#d9b8ff; }
+  .stone i { font-style:normal; font-size:18px; margin-bottom:2px; }
+  .pill { position:absolute; padding:6px 12px; border-radius:999px; background:#1c242c; border:1px solid var(--line); color:var(--fg); font:13px/1 var(--ui); white-space:nowrap; }
+  .fan { position:absolute; display:flex; flex-direction:column; gap:4px; align-items:flex-start; }
+  .fan.left { align-items:flex-end; }
+  .fade { position:absolute; left:0; right:0; bottom:0; height:40px; background:linear-gradient(rgba(0,0,0,0),#0c110d); pointer-events:none; }
+  .sword { position:absolute; width:10px; height:90px; margin:-45px -5px; background:linear-gradient(#d8d2c0,#8e897a); border-radius:3px; transform:rotate(-35deg); }
+  .cap { position:absolute; left:10px; bottom:8px; font:12px/1.3 var(--ui); color:var(--muted); }
+</style>
+</head>
+<body>
+<h1>The rune ring on a narrow phone</h1>
+<p class="lede">Phone widths, drawn at real size in CSS pixels. The discs stay 62 pixels across at every width, so no action shrinks to a size that is hard to tap.</p>
+
+<h2>1 · Three phone widths, same press</h2>
+<div class="row">
+  <div class="card rec">
+    <div class="stage w360">
+      <span class="tag">Recommended</span>
+      <div class="banner" style="left:50%">Lantern</div>
+      <div class="sword" style="left:50%;top:50%"></div>
+      <div class="anchor" style="left:50%;top:50%"></div>
+      <div class="stone on" style="left:50%;top:calc(50% - 90px)"><i>✦</i>Use</div>
+      <div class="stone" style="left:calc(50% - 78px);top:calc(50% + 45px)"><i>✎</i>Look</div>
+      <div class="stone" style="left:calc(50% + 78px);top:calc(50% + 45px)"><i>⇄</i>Use with</div>
+      <div class="cap">360 wide</div>
+    </div>
+    <p><b>360 wide</b>The usual phone. The ring fits with margin on every side.</p>
+  </div>
+  <div class="card">
+    <div class="stage w320">
+      <div class="banner" style="left:50%">Lantern</div>
+      <div class="sword" style="left:50%;top:50%"></div>
+      <div class="anchor" style="left:50%;top:50%"></div>
+      <div class="stone on" style="left:50%;top:calc(50% - 90px)"><i>✦</i>Use</div>
+      <div class="stone" style="left:calc(50% - 78px);top:calc(50% + 45px)"><i>✎</i>Look</div>
+      <div class="stone" style="left:calc(50% + 78px);top:calc(50% + 45px)"><i>⇄</i>Use with</div>
+      <div class="cap">320 wide, smallest common phone</div>
+    </div>
+    <p><b>320 wide</b>The smallest common phone. The side discs sit 16 pixels from the edge: tight but in view.</p>
+  </div>
+  <div class="card">
+    <div class="stage w280">
+      <div class="banner" style="left:50%">Lantern</div>
+      <div class="sword" style="left:50%;top:50%"></div>
+      <div class="anchor" style="left:50%;top:50%"></div>
+      <div class="stone on" style="left:50%;top:calc(50% - 90px)"><i>✦</i>Use</div>
+      <div class="stone" style="left:calc(50% - 78px);top:calc(50% + 45px)"><i>✎</i>Look</div>
+      <div class="stone" style="left:calc(50% + 78px);top:calc(50% + 45px)"><i>⇄</i>Use with</div>
+      <div class="cap">280 wide, the floor</div>
+    </div>
+    <p><b>280 wide, the floor</b>The side discs are 31 pixels from the edge, the least margin the ring allows. Narrower than this, the ring slides inward (next card) instead of crowding the edge.</p>
+  </div>
+</div>
+
+<h2>2 · Pressed near the edge</h2>
+<div class="row">
+  <div class="card">
+    <div class="stage w320">
+      <div class="ghost" style="left:22px;top:50%"></div>
+      <div class="banner" style="left:50%">Lantern</div>
+      <div class="sword" style="left:22px;top:50%"></div>
+      <div class="anchor" style="left:50%;top:50%"></div>
+      <div class="stone on" style="left:50%;top:calc(50% - 90px)"><i>✦</i>Use</div>
+      <div class="stone" style="left:calc(50% - 78px);top:calc(50% + 45px)"><i>✎</i>Look</div>
+      <div class="stone" style="left:calc(50% + 78px);top:calc(50% + 45px)"><i>⇄</i>Use with</div>
+      <div class="cap">Pressed at the left edge; the ring has slid right</div>
+    </div>
+    <p><b>Ring slides inward</b>The dashed circle marks where the thing is; the ring moves in so every disc stays on the picture. Same as the ring does now.</p>
+  </div>
+  <div class="card">
+    <div class="stage w320">
+      <div class="banner spell" style="left:50%">Ember</div>
+      <div class="anchor" style="left:282px;top:50%"></div>
+      <div class="stone spell" style="left:200px;top:calc(50% - 90px)"><i>✦</i>Look</div>
+      <div class="stone spell on" style="left:282px;top:calc(50% + 0px);"><i>✦</i>Cast</div>
+      <div class="fan left" style="left:auto;right:calc(320px - 282px + 44px);top:calc(50% - 18px)">
+        <span class="pill">Cast on the sword</span>
+        <span class="pill">Cast on Elior</span>
+      </div>
+      <div class="cap">Pressed at the right edge; Cast's fan opens to the left</div>
+    </div>
+    <p><b>Fan flips to the other side</b>Where the fan would run off the right edge, it opens to the left. Its pills keep their full width.</p>
+  </div>
+</div>
+
+<h2>3 · Long names and too many choices</h2>
+<div class="row">
+  <div class="card">
+    <div class="stage w320">
+      <div class="banner" style="left:50%;max-width:296px;white-space:normal;text-align:center;font-size:13px;line-height:1.2;">Lantern of the Drowned Ferryman</div>
+      <div class="sword" style="left:50%;top:55%"></div>
+      <div class="anchor" style="left:50%;top:55%"></div>
+      <div class="stone on" style="left:50%;top:calc(55% - 90px)"><i>✦</i>Use</div>
+      <div class="stone" style="left:calc(50% - 78px);top:calc(55% + 45px)"><i>✎</i>Look</div>
+      <div class="stone" style="left:calc(50% + 78px);top:calc(55% + 45px)"><i>⇄</i>Use with</div>
+      <div class="cap">Long name wraps to two lines, banner grows down</div>
+    </div>
+    <p><b>Long name wraps</b>At phone width the banner wraps rather than cut the name. Two lines at most; the ring moves down to make room.</p>
+  </div>
+  <div class="card">
+    <div class="stage w320">
+      <div class="anchor" style="left:50%;top:50%"></div>
+      <div class="stone spell" style="left:50%;top:calc(50% - 90px)"><i>✦</i>Cast</div>
+      <div class="fan" style="left:calc(50% + 44px);top:calc(50% - 150px);max-height:260px;overflow:hidden">
+        <span class="pill">Cast on the sword</span>
+        <span class="pill">Cast on the rope</span>
+        <span class="pill">Cast on the door</span>
+        <span class="pill">Cast on Elior</span>
+        <span class="pill">Cast on the boat</span>
+        <span class="pill">Cast on the well</span>
+      </div>
+      <div class="fade"></div>
+      <div class="cap">Long fan scrolls inside the picture</div>
+    </div>
+    <p><b>Fan scrolls</b>On a short picture the fan stops at the picture's edge and scrolls, with the fade showing more below. Pills keep their full text.</p>
+  </div>
+</div>
+</body>
+</html>

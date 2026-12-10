@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketches, round 1 · Pressing a thing, person or spell on the picture</title>
+<style>
+  :root {
+    --bg: #10151a; --raised: #1c242c; --fg: #ece6d6; --muted: #a39d8e; --line: #26313b;
+    --accent: #ffa914; --accent-soft: #36270a; --accent-text: #ffb836;
+    --item: #8fcf7a; --item-soft: #18261b; --item-line: #355236;
+    --character: #7fb0e6; --character-soft: #172433; --character-line: #34506b;
+    --spell: #c79bf0; --spell-soft: #241a33; --spell-line: #4a3866;
+    --parchment: #f4ecd2; --ink: #2b261d;
+    --display: 'Fraunces', Georgia, serif;
+    --prose: 'Source Serif 4', Georgia, serif;
+    --ui: 'DM Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--ui); padding: 24px; }
+  h1 { font: 600 22px/1.2 var(--display); margin: 0 0 4px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  nav { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  nav label { cursor: pointer; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--raised); }
+  .opt { display: none; }
+  #optA:checked ~ nav label[for="optA"], #optB:checked ~ nav label[for="optB"], #optC:checked ~ nav label[for="optC"] {
+    border-color: var(--accent); color: var(--accent-text);
+  }
+  #optA:checked ~ .panels .pA, #optB:checked ~ .panels .pB, #optC:checked ~ .panels .pC { display: block; }
+  .panel { display: none; }
+  .cost { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  .cost b { color: var(--fg); font-weight: 600; }
+  .scenes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .scene {
+    position: relative; height: 420px; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .scene.item { background: radial-gradient(ellipse at 30% 20%, #3b3a2a 0%, #1d1d16 55%, #111510 100%); }
+  .scene.character { background: radial-gradient(ellipse at 70% 30%, #2d3b4f 0%, #15202d 60%, #0d141c 100%); }
+  .scene.spell { background: radial-gradient(ellipse at 50% 40%, #2c2143 0%, #17111f 60%, #0c0912 100%); }
+  .caption { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--muted); z-index: 1; }
+  /* the things on the picture */
+  .sword { position: absolute; left: 40%; top: 38%; width: 10px; height: 110px; background: linear-gradient(#d8d2c0, #8e897a); border-radius: 3px; transform: translate(-50%,-50%) rotate(-35deg); }
+  .sword::after { content:""; position:absolute; left:-18px; bottom:-8px; width:46px; height:8px; background:#7a5a2a; border-radius:3px; }
+  .elior { position: absolute; left: 62%; top: 52%; width: 70px; height: 150px; transform: translate(-50%,-50%); }
+  .elior .head { position:absolute; left:50%; top:0; width:30px; height:30px; margin-left:-15px; border-radius:50%; background:#c79a78; }
+  .elior .body { position:absolute; left:50%; top:32px; width:58px; height:110px; margin-left:-29px; border-radius: 26px 26px 6px 6px; background:#2a5d9f; }
+  .ember { position: absolute; left: 50%; top: 46%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: radial-gradient(circle, #f3e4ff 0%, #c79bf0 35%, rgba(107,53,163,0) 70%); box-shadow: 0 0 40px rgba(199,155,240,.6); }
+  /* a pressed thing's centre (the anchor the menu is about) */
+  .anchor { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.2); }
+
+  /* ---------- A · Rune ring: carved discs, parchment banner ---------- */
+  .a-banner {
+    position: absolute; left: 50%; transform: translateX(-50%); top: 18px;
+    padding: 6px 18px 6px; background: var(--parchment); color: var(--ink);
+    font: 600 15px/1.1 var(--display); border-radius: 4px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+    white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.4);
+  }
+  .a-disc {
+    position: absolute; width: 58px; height: 58px; margin: -29px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #3a4048, #1a1f25 70%);
+    border: 2px solid #8b7340; color: #e6c97e; box-shadow: inset 0 0 0 3px #1a1f25, inset 0 0 0 4px #5a4a26, 0 6px 14px rgba(0,0,0,.5);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font: 600 10px/1.1 var(--ui); letter-spacing: .04em; text-transform: uppercase;
+  }
+  .a-disc i { font: 18px/1 var(--ui); font-style: normal; margin-bottom: 2px; }
+  .a-disc.on { border-color: var(--accent); color: #ffd27a; box-shadow: inset 0 0 0 3px #1a1f25, 0 0 18px rgba(255,169,20,.55); }
+  .a-fan { position: absolute; left: 50%; transform: translateX(-50%); bottom: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .a-fan span { background: var(--parchment); color: var(--ink); padding: 6px 14px; border-radius: 3px; font: 600 13px/1 var(--display); box-shadow: 0 3px 10px rgba(0,0,0,.4); white-space: nowrap; }
+
+  /* ---------- B · Tome card: a slate card with ribbon, seals in a row ---------- */
+  .b-card {
+    position: absolute; left: 50%; transform: translateX(-50%); bottom: 16px; width: calc(100% - 32px); max-width: 300px;
+    background: rgba(28,36,44,.92); backdrop-filter: blur(6px);
+    border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 12px;
+    box-shadow: 0 14px 36px rgba(0,0,0,.55);
+  }
+  .b-card::before { content: ""; position: absolute; left: 14px; top: -1px; width: 6px; height: 28px; background: var(--ribbon); border-radius: 0 0 3px 3px; }
+  .b-name { font: 600 19px/1.2 var(--display); padding-left: 14px; }
+  .b-kind { display:block; font: 600 11px/1 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ribbon); margin-bottom: 4px; padding-left: 14px; }
+  .b-flavour { font: italic 14px/1.4 var(--prose); color: var(--muted); margin: 8px 0 12px; }
+  .b-seals { display: flex; gap: 8px; flex-wrap: wrap; }
+  .b-seal {
+    flex: 1 1 0; min-width: 64px; min-height: 52px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--raised); color: var(--fg); font: 600 12px/1.1 var(--ui);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  }
+  .b-seal i { font-style: normal; font-size: 17px; color: var(--ribbon); }
+  .b-seal.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+  .b-choices { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .b-choices span { padding: 9px 12px; border-radius: 10px; background: var(--raised); border-left: 3px solid var(--ribbon); font-size: 14px; }
+
+  /* ---------- C · Glow: no box, a halo and ink words beside the thing ---------- */
+  .c-halo { position: absolute; width: 150px; height: 150px; margin: -75px; border-radius: 50%; border: 1px dashed var(--ribbon); box-shadow: 0 0 30px -4px var(--ribbon); opacity: .8; }
+  .c-name { position: absolute; transform: translate(-50%, 0); top: 14px; left: 50%; font: 600 18px/1 var(--display); color: var(--ribbon); white-space: nowrap; text-shadow: 0 2px 8px #000; }
+  .c-list { position: absolute; display: flex; flex-direction: column; gap: 4px; }
+  .c-list span { font: 600 15px/1.2 var(--ui); color: #fbf6ea; text-shadow: 0 1px 6px #000; padding: 3px 0; }
+  .c-list span.on { color: #ffd27a; }
+  .c-list span.on::before { content: "› "; }
+  .c-list span.dim { opacity: .45; }
+  .c-hint { position: absolute; left: 12px; right: 12px; bottom: 34px; font: italic 13px/1.4 var(--prose); color: #fbf6ea; text-shadow: 0 1px 6px #000; }
+
+  /* per-subject colours */
+  .item-s { --ribbon: var(--item); }
+  .char-s { --ribbon: var(--character); }
+  .spell-s { --ribbon: var(--spell); }
+  .a-disc.spell-s { border-color: #6f5aa0; }
+  .a-disc.char-s { border-color: #3d6aa0; }
+  .a-disc.item-s { border-color: #4c7a3a; }
+  .a-banner.item-s { background: #d9efcd; }
+  .a-banner.char-s { background: #d7e5f8; }
+  .a-banner.spell-s { background: #e7daf7; }
+
+  .notes { margin-top: 18px; font-size: 13px; color: var(--muted); }
+  .notes b { color: var(--fg); }
+</style>
+</head>
+<body>
+<input type="radio" name="opt" id="optA" class="opt" checked>
+<input type="radio" name="opt" id="optB" class="opt">
+<input type="radio" name="opt" id="optC" class="opt">
+
+<h1>Pressing a thing, a person or a spell</h1>
+<p class="lede">Three directions for the menu that opens on the picture. Each shows the same three presses: an item (the sword), a character (Elior) and a spell (Ember). Words are placeholders; the shape and look are what we are choosing.</p>
+
+<nav>
+  <label for="optA">A · Rune ring</label>
+  <label for="optB">B · Tome card</label>
+  <label for="optC">C · Glow</label>
+</nav>
+
+<div class="panels">
+
+  <!-- A -->
+  <section class="panel pA">
+    <p class="cost"><b>Looks like:</b> the ring it is today, but the buttons become carved stone discs and the name sits on a parchment banner. <b>Costs:</b> the ring keeps its size, so it stays close to what players already know.</p>
+    <div class="scenes">
+      <div class="scene item">
+        <div class="sword"></div>
+        <div class="anchor" style="left:40%;top:38%"></div>
+        <div class="a-banner item-s">Lantern</div>
+        <div class="a-disc item-s" style="left:50%;top:auto;bottom:112px;"><i>⚔</i>Take</div>
+        <div class="a-disc item-s" style="left:38%;top:58%;"><i>✎</i>Look</div>
+        <div class="a-disc item-s on" style="left:62%;top:58%;"><i>✦</i>Use</div>
+        <div class="caption">Item</div>
+      </div>
+      <div class="scene character">
+        <div class="elior"><div class="head"></div><div class="body"></div></div>
+        <div class="anchor" style="left:62%;top:30%"></div>
+        <div class="a-banner char-s">Elior</div>
+        <div class="a-disc char-s" style="left:28%;top:52%;"><i>✎</i>Look</div>
+        <div class="a-disc char-s on" style="left:72%;top:52%;"><i>☏</i>Talk</div>
+        <div class="a-disc char-s" style="left:50%;top:76%;"><i>✦</i>Give</div>
+        <div class="caption">Character</div>
+      </div>
+      <div class="scene spell">
+        <div class="ember"></div>
+        <div class="a-banner spell-s">Ember</div>
+        <div class="a-disc spell-s" style="left:30%;top:60%;"><i>✎</i>Look</div>
+        <div class="a-disc spell-s on" style="left:70%;top:60%;"><i>✦</i>Cast</div>
+        <div class="a-fan" style="top:auto;bottom:24px;left:50%;">
+          <span>Cast on the sword</span><span>Cast on Elior</span>
+        </div>
+        <div class="caption">Spell, opened on Cast</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="panel pB">
+    <p class="cost"><b>Looks like:</b> a small card that rises from the bottom of the picture: the name in display type with a ribbon in the kind's colour, then large seals to press. <b>Costs:</b> it covers a strip of the picture, so the menu reads as a panel rather than a ring. Easiest to hit on a phone.</p>
+    <div class="scenes">
+      <div class="scene item">
+        <div class="sword" style="left:40%;top:30%"></div>
+        <div class="b-card item-s">
+          <span class="b-kind">Item</span>
+          <div class="b-name">The lantern</div>
+          <div class="b-flavour">Its light is the only thing in the cellar that doesn't flinch.</div>
+          <div class="b-seals">
+            <div class="b-seal"><i>✎</i>Look</div>
+            <div class="b-seal on"><i>✦</i>Use</div>
+            <div class="b-seal"><i>⇄</i>Use with</div>
+          </div>
+        </div>
+      </div>
+      <div class="scene character">
+        <div class="elior" style="top:38%"><div class="head"></div><div class="body"></div></div>
+        <div class="b-card char-s">
+          <span class="b-kind">Character</span>
+          <div class="b-name">Elior</div>
+          <div class="b-flavour">Keeps the ferry and every rumour on the river.</div>
+          <div class="b-seals">
+            <div class="b-seal"><i>✎</i>Look</div>
+            <div class="b-seal on"><i>☏</i>Talk</div>
+            <div class="b-seal"><i>⇄</i>Give</div>
+          </div>
+        </div>
+      </div>
+      <div class="scene spell">
+        <div class="ember" style="top:30%"></div>
+        <div class="b-card spell-s">
+          <span class="b-kind">Spell</span>
+          <div class="b-name">Ember</div>
+          <div class="b-flavour">A small heat that remembers where it was lit.</div>
+          <div class="b-seals">
+            <div class="b-seal"><i>✎</i>Look</div>
+            <div class="b-seal on"><i>✦</i>Cast</div>
+          </div>
+          <div class="b-choices">
+            <span>Cast on the sword</span>
+            <span>Cast on Elior</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="panel pC">
+    <p class="cost"><b>Looks like:</b> no box at all. A dashed halo in the kind's colour marks the thing, its name sits above, and the verbs are ink words set on the picture. <b>Costs:</b> the least chrome, so it sits most naturally on a painting. The words are small targets on a phone, so each row needs a generous hit area.</p>
+    <div class="scenes">
+      <div class="scene item">
+        <div class="sword" style="left:40%;top:38%"></div>
+        <div class="c-halo" style="left:40%;top:38%;--ribbon:var(--item)"></div>
+        <div class="c-name" style="top:auto;bottom:auto;left:40%;top:calc(38% - 110px)">Lantern</div>
+        <div class="c-list" style="left:calc(40% + 90px);top:calc(38% - 30px)">
+          <span>Look</span><span class="on">Use</span><span>Use with…</span>
+        </div>
+        <div class="c-hint">Tap a word, or press the first letter.</div>
+      </div>
+      <div class="scene character">
+        <div class="elior" style="top:52%"><div class="head"></div><div class="body"></div></div>
+        <div class="c-halo" style="left:62%;top:52%;--ribbon:var(--character)"></div>
+        <div class="c-name" style="left:62%;top:calc(52% - 120px)">Elior</div>
+        <div class="c-list" style="left:calc(62% + 90px);top:calc(52% - 30px)">
+          <span>Look</span><span class="on">Talk</span><span>Give</span>
+        </div>
+        <div class="c-hint">Tap a word, or press the first letter.</div>
+      </div>
+      <div class="scene spell">
+        <div class="ember" style="top:40%"></div>
+        <div class="c-halo" style="left:50%;top:40%;--ribbon:var(--spell)"></div>
+        <div class="c-name" style="left:50%;top:calc(40% - 110px)">Ember</div>
+        <div class="c-list" style="left:calc(50% + 90px);top:calc(40% - 30px)">
+          <span>Look</span><span class="on">Cast</span>
+        </div>
+        <div class="c-hint">Cast opens the words it can reach.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<p class="notes"><b>Shared in all three:</b> the pressed thing's colour (green item, blue character, purple spell); the menu closes on a press elsewhere and on Escape; keyboard arrows move between choices, focus lands on the first one. Subjects on the belt would use the same card or banner.</p>
+</body>
+</html>
