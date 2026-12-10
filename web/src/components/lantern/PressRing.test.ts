@@ -558,6 +558,11 @@ describe('PressRing, the rune ring look (rq-o6lp)', () => {
     scrolled = 3 * 66
     await fanEl.trigger('scroll')
     bowsRoundWindow(3)
+    // Another action's fan opens at its own top, bowing round it again.
+    await coin(w, 'say').trigger('click')
+    await coin(w, 'usewith').trigger('click')
+    expect((w.get('.lq-ring-fan').element as HTMLElement).scrollTop).toBe(0)
+    bowsRoundWindow(0)
   })
 
   it('shows the picture of the item or spell each choice is, and its letter while none is made', async () => {

@@ -175,7 +175,7 @@ function press(action: RingAction): void {
   void nextTick(() => stops()[0]?.focus())
 }
 
-/** How far the open fan is scrolled, in pixels; a fan opens at its top. */
+/** How far the open fan is scrolled, in pixels. Each action's fan is its own element (keyed), so it opens at its top. */
 const fanScroll = ref(0)
 watch(openedId, () => {
   fanScroll.value = 0
@@ -372,6 +372,7 @@ onBeforeUnmount(() =>
     </div>
     <div
       v-if="fan && opened"
+      :key="opened.id"
       class="lq-ring-fan"
       :class="[`lq-ring-fan-${fan.side}`, { 'lq-ring-scrolls': fan.scrolls }]"
       role="menu"
