@@ -411,6 +411,21 @@ describe('PressRing, a refused press (rq-doxb)', () => {
     expect(w.get('.lq-ring-note').text()).toBe('')
   })
 
+  it('closes an open fan when another disc sends its command, so its refusal stands alone (rq-re6e)', async () => {
+    const w = await ring()
+    await coin(w, 'usewith').trigger('click')
+    expect(w.find('.lq-ring-fan').exists()).toBe(true)
+    await coin(w, 'examine').trigger('click')
+    expect(w.emitted('pick')).toEqual([['examine tilda']])
+    expect(w.find('.lq-ring-fan').exists()).toBe(false)
+    await w.setProps({
+      failed: { command: 'examine tilda', reason: 'Not now.' },
+    })
+    expect(coin(w, 'examine').classes()).toContain('lq-ring-failed')
+    expect(w.get('.lq-ring-note').text()).toBe('Not now.')
+    expect(w.find('.lq-ring-fan').exists()).toBe(false)
+  })
+
   it('clears the red mark when a dimmed disc is pressed, which says its own reason (rq-tz3b)', async () => {
     const actions = ringActions(bucket, {
       roomItems: [],

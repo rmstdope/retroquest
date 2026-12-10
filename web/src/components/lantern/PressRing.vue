@@ -162,7 +162,7 @@ watch(
   { immediate: true },
 )
 
-/** Run an action: a command goes out at once, one that takes the subject in hand says so, others open their fan. A dimmed one only says why. Any press clears a refusal's mark and reason (rq-tz3b). */
+/** Run an action: a command goes out at once, closing an open fan first so a refusal of it stands alone (rq-re6e); one that takes the subject in hand says so; others open their fan. A dimmed one only says why. Any press clears a refusal's mark and reason (rq-tz3b). */
 function press(action: RingAction): void {
   note.value = null
   failedId.value = null
@@ -172,6 +172,7 @@ function press(action: RingAction): void {
     return
   }
   if (action.command) {
+    openedId.value = null
     emit('pick', action.command)
     return
   }
