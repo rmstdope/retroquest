@@ -584,6 +584,49 @@ describe('PressRing, the rune ring look (rq-o6lp)', () => {
     }
   })
 
+  it('a fan that scrolls fades at its foot until it is scrolled to its end (rq-a69v)', async () => {
+    const inventory = Array.from({ length: 11 }, (_, i) => `thing ${i}`)
+    const w = mount(PressRing, {
+      attachTo: document.body,
+      props: {
+        thing: tilda,
+        actions: ringActions(tilda, { ...ctx, inventory }),
+        at: { x: 300, y: 160 },
+        bounds: { w: 568, h: 320 },
+      },
+    })
+    wrappers.push(w)
+    await nextTick()
+    await coin(w, 'usewith').trigger('click')
+    const fanEl = w.get('.lq-ring-fan')
+    expect(fanEl.classes()).toContain('lq-ring-more')
+    let scrolled = 0
+    const shown = 4 * 66
+    const whole = 11 * 66 - 4
+    Object.defineProperty(fanEl.element, 'scrollTop', {
+      get: () => scrolled,
+      configurable: true,
+    })
+    Object.defineProperty(fanEl.element, 'clientHeight', { get: () => shown })
+    Object.defineProperty(fanEl.element, 'scrollHeight', { get: () => whole })
+    scrolled = 2 * 66
+    await fanEl.trigger('scroll')
+    expect(fanEl.classes()).toContain('lq-ring-more')
+    // A fractional scroll at the foot is its end.
+    scrolled = whole - shown - 0.5
+    await fanEl.trigger('scroll')
+    expect(fanEl.classes()).not.toContain('lq-ring-more')
+    scrolled = 66
+    await fanEl.trigger('scroll')
+    expect(fanEl.classes()).toContain('lq-ring-more')
+  })
+
+  it('a fan with room for every choice has no fade (rq-a69v)', async () => {
+    const w = await ring(tilda)
+    await coin(w, 'usewith').trigger('click')
+    expect(w.get('.lq-ring-fan').classes()).not.toContain('lq-ring-more')
+  })
+
   it('keeps every disc of a long fan on one arc round the button, the discs in sight bowing round it as it scrolls (rq-my2s)', async () => {
     const inventory = Array.from({ length: 11 }, (_, i) => `thing ${i}`)
     const w = mount(PressRing, {
