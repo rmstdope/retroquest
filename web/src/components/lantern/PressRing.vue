@@ -5,6 +5,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   fanLayout,
   FAN_PILL,
+  FAN_PITCH,
   RING_BUTTON,
   ringLayout,
   type Point,
@@ -174,14 +175,27 @@ function press(action: RingAction): void {
   void nextTick(() => stops()[0]?.focus())
 }
 
+/** How far the open fan is scrolled, in pixels; a fan opens at its top. */
+const fanScroll = ref(0)
+watch(openedId, () => {
+  fanScroll.value = 0
+})
+
+/** Keep the fan's scroll, so its discs slide along the arc. */
+function onFanScroll(event: Event): void {
+  fanScroll.value = (event.target as HTMLElement).scrollTop
+}
+
 /**
- * How far a disc of the open fan stands out from the button, in pixels: the
- * fan bows on one arc over all its choices, nearest in its middle, so the
- * discs scrolled out of sight stay on it too (rq-my2s).
+ * How far a disc of the open fan stands out from the button, in pixels. The
+ * arc is fixed round the button, like a drum: the disc in the middle of the
+ * window is nearest, and the discs slide along the arc as the fan scrolls,
+ * so every disc, in sight or not, sits on it (rq-my2s).
  */
 function bowOf(index: number): number {
-  const count = opened.value?.choices?.length ?? 0
-  return Math.abs(index - (count - 1) / 2) * 4
+  const height = fan.value?.height ?? 0
+  const middle = (fanScroll.value + height / 2) / FAN_PITCH - 0.5
+  return Math.abs(index - middle) * 4
 }
 
 /** Step back from a fan to the ring, the button focused again. */
@@ -363,6 +377,7 @@ onBeforeUnmount(() =>
       role="menu"
       :aria-label="opened.label.replace('…', '')"
       :style="fanStyle"
+      @scroll="onFanScroll"
     >
       <button
         v-for="(choice, index) in opened.choices"
