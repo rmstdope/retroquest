@@ -4,6 +4,9 @@ import { useGameStore } from '@/stores/useGameStore'
 import { layoutMap } from '@/lantern/mapLayout'
 import { routeTo } from '@/lantern/mapRoute'
 import { useActEyebrow } from '@/composables/useActEyebrow'
+import { takeFocusStops } from '@/composables/canTakeFocus'
+import { useMenuRing } from '@/composables/useMenuRing'
+import { isGridKey, ringTarget } from '@/lantern/ringGrid'
 import type { KeyHint } from './KeyLine.vue'
 import LanternDialog from './LanternDialog.vue'
 
@@ -17,6 +20,10 @@ import LanternDialog from './LanternDialog.vue'
  * there and closes the window; × and Escape close it without moving. The
  * places dim while the game is busy, and a visited place that no open way
  * leads to from here (a hut with no door) is drawn but cannot be pressed. It opens with "You are here" in view.
+ * From the keyboard the selection ring starts on "You are here"; each arrow
+ * moves it to the visited place lying that way as drawn (never round the
+ * edges, skipping places that cannot be pressed now) without moving Elior,
+ * and Enter presses the ringed place. The places are not Tab stops.
  */
 const emit = defineEmits<{ close: []; done: [] }>()
 const game = useGameStore()
@@ -29,6 +36,7 @@ const MARGIN = 12
 
 const eyebrow = useActEyebrow()
 const KEYS: KeyHint[] = [
+  { keys: ['↑', '↓', '←', '→'], word: 'move' },
   { keys: ['Enter'], word: 'go' },
   { keys: ['Esc'], word: 'back' },
 ]
@@ -113,6 +121,40 @@ const paths = computed(() =>
 )
 
 const map = ref<HTMLElement | null>(null)
+const ring = useMenuRing('[data-map-stop]')
+
+/** A stop's box as the layout draws it (its inline position), so the walk follows the map, not the scroll. */
+function drawnBox(stop: HTMLElement): DOMRect {
+  const px = (value: string): number => Number.parseFloat(value) || 0
+  return new DOMRect(
+    px(stop.style.left),
+    px(stop.style.top),
+    px(stop.style.width),
+    px(stop.style.height),
+  )
+}
+
+/**
+ * Each arrow moves the ring to the visited place lying that way, never round
+ * the edges; Elior stays put. Heard across the whole window: with focus away
+ * from the places (on ×, or on the pane after a click) an arrow brings the
+ * ring back to "You are here".
+ */
+function onKeydown(event: KeyboardEvent): void {
+  const key = event.key
+  if (!isGridKey(key)) return
+  event.preventDefault()
+  const stops = takeFocusStops(
+    map.value?.querySelectorAll<HTMLElement>('[data-map-stop]') ?? [],
+  )
+  const from = document.activeElement
+  if (!stops.some((stop) => stop === from)) {
+    ring.ringTo(map.value?.querySelector<HTMLElement>('[data-current="true"]'))
+    return
+  }
+  const to = ringTarget(stops, from, key, drawnBox)
+  if (to) ring.ringTo(to)
+}
 
 /**
  * The places wait while the game is busy, and while the voice still reads the
@@ -123,6 +165,7 @@ const busy = computed(() => !game.acceptInput || game.groupHeld('place'))
 /** Press a place: walk there, and the window is done (the walk ends in the game, even when the menu opened the map). */
 function go(key: string): void {
   if (busy.value) return
+  ring.choose()
   game.travelTo(key)
   emit('done')
 }
@@ -145,6 +188,7 @@ onMounted(() => {
     glass
     :key-line="KEYS"
     @close="emit('close')"
+    @keydown="onKeydown"
   >
     <div class="lq-bigmap-scroll">
       <div
@@ -154,6 +198,7 @@ onMounted(() => {
           width: `${size.width + MARGIN * 2}px`,
           height: `${size.height + MARGIN * 2}px`,
         }"
+        @focusin="ring.onFocusIn"
       >
         <svg
           class="lq-bigmap-paths"
@@ -189,6 +234,10 @@ onMounted(() => {
             class="lq-place lq-current"
             :data-place="box.name"
             data-current="true"
+            data-map-stop
+            data-ring
+            data-autofocus
+            tabindex="-1"
             :style="box.style"
           >
             <span class="lq-here">You are here</span>
@@ -202,6 +251,9 @@ onMounted(() => {
             :data-place="box.name"
             :style="box.style"
             :aria-label="`Go to ${box.name}`"
+            :data-map-stop="box.visited || undefined"
+            :data-ring="box.visited || undefined"
+            tabindex="-1"
             :disabled="busy || !box.reachable"
             @click="go(box.key)"
           >

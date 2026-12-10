@@ -66,6 +66,31 @@ test('a laptop walks to a visited place from the bigger map, opened with M', asy
   await expect.poll(() => placeName(page)).toBe(home)
 })
 
+test('on the bigger map the arrows ring the visited place that way, and Enter walks there (rq-itkh)', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1440, height: 800 })
+  await start(page)
+  await wake(page)
+  const home = await placeName(page)
+  await enter(page, 'go south')
+  await page.keyboard.press('Escape')
+  await expect.poll(() => placeName(page)).not.toBe(home)
+  const here = await placeName(page)
+
+  await key(page, 'm')
+  const dialog = page.getByRole('dialog', { name: 'Map' })
+  await expect(dialog.locator('[data-current="true"]')).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  const homeBox = dialog.getByRole('button', { name: `Go to ${home}` })
+  await expect(homeBox).toBeFocused()
+  expect(await placeName(page)).toBe(here)
+
+  await page.keyboard.press('Enter')
+  await expect(dialog).toHaveCount(0)
+  await expect.poll(() => placeName(page)).toBe(home)
+})
+
 test('the bigger map opened from the menu walks straight into the game, and Escape on it goes back to the menu', async ({
   page,
 }): Promise<void> => {
