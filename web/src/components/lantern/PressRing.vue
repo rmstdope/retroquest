@@ -518,12 +518,21 @@ onBeforeUnmount(() =>
   border-color: var(--lq-accent);
   color: var(--lq-accent-text);
 }
-.lq-ring-dim {
+/* An empty disc is already dimmed by its colour, and never fades (rq-pye9). */
+.lq-ring-dim:not(.lq-ring-empty) {
   opacity: 0.55;
 }
-/* Nothing to choose from: dimmed, and pressing it says why (rq-doxb). */
-.lq-ring-empty {
-  opacity: 0.45;
+/*
+ * Nothing to choose from: dimmed, and pressing it says why (rq-doxb). It is
+ * dimmed by colour, not by fading, so the picture never shows through: the
+ * grey-gold meets 4.5:1 on the lightest stone and on the word's shadow (rq-pye9).
+ */
+.lq-ring-coin.lq-ring-stone.lq-ring-empty {
+  border-color: #5e5240;
+  color: #b6ab8c;
+}
+.lq-ring-empty .lq-ring-word {
+  color: #b6ab8c;
 }
 /* A press the game refused: the button glows red, so it reads as a no (rq-doxb). */
 .lq-ring-coin.lq-ring-stone.lq-ring-failed {
