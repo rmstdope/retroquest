@@ -70,6 +70,14 @@ test('a card waits under the mouse, and the click right after it has gone opens 
     .locator('[data-area-press="grandmother"]')
     .boundingBox()
   if (!thing) throw new Error('Grandmother cannot be pressed')
-  await page.mouse.click(thing.x + thing.width / 2, thing.y + thing.height / 2)
+  // The pointer comes onto her first and the press follows once her mark is
+  // up (rq-o18m), as a person's does: a mark brought up by the move itself
+  // and pressed within the same millisecond loses the press, since Vue drops
+  // an event no newer than the listener it reaches.
+  const x = thing.x + thing.width / 2
+  const y = thing.y + thing.height / 2
+  await page.mouse.move(x, y)
+  await expect(page.locator('[data-area-mark="grandmother"]')).toBeVisible()
+  await page.mouse.click(x, y)
   await expect(page.getByRole('menu')).toBeVisible()
 })
