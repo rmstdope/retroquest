@@ -119,8 +119,24 @@ function stops(): HTMLElement[] {
   ].filter(canTakeFocus)
 }
 
-/** Run an action: a command goes out at once, one that takes the subject in hand says so, others open their fan. */
+/** What a thing with only Look says, shown beneath the ring (rq-doxb). */
+const ONLY_LOOK_NOTE = 'There is nothing more you can do with this.'
+/** The line beneath the ring: the reason of the last dimmed press, else the only-Look line. */
+const note = ref<string | null>(null)
+const shownNote = computed<string | null>(() => {
+  if (note.value !== null) return note.value
+  const onlyLook =
+    props.actions.length === 1 && props.actions[0]?.id === 'examine'
+  return onlyLook ? ONLY_LOOK_NOTE : null
+})
+
+/** Run an action: a command goes out at once, one that takes the subject in hand says so, others open their fan. A dimmed one only says why. */
 function press(action: RingAction): void {
+  note.value = null
+  if (action.reason) {
+    note.value = action.reason
+    return
+  }
   if (action.command) {
     emit('pick', action.command)
     return
@@ -229,6 +245,7 @@ onBeforeUnmount(() =>
       :class="{
         'lq-ring-on': opened?.id === action.id,
         'lq-ring-dim': opened && opened.id !== action.id,
+        'lq-ring-empty': action.reason !== undefined,
       }"
       :data-ring-action="action.id"
       :aria-label="
@@ -296,6 +313,9 @@ onBeforeUnmount(() =>
         aria-hidden="true"
       ></span>
     </button>
+    <div v-if="shownNote" class="lq-ring-note" role="status">
+      {{ shownNote }}
+    </div>
     <div
       v-if="fan && opened"
       class="lq-ring-fan"
@@ -470,6 +490,26 @@ onBeforeUnmount(() =>
 }
 .lq-ring-dim {
   opacity: 0.55;
+}
+/* Nothing to choose from: dimmed, and pressing it says why (rq-doxb). */
+.lq-ring-empty {
+  opacity: 0.45;
+}
+/* The line beneath the ring: why a press did nothing, or what a thing with only Look offers. */
+.lq-ring-note {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: 88%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fbf6ea;
+  font: 600 13px/1.35 var(--lq-font-ui);
+  text-align: center;
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
 }
 .lq-ring-fan {
   position: absolute;

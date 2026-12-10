@@ -58,6 +58,8 @@ export interface RingAction {
   dot?: boolean
   /** It closes the ring and takes the subject in hand for the next press. */
   hand?: HandVerb
+  /** Nothing to choose from: the button is dimmed, and pressing it says this (rq-doxb). */
+  reason?: string
 }
 
 /** A point, in the picture's pixels. */
@@ -101,6 +103,7 @@ export function fanned(
   ctx: ActionContext,
   second: (value: string) => string[],
   counts = false,
+  empty = '',
 ): RingAction | null {
   const counted = new Map(
     ctx.inventory.map((entry) => {
@@ -120,8 +123,10 @@ export function fanned(
       ...(picture ? { picture } : {}),
     }
   })
-  return choices.length
-    ? { id: verbId, label, icon: ICONS[verbId] ?? '•', choices }
+  if (choices.length)
+    return { id: verbId, label, icon: ICONS[verbId] ?? '•', choices }
+  return empty
+    ? { id: verbId, label, icon: ICONS[verbId] ?? '•', reason: empty }
     : null
 }
 
@@ -129,9 +134,10 @@ export function fanned(
  * The ring of `thing`, clockwise from the top: for a thing Take, Use, Use
  * with…, Open (only on what opens or is read), Cast on…, Examine; for a
  * person Talk to, Say…, Buy… (sellers only), Use with…, Cast on…, Examine.
- * Nothing is left out for what will work, only for having nothing to choose
- * from (nothing carried, no spells, nothing to sell) or, for Open, for the
- * thing not answering it. No ring offers Close.
+ * Nothing is left out for what will work. Use with… and Cast on… with nothing
+ * to choose from are dimmed with their reason (rq-doxb); Buy… is left out for
+ * a person who sells nothing, and Open for a thing not answering it. No ring
+ * offers Close.
  */
 export function ringActions(
   thing: AreaThing,
@@ -148,6 +154,7 @@ export function ringActions(
     ctx,
     (carriedName) => [carriedName, name],
     true,
+    'You have nothing to use it with yet.',
   )
   const castOn = fanned(
     'caston',
@@ -155,6 +162,8 @@ export function ringActions(
     verbById('caston').slots[0],
     ctx,
     (spell) => [spell, name],
+    false,
+    'You know no spells to cast on it yet.',
   )
   const examine = plain('examine', 'Examine', commandOf('examine', [name]))
   const present = (action: RingAction | null): RingAction[] =>
