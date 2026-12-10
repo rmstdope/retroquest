@@ -1,6 +1,7 @@
 /**
  * The title page works from the keyboard: the cream ring starts on the main
- * choice, the arrow keys move it round the choices and Enter picks.
+ * choice, the arrow keys move it to the choice lying that way (stopping at
+ * the ends) and Enter picks.
  */
 import { test, expect, enterCommand } from './fixtures'
 
@@ -24,11 +25,13 @@ test('a returning player moves the ring with the arrows and picks with Enter', a
   await expect(cont).toBeFocused()
   await expect(cont).toHaveCSS('outline-style', 'solid')
   await page.keyboard.press('ArrowDown')
+  await expect(cont).toBeFocused()
+  await page.keyboard.press('ArrowRight')
   await expect(fresh).toBeFocused()
-  await page.keyboard.press('ArrowUp')
-  await page.keyboard.press('ArrowUp')
-  await expect(load).toBeFocused()
   await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await expect(load).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
   await expect(cont).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('.lq-title-page')).toHaveCount(0)

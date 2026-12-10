@@ -62,6 +62,8 @@ test('Settings: ↑ ↓ move between rows and ← → change them', async ({
     page.getByRole('button', { name: 'Light', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('ArrowUp')
+  expect(await row()).toBe('theme')
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowDown')
   expect(await row()).toBe('reduceMotion')
   // The suite runs with reduced motion on, so the switch starts on and Enter turns it off.
   await expect(
