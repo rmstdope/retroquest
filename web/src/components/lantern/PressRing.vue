@@ -26,7 +26,7 @@ import {
  * choices out as name pills on its outer side (Say… fans out its words the
  * same way, a new word and the button carrying a small dot). A
  * command is sent with `pick` and nothing else is sent or saved. Escape steps
- * back (fan to the ring, ring closed, with `close(true)`); Tab closes;
+ * back (fan to the ring, ring closed, with `close(true)`);
  * a press anywhere outside closes and nothing else happens with it. Arrow
  * keys go round the ring and up and down a fan; focus lands on the first
  * action when it opens. The ring may be round a carried thing or spell on
@@ -146,12 +146,6 @@ function onKeydown(event: KeyboardEvent): void {
     event.stopImmediatePropagation()
     if (opened.value) stepBack()
     else emit('close', true)
-    return
-  }
-  if (event.key === 'Tab') {
-    event.preventDefault()
-    event.stopPropagation()
-    emit('close', true)
     return
   }
   // Nothing typed or pressed in the ring reaches the keys of the game (S, the words key).

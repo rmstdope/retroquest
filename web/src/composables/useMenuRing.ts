@@ -23,9 +23,6 @@ const HUSH_MS = 250
  * brings the whole stop into view, as the arrow keys do. Hand scrolling never
  * does, since a re-sent move is not a move.
  * `choose` is the latch of a choice made.
- * `afterTab` (bound to a Tab key press) brings the whole stop the ring has
- * reached into view, since the browser scrolls only the focused control, not
- * the row around it.
  */
 export function useMenuRing(
   stopSelector: string,
@@ -37,7 +34,6 @@ export function useMenuRing(
   onMove(event: MouseEvent): void
   onPress(event: MouseEvent): void
   choose(): void
-  afterTab(): void
   moved(): void
 } {
   const sounds = useUiSounds()
@@ -92,11 +88,6 @@ export function useMenuRing(
     choose: (): void => {
       hushedUntil = Date.now() + HUSH_MS
       sounds.playChoose()
-    },
-    afterTab: (): void => {
-      setTimeout(() => {
-        stopOf(document.activeElement)?.scrollIntoView?.({ block: 'nearest' })
-      }, 0)
     },
     moved: (): void => sounds.playMove(),
   }

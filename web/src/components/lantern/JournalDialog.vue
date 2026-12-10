@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { takeFocusStops } from '@/composables/canTakeFocus'
 import { nextTick, onMounted, ref } from 'vue'
 import { useActEyebrow } from '@/composables/useActEyebrow'
 import { useSizeWatch } from '@/composables/useSizeWatch'
@@ -16,10 +15,7 @@ import type { KeyHint } from './KeyLine.vue'
  * "Newest ↓" pill at the pane's foot scrolls back to it. ✕, Escape and the
  * dimmed game emit `close`. Opening or closing it never touches the
  * narration, and the narration's follow-the-word scroll (which belongs to the
- * story band) does not pull this reader off an older turn. Every name with a
- * menu is a Tab stop (the layout marks them); the first Tab from the story
- * lands on the newest turn's first name (or, when that turn has none, the
- * last name before it).
+ * story band) does not pull this reader off an older turn.
  */
 const emit = defineEmits<{ close: [] }>()
 const game = useGameStore()
@@ -67,28 +63,6 @@ onMounted(async () => {
   await nextTick()
   updatePill()
 })
-
-/**
- * Tab from the story itself (where it opens) lands on the first name of
- * the newest turn, not the oldest at the top, so the reader keeps their place.
- */
-function onBodyKeydown(event: KeyboardEvent): void {
-  if (event.key !== 'Tab' || event.shiftKey || event.target !== body.value)
-    return
-  const turns = body.value?.querySelectorAll('.lq-turn')
-  const stop = '[role="button"][tabindex]'
-  const first = turns?.[turns.length - 1]?.querySelector<HTMLElement>(stop)
-  // The newest turn names nobody reachable: the nearest stop before it.
-  const nearest = takeFocusStops(
-    body.value?.querySelectorAll<HTMLElement>(stop) ?? [],
-  )
-  const target = first ?? nearest[nearest.length - 1]
-  if (!target) return
-  // The window's Tab round must not move on from the name this lands on.
-  event.stopPropagation()
-  event.preventDefault()
-  target.focus()
-}
 </script>
 
 <template>
@@ -109,7 +83,6 @@ function onBodyKeydown(event: KeyboardEvent): void {
       tabindex="-1"
       data-autofocus
       @lq-follow.prevent
-      @keydown="onBodyKeydown"
       @scroll.passive="updatePill"
     >
       <StoryTurn

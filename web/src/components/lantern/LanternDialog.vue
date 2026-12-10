@@ -1,19 +1,18 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, useId } from 'vue'
 import { useFocusReturn } from '@/composables/useFocusReturn'
-import { useFocusTrap } from '@/composables/useFocusTrap'
+import { useDialogFocus } from '@/composables/useDialogFocus'
 import KeyLine, { type KeyHint } from './KeyLine.vue'
 
 /**
  * The Lantern dialog frame: centred on laptops, a bottom sheet on phones
  * (under 640px wide, with a grabber). The header (eyebrow, title, close)
- * stays put while the body scrolls; buttons go in the footer slot. Focus
- * stays inside while it is open; Escape, the close button and the backdrop
- * emit `close` (the backdrop only when there is a close button: a game
+ * stays put while the body scrolls; buttons go in the footer slot. Escape,
+ * the close button and the backdrop emit `close` (the backdrop only when there is a close button: a game
  * pop-up goes on with its own button or Escape, not a stray tap, which
  * just puts focus back in the dialog). Focus starts on an element marked
  * `data-autofocus`, else on the first focusable one, else on the dialog
- * itself (it takes focus when its text is clicked, so Escape and Tab keep
+ * itself (it takes focus when its text is clicked, so Escape keeps
  * working). On close it gives focus back to what had it when it opened,
  * unless `restoreFocus` is off; the typing box takes over when it is up and
  * this was the last window over the game (`useFocusReturn`). `wide` gives a
@@ -63,7 +62,7 @@ const props = withDefaults(
 const emit = defineEmits<{ close: [] }>()
 const titleId = useId()
 const panel = ref<HTMLElement | null>(null)
-const trap = useFocusTrap(panel)
+const trap = useDialogFocus(panel)
 const content = ref<HTMLElement | null>(null)
 
 /** One line of scrolling, in pixels. */
@@ -75,8 +74,7 @@ function onKeydown(event: KeyboardEvent): void {
     emit('close')
     return
   }
-  if (props.scrollKeys && scroll(event)) return
-  trap.onKeydown(event)
+  if (props.scrollKeys) scroll(event)
 }
 
 /** Scroll the body for a scroll key; true when the key was one. */
@@ -214,7 +212,7 @@ defineExpose({ focusFirst: trap.focusFirst })
 .lq-dialog-wide .lq-dialog-content {
   scrollbar-gutter: stable;
 }
-/* Not a Tab stop: it only holds focus when nothing inside can. */
+/* It only holds focus when nothing inside can. */
 .lq-dialog-panel:focus {
   outline: none;
 }

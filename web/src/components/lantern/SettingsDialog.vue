@@ -34,8 +34,7 @@ import type { KeyHint } from './KeyLine.vue'
  * volume by 5, stopping at 0 and 100; a switch is flipped); Enter or Space
  * flips a ringed switch and does nothing on a choice or a volume. A change
  * sounds the soft ting (a volume at its new loudness), a switch or a click the
- * latch; a key that changes nothing is silent. A control reached with Tab acts
- * as it always did.
+ * latch; a key that changes nothing is silent.
  */
 const props = withDefaults(
   defineProps<{ musicInfo?: string; tutorialWaits?: boolean }>(),
@@ -92,7 +91,7 @@ function flip(kind: string): void {
     settings.reduceMotion = motionReduced.value ? 'off' : 'on'
 }
 
-/** A choice picked with the pointer (or Enter on a control reached with Tab), with the latch. */
+/** A choice picked with the pointer, with the latch. */
 function pick(set: () => void): void {
   ring.choose()
   set()
@@ -204,7 +203,6 @@ function volume(event: Event): number {
     @focusin="ring.onFocusIn"
     @mousemove="ring.onMove"
     @pointerup="ring.onPress"
-    @keydown.tab="ring.afterTab"
   >
     <div ref="root" @keydown="onKeydown">
       <section class="lq-group" aria-labelledby="lq-set-look">

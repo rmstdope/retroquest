@@ -250,12 +250,6 @@ describe('PressRing', () => {
     expect(w.emitted('close')).toEqual([[true]])
   })
 
-  it('closes on Tab', async () => {
-    const w = await ring()
-    key(w, 'Tab')
-    expect(w.emitted('close')).toEqual([[true]])
-  })
-
   it('goes round the ring with the arrow keys and up and down a fan', async () => {
     const w = await ring()
     key(w, 'ArrowRight')

@@ -23,13 +23,6 @@ describe('LanternDialog', () => {
     return wrapper
   }
 
-  /** Press Tab where focus is, as a browser would send it. */
-  function pressTab(target: HTMLElement, shiftKey = false) {
-    target.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true }),
-    )
-  }
-
   it('can stay centred on a phone (centered)', () => {
     expect(mountDialog().get('.lq-dialog-layer').classes()).not.toContain(
       'lq-dialog-centered',
@@ -108,38 +101,19 @@ describe('LanternDialog', () => {
     ).toBe(true)
   })
 
-  it('keeps Tab inside the dialog', async () => {
-    const w = mountDialog()
-    const dialog = w.get('[role="dialog"]')
-    const close = w.get('button[aria-label="Close"]').element as HTMLElement
-    const last = w.get('.last').element as HTMLElement
-
-    last.focus()
-    await dialog.trigger('keydown', { key: 'Tab' })
-    expect(document.activeElement).toBe(close)
-
-    await dialog.trigger('keydown', { key: 'Tab', shiftKey: true })
-    expect(document.activeElement).toBe(last)
-  })
-
-  it('skips hidden and untabbable elements when wrapping Tab', async () => {
+  it('starts on the first element that can take focus, past hidden and untabbable ones', async () => {
     const w = mountDialog(
-      {},
+      { closable: false },
       {
         default:
-          '<button class="last">Last</button><button class="gone">Gone</button>' +
-          '<button tabindex="-1">Skipped</button>',
+          '<button class="gone">Gone</button><button tabindex="-1">Skipped</button>' +
+          '<button class="shown">Shown</button>',
       },
     )
-    const close = w.get('button[aria-label="Close"]').element as HTMLElement
-    const last = w.get('.last').element as HTMLElement
     // jsdom has no layout: mark the element as not rendered, as a browser would.
-    const gone = w.get('.gone').element as HTMLElement
-    gone.checkVisibility = () => false
-
-    last.focus()
-    pressTab(last)
-    expect(document.activeElement).toBe(close)
+    ;(w.get('.gone').element as HTMLElement).checkVisibility = () => false
+    await w.vm.$nextTick()
+    expect(document.activeElement).toBe(w.get('.shown').element)
   })
 
   it('focuses the dialog itself when it has nothing to focus', async () => {
@@ -149,15 +123,6 @@ describe('LanternDialog', () => {
 
     expect(document.activeElement).toBe(dialog)
     expect(dialog.getAttribute('tabindex')).toBe('-1')
-  })
-
-  it('wraps Shift+Tab from the dialog itself to the last element', async () => {
-    const w = mountDialog()
-    const dialog = w.get('[role="dialog"]').element as HTMLElement
-    dialog.focus()
-
-    pressTab(dialog, true)
-    expect(document.activeElement).toBe(w.get('.last').element)
   })
 
   it('puts focus on the element marked to get it, else the first one', async () => {

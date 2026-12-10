@@ -3,7 +3,7 @@
  * open. It walks the page from `root`: an element matching `open` is left as
  * it is; one matching `read` is dimmed but still takes presses; one with
  * either somewhere inside is walked into; every other one is dimmed and made
- * `inert` (no press, no Tab, nothing for a screen reader). The page changing
+ * `inert` (no press, no focus, nothing for a screen reader). The page changing
  * under it is followed, and releasing it undoes only what it did.
  */
 

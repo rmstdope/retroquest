@@ -29,7 +29,6 @@ const MARGIN = 12
 
 const eyebrow = useActEyebrow()
 const KEYS: KeyHint[] = [
-  { keys: ['Tab'], word: 'move' },
   { keys: ['Enter'], word: 'go' },
   { keys: ['Esc'], word: 'back' },
 ]

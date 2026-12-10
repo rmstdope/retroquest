@@ -22,12 +22,12 @@ import type { KeyHint } from './KeyLine.vue'
  * count is its description).
  * Quick load is dimmed, and says why, when the quick save is from an older
  * version. Focus starts on Save, or on `focus` when a window opened from the
- * menu closes and hands it back; Tab moves between the entries, each arrow
- * moves to the entry lying that way as drawn (← → along a row of tiles, ↑ ↓
- * between the rows and down the column, passing over a dimmed one and never
- * round the ends), and a moving pointer takes the ring; only the ringed entry
- * is lit, so a resting pointer never leaves a second entry looking picked.
- * Escape, ✕ and a click on the dimmed game emit `close`; Quit emits `quit`. The quiet key
+ * menu closes and hands it back; each arrow moves to the entry lying that
+ * way as drawn (← → along a row of tiles, ↑ ↓ between the rows and down the
+ * column, passing over a dimmed one and never round the ends), and a moving
+ * pointer takes the ring; only the ringed entry is lit, so a resting pointer
+ * never leaves a second entry looking picked. Escape, ✕ and a click on the
+ * dimmed game emit `close`; Quit emits `quit`. The quiet key
  * line at its foot names the keys, as in the windows it opens.
  * The ring moving to another entry sounds the soft tick and an entry chosen
  * the brass latch (both silent when the player has turned Menu clicks off); the
