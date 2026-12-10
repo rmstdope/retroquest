@@ -22,6 +22,7 @@ import {
 } from '@/lantern/areaNames'
 import { obstacleElements, readObstacles } from '@/lantern/obstacles'
 import type { AreaThing } from '@/lantern/areaThings'
+import { isFigureless } from '@/lantern/roomAreas'
 import type { AreaBox } from '@/lantern/roomMotion'
 import type { PictureSize, Rect } from '@/lantern/roomMotionScene'
 
@@ -508,7 +509,9 @@ type Hung = {
  * pointer (which may have stepped out of its thing's box) hangs its name by
  * the dot, clear of the shown names; otherwise the thing whose shown dot or
  * whose box is under the pointer hangs its name at the pointer, laid out as
- * when nothing is shown, so no other name moves or fades for it.
+ * when nothing is shown, so no other name moves or fades for it. While the
+ * names are up a figureless thing (the Dream's voice) is named only by its
+ * dot, since it is pressed at its mark and name and its box is the picture.
  */
 const pointed = computed<Hung | null>(() => {
   if (props.ringOpen || !props.pointer) return null
@@ -524,7 +527,11 @@ const pointed = computed<Hung | null>(() => {
       name: dot.name,
       ...hangAt(dot, dot.x, dot.y, named.value),
     }
-  const entry = dot ?? nameAt(inView.value, x, y)
+  const under = nameAt(inView.value, x, y)
+  // A figureless thing's place is its mark, so while the names are up only its
+  // dot names it: its box (the whole picture) leaves its name to be pressed.
+  const entry =
+    dot ?? (props.showing && under && isFigureless(under.areaId) ? null : under)
   if (!entry) return null
   return {
     areaId: entry.areaId,

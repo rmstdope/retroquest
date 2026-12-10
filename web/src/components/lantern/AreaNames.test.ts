@@ -615,6 +615,32 @@ describe('AreaNames', () => {
       await name.trigger('click')
       expect(w.emitted('press')).toBeUndefined()
     })
+
+    it('names a figureless thing by the pointer only on its dot, so its name stays to be pressed', async () => {
+      const voice: AreaThing = {
+        areaId: 'dream-voice',
+        name: 'voice',
+        label: 'Voice',
+        kind: 'character',
+      }
+      const w = mountNames({
+        showing: true,
+        things: [voice],
+        boxes: { 'dream-voice': { x: 0, y: 0, width: 1, height: 1 } },
+      })
+      await nextTick()
+      const dot = markAt(w, 'dream-voice')!
+      // Anywhere on its box, which is the whole picture: no name moves.
+      await w.setProps({ pointer: { x: 60, y: 60 } })
+      expect(w.find('[data-area-pointer]').exists()).toBe(false)
+      expect(w.get('[data-area-name="dream-voice"]').text()).toBe('Voice')
+      // On its dot: its name goes to the pointer.
+      await w.setProps({ pointer: { x: dot.x, y: dot.y } })
+      expect(w.get('[data-area-pointer]').text()).toBe('Voice')
+      // Resting on bare picture, as today, the pointer names it.
+      await w.setProps({ pointer: { x: 60, y: 60 }, showing: false })
+      expect(w.get('[data-area-pointer]').text()).toBe('Voice')
+    })
   })
 
   it('moves a crowded name apart with a line back to its mark', async () => {
