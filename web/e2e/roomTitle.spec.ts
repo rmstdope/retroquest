@@ -90,22 +90,14 @@ async function placePriest(page: Page): Promise<void> {
   })
 }
 
-test('a press on someone in the picture goes through the title, opens their ring and settles it', async ({
-  page,
-}): Promise<void> => {
-  await placePriest(page)
-  await playedAct(page)
-  await walkBack(page)
-  const title = page.getByTestId('room-title')
-  await expect(title).toHaveText(/Village Chapel/)
-  // The press lands where the priest is; the picture drifts, so the mouse
-  // goes there rather than waiting for the button to stand still. Where he is
-  // is read in one go (rq-n0mb): the picture's buttons are made afresh when
-  // its image arrives, which can be just after the title, so a button found
-  // in one step may be gone when its box is asked for in the next. A layer
-  // remade after the read puts the button in the same place, so the click
-  // lands either way. The wait is short, so the press comes while the title
-  // is still up.
+/**
+ * Where the priest's button is centred, read in one go (rq-n0mb, rq-o18m):
+ * the picture's buttons are made afresh when its image arrives, which can be
+ * just after the title, so a button found in one step may be gone when its
+ * box is asked for in the next. A layer remade after the read puts the button
+ * in the same place, so the pointer lands on him either way.
+ */
+async function priestCentre(page: Page): Promise<{ x: number; y: number }> {
   const priest = await page.waitForFunction(
     () => {
       const button = document.querySelector('[data-area-press="priest"]')
@@ -120,6 +112,21 @@ test('a press on someone in the picture goes through the title, opens their ring
   // Never null once the wait has resolved; the check narrows the type.
   const at = await priest.jsonValue()
   if (!at) throw new Error('the priest is not placed')
+  return at
+}
+
+test('a press on someone in the picture goes through the title, opens their ring and settles it', async ({
+  page,
+}): Promise<void> => {
+  await placePriest(page)
+  await playedAct(page)
+  await walkBack(page)
+  const title = page.getByTestId('room-title')
+  await expect(title).toHaveText(/Village Chapel/)
+  // The press lands where the priest is; the picture drifts, so the mouse
+  // goes there rather than waiting for the button to stand still. The wait is
+  // short, so the press comes while the title is still up.
+  const at = await priestCentre(page)
   await page.mouse.click(at.x, at.y)
   await expect(page.getByRole('menu')).toBeVisible()
   await expect(title).toHaveCount(0, { timeout: 2500 })
@@ -216,12 +223,9 @@ test('moving the mouse shows the names in full while the title is still up', asy
   await expect(title).toBeVisible()
   // Onto the priest, which is bare picture; the wait is short, so the mouse
   // moves while the title is still up.
-  const priest = page.locator('[data-area-press="priest"]')
-  await expect(priest).toBeAttached({ timeout: 3000 })
-  const box = await priest.boundingBox()
-  if (!box) throw new Error('the priest is not placed')
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-  await page.mouse.move(box.x + box.width / 2 + 5, box.y + box.height / 2 + 5)
+  const at = await priestCentre(page)
+  await page.mouse.move(at.x, at.y)
+  await page.mouse.move(at.x + 5, at.y + 5)
   await expect(page.locator('.lq-area-mark').first()).toBeVisible()
   await expect(page.locator('.lq-area-names')).toHaveCSS('opacity', '1', {
     timeout: 1000,
