@@ -147,6 +147,17 @@ describe('carriedRing', () => {
     expect(ring[0].command).toBe('cast light')
     expect(ring[1].hand).toBe('caston')
   })
+
+  it('draws a glyph of its own on a spell Cast, not a dot (rq-7z0n)', () => {
+    const [cast, castOn] = carriedRing(
+      light,
+      { ...EMPTY, spells: ['light'] },
+      0,
+    )
+    expect(cast.icon).not.toBe('•')
+    expect(cast.icon).not.toBe('')
+    expect(cast.icon).not.toBe(castOn.icon)
+  })
 })
 
 describe('the hand', () => {

@@ -75,6 +75,7 @@ export const ICONS: Record<string, string> = {
   usewith: '⚯',
   open: '',
   close: '',
+  cast: '✺',
   caston: '✦',
   examine: '◉',
   talk: '☺',
