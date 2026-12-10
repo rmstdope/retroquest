@@ -48,7 +48,7 @@ test('pressing Grandmother opens a ring, and Examine sends what was typed', asyn
   await pressThing(page, 'grandmother')
   const ring = page.getByRole('menu', { name: 'Grandmother' })
   await expect(ring).toBeVisible()
-  await expect(ring.getByRole('menuitem')).toHaveCount(3)
+  await expect(ring.getByRole('menuitem')).toHaveCount(5)
   await ring.getByRole('menuitem', { name: /Examine/ }).click()
   await expect(ring).toHaveCount(0)
   await expect(page.locator('.lq-story')).toContainText(
@@ -150,7 +150,12 @@ test('Take on scenery is answered as typing it would, and a person fans out the 
   const before = (await story.innerText()).length
   await pressThing(page, 'hearth')
   const ring = page.getByRole('menu', { name: 'Hearth' })
-  await expect(ring.getByRole('menuitem', { name: /Use with/ })).toHaveCount(0)
+  // Nothing is carried, so Use with… is dimmed: pressing it says why and sends nothing.
+  await ring.getByRole('menuitem', { name: /Use with/ }).click()
+  await expect(page.locator('.lq-ring-note')).toHaveText(
+    'You have nothing to use it with yet.',
+  )
+  await expect(ring).toBeVisible()
   await ring.getByRole('menuitem', { name: /Take/ }).click()
   await expect(ring).toHaveCount(0)
   await expect

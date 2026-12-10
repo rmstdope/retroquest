@@ -123,7 +123,7 @@ describe('LanternLayout: pressing a thing on the picture', () => {
       w
         .findAll('.lq-press-ring .lq-ring-coin')
         .map((c) => c.attributes('data-ring-action')),
-    ).toEqual(['take', 'use', 'open', 'examine'])
+    ).toEqual(['take', 'use', 'usewith', 'open', 'caston', 'examine'])
   })
 
   it('opens a ring for a thing, with its name, as the Actions row would offer it', async () => {
@@ -140,7 +140,7 @@ describe('LanternLayout: pressing a thing on the picture', () => {
       w
         .findAll('.lq-press-ring .lq-ring-coin')
         .map((c) => c.attributes('data-ring-action')),
-    ).toEqual(['take', 'use', 'examine'])
+    ).toEqual(['take', 'use', 'usewith', 'caston', 'examine'])
   })
 
   it('keeps the ring in the part of the picture the typing box leaves, over the words', async () => {

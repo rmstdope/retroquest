@@ -49,6 +49,30 @@ const withItems: ActionContext = {
   spells: ['light'],
 }
 
+describe('ringActions, the empty second choices (rq-doxb)', () => {
+  it('dims Use with… with nothing carried, and says why, rather than leaving it out', () => {
+    const use = ringActions(bucket, EMPTY).find((a) => a.id === 'usewith')
+    expect(use).toMatchObject({
+      reason: 'You have nothing to use it with yet.',
+    })
+    expect(use?.choices).toBeUndefined()
+  })
+
+  it('dims Cast on… with no spells, and says why', () => {
+    const cast = ringActions(bucket, EMPTY).find((a) => a.id === 'caston')
+    expect(cast).toMatchObject({
+      reason: 'You know no spells to cast on it yet.',
+    })
+    expect(cast?.choices).toBeUndefined()
+  })
+
+  it('still leaves Buy… out for a person who sells nothing', () => {
+    expect(
+      ringActions(tilda, EMPTY).find((a) => a.id === 'buy'),
+    ).toBeUndefined()
+  })
+})
+
 describe('ringActions, the pictures of second choices (rq-o6lp)', () => {
   it('gives a ware its item picture, and a Say word or a person none', () => {
     const shop: ActionContext = {
@@ -75,8 +99,14 @@ describe('ringActions, the pictures of second choices (rq-o6lp)', () => {
 })
 
 describe('ringActions', () => {
-  it('offers a thing Take, Use and Examine with nothing carried and no spells, and never Close', () => {
-    expect(labels(bucket, EMPTY)).toEqual(['Take', 'Use', 'Examine'])
+  it('offers a thing Take, Use and Examine, with Use with… and Cast on… dimmed, and never Close', () => {
+    expect(labels(bucket, EMPTY)).toEqual([
+      'Take',
+      'Use',
+      'Use with…',
+      'Cast on…',
+      'Examine',
+    ])
   })
 
   it('offers Open, between Use with… and Cast on…, only on what opens, in any state', () => {
@@ -98,7 +128,9 @@ describe('ringActions', () => {
     expect(labels(bucket, { ...EMPTY, canOpen: () => true })).toEqual([
       'Take',
       'Use',
+      'Use with…',
       'Open',
+      'Cast on…',
       'Examine',
     ])
   })
@@ -119,7 +151,13 @@ describe('ringActions', () => {
   })
 
   it('offers a person Talk to, Say… and Examine when nothing is carried', () => {
-    expect(labels(tilda, EMPTY)).toEqual(['Talk to', 'Say…', 'Examine'])
+    expect(labels(tilda, EMPTY)).toEqual([
+      'Talk to',
+      'Say…',
+      'Use with…',
+      'Cast on…',
+      'Examine',
+    ])
   })
 
   it('puts Buy… after Say… for a seller with wares, and Use with… after', () => {
@@ -164,7 +202,9 @@ describe('ringActions', () => {
 
   it('lists only what is carried under Use with…, never what lies on the ground', () => {
     const ctx = { ...EMPTY, roomItems: ['bucket (full)', 'stick'] }
-    expect(labels(bucket, ctx)).not.toContain('Use with…')
+    const use = ringActions(bucket, ctx).find((a) => a.id === 'usewith')
+    expect(use?.choices).toBeUndefined()
+    expect(use?.reason).toBeDefined()
   })
 
   it('hands a person the things carried, counted as in the Bag, and sells the wares with prices', () => {
