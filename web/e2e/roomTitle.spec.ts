@@ -125,8 +125,12 @@ test('a press on someone in the picture goes through the title, opens their ring
   await expect(title).toHaveText(/Village Chapel/)
   // The press lands where the priest is; the picture drifts, so the mouse
   // goes there rather than waiting for the button to stand still. The wait is
-  // short, so the press comes while the title is still up.
+  // short, so the press comes while the title is still up. The pointer comes
+  // onto him first and presses once his mark is up, as a person's does: a mark
+  // brought up by the move and pressed in the same millisecond loses the press.
   const at = await priestCentre(page)
+  await page.mouse.move(at.x, at.y)
+  await expect(page.locator('[data-area-mark="priest"]')).toBeVisible()
   await page.mouse.click(at.x, at.y)
   await expect(page.getByRole('menu')).toBeVisible()
   await expect(title).toHaveCount(0, { timeout: 2500 })
