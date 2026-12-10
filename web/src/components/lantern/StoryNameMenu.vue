@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { listTarget } from '@/lantern/ringGrid'
 import { takeFocusStops } from '@/composables/canTakeFocus'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useFocusReturn } from '@/composables/useFocusReturn'
@@ -10,7 +11,7 @@ import type { NameAction } from '@/lantern/nameActions'
  * them in its place, named after it (Escape there goes back to the
  * actions); Escape, a click elsewhere, Tab or scrolling (the name would
  * move away from it) closes it; a scroll from before it opened does not.
- * Arrow keys move between the actions.
+ * ↑ ↓ move between the actions, stopping at the first and the last.
  */
 /** `x`, `top` and `bottom` are where the clicked name is in the window. */
 const props = defineProps<{
@@ -83,12 +84,14 @@ function onKeydown(event: KeyboardEvent): void {
     event.preventDefault()
     event.stopPropagation()
     emit('close')
-  } else if (event.key === 'ArrowDown') {
+  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
-    list[(index + 1) % list.length]?.focus()
-  } else if (event.key === 'ArrowUp') {
-    event.preventDefault()
-    list[(index - 1 + list.length) % list.length]?.focus()
+    const to = listTarget(
+      list.length,
+      index,
+      event.key === 'ArrowDown' ? 1 : -1,
+    )
+    if (to >= 0) list[to].focus()
   }
 }
 

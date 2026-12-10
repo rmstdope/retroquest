@@ -1,75 +1,135 @@
-/** Where an element is drawn: the parts of its bounding box the grid walk needs. */
+/**
+ * Where the arrow keys take the ring in a menu or dialog: to the choice lying
+ * that way on screen, never round the ends.
+ *
+ * `gridTarget` is the rule on measured boxes, `ringTarget` applies it to a
+ * menu's elements as they are drawn, and `listTarget` walks a plain column
+ * (a list whose order is its layout). None of them wraps: at the last choice
+ * in a direction, a further press moves nothing.
+ */
+
+/** Where an element is drawn: the parts of its bounding box the walk needs. */
 export interface GridRect {
   left: number
   top: number
   width: number
+  height: number
 }
 
-/** The arrow keys the grid walk answers. */
+/** The arrow keys the walk answers. */
 export type GridKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight'
 
-/** Two tops closer than this (in pixels) are the same row. */
-const SAME_ROW = 4
-
-/** The centre of a rect, sideways. */
-function centre(rect: GridRect): number {
-  return rect.left + rect.width / 2
+/** Whether a key is one of the arrows the walk answers. */
+export function isGridKey(key: string): key is GridKey {
+  return (
+    key === 'ArrowUp' ||
+    key === 'ArrowDown' ||
+    key === 'ArrowLeft' ||
+    key === 'ArrowRight'
+  )
 }
 
-/** The indexes of the rects in each row, rows top to bottom, each row left to right. */
-function rows(rects: GridRect[]): number[][] {
-  const order = rects
-    .map((_, i) => i)
-    .sort((a, b) => rects[a].top - rects[b].top)
-  const result: number[][] = []
-  for (const i of order) {
-    const row = result.at(-1)
-    if (row && Math.abs(rects[row[0]].top - rects[i].top) < SAME_ROW)
-      row.push(i)
-    else result.push([i])
-  }
-  for (const row of result) row.sort((a, b) => rects[a].left - rects[b].left)
-  return result
+/** How far (in pixels) a box may reach back past the ringed one's edge and still lie beyond it. */
+const SLACK = 2
+
+/** Near edges closer than this (in pixels) are the same row or column. */
+const SAME_BAND = 4
+
+/** One axis of a box: where it starts and where it ends. */
+interface Span {
+  start: number
+  end: number
 }
 
-/** The member of `row` whose centre is nearest to `x` (the left one on a tie). */
-function nearest(rects: GridRect[], row: number[], x: number): number {
-  let best = row[0]
-  for (const i of row)
-    if (Math.abs(centre(rects[i]) - x) < Math.abs(centre(rects[best]) - x))
-      best = i
-  return best
+/** The box's span along the key's direction and across it. */
+function spans(rect: GridRect, vertical: boolean): [Span, Span] {
+  const x = { start: rect.left, end: rect.left + rect.width }
+  const y = { start: rect.top, end: rect.top + rect.height }
+  return vertical ? [y, x] : [x, y]
+}
+
+/** How far `to` lies beyond `from` in the key's direction (negative: not beyond). */
+function gap(from: Span, to: Span, forward: boolean): number {
+  return forward ? to.start - from.end : from.start - to.end
+}
+
+/** How far `to` is from `from` across the direction: 0 when they overlap, else the distance between their centres. */
+function offset(from: Span, to: Span): number {
+  const overlap = Math.min(from.end, to.end) - Math.max(from.start, to.start)
+  if (overlap > SLACK) return 0
+  return Math.abs((from.start + from.end) / 2 - (to.start + to.end) / 2)
 }
 
 /**
- * The slot the ring goes to from `from` when an arrow key is pressed, walking
- * the grid as it is drawn (`rects`, one per slot that can take the ring, in
- * reading order). ← → move within the row and wrap inside it; ↑ ↓ go to the
- * slot directly above or below, or the nearest one in the neighbouring row,
- * and wrap round the ends: past the last slot is the first, before the first
- * is the last, and from any other end-row slot the nearest in the opposite end
- * row. Returns `from` when nothing moves.
+ * The box the ring goes to from `from` when an arrow key is pressed, among
+ * `rects` (one per choice that can take the ring). It is the nearest box lying
+ * wholly beyond `from` in that direction: of the nearest row (or column) of
+ * such boxes, the one straight across from `from`, else (↑ ↓ only) the one
+ * nearest it; a tie goes to the top one, then the left one. ← → stay in the
+ * row: they move only to a box level with `from`, so a row that wraps onto two
+ * lines is left with ↑ ↓. Returns `from` when nothing lies that way.
  */
 export function gridTarget(
   rects: GridRect[],
   from: number,
   key: GridKey,
 ): number {
-  const all = rows(rects)
-  const at = all.findIndex((row) => row.includes(from))
-  if (at < 0) return from
-  const row = all[at]
-  if (key === 'ArrowLeft' || key === 'ArrowRight') {
-    const step = key === 'ArrowRight' ? 1 : -1
-    return row[(row.indexOf(from) + step + row.length) % row.length]
-  }
-  const down = key === 'ArrowDown'
-  const next = at + (down ? 1 : -1)
-  if (next >= 0 && next < all.length)
-    return nearest(rects, all[next], centre(rects[from]))
-  const last = rects.length - 1
-  if (down && from === last) return 0
-  if (!down && from === 0) return last
-  const end = down ? all[0] : all[all.length - 1]
-  return nearest(rects, end, centre(rects[from]))
+  const vertical = key === 'ArrowUp' || key === 'ArrowDown'
+  const forward = key === 'ArrowDown' || key === 'ArrowRight'
+  const [along, across] = spans(rects[from], vertical)
+  const beyond = rects
+    .map((rect, i) => {
+      const [a, c] = spans(rect, vertical)
+      return { i, gap: gap(along, a, forward), offset: offset(across, c) }
+    })
+    .filter(
+      (c) => c.i !== from && c.gap >= -SLACK && (vertical || c.offset === 0),
+    )
+  if (!beyond.length) return from
+  const nearest = Math.min(...beyond.map((c) => c.gap))
+  const band = beyond.filter((c) => c.gap <= nearest + SAME_BAND)
+  band.sort(
+    (a, b) =>
+      a.offset - b.offset ||
+      rects[a.i].top - rects[b.i].top ||
+      rects[a.i].left - rects[b.i].left,
+  )
+  return band[0].i
+}
+
+/**
+ * The stop the ring goes to when an arrow key is pressed, walking `stops` as
+ * they are drawn (each measured by `box`, its own bounding box by default).
+ * From outside the stops ↓ and → take the first, ↑ and ← the last. Returns
+ * null when nothing moves.
+ */
+export function ringTarget(
+  stops: HTMLElement[],
+  from: Element | null,
+  key: GridKey,
+  box: (stop: HTMLElement) => DOMRect = (stop) => stop.getBoundingClientRect(),
+): HTMLElement | null {
+  if (!stops.length) return null
+  const at = stops.findIndex((stop) => stop === from)
+  if (at < 0)
+    return key === 'ArrowDown' || key === 'ArrowRight'
+      ? stops[0]
+      : stops[stops.length - 1]
+  const rects = stops.map((stop) => {
+    const { left, top, width, height } = box(stop)
+    return { left, top, width, height }
+  })
+  const to = gridTarget(rects, at, key)
+  return to === at ? null : stops[to]
+}
+
+/**
+ * The index a column of `length` choices steps to from `at` (−1: none of
+ * them), one down (`step` 1) or up (−1), stopping at the ends. From outside
+ * the column ↓ takes the first and ↑ the last. Returns −1 when nothing moves.
+ */
+export function listTarget(length: number, at: number, step: 1 | -1): number {
+  if (at < 0) return length === 0 ? -1 : step === 1 ? 0 : length - 1
+  const to = at + step
+  return to >= 0 && to < length ? to : -1
 }

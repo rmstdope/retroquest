@@ -121,10 +121,28 @@ describe('QuitDialog', () => {
       )
     }
 
+    /** As the dialog draws them: two buttons, then Cancel the full width of a second line; or (`oneRow`) all three in a row. */
+    let oneRow = false
     beforeEach(() => {
       sounds.move.mockClear()
       sounds.choose.mockClear()
+      oneRow = false
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+        function (this: Element) {
+          const all = [
+            ...document.querySelectorAll('.lq-quit-buttons > button'),
+          ]
+          const at = all.indexOf(this)
+          const box = oneRow
+            ? { left: at * 100, top: 0, width: 90, height: 40 }
+            : at === 2
+              ? { left: 0, top: 50, width: 190, height: 40 }
+              : { left: at * 100, top: 0, width: 90, height: 40 }
+          return box as DOMRect
+        },
+      )
     })
+    afterEach(() => vi.restoreAllMocks())
 
     it('opens with the ring on Cancel', async () => {
       const w = mountQuit()
@@ -133,35 +151,57 @@ describe('QuitDialog', () => {
       expect(document.activeElement).toBe(button(w, 'Cancel').element)
     })
 
-    it('moves between the buttons with the arrows, wrapping round', async () => {
+    it('follows the two lines it is drawn on: ↑ from Cancel to Save and quit, ← → along the top line, ↓ back, stopping at the ends', async () => {
       const w = mountQuit()
       await w.vm.$nextTick()
       await w.vm.$nextTick()
+      press('ArrowLeft')
       press('ArrowRight')
-      expect(document.activeElement).toBe(button(w, 'Save and quit').element)
-      press('ArrowLeft')
+      press('ArrowDown')
       expect(document.activeElement).toBe(button(w, 'Cancel').element)
+      expect(sounds.move).not.toHaveBeenCalled()
+      press('ArrowUp')
+      expect(document.activeElement).toBe(button(w, 'Save and quit').element)
+      press('ArrowUp')
       press('ArrowLeft')
+      expect(document.activeElement).toBe(button(w, 'Save and quit').element)
+      press('ArrowRight')
+      expect(document.activeElement).toBe(
+        button(w, 'Quit without saving').element,
+      )
+      press('ArrowRight')
       expect(document.activeElement).toBe(
         button(w, 'Quit without saving').element,
       )
       press('ArrowDown')
       expect(document.activeElement).toBe(button(w, 'Cancel').element)
+      expect(sounds.move).toHaveBeenCalledTimes(3)
+    })
+
+    it('in one row: ← → move, stopping at the ends, and ↑ ↓ do nothing', async () => {
+      oneRow = true
+      const w = mountQuit()
+      await w.vm.$nextTick()
+      await w.vm.$nextTick()
+      press('ArrowRight')
       press('ArrowUp')
-      expect(document.activeElement).toBe(
-        button(w, 'Quit without saving').element,
-      )
+      expect(document.activeElement).toBe(button(w, 'Cancel').element)
+      press('ArrowLeft')
+      press('ArrowLeft')
+      expect(document.activeElement).toBe(button(w, 'Save and quit').element)
+      press('ArrowLeft')
+      press('ArrowDown')
+      expect(document.activeElement).toBe(button(w, 'Save and quit').element)
     })
 
     it('skips a button inside a shut part of the screen', async () => {
       const w = mountQuit()
       await w.vm.$nextTick()
       await w.vm.$nextTick()
-      button(w, 'Save and quit').element.setAttribute('inert', '')
-      press('ArrowRight')
-      expect(document.activeElement).toBe(
-        button(w, 'Quit without saving').element,
-      )
+      oneRow = true
+      button(w, 'Quit without saving').element.setAttribute('inert', '')
+      press('ArrowLeft')
+      expect(document.activeElement).toBe(button(w, 'Save and quit').element)
     })
 
     it('a pointer entering a button puts the ring on it', async () => {
@@ -185,7 +225,7 @@ describe('QuitDialog', () => {
       const w = mountQuit()
       const hints = w.getComponent({ name: 'KeyLine' }).props('hints')
       expect(hints).toEqual([
-        { keys: ['←', '→'], word: 'move' },
+        { keys: ['↑', '↓', '←', '→'], word: 'move' },
         { keys: ['Enter'], word: 'choose' },
         { keys: ['Esc'], word: 'back' },
       ])

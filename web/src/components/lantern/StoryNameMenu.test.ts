@@ -101,6 +101,23 @@ describe('StoryNameMenu', () => {
     expect(wrapper!.emitted('close')).toBeUndefined()
   })
 
+  it('moves down and up the actions, stopping at the first and the last', async () => {
+    menuAt({ x: 100, top: 200, bottom: 218 })
+    await nextTick()
+    const menu = wrapper!.get('[role="menu"]')
+    const ringed = (): string | undefined =>
+      document.activeElement?.textContent?.trim()
+    expect(ringed()).toBe('Take')
+    await menu.trigger('keydown', { key: 'ArrowUp' })
+    expect(ringed()).toBe('Take')
+    await menu.trigger('keydown', { key: 'ArrowDown' })
+    expect(ringed()).toBe('Examine')
+    await menu.trigger('keydown', { key: 'ArrowDown' })
+    expect(ringed()).toBe('Examine')
+    await menu.trigger('keydown', { key: 'ArrowUp' })
+    expect(ringed()).toBe('Take')
+  })
+
   it('opens the choices of an action that has them, and picks one', async () => {
     wrapper = mount(StoryNameMenu, {
       props: {

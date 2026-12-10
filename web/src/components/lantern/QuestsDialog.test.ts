@@ -39,7 +39,7 @@ describe('QuestsDialog', () => {
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Close')
   })
 
-  it('starts on the first quest, and up and down go round', async () => {
+  it('starts on the first quest, and up and down stop at the first and the last', async () => {
     quests('One', 'Two')
     await open()
     expect(focused()).toBe('One')
@@ -49,12 +49,16 @@ describe('QuestsDialog', () => {
       )
       await nextTick()
     }
-    await press('ArrowDown')
-    expect(focused()).toBe('Two')
-    await press('ArrowDown')
-    expect(focused()).toBe('One')
     await press('ArrowUp')
+    expect(focused()).toBe('One')
+    await press('ArrowDown')
     expect(focused()).toBe('Two')
+    await press('ArrowDown')
+    expect(focused()).toBe('Two')
+    await press('ArrowLeft')
+    expect(focused()).toBe('Two')
+    await press('ArrowUp')
+    expect(focused()).toBe('One')
   })
 
   it('starts on the quest it is told to', async () => {

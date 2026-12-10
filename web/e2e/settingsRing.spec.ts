@@ -44,9 +44,11 @@ test('Settings: the ring is whole on the last row and on the first', async ({
   page,
 }): Promise<void> => {
   await openSettings(page)
-  await page.keyboard.press('ArrowUp')
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowDown')
+  await expect.poll(() => ringed(page)).toBe('reduceMotion')
   await expect.poll(() => clipped(page)).toBe('0')
-  await page.keyboard.press('ArrowDown')
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowUp')
+  await expect.poll(() => ringed(page)).toBe('theme')
   await expect.poll(() => clipped(page)).toBe('0')
 })
 
@@ -73,7 +75,7 @@ test('Settings: the ring stays whole on the last row when the music arrives late
   })
   await openSettings(page)
   await expect(page.locator('.lq-now-playing')).toHaveCount(0)
-  await page.keyboard.press('ArrowUp')
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowDown')
   await expect.poll(() => ringed(page)).toBe('reduceMotion')
   await expect.poll(() => clipped(page)).toBe('0')
   release()

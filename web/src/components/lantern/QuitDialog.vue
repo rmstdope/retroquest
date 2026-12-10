@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isGridKey, ringTarget } from '@/lantern/ringGrid'
 import { desktopShell } from '@/desktop/shell'
 import { GAME_NAME } from '@/engine'
 import { takeFocusStops } from '@/composables/canTakeFocus'
@@ -19,8 +20,8 @@ import type { KeyHint } from './KeyLine.vue'
  * the save fails, the game is not quit and the dialog says so. Cancel, ✕,
  * Escape and a click outside end the question; the layout then shows the
  * menu again when the question came from it. It works from the keyboard: the
- * ring starts on Cancel, the arrows move it between the buttons (round the
- * ends), a pointer entering a button takes it, and Enter chooses.
+ * ring starts on Cancel, the arrows move it to the button lying that way
+ * (stopping at the ends), a pointer entering a button takes it, and Enter chooses.
  */
 const emit = defineEmits<{ cancel: [] }>()
 const game = useGameStore()
@@ -31,23 +32,21 @@ const title = computed(() =>
 const buttons = ref<HTMLElement | null>(null)
 const ring = useMenuRing('.lq-quit-buttons > button')
 const KEYS: KeyHint[] = [
-  { keys: ['←', '→'], word: 'move' },
+  { keys: ['↑', '↓', '←', '→'], word: 'move' },
   { keys: ['Enter'], word: 'choose' },
   { keys: ['Esc'], word: 'back' },
 ]
 
-/** The arrows move the ring between the buttons, round the ends. */
+/** Each arrow moves the ring to the button lying that way as drawn (two on the first line, Cancel under them), never round the ends. */
 function onKeydown(event: KeyboardEvent): void {
-  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[
-    event.key
-  ]
-  if (!step) return
+  const key = event.key
+  if (!isGridKey(key)) return
   event.preventDefault()
   const all = takeFocusStops(
     buttons.value?.querySelectorAll<HTMLButtonElement>('button') ?? [],
   )
-  const at = all.indexOf(document.activeElement as HTMLButtonElement)
-  ring.ringTo(all[(at + step + all.length) % all.length])
+  const to = ringTarget(all, document.activeElement, key)
+  if (to) ring.ringTo(to)
 }
 
 /** A button chosen, with the latch. */

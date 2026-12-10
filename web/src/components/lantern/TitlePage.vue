@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { desktopShell } from '@/desktop/shell'
 import { takeFocusStops } from '@/composables/canTakeFocus'
+import { isGridKey, ringTarget, type GridKey } from '@/lantern/ringGrid'
 import {
   computed,
   nextTick,
@@ -54,9 +55,11 @@ import SaveThumb from './SaveThumb.vue'
  * Focus then lands on the main button. Enter on Start or Escape goes on. The
  * desktop game's page ends with Quit.
  *
- * The ring (a cream outline) is the focus on a choice. ↑ and ↓ move it between
- * the choices in the order on screen, wrapping round (from the credit link they
- * put it on the last or the first); a pointer entering a choice moves it there.
+ * The ring (a cream outline) is the focus on a choice. Each arrow moves it to
+ * the choice lying that way as the page is drawn (its own layout on a phone,
+ * upright or sideways), and at the last choice that way it stays put: nothing
+ * wraps round (from the credit link ↓ → put it on the first choice and ↑ ← on
+ * the last); a pointer entering a choice moves it there.
  * A ring that moves to another choice sounds a soft ting, a choice made a
  * latch; arriving on the main choice is silent. This ring is deliberately not
  * the menus' shared one (`useMenuRing` and the `data-ring` rule in
@@ -228,18 +231,10 @@ function choices(): HTMLElement[] {
   )
 }
 
-/** Move the ring one choice down (`step` 1) or up (-1), wrapping round; from outside the choices ↓ takes the first and ↑ the last. */
-function moveRing(step: 1 | -1): void {
-  const all = choices()
-  if (all.length < 2 && all[0] === document.activeElement) return
-  const at = all.findIndex((button) => button === document.activeElement)
-  const to =
-    at < 0
-      ? step === 1
-        ? 0
-        : all.length - 1
-      : (at + step + all.length) % all.length
-  all[to]?.focus({ preventScroll: true })
+/** Move the ring to the choice lying the arrow's way on screen, never round the ends; from outside the choices ↓ → take the first and ↑ ← the last. */
+function moveRing(key: GridKey): void {
+  const to = ringTarget(choices(), document.activeElement, key)
+  to?.focus({ preventScroll: true })
 }
 
 /** Ting when the ring arrives from another element of the page (not on arrival, nor when focus returns to the page). */
@@ -258,9 +253,9 @@ function onChoiceHover(event: MouseEvent): void {
 function onKeydown(event: KeyboardEvent): void {
   if (event === skippedBy) return
   if (event.key === 'Escape') event.stopPropagation()
-  else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+  else if (isGridKey(event.key)) {
     event.preventDefault()
-    moveRing(event.key === 'ArrowDown' ? 1 : -1)
+    moveRing(event.key)
   } else trap.onKeydown(event)
 }
 

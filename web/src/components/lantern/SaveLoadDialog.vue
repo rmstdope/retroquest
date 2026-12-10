@@ -10,7 +10,7 @@ import {
   oldestFilled,
   savedWhen,
 } from '@/lantern/saveCard'
-import { gridTarget, type GridKey } from '@/lantern/ringGrid'
+import { isGridKey, ringTarget } from '@/lantern/ringGrid'
 import { useMenuRing } from '@/composables/useMenuRing'
 import type { SaveSlot } from '@/types/bridge'
 import LanternDialog from './LanternDialog.vue'
@@ -39,8 +39,9 @@ import { saveWords } from '@/desktop/saveWords'
  * It works from the keyboard. The cream ring starts on the first empty slot
  * when saving (the oldest save when every slot is full) and on the newest
  * save when loading (with nothing loadable there is no ring, and the dialog
- * itself holds focus). The arrows walk the slots as the grid is drawn, round
- * the ends, passing over the ones that cannot be used; Enter or Space picks
+ * itself holds focus). The arrows walk the slots as the grid is drawn,
+ * stopping at its edges (nothing wraps round) and passing over the ones that
+ * cannot be used; Enter or Space picks
  * the ringed slot as a click does; a pointer entering a slot takes the ring.
  * While a question is open the arrows move only between Cancel and its
  * answer, and Escape answers Cancel and puts the ring back on the slot.
@@ -64,7 +65,6 @@ const ring = useMenuRing(
   '.lq-slot-btn, .lq-ask-cancel, .lq-ask-ok',
   (stop) => asking.value === null || !stop.classList.contains('lq-slot-btn'),
 )
-const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
 
 const cards = computed<SaveSlot[]>(() => {
   void version.value
@@ -97,12 +97,15 @@ const startKey = computed<string | number | null>(() => {
   return start ? cardKey(start) : null
 })
 
-/** The key line: the arrows walk the slots, unless there is nothing to pick. */
+/** The key line: the arrows walk the slots (only ← → between a question's two buttons), unless there is nothing to pick. */
 const keyLine = computed<KeyHint[]>(() =>
   startKey.value === null && !saving.value
     ? [{ keys: ['Esc'], word: 'back' }]
     : [
-        { keys: ['↑', '↓', '←', '→'], word: 'move' },
+        {
+          keys: asking.value === null ? ['↑', '↓', '←', '→'] : ['←', '→'],
+          word: 'move',
+        },
         { keys: ['Enter'], word: 'choose' },
         { keys: ['Esc'], word: 'back' },
       ],
@@ -115,34 +118,28 @@ function slotButtons(): HTMLButtonElement[] {
   )
 }
 
-/** The arrows: between the question's two buttons, or across the slot grid. */
+/** The arrows: between the question's two buttons, or across the slot grid, as each is drawn; never round the ends. */
 function onKeydown(event: KeyboardEvent): void {
-  if (!ARROWS.includes(event.key)) return
+  const key = event.key
+  if (!isGridKey(key)) return
   const active = document.activeElement
   if (asking.value !== null) {
+    event.preventDefault()
     const both = takeFocusStops(
       list.value?.querySelectorAll<HTMLElement>('.lq-ask-cancel, .lq-ask-ok') ??
         [],
     )
-    const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1
-    event.preventDefault()
-    ring.ringTo(
-      both[
-        (both.indexOf(active as HTMLElement) + step + both.length) % both.length
-      ],
-    )
+    const to = ringTarget(both, active, key)
+    if (to) ring.ringTo(to)
     return
   }
   const buttons = slotButtons()
-  const at = buttons.findIndex((button) => button === active)
-  if (at < 0) return
+  if (!buttons.some((button) => button === active)) return
   event.preventDefault()
-  const rects = buttons.map((button) => {
-    const box = (button.closest('li') ?? button).getBoundingClientRect()
-    return { left: box.left, top: box.top, width: box.width }
-  })
-  const to = gridTarget(rects, at, event.key as GridKey)
-  if (to !== at) ring.ringTo(buttons[to])
+  const to = ringTarget(buttons, active, key, (button) =>
+    (button.closest('li') ?? button).getBoundingClientRect(),
+  )
+  if (to) ring.ringTo(to)
 }
 
 function badge(card: SaveSlot): string {

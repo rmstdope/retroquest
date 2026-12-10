@@ -62,6 +62,8 @@ test('Settings: ↑ ↓ move between rows and ← → change them', async ({
     page.getByRole('button', { name: 'Light', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('ArrowUp')
+  expect(await row()).toBe('theme')
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowDown')
   expect(await row()).toBe('reduceMotion')
   // The suite runs with reduced motion on, so the switch starts on and Enter turns it off.
   await expect(
@@ -126,11 +128,15 @@ test('Help scrolls with the keys; Quit moves between its buttons', async ({
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Quit', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused()
+  // Cancel is drawn under the other two: ← does nothing, ↑ goes up to them.
   await page.keyboard.press('ArrowLeft')
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowRight')
   await expect(
     page.getByRole('button', { name: 'Quit without saving' }),
   ).toBeFocused()
-  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
 })
@@ -171,4 +177,32 @@ test('The menu: only the ringed entry looks picked when the pointer rests on ano
   await expect(save).toBeFocused()
   expect(await fill(quit)).toBe(quitPlain)
   await expect.poll(() => fill(save)).not.toBe(plain)
+})
+
+test('The menu: the arrows follow its rows of tiles and its column, stopping at the ends', async ({
+  page,
+}): Promise<void> => {
+  await openMenu(page)
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  const entry = (name: string): ReturnType<Page['getByRole']> =>
+    menu.getByRole('button', { name, exact: true })
+  await expect(entry('Save')).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(entry('Save')).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(entry('Quick save')).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(entry('Journal')).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowLeft')
+  await expect(entry('Journal')).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(entry('Map')).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(entry('Map')).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(entry('Quick load')).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(entry('Save')).toBeFocused()
 })
