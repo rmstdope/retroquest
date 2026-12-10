@@ -68,6 +68,10 @@ describe('CommandBox', () => {
     expect(value()).toBe('look ')
   })
 
+  it('keeps Tab for itself, where the rest of the game takes it (rq-6xdd)', () => {
+    expect(input().element.closest('[data-keeps-tab]')).not.toBeNull()
+  })
+
   it('lists matching words, and Enter applies a highlighted one instead of sending', async () => {
     await input().setValue('take b')
     expect(options()).toEqual(['bucket', 'bread'])

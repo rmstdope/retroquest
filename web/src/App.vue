@@ -3,6 +3,7 @@ import { onMounted } from 'vue'
 import { useGameStore } from './stores/useGameStore'
 import { useBridge } from './composables/useBridge'
 import { useAppearance } from './composables/useAppearance'
+import { useNoTabWalk } from './composables/useNoTabWalk'
 import { desktopShell } from './desktop/shell'
 import LanternLayout from './components/lantern/LanternLayout.vue'
 import LanternLoading from './components/lantern/LanternLoading.vue'
@@ -10,6 +11,7 @@ import LanternLoading from './components/lantern/LanternLoading.vue'
 const store = useGameStore()
 const bridge = useBridge()
 useAppearance()
+useNoTabWalk()
 
 /** Start over after a failed load: a fresh page restarts the engine cleanly. */
 function reload(): void {

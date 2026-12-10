@@ -58,7 +58,12 @@ function onEscape(event: KeyboardEvent): void {
 </script>
 
 <template>
-  <form class="lq-box" aria-label="Typing box" @submit.prevent="submit">
+  <form
+    class="lq-box"
+    aria-label="Typing box"
+    data-keeps-tab
+    @submit.prevent="submit"
+  >
     <span class="lq-box-mark" aria-hidden="true">›</span>
     <div class="lq-box-field">
       <input
