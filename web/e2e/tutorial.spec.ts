@@ -31,11 +31,20 @@ async function startGame(page: Page): Promise<void> {
 const note = (page: Page): Locator => page.locator('.lq-tutorial-note')
 
 /**
- * Press a name on the picture where a player's mouse would: at its spot. A
- * locator click cannot, since a name over its own thing leaves for the pointer
- * as soon as the mouse is on it (rq-4dif); the press goes to the thing beneath.
+ * Press a name on the picture where a player's mouse would: at its spot, once
+ * it has stopped gliding. A locator click cannot, since a name over its own
+ * thing leaves for the pointer as soon as the mouse is on it (rq-4dif); the
+ * press goes to the thing beneath.
  */
 async function pressName(page: Page, name: Locator): Promise<void> {
+  // The names glide to their places as the screen settles, and a ring opened
+  // where a name only passes can lie under the note: press once it rests.
+  await expect(async () => {
+    const before = await name.boundingBox()
+    expect(before).not.toBeNull()
+    await page.waitForTimeout(500)
+    expect(await name.boundingBox()).toEqual(before)
+  }).toPass({ timeout: 10_000 })
   const box = await name.boundingBox()
   expect(box).not.toBeNull()
   await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2)
@@ -56,13 +65,6 @@ async function pressThing(
   action: string,
 ): Promise<void> {
   const name = page.locator(`.lq-area-name[data-area-name="${id}"]`)
-  // The names glide to their places as the screen settles, and a ring opened
-  // where a name only passes can lie under the note: press once it rests.
-  await expect(async () => {
-    const before = await name.boundingBox()
-    await page.waitForTimeout(500)
-    expect(await name.boundingBox()).toEqual(before)
-  }).toPass({ timeout: 10_000 })
   await pressName(page, name)
   await page.locator(`[data-ring-action="${action}"]`).click()
 }
