@@ -410,6 +410,7 @@ describe('PressRing, a refused press (rq-doxb)', () => {
     })
     wrappers.push(w)
     await nextTick()
+    expect(coin(w, 'take').classes()).toContain('lq-ring-failed')
     await coin(w, dimmed!.id).trigger('click')
     expect(w.findAll('.lq-ring-failed')).toHaveLength(0)
     expect(w.get('.lq-ring-note').text()).toBe(dimmed!.reason)
