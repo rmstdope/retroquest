@@ -368,12 +368,20 @@ for (const width of [280, 320]) {
       grandmother: { x: 0.6, y: 0.3, width: 0.02, height: 0.3 },
     })
     const stage = (await page.locator('.lq-stage').boundingBox())!
-    for (const [id, name] of [
-      ['hearth', 'Hearth'],
-      ['grandmother', 'Grandmother'],
+    for (const [id, name, side] of [
+      ['hearth', 'Hearth', 'left'],
+      ['grandmother', 'Grandmother', 'right'],
     ]) {
+      const thing = page.locator(`[data-area-press="${id}"]`)
+      // The thing stands near its edge, so the ring must slide inward to fit.
+      const at = (await thing.boundingBox())!
+      const gap =
+        side === 'left'
+          ? at.x - stage.x
+          : stage.x + stage.width - (at.x + at.width)
+      expect(gap, id).toBeLessThan(60)
       // Words may lie over the picture this narrow: the thing is opened by its key.
-      await page.locator(`[data-area-press="${id}"]`).focus()
+      await thing.focus()
       await page.keyboard.press('Enter')
       const ring = page.getByRole('menu', { name })
       await expect(ring).toBeVisible()
