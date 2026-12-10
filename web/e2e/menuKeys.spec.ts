@@ -128,11 +128,15 @@ test('Help scrolls with the keys; Quit moves between its buttons', async ({
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Quit', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused()
+  // Cancel is drawn under the other two: ← does nothing, ↑ goes up to them.
   await page.keyboard.press('ArrowLeft')
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowRight')
   await expect(
     page.getByRole('button', { name: 'Quit without saving' }),
   ).toBeFocused()
-  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
 })

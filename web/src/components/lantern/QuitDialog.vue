@@ -32,12 +32,12 @@ const title = computed(() =>
 const buttons = ref<HTMLElement | null>(null)
 const ring = useMenuRing('.lq-quit-buttons > button')
 const KEYS: KeyHint[] = [
-  { keys: ['←', '→'], word: 'move' },
+  { keys: ['↑', '↓', '←', '→'], word: 'move' },
   { keys: ['Enter'], word: 'choose' },
   { keys: ['Esc'], word: 'back' },
 ]
 
-/** Each arrow moves the ring to the button lying that way as drawn (← → along the row; ↑ ↓ only where a narrow screen wrapped it), never round the ends. */
+/** Each arrow moves the ring to the button lying that way as drawn (two on the first line, Cancel under them), never round the ends. */
 function onKeydown(event: KeyboardEvent): void {
   const key = event.key
   if (!isGridKey(key)) return
