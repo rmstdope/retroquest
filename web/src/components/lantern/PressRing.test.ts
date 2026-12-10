@@ -342,6 +342,23 @@ describe('PressRing, a refused press (rq-doxb)', () => {
       "There is no 'bucket' here to take.",
     )
   })
+
+  it('marks the parent of a refused fan choice red and keeps the fan open (rq-nx6u)', async () => {
+    const w = await ring()
+    await coin(w, 'usewith').trigger('click')
+    await w.setProps({
+      failed: {
+        command: 'use rope with tilda',
+        reason: 'Tilda has no use for the rope.',
+      },
+    })
+    expect(coin(w, 'usewith').classes()).toContain('lq-ring-failed')
+    expect(coin(w, 'talk').classes()).not.toContain('lq-ring-failed')
+    expect(
+      w.findAll('.lq-ring-fan [role="menuitem"]').map((p) => p.text()),
+    ).toEqual(['Rope', "Elior's Journal"])
+    expect(w.get('.lq-ring-note').text()).toBe('Tilda has no use for the rope.')
+  })
 })
 
 describe('PressRing, the empty states (rq-doxb)', () => {
