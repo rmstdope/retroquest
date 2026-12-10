@@ -1882,6 +1882,29 @@ function captionStyle(): Record<string, string> {
   }
 }
 
+/**
+ * How far up from the foot of the open ring's layer the belt covers it, with
+ * the Hide or Show button standing above the belt, on a ring opened from the
+ * belt (0 on a ring opened on the picture): the ring's reason line stands
+ * above that, clear of the belt's pictures and of that button (rq-te96).
+ */
+function ringFootClear(): number {
+  void windowTick.value
+  const open = ring.value
+  if (open?.from !== 'belt') return 0
+  const stage = stageEl.value?.getBoundingClientRect()
+  const belt = beltEl.value?.root?.getBoundingClientRect()
+  if (!stage || !belt) return 0
+  const top = Math.min(
+    belt.top,
+    ...[hideEl.value, tabEl.value].flatMap((el) =>
+      el ? [el.getBoundingClientRect().top] : [],
+    ),
+  )
+  const foot = stage.top + open.layer.top + open.layer.height
+  return Math.max(0, foot - top)
+}
+
 /** A thing of the picture is pressed, at `at` in the window: send what is in hand to it, or open its ring, if the game takes a move and the words have settled. `onMark` says the press is on the thing's own mark or name, which may stand over another way. */
 function onAreaPress(
   thing: AreaThing,
@@ -3264,6 +3287,7 @@ watch(namesBlocked, (blocked) => {
               :at="ring.at"
               :bounds="ring.bounds"
               :failed="ring.failed"
+              :foot-clear="ringFootClear()"
               @pick="runRing"
               @hand="takeInHand"
               @close="closeRing"
