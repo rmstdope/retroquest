@@ -391,6 +391,90 @@ test('a dimmed disc reads at 4.5:1 against its stone, and its word against its s
   await expect(castOn).toHaveCSS('opacity', '1')
 })
 
+/** Relative luminance of a `#rrggbb` colour (WCAG 2.x), from its contrast with black. */
+function luminance(colour: string): number {
+  return contrastRatio(colour, '#000000') * 0.05 - 0.05
+}
+
+/** `top` laid over `under` at `alpha`, as a faded disc shows it. */
+function over(top: string, under: string, alpha: number): string {
+  const channels = (colour: string): number[] =>
+    [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16))
+  const [a, b] = [channels(top), channels(under)]
+  return `#${a
+    .map((c, i) =>
+      Math.round(alpha * c + (1 - alpha) * b[i])
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`
+}
+
+test('with a fan open, an empty disc reads no brighter than a faded live disc, still at 4.5:1 (rq-ld71)', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await toThePlacedCottage(page)
+  await page.locator('[data-area-press="bread"]').focus()
+  await page.keyboard.press('Enter')
+  await page
+    .getByRole('menu', { name: 'Bread' })
+    .getByRole('menuitem', { name: /Take/ })
+    .click()
+  await expect(page.locator('[data-area-press="bread"]')).toHaveCount(0)
+  const person = page.getByRole('menu', { name: 'Grandmother' })
+  await expect(async () => {
+    await pressThing(page, 'grandmother')
+    await expect(person).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await person.getByRole('menuitem', { name: /Use with/ }).click()
+  await expect(person.locator('.lq-ring-fan')).toBeVisible()
+
+  const empty = person.locator('.lq-ring-coin.lq-ring-empty.lq-ring-dim')
+  const live = person.locator('.lq-ring-coin.lq-ring-dim:not(.lq-ring-empty)').first()
+  await expect(empty).toHaveCount(1)
+  await expect(live).toHaveCSS('opacity', '0.55')
+  const colours = async (
+    disc: typeof empty,
+  ): Promise<{ glyph: string; word: string; rim: string; stone: string }> => ({
+    ...(await disc.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return {
+        glyph: style.color,
+        rim: style.borderTopColor,
+        stone: style.backgroundColor,
+      }
+    })),
+    word: await disc
+      .locator('.lq-ring-word')
+      .evaluate((el) => getComputedStyle(el).color),
+  })
+  const raw = await colours(empty)
+  const mine = {
+    glyph: hex(raw.glyph),
+    word: hex(raw.word),
+    rim: hex(raw.rim),
+    stone: hex(raw.stone),
+  }
+  const theirs = await colours(live)
+
+  // Still readable: the glyph against its own stone, the word against its shadow.
+  expect(contrastRatio(mine.glyph, mine.stone)).toBeGreaterThanOrEqual(4.5)
+  expect(contrastRatio(mine.word, '#000000')).toBeGreaterThanOrEqual(4.5)
+  // No brighter than the faded live disc, seen over its lit stone and its word's shadow.
+  const lit = '#3a4048'
+  expect(luminance(mine.glyph)).toBeLessThanOrEqual(
+    luminance(over(hex(theirs.glyph), lit, 0.55)),
+  )
+  expect(luminance(mine.rim)).toBeLessThanOrEqual(
+    luminance(over(hex(theirs.rim), lit, 0.55)),
+  )
+  expect(luminance(mine.word)).toBeLessThanOrEqual(
+    luminance(over(hex(theirs.word), '#000000', 0.55)),
+  )
+  await page.screenshot({ path: 'test-results/fan-empty-disc.png' })
+})
+
 /**
  * The narrowest widths the agreed drawing shows (docs/ui/rq-o6lp-narrow.html).
  * A touch phone held upright is asked to turn on its side, so these widths are

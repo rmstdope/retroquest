@@ -588,6 +588,19 @@ onBeforeUnmount(() =>
 .lq-ring-empty .lq-ring-word {
   color: #b6ab8c;
 }
+/*
+ * While a fan is open the live discs fade, so an empty one steps down too, by
+ * colour: flat dark stone, a dimmer rim, and a glyph and word no brighter than a
+ * faded live disc's that still meet 4.5:1 on that stone and the word's shadow (rq-ld71).
+ */
+.lq-ring-coin.lq-ring-stone.lq-ring-empty.lq-ring-dim {
+  background: #1a1f25;
+  border-color: #4a4234;
+  color: #8f866e;
+}
+.lq-ring-empty.lq-ring-dim .lq-ring-word {
+  color: #8f866e;
+}
 /* A press the game refused: the button glows red, so it reads as a no (rq-doxb). */
 .lq-ring-coin.lq-ring-stone.lq-ring-failed {
   border-color: #c0604a;
