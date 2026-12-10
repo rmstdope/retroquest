@@ -54,7 +54,8 @@ import type { PictureSize, Rect } from '@/lantern/roomMotionScene'
  * stylesheet's `--lq-motion` carries) and are hidden from assistive
  * technology (the room's corner names list what is here, and `AreaPress` has
  * the buttons). A mark or name of something that can be pressed takes a
- * press as a press on its thing (`press`); one of a way out goes the way out (below).
+ * press as a press on its thing (`press`); one of a way out goes the way out (below). While a
+ * name hangs by the pointer, the other names let the pointer through, so a press goes to what it names.
  * Keyboard focus on a thing shows nothing here: the marks and names show only
  * while the player asks for them, and the pointer names the one it is over.
  * While the words are open a name keeps within about 150px of its dot with its
@@ -594,9 +595,15 @@ function shownByMark(areaId: string): boolean {
 
 // The pointer takes a thing's name, or gives it back, while the names are up: it glides there (none when the names were not up: it is at the pointer at once).
 watch(
-  () => [pointed.value?.areaId ?? null, props.showing] as const,
-  ([now, showing], [was, wasShowing]) => {
-    if (now === was || !showing) return
+  () =>
+    [
+      pointed.value?.areaId ?? null,
+      props.showing,
+      props.things.map((thing) => thing.areaId).join('|'),
+    ] as const,
+  ([now, showing, room], [was, wasShowing, wasRoom]) => {
+    // A new room starts fresh: nothing glides in from the last one.
+    if (now === was || !showing || room !== wasRoom) return
     if (was && shownByMark(was)) handOver(was)
     if (now && wasShowing && shownByMark(now)) handOver(now)
   },
@@ -686,6 +693,7 @@ function gone(areaId: string): boolean {
                 'lq-area-live': showing && !name.direction,
                 'lq-area-faded': pointed?.covers.includes(name.areaId),
                 'lq-area-glide': glide,
+                'lq-area-through': pointed,
               },
           { 'lq-area-handover': handing[name.areaId] },
         ]"
@@ -814,6 +822,10 @@ function gone(areaId: string): boolean {
 /* The name by the pointer: over the other names, and taking no press (what is under it takes it). */
 .lq-area-pointer {
   z-index: 1; /* local */
+  pointer-events: none;
+}
+/* While a name hangs by the pointer the others let it through, so a label lying over the pointed thing does not take the press meant for it. */
+.lq-area-name.lq-area-through {
   pointer-events: none;
 }
 /* A name gliding between its mark and the pointer (none under Reduce motion); otherwise the name by the pointer follows it directly. */

@@ -581,6 +581,31 @@ describe('AreaNames', () => {
       expect(starts).not.toContain(dot.x)
     })
 
+    it('lets the pointer through every other name while one hangs by it, so a press goes to the thing it names', async () => {
+      // Another thing's label can lie over the pointed thing's box: it must not take the press meant for what the pointer names.
+      const w = mountNames({ showing: true })
+      await nextTick()
+      await w.setProps({ pointer: { x: 140, y: 250 } })
+      for (const id of ['bucket', 'scenery-x-fountain', 'exit-north'])
+        expect(w.get(`[data-area-name="${id}"]`).classes()).toContain(
+          'lq-area-through',
+        )
+      await w.setProps({ pointer: { x: 700, y: 100 } })
+      expect(w.find('.lq-area-through').exists()).toBe(false)
+    })
+
+    it('stops a glide in flight when the room changes', async () => {
+      const w = mountNames({ showing: true })
+      await nextTick()
+      await w.setProps({ pointer: { x: 140, y: 250 } })
+      expect(w.find('.lq-area-handover').exists()).toBe(true)
+      await w.setProps({
+        things: things.filter((t) => t.areaId !== 'bucket'),
+        pointer: null,
+      })
+      expect(w.find('.lq-area-handover').exists()).toBe(false)
+    })
+
     it('takes no press on the name by the pointer', async () => {
       const w = mountNames({ showing: true })
       await nextTick()
