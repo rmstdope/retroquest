@@ -661,3 +661,36 @@ describe('PressRing, the rune ring look (rq-o6lp)', () => {
     ).toBe('R')
   })
 })
+
+describe('PressRing on the narrowest phones (rq-lrmj)', () => {
+  for (const width of [280, 320]) {
+    it(`opens Cast's fan to the left near the right edge, ${width} pixels wide`, async () => {
+      const w = mount(PressRing, {
+        attachTo: document.body,
+        props: {
+          thing: bucket,
+          actions: ringActions(bucket, ctx),
+          at: { x: width - 60, y: 500 },
+          bounds: { w: width, h: 560 },
+        },
+      })
+      wrappers.push(w)
+      await nextTick()
+      const left = (el: Element): number =>
+        parseFloat((el as HTMLElement).style.left)
+      // The Cast disc lies right of the ring's middle: its outer side is the right edge.
+      const lefts = w.findAll('.lq-ring-coin').map((c) => left(c.element))
+      const middle = lefts.reduce((sum, x) => sum + x, 0) / lefts.length
+      const cast = left(coin(w, 'caston').element)
+      expect(cast).toBeGreaterThan(middle)
+      await coin(w, 'caston').trigger('click')
+      const fan = w.get('.lq-ring-fan')
+      expect(fan.findAll('[role="menuitem"]').length).toBeGreaterThan(0)
+      expect(fan.classes()).toContain('lq-ring-fan-left')
+      // Its near edge lies left of the disc, so the names open toward the middle.
+      const fanRight =
+        width - parseFloat((fan.element as HTMLElement).style.right)
+      expect(fanRight).toBeLessThan(cast)
+    })
+  }
+})

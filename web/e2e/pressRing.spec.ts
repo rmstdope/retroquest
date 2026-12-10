@@ -351,3 +351,60 @@ test('a dimmed disc reads at 4.5:1 against its stone, and its word against its s
   await expect(castOn).toHaveCount(1)
   await expect(castOn).toHaveCSS('opacity', '1')
 })
+
+/**
+ * The narrowest widths the agreed drawing shows (docs/ui/rq-o6lp-narrow.html).
+ * A touch phone held upright is asked to turn on its side, so these widths are
+ * a narrow window; the picture is cropped to its middle third there, so the
+ * things stand at the edges of that third.
+ */
+for (const width of [280, 320]) {
+  test(`at ${width} pixels wide a ring pressed at either edge keeps its 62 pixel discs, every one on screen (rq-lrmj)`, async ({
+    page,
+  }): Promise<void> => {
+    await page.setViewportSize({ width, height: 640 })
+    await toThePlacedCottage(page, 0.6, {
+      hearth: { x: 0.375, y: 0.4, width: 0.02, height: 0.2 },
+      grandmother: { x: 0.6, y: 0.3, width: 0.02, height: 0.3 },
+    })
+    const stage = (await page.locator('.lq-stage').boundingBox())!
+    for (const [id, name, side] of [
+      ['hearth', 'Hearth', 'left'],
+      ['grandmother', 'Grandmother', 'right'],
+    ]) {
+      const thing = page.locator(`[data-area-press="${id}"]`)
+      // The thing stands near its edge, so the ring must slide inward to fit.
+      const at = (await thing.boundingBox())!
+      const gap =
+        side === 'left'
+          ? at.x - stage.x
+          : stage.x + stage.width - (at.x + at.width)
+      expect(gap, id).toBeLessThan(60)
+      // Words may lie over the picture this narrow: the thing is opened by its key.
+      await thing.focus()
+      await page.keyboard.press('Enter')
+      const ring = page.getByRole('menu', { name })
+      await expect(ring).toBeVisible()
+      const boxes = await ring
+        .locator('.lq-ring-coin')
+        .evaluateAll((els) =>
+          els.map((el) => el.getBoundingClientRect().toJSON()),
+        )
+      expect(boxes.length).toBeGreaterThan(0)
+      for (const box of boxes) {
+        expect(box.width, id).toBeCloseTo(62, 0)
+        expect(box.height, id).toBeCloseTo(62, 0)
+        expect(box.left, id).toBeGreaterThanOrEqual(Math.max(0, stage.x) - 1)
+        expect(box.top, id).toBeGreaterThanOrEqual(Math.max(0, stage.y) - 1)
+        expect(box.right, id).toBeLessThanOrEqual(
+          Math.min(width, stage.x + stage.width) + 1,
+        )
+        expect(box.bottom, id).toBeLessThanOrEqual(
+          Math.min(640, stage.y + stage.height) + 1,
+        )
+      }
+      await page.keyboard.press('Escape')
+      await expect(ring).toHaveCount(0)
+    }
+  })
+}
