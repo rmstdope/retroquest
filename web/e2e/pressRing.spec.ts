@@ -431,7 +431,9 @@ test('with a fan open, an empty disc reads no brighter than a faded live disc, s
   await expect(person.locator('.lq-ring-fan')).toBeVisible()
 
   const empty = person.locator('.lq-ring-coin.lq-ring-empty.lq-ring-dim')
-  const live = person.locator('.lq-ring-coin.lq-ring-dim:not(.lq-ring-empty)').first()
+  const live = person
+    .locator('.lq-ring-coin.lq-ring-dim:not(.lq-ring-empty)')
+    .first()
   await expect(empty).toHaveCount(1)
   await expect(live).toHaveCSS('opacity', '0.55')
   const colours = async (
@@ -458,7 +460,10 @@ test('with a fan open, an empty disc reads no brighter than a faded live disc, s
   }
   const theirs = await colours(live)
 
-  // Still readable: the glyph against its own stone, the word against its shadow.
+  // Still readable: the glyph against its own flat stone (no lit highlight),
+  // the word against its shadow.
+  await expect(empty).toHaveCSS('background-image', 'none')
+  expect(mine.stone).toBe('#1a1f25')
   expect(contrastRatio(mine.glyph, mine.stone)).toBeGreaterThanOrEqual(4.5)
   expect(contrastRatio(mine.word, '#000000')).toBeGreaterThanOrEqual(4.5)
   // No brighter than the faded live disc, seen over its lit stone and its word's shadow.
