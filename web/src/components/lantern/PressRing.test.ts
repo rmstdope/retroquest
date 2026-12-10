@@ -343,6 +343,31 @@ describe('PressRing, a refused press (rq-doxb)', () => {
     )
   })
 
+  it('focuses the refused button, not the first, when it opens already refused (rq-pj11)', async () => {
+    const w = mount(PressRing, {
+      attachTo: document.body,
+      props: {
+        thing: bucket,
+        actions: ringActions(bucket, {
+          roomItems: [],
+          characters: [],
+          inventory: [],
+          spells: [],
+          exits: {},
+          wares: [],
+          sayWords: [],
+        }),
+        at: { x: 300, y: 160 },
+        bounds: { w: 568, h: 320 },
+        failed: { command: 'use bucket', reason: 'Nothing happens.' },
+      },
+    })
+    wrappers.push(w)
+    await nextTick()
+    expect(coin(w, 'use').classes()).toContain('lq-ring-failed')
+    expect(document.activeElement).toBe(coin(w, 'use').element)
+  })
+
   it('marks the parent of a refused fan choice red and keeps the fan open (rq-nx6u)', async () => {
     const w = await ring()
     await coin(w, 'usewith').trigger('click')
