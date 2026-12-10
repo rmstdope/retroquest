@@ -19,6 +19,16 @@ export interface GridRect {
 /** The arrow keys the walk answers. */
 export type GridKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight'
 
+/** Whether a key is one of the arrows the walk answers. */
+export function isGridKey(key: string): key is GridKey {
+  return (
+    key === 'ArrowUp' ||
+    key === 'ArrowDown' ||
+    key === 'ArrowLeft' ||
+    key === 'ArrowRight'
+  )
+}
+
 /** How far (in pixels) a box may reach back past the ringed one's edge and still lie beyond it. */
 const SLACK = 2
 

@@ -10,7 +10,7 @@ import {
   oldestFilled,
   savedWhen,
 } from '@/lantern/saveCard'
-import { ringTarget, type GridKey } from '@/lantern/ringGrid'
+import { isGridKey, ringTarget } from '@/lantern/ringGrid'
 import { useMenuRing } from '@/composables/useMenuRing'
 import type { SaveSlot } from '@/types/bridge'
 import LanternDialog from './LanternDialog.vue'
@@ -64,7 +64,6 @@ const ring = useMenuRing(
   '.lq-slot-btn, .lq-ask-cancel, .lq-ask-ok',
   (stop) => asking.value === null || !stop.classList.contains('lq-slot-btn'),
 )
-const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
 
 const cards = computed<SaveSlot[]>(() => {
   void version.value
@@ -120,8 +119,8 @@ function slotButtons(): HTMLButtonElement[] {
 
 /** The arrows: between the question's two buttons, or across the slot grid, as each is drawn; never round the ends. */
 function onKeydown(event: KeyboardEvent): void {
-  if (!ARROWS.includes(event.key)) return
-  const key = event.key as GridKey
+  const key = event.key
+  if (!isGridKey(key)) return
   const active = document.activeElement
   if (asking.value !== null) {
     event.preventDefault()

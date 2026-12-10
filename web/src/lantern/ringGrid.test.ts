@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { gridTarget, listTarget, ringTarget, type GridRect } from './ringGrid'
+import {
+  gridTarget,
+  isGridKey,
+  listTarget,
+  ringTarget,
+  type GridRect,
+} from './ringGrid'
 
 /** A rect from its left, top, width and height. */
 function r(left: number, top: number, width: number, height: number): GridRect {
@@ -195,5 +201,13 @@ describe('ringTarget', () => {
       ({ left: 0, top: el === a ? 0 : 50, width: 90, height: 40 }) as DOMRect
     expect(ringTarget([a, b], a, 'ArrowDown', stacked)).toBe(b)
     expect(ringTarget([a, b], a, 'ArrowRight', stacked)).toBeNull()
+  })
+})
+
+describe('isGridKey', () => {
+  it('knows the four arrows and nothing else', () => {
+    expect(isGridKey('ArrowUp')).toBe(true)
+    expect(isGridKey('ArrowRight')).toBe(true)
+    expect(isGridKey('Enter')).toBe(false)
   })
 })

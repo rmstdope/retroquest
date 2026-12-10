@@ -6,6 +6,8 @@ import TitlePage from './TitlePage.vue'
 import type { SaveSlot } from '@/types/bridge'
 import { setPictureProbe } from '@/lantern/roomPicture'
 import { useSettingsStore } from '@/stores/useSettingsStore'
+import { fakeShell } from '@/testing/fakeShell'
+import type { GridRect } from '@/lantern/ringGrid'
 
 const sounds = vi.hoisted(() => ({ playMove: vi.fn(), playChoose: vi.fn() }))
 vi.mock('@/composables/useUiSounds', () => ({ useUiSounds: () => sounds }))
@@ -32,7 +34,26 @@ describe('TitlePage keyboard choice', () => {
     wrapper?.unmount()
     wrapper = undefined
     setPictureProbe(null)
+    delete window.desktopShell
+    vi.restoreAllMocks()
   })
+
+  /** jsdom draws nothing: give the page's choices, in order, these boxes. */
+  function layOut(...boxes: GridRect[]): void {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: Element) {
+        const all = [...document.querySelectorAll('.lq-title-buttons > button')]
+        const box = boxes[all.indexOf(this)] ?? boxes[0]
+        return { ...box } as DOMRect
+      },
+    )
+  }
+  const box = (
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+  ): GridRect => ({ left, top, width, height })
 
   /** Mount the page, pressing a key first so the menu is up, unless it is to be left waiting. */
   async function mountTitle(
@@ -59,35 +80,116 @@ describe('TitlePage keyboard choice', () => {
     expect(sounds.playMove).not.toHaveBeenCalled()
   })
 
-  it('moves the ring down and up the choices, wrapping, with a ting each time', async () => {
+  it('with saves: → from Continue lands on New game, ↑ ↓ walk the column and stop, ← returns, with a ting for each move', async () => {
+    layOut(box(0, 0, 300, 90), box(310, 0, 120, 40), box(310, 50, 120, 40))
+    const w = await mountTitle([save(2)])
+    const [cont, fresh, load] = buttons(w)
+    await press(w, 'ArrowDown')
+    await press(w, 'ArrowUp')
+    await press(w, 'ArrowLeft')
+    expect(document.activeElement).toBe(cont)
+    expect(sounds.playMove).not.toHaveBeenCalled()
+    await press(w, 'ArrowRight')
+    expect(document.activeElement).toBe(fresh)
+    await press(w, 'ArrowDown')
+    expect(document.activeElement).toBe(load)
+    await press(w, 'ArrowDown')
+    await press(w, 'ArrowRight')
+    expect(document.activeElement).toBe(load)
+    await press(w, 'ArrowUp')
+    await press(w, 'ArrowUp')
+    expect(document.activeElement).toBe(fresh)
+    await press(w, 'ArrowDown')
+    await press(w, 'ArrowLeft')
+    expect(document.activeElement).toBe(cont)
+    expect(sounds.playMove).toHaveBeenCalledTimes(5)
+  })
+
+  it('with saves in the desktop game: → from Continue still lands on the top one, and ↓ reaches Quit', async () => {
+    fakeShell()
+    layOut(
+      box(0, 0, 300, 140),
+      box(310, 0, 120, 40),
+      box(310, 50, 120, 40),
+      box(310, 100, 120, 40),
+    )
+    const w = await mountTitle([save(2)])
+    const [cont, fresh, , quit] = buttons(w)
+    await press(w, 'ArrowRight')
+    expect(document.activeElement).toBe(fresh)
+    await press(w, 'ArrowDown')
+    await press(w, 'ArrowDown')
+    expect(document.activeElement).toBe(quit)
+    await press(w, 'ArrowLeft')
+    expect(document.activeElement).toBe(cont)
+  })
+
+  it('with saves on a phone held upright: ↓ from Continue lands on New game, ← → between the two, ↑ returns', async () => {
+    layOut(box(0, 0, 300, 80), box(0, 90, 145, 40), box(155, 90, 145, 40))
     const w = await mountTitle([save(2)])
     const [cont, fresh, load] = buttons(w)
     await press(w, 'ArrowDown')
     expect(document.activeElement).toBe(fresh)
-    await press(w, 'ArrowDown')
+    await press(w, 'ArrowRight')
     expect(document.activeElement).toBe(load)
-    await press(w, 'ArrowDown')
-    expect(document.activeElement).toBe(cont)
     await press(w, 'ArrowUp')
-    expect(document.activeElement).toBe(load)
-    expect(sounds.playMove).toHaveBeenCalledTimes(4)
+    expect(document.activeElement).toBe(cont)
   })
 
-  it('wraps between two choices when every save is old', async () => {
+  it('every save old: ← → between New game and Load game, stopping at the ends; ↑ ↓ do nothing', async () => {
+    layOut(box(0, 0, 145, 40), box(155, 0, 145, 40))
     const w = await mountTitle([save(1, { outdated: true })])
     const [fresh, load] = buttons(w)
     await press(w, 'ArrowDown')
+    await press(w, 'ArrowLeft')
+    expect(document.activeElement).toBe(fresh)
+    await press(w, 'ArrowRight')
+    expect(document.activeElement).toBe(load)
+    await press(w, 'ArrowRight')
+    await press(w, 'ArrowUp')
+    expect(document.activeElement).toBe(load)
+    expect(sounds.playMove).toHaveBeenCalledTimes(1)
+  })
+
+  it('every save old in the desktop game: → from New game lands on Load game, ↑ ↓ between it and Quit', async () => {
+    fakeShell()
+    layOut(box(0, 0, 200, 90), box(210, 0, 100, 40), box(210, 50, 100, 40))
+    const w = await mountTitle([save(1, { outdated: true })])
+    const [fresh, load, quit] = buttons(w)
+    await press(w, 'ArrowRight')
     expect(document.activeElement).toBe(load)
     await press(w, 'ArrowDown')
+    expect(document.activeElement).toBe(quit)
+    await press(w, 'ArrowUp')
+    expect(document.activeElement).toBe(load)
+    await press(w, 'ArrowLeft')
     expect(document.activeElement).toBe(fresh)
   })
 
   it('moves nothing and makes no sound with Start alone', async () => {
+    layOut(box(0, 0, 200, 50))
     const w = await mountTitle()
-    await press(w, 'ArrowDown')
-    await press(w, 'ArrowUp')
+    for (const key of ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'])
+      await press(w, key)
     expect(document.activeElement).toBe(buttons(w)[0])
     expect(sounds.playMove).not.toHaveBeenCalled()
+  })
+
+  it('no saves in the desktop game: → from Start to Quit and ← back, stopping at the ends; ↑ ↓ do nothing', async () => {
+    fakeShell()
+    layOut(box(0, 0, 200, 50), box(210, 0, 100, 50))
+    const w = await mountTitle()
+    const [start, quit] = buttons(w)
+    await press(w, 'ArrowLeft')
+    await press(w, 'ArrowDown')
+    expect(document.activeElement).toBe(start)
+    await press(w, 'ArrowRight')
+    expect(document.activeElement).toBe(quit)
+    await press(w, 'ArrowRight')
+    await press(w, 'ArrowUp')
+    expect(document.activeElement).toBe(quit)
+    await press(w, 'ArrowLeft')
+    expect(document.activeElement).toBe(start)
   })
 
   it('puts the ring on the first choice with down and the last with up from the credit link', async () => {
