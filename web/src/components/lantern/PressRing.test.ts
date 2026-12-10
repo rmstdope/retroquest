@@ -77,13 +77,7 @@ describe('PressRing', () => {
         .findAll('.lq-ring-coin')
         .map((b) => b.text().replace(b.get('i').text(), '')),
     ).toEqual(
-      expect.arrayContaining([
-        'Talk to',
-        'Say…',
-        'Buy…',
-        'Usewith…',
-        'Examine',
-      ]),
+      expect.arrayContaining(['Talk to', 'Say…', 'Buy…', 'Usewith', 'Examine']),
     )
     expect(w.findAll('[role="menuitem"]')).toHaveLength(6)
   })
@@ -121,7 +115,8 @@ describe('PressRing', () => {
     const button = coin(w, 'usewith')
     expect(button.attributes('aria-label')).toBe('Use with…')
     expect(button.find('br').exists()).toBe(true)
-    expect(button.element.textContent).toContain('Usewith…')
+    expect(button.element.textContent).toContain('Usewith')
+    expect(button.element.textContent).not.toContain('…')
     expect(coin(w, 'examine').find('br').exists()).toBe(false)
   })
 
@@ -363,6 +358,6 @@ describe('PressRing, the rune ring look (rq-o6lp)', () => {
     const w = await ring(bucket)
     const word = coin(w, 'usewith').get('.lq-ring-word')
     expect(word.find('br').exists()).toBe(true)
-    expect(word.text()).toBe('Usewith…')
+    expect(word.text()).toBe('Usewith')
   })
 })

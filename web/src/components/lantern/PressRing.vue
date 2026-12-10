@@ -15,7 +15,8 @@ import {
 /**
  * The ring of round action buttons round a thing or person pressed on the
  * picture. The buttons are carved stone discs with a brass rim (the pressed
- * one glows gold), each with its word beneath its icon; the name sits in the
+ * one glows gold, and so does one under the pointer), each with its word
+ * beneath the disc; the name sits in the
  * middle on a parchment banner in its kind's colour (rq-o6lp). `at` is the spot
  * pressed and `bounds` the picture, both in the layer's pixels; the ring
  * slides inward to stay inside, turned off the spot when it had to slide, and
@@ -283,7 +284,7 @@ onBeforeUnmount(() =>
       </svg>
       <i v-else aria-hidden="true">{{ action.icon }}</i>
       <span class="lq-ring-word"
-        ><template v-if="action.id === 'usewith'">Use<br />with…</template
+        ><template v-if="action.id === 'usewith'">Use<br />with</template
         ><template v-else>{{ action.label }}</template></span
       ><span v-if="action.dot" class="lq-ring-dot" aria-hidden="true"></span>
     </button>
@@ -407,12 +408,29 @@ onBeforeUnmount(() =>
     inset 0 0 0 3px #1a1f25,
     0 0 18px rgb(255 169 20 / 0.7);
 }
-/* The word sits beneath the icon, in capitals. */
+/* The word sits beneath its disc on the picture, in capitals, as the drawings show. */
 .lq-ring-word {
-  display: block;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 4px;
+  width: 84px;
   font: 600 10px/1.1 var(--lq-font-ui);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  text-align: center;
+  color: #fbf6ea;
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+}
+/* A disc under the pointer glows gold, to show what a press will pick (rq-o6lp). */
+.lq-ring-coin.lq-ring-stone:hover {
+  border-color: var(--lq-accent);
+  color: #ffd27a;
+  box-shadow:
+    inset 0 0 0 3px #1a1f25,
+    0 0 18px rgb(255 169 20 / 0.7);
 }
 /* The name sits on a parchment banner in its kind's colour, with a torn edge (rq-o6lp). */
 .lq-ring-name.lq-ring-banner {
