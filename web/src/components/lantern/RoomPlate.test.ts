@@ -154,17 +154,55 @@ describe('RoomPlate', () => {
       w.unmount()
     })
 
-    it('puts focus on Look when opened by keyboard, and arrow keys move between the pills', async () => {
+    it('puts focus on Look when opened by keyboard, and ↑ ↓ walk the stacked pills, stopping at the ends', async () => {
       const w = mount(RoomPlate, { attachTo: document.body })
       await w.get('.lq-name-btn').trigger('click')
       await w.vm.$nextTick()
       const items = w.findAll('.lq-pill')
       expect(document.activeElement).toBe(items[0].element)
+      await items[0].trigger('keydown', { key: 'ArrowUp' })
+      expect(document.activeElement).toBe(items[0].element)
       await items[0].trigger('keydown', { key: 'ArrowDown' })
       expect(document.activeElement).toBe(items[1].element)
       await items[1].trigger('keydown', { key: 'ArrowUp' })
       expect(document.activeElement).toBe(items[0].element)
-      await items[0].trigger('keydown', { key: 'ArrowUp' })
+      ;(items[3].element as HTMLElement).focus()
+      await items[3].trigger('keydown', { key: 'ArrowDown' })
+      expect(document.activeElement).toBe(items[3].element)
+      w.unmount()
+    })
+
+    it('does nothing on ← → in the stacked pills', async () => {
+      const w = mount(RoomPlate, { attachTo: document.body })
+      await w.get('.lq-name-btn').trigger('click')
+      await w.vm.$nextTick()
+      const items = w.findAll('.lq-pill')
+      ;(items[1].element as HTMLElement).focus()
+      await items[1].trigger('keydown', { key: 'ArrowRight' })
+      expect(document.activeElement).toBe(items[1].element)
+      await items[1].trigger('keydown', { key: 'ArrowLeft' })
+      expect(document.activeElement).toBe(items[1].element)
+      w.unmount()
+    })
+
+    it('in a row (compact) walks the pills with ← →, stopping at the ends, and ↑ ↓ do nothing', async () => {
+      const w = mount(RoomPlate, {
+        props: { compact: true },
+        attachTo: document.body,
+      })
+      await w.get('.lq-name-btn').trigger('click')
+      await w.vm.$nextTick()
+      const items = w.findAll('.lq-pill')
+      await items[0].trigger('keydown', { key: 'ArrowLeft' })
+      expect(document.activeElement).toBe(items[0].element)
+      await items[0].trigger('keydown', { key: 'ArrowRight' })
+      expect(document.activeElement).toBe(items[1].element)
+      await items[1].trigger('keydown', { key: 'ArrowDown' })
+      expect(document.activeElement).toBe(items[1].element)
+      await items[1].trigger('keydown', { key: 'ArrowUp' })
+      expect(document.activeElement).toBe(items[1].element)
+      ;(items[3].element as HTMLElement).focus()
+      await items[3].trigger('keydown', { key: 'ArrowRight' })
       expect(document.activeElement).toBe(items[3].element)
       w.unmount()
     })
