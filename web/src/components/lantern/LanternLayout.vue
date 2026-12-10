@@ -58,7 +58,6 @@ import {
   tutorialBlocksKey,
   tutorialGate,
   tutorialRings,
-  tutorialStops,
   tutorialWords,
   type TutorialScreen,
 } from '@/lantern/tutorial'
@@ -2094,7 +2093,7 @@ function focusAfterRing(
   thing?.focus({ preventScroll: true })
 }
 
-/** Close the ring; Escape (or Tab) puts focus back on the thing. */
+/** Close the ring; Escape puts focus back on the thing. */
 function closeRing(byKey: boolean): void {
   const id = ring.value?.thing.areaId
   ring.value = null
@@ -2801,10 +2800,6 @@ const noteRings = computed(() =>
     ? tutorialRings(tutorialNote.value, tutorialScreen.value)
     : [],
 )
-/** The things of the picture a keyboard can Tab to under the note. */
-const noteStops = computed(() =>
-  tutorialNote.value ? tutorialStops(tutorialNote.value) : [],
-)
 /** The ways out the moving note speaks of, shown even where the screen's crop cuts them off. */
 const noteKept = computed(() =>
   tutorialNote.value === 'move'
@@ -3177,7 +3172,6 @@ watch(namesBlocked, (blocked) => {
                 :things="game.roomAreas.things"
                 :boxes="game.roomAreas.boxes"
                 :picture-size="game.roomPictureSize ?? DEFAULT_PICTURE_SIZE"
-                :tab-stops="noteStops"
                 :keep-in-view="noteKept"
                 @press="onHitPress"
               />

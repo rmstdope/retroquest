@@ -190,15 +190,6 @@ function area(id: string): string[] {
   ]
 }
 
-/** The area ids of the picture that are Tab stops under the note of `step`. */
-export function tutorialStops(step: TutorialStep): readonly string[] | 'all' {
-  if (step === 'look') return 'all'
-  if (step === 'talk') return [VOICE]
-  if (step === 'take') return [BREAD]
-  if (step === 'move') return WAYS
-  return []
-}
-
 /** Whether the note of `step` is about the picture, whose names then stay up. */
 export function isPictureStep(step: TutorialStep): boolean {
   return (

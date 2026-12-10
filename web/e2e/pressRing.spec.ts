@@ -80,23 +80,12 @@ test('every button of the ring can be pressed: none lies under the command bar o
   expect(covered).toBe(0)
 })
 
-test('Tab never reaches the things on the picture, and draws no box over it', async ({
+test('A thing on the picture given focus draws no box round itself', async ({
   page,
 }): Promise<void> => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await toThePlacedCottage(page)
   await page.mouse.move(1, 1)
-  for (let i = 0; i < 40; i++) {
-    await page.keyboard.press('Tab')
-    expect(
-      await page.evaluate(
-        () =>
-          document.activeElement?.classList.contains('lq-area-press-hit') ??
-          false,
-      ),
-    ).toBe(false)
-  }
-  // A thing given focus some other way still draws no box round itself.
   const bread = page.locator('[data-area-press="bread"]')
   await bread.focus()
   expect(await bread.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe(

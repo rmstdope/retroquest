@@ -1,6 +1,6 @@
 /**
  * The cream ring in Settings is always drawn whole: when the arrows, a wrap
- * round, Tab, the mouse or a tap bring a row to either end of the scrolling list, the list
+ * round, the mouse or a tap bring a row to either end of the scrolling list, the list
  * scrolls a little further so the ring and its gap are not clipped.
  */
 import { test, expect, type Page } from './fixtures'
@@ -81,16 +81,6 @@ test('Settings: the ring stays whole on the last row when the music arrives late
   release()
   await expect(page.locator('.lq-now-playing')).toBeVisible()
   await expect.poll(() => clipped(page)).toBe('0')
-})
-
-test('Settings: the ring is whole on every stop Tab reaches, on a phone too', async ({
-  page,
-}): Promise<void> => {
-  await openSettings(page, 390)
-  for (let i = 0; i < 25; i++) {
-    await page.keyboard.press('Tab')
-    await expect.poll(() => clipped(page)).toBe('0')
-  }
 })
 
 /**

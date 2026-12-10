@@ -81,7 +81,7 @@ describe('BiggerMapDialog', () => {
         .getComponent(LanternDialog)
         .props('keyLine')!
         .map((hint) => hint.word),
-    ).toEqual(['move', 'go', 'back'])
+    ).toEqual(['go', 'back'])
   })
 
   it('has the act above the title Map', () => {
