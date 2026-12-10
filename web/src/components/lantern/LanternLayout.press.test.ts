@@ -146,6 +146,7 @@ describe('LanternLayout: pressing a thing on the picture', () => {
     expect(coin('open').classes()).toContain('lq-ring-failed')
     expect(w.get('.lq-ring-note').text()).toBe("You can't open the bread.")
     expect(document.activeElement).toBe(open)
+    // What the player sees: the names stay off. (While a ring is open, bringing them back is a no-op, so this does not prove `ringClosed` was skipped.)
     expect(useAreaNamesStore().showing).toBe(false)
   })
 
