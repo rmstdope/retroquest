@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import type { MapPlace } from '@/engine'
 import { useGameStore } from '@/stores/useGameStore'
@@ -81,7 +81,15 @@ describe('BiggerMapDialog', () => {
         .getComponent(LanternDialog)
         .props('keyLine')!
         .map((hint) => hint.word),
-    ).toEqual(['go', 'back'])
+    ).toEqual(['move', 'go', 'back'])
+  })
+
+  it('names the four arrows for moving, Enter for going and Esc for back', () => {
+    const keys = mountMap()
+      .getComponent(LanternDialog)
+      .props('keyLine')!
+      .map((hint) => hint.keys)
+    expect(keys).toEqual([['↑', '↓', '←', '→'], ['Enter'], ['Esc']])
   })
 
   it('has the act above the title Map', () => {
@@ -233,5 +241,111 @@ describe('BiggerMapDialog', () => {
     const w = mountMap()
     expect(w.findAll('[data-place]')).toHaveLength(1)
     expect(w.findAll('button[data-place]')).toHaveLength(0)
+  })
+
+  describe('from the keyboard', () => {
+    /**
+     * Mill ← Village Well (here) → Forge, Bell Tower (not visited) north of
+     * the well, Pond south of Forge, Mira's Hut visited but cut off.
+     */
+    beforeEach(() => {
+      const game = useGameStore()
+      game.mapPlaces = [
+        place(
+          'Village Well',
+          true,
+          { east: 'Forge', west: 'Mill', north: 'Bell Tower' },
+          true,
+        ),
+        place('Forge', true, { west: 'Village Well', south: 'Pond' }),
+        place('Mill', true, { east: 'Village Well' }),
+        place('Pond', true, { north: 'Forge' }),
+        place('Bell Tower', false),
+      ]
+    })
+
+    /** The place the ring is on: the focused element's name. */
+    function ringed(): string | undefined {
+      return (document.activeElement as HTMLElement | null)?.dataset.place
+    }
+
+    async function press(key: string): Promise<void> {
+      await wrapper!.get('.lq-bigmap').trigger('keydown', { key })
+    }
+
+    it('starts the ring on You are here', async () => {
+      mountMap()
+      await flushPromises()
+      expect(ringed()).toBe('Village Well')
+    })
+
+    it('moves the ring to the visited place lying each way, and Elior stays put', async () => {
+      mountMap()
+      await flushPromises()
+      await press('ArrowRight')
+      expect(ringed()).toBe('Forge')
+      await press('ArrowDown')
+      expect(ringed()).toBe('Pond')
+      await press('ArrowUp')
+      expect(ringed()).toBe('Forge')
+      await press('ArrowLeft')
+      expect(ringed()).toBe('Village Well')
+      await press('ArrowLeft')
+      expect(ringed()).toBe('Mill')
+      expect(travel).not.toHaveBeenCalled()
+      expect(wrapper!.emitted('done')).toBeUndefined()
+    })
+
+    it('moves nothing past the edge, nor onto a place not visited', async () => {
+      mountMap()
+      await flushPromises()
+      await press('ArrowUp')
+      expect(ringed()).toBe('Village Well')
+      await press('ArrowLeft')
+      await press('ArrowLeft')
+      expect(ringed()).toBe('Mill')
+    })
+
+    it('skips a visited place no open way leads to', async () => {
+      const game = useGameStore()
+      game.mapPlaces = [
+        place('Village Well', true, {}, true),
+        place("Mira's Hut", true, { west: 'Village Well' }),
+      ]
+      const w = mountMap()
+      await flushPromises()
+      const hut = w.get('[data-place="Mira\'s Hut"]')
+      expect(hut.attributes('disabled')).toBeDefined()
+      for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+        await press(key)
+        expect(ringed()).toBe('Village Well')
+      }
+    })
+
+    it('takes Elior to the ringed place on Enter, just as a press does', async () => {
+      mountMap()
+      await flushPromises()
+      await press('ArrowRight')
+      const forge = wrapper!.get('[data-place="Forge"]')
+      expect(forge.element).toBe(document.activeElement)
+      expect(forge.element.tagName).toBe('BUTTON')
+      await forge.trigger('click')
+      expect(travel).toHaveBeenCalledWith('Forge')
+      expect(wrapper!.emitted('done')).toHaveLength(1)
+    })
+
+    it('does nothing on Enter at You are here', async () => {
+      mountMap()
+      await flushPromises()
+      await press('Enter')
+      expect(travel).not.toHaveBeenCalled()
+      expect(wrapper!.emitted('done')).toBeUndefined()
+    })
+
+    it('leaves the places out of the Tab order', () => {
+      const w = mountMap()
+      for (const button of w.findAll('button[data-place]'))
+        expect(button.attributes('tabindex')).toBe('-1')
+    })
   })
 })
