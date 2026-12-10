@@ -9,8 +9,7 @@ import {
  * A tutorial note: a parchment card in the bottom corner (bottom-left when
  * `left`, so an open menu does not cover it) with "Turn off tutorial" and, on
  * the note that only explains (`gotIt`), "Got it". It is announced as it
- * appears (a live region that is always there) and takes no focus. Its buttons
- * carry `data-trap-extra`, so Tab reaches them from an open window too.
+ * appears (a live region that is always there) and takes no focus.
  */
 defineProps<{
   words: TutorialWords | null
@@ -34,19 +33,13 @@ const emit = defineEmits<{ off: []; got: [] }>()
       <p class="lq-tutorial-heading">{{ words.heading }}</p>
       <p class="lq-tutorial-text">{{ words.text }}</p>
       <div class="lq-tutorial-actions">
-        <button
-          type="button"
-          class="lq-tutorial-off"
-          data-trap-extra
-          @click.stop="emit('off')"
-        >
+        <button type="button" class="lq-tutorial-off" @click.stop="emit('off')">
           {{ TURN_OFF_LABEL }}
         </button>
         <button
           v-if="gotIt"
           type="button"
           class="lq-tutorial-got"
-          data-trap-extra
           @click.stop="emit('got')"
         >
           {{ GOT_IT_LABEL }}

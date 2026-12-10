@@ -51,7 +51,6 @@ import { useAudio } from '@/composables/useAudio'
 import { useUiSounds } from '@/composables/useUiSounds'
 import { useSizeWatch } from '@/composables/useSizeWatch'
 import { useActMusic } from '@/composables/useActMusic'
-import { useFocusTrap } from '@/composables/useFocusTrap'
 import { useTutorial } from '@/composables/useTutorial'
 import {
   isPictureStep,
@@ -3036,16 +3035,12 @@ async function closeTitleLoad(): Promise<void> {
   await nextTick()
   titlePage.value?.focusLoad()
 }
-const chapterDialog = ref<HTMLElement | null>(null)
-const chapterTrap = useFocusTrap(chapterDialog)
 
 /**
- * A chapter page keeps Tab inside (also after a click on its text, which
- * focuses the page itself). Escape does nothing here: only its button goes on.
+ * Escape does nothing on a chapter page: only its button goes on.
  */
 function onChapterKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') event.stopPropagation()
-  else chapterTrap.onKeydown(event)
 }
 
 // Closing the save dialog puts focus back on the last chapter's button.
@@ -3617,7 +3612,6 @@ watch(namesBlocked, (blocked) => {
          is a new page, so it opens at its top. -->
         <section
           v-if="game.showModal && game.modalChapter"
-          ref="chapterDialog"
           class="lq-chapter-dialog"
           role="dialog"
           aria-modal="true"

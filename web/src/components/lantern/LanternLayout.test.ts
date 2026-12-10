@@ -125,21 +125,7 @@ describe('LanternLayout', () => {
       expect(dismiss).not.toHaveBeenCalled()
     })
 
-    it('keeps Tab on the chapter page', async () => {
-      wrapper = mount(LanternLayout, { attachTo: document.body })
-      const game = useGameStore()
-      game.modalChapter = INTRO
-      game.showModal = true
-      await flushPromises()
-      const button = wrapper.get('.lq-chapter-button').element
-      ;(document.activeElement as HTMLElement | null)?.blur()
-
-      await wrapper.get('[role="dialog"]').trigger('keydown', { key: 'Tab' })
-
-      expect(document.activeElement).toBe(button)
-    })
-
-    it('takes focus when its text is clicked (Escape and Tab still work)', async () => {
+    it('takes focus when its text is clicked (Escape still works)', async () => {
       const w = mountLayout()
       const game = useGameStore()
       game.modalChapter = INTRO

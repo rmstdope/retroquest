@@ -24,7 +24,7 @@ import {
   titlePictureUrl,
 } from '@/lantern/roomPicture'
 import type { SaveSlot } from '@/types/bridge'
-import { useFocusTrap } from '@/composables/useFocusTrap'
+import { useDialogFocus } from '@/composables/useDialogFocus'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useUiSounds } from '@/composables/useUiSounds'
 import { TOUCH_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
@@ -129,7 +129,7 @@ function focusLoad(): void {
 defineExpose({ focusLoad })
 const titleId = useId()
 const page = ref<HTMLElement | null>(null)
-const trap = useFocusTrap(page)
+const trap = useDialogFocus(page)
 
 /** When the name is fully up, in milliseconds after the page shows (the picture fades in for 2.4 s, the name for 2.4 s from 2 s in). */
 const NAME_UP_MS = 4500
@@ -256,7 +256,7 @@ function onKeydown(event: KeyboardEvent): void {
   else if (isGridKey(event.key)) {
     event.preventDefault()
     moveRing(event.key)
-  } else trap.onKeydown(event)
+  }
 }
 
 onMounted(() => {
