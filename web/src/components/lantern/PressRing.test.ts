@@ -511,6 +511,33 @@ describe('PressRing, the rune ring look (rq-o6lp)', () => {
     }
   })
 
+  it('keeps every disc of a long fan on the same arc, the ones scrolled out of sight too (rq-my2s)', async () => {
+    const inventory = Array.from({ length: 11 }, (_, i) => `thing ${i}`)
+    const w = mount(PressRing, {
+      attachTo: document.body,
+      props: {
+        thing: tilda,
+        actions: ringActions(tilda, { ...ctx, inventory }),
+        at: { x: 300, y: 160 },
+        bounds: { w: 568, h: 320 },
+      },
+    })
+    wrappers.push(w)
+    await nextTick()
+    await coin(w, 'usewith').trigger('click')
+    expect(w.get('.lq-ring-fan').classes()).toContain('lq-ring-scrolls')
+    const side = w.get('.lq-ring-fan').classes().includes('lq-ring-fan-right')
+      ? 'marginLeft'
+      : 'marginRight'
+    const bows = w
+      .findAll('.lq-ring-fan [role="menuitem"]')
+      .map((c) => parseFloat((c.element as HTMLElement).style[side]))
+    expect(bows).toHaveLength(11)
+    // One arc over the whole fan: it bows the same on both ends, and is nearest in the middle.
+    expect(bows).toEqual([...bows].reverse())
+    expect(Math.min(...bows)).toBe(bows[5])
+  })
+
   it('shows the picture of the item or spell each choice is, and its letter while none is made', async () => {
     setPictureProbe(() => Promise.resolve(true))
     const w = await ring(tilda)

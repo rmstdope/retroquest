@@ -174,6 +174,16 @@ function press(action: RingAction): void {
   void nextTick(() => stops()[0]?.focus())
 }
 
+/**
+ * How far a disc of the open fan stands out from the button, in pixels: the
+ * fan bows on one arc over all its choices, nearest in its middle, so the
+ * discs scrolled out of sight stay on it too (rq-my2s).
+ */
+function bowOf(index: number): number {
+  const count = opened.value?.choices?.length ?? 0
+  return Math.abs(index - (count - 1) / 2) * 4
+}
+
 /** Step back from a fan to the ring, the button focused again. */
 function stepBack(): void {
   const action = opened.value
@@ -364,7 +374,7 @@ onBeforeUnmount(() =>
         :style="{
           height: `${FAN_PILL}px`,
           [fan.side === 'right' ? 'marginLeft' : 'marginRight']:
-            `${Math.abs(index - (fan.visible - 1) / 2) * 4}px`,
+            `${bowOf(index)}px`,
         }"
         @click="emit('pick', choice.command)"
       >
