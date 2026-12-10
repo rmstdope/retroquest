@@ -148,7 +148,6 @@ import ColumnTurn from './ColumnTurn.vue'
 import StoryAnnouncer from './StoryAnnouncer.vue'
 import QuestsDialog from './QuestsDialog.vue'
 import StoryNameMenu from './StoryNameMenu.vue'
-import { NAME_SELECTOR, useNameStops } from '@/composables/useNameStops'
 import StoryTurn from './StoryTurn.vue'
 import TitlePage from './TitlePage.vue'
 import TurnPage from './TurnPage.vue'
@@ -934,10 +933,9 @@ const SCROLL_KEYS = new Set([
   ' ',
 ])
 
-/** Keys pressed in the story: a scrolling key ends the landing, then the name keys have their say. */
+/** Keys pressed in the story: a scrolling key ends the landing. */
 function onStoryKeydown(event: KeyboardEvent): void {
   if (SCROLL_KEYS.has(event.key)) endLanding()
-  onNameKeydown(event)
 }
 
 /**
@@ -2684,23 +2682,13 @@ function actionsOf(name: HTMLElement): NameAction[] {
   })
 }
 
-/**
- * Open the menu of `name`, if the game takes input and the name has one.
- * A pointer open leaves no focus on the name (a Tab stop takes focus on a
- * click).
- */
-function openNameMenu(name: HTMLElement, pointer = false): void {
+/** Open the menu of `name`, if the game takes input and the name has one. */
+function openNameMenu(name: HTMLElement): void {
   if (!game.acceptInput || tutorialNote.value) return
   const actions = actionsOf(name)
   if (!actions.length) return
   const box = name.getBoundingClientRect()
   // A chip takes focus back (Safari does not focus a clicked button).
-  if (
-    pointer &&
-    name === document.activeElement &&
-    !(name instanceof HTMLButtonElement)
-  )
-    name.blur()
   focusBeforeMenu =
     name instanceof HTMLButtonElement
       ? name
@@ -2716,41 +2704,8 @@ function onNameClick(event: MouseEvent): void {
   const name = (event.target as HTMLElement).closest<HTMLElement>(
     '.theme-item_name, .theme-character_name, [data-name-kind]',
   )
-  if (name) openNameMenu(name, event.detail > 0)
+  if (name) openNameMenu(name)
 }
-
-/** Enter or Space on a name that is a Tab stop opens its menu, as a click does. */
-function onNameKeydown(event: KeyboardEvent): void {
-  if (event.key !== 'Enter' && event.key !== ' ') return
-  if (event.ctrlKey || event.metaKey || event.altKey) return
-  const name = (event.target as HTMLElement).closest<HTMLElement>(
-    '[role="button"][tabindex]',
-  )
-  if (!name?.matches(NAME_SELECTOR)) return
-  event.preventDefault()
-  openNameMenu(name)
-}
-
-// Names in the story are Tab stops (see useNameStops) while they have a menu.
-const { sync: syncNameStops } = useNameStops(rootEl, {
-  wide: () => staged.value,
-  reachable: (name) => !tutorialNote.value && actionsOf(name).length > 0,
-})
-watch(
-  () => [
-    game.turns.length,
-    game.turns.at(-1)?.id,
-    game.characters,
-    game.items,
-    game.rawInventory,
-    game.spellEntries,
-    wide.value,
-    staged.value,
-    section.value,
-  ],
-  () => void nextTick(syncNameStops),
-  { deep: true },
-)
 
 /**
  * Focus goes back to what had it, without scrolling (a scroll away also closes
@@ -2894,8 +2849,6 @@ watch(
   { flush: 'post' },
 )
 onUnmounted(() => releaseGate?.())
-// Names in the story are no Tab stops while a note shows.
-watch(tutorialNote, () => void nextTick(syncNameStops))
 
 /** Leave the title page for the first act's chapter page. */
 function startGame(): void {
@@ -3565,7 +3518,6 @@ watch(namesBlocked, (blocked) => {
           <JournalDialog
             v-else-if="gameDialog === 'journal'"
             @click="onNameClick"
-            @keydown="onNameKeydown"
             @close="closeGameDialog"
           />
           <QuestsDialog
