@@ -46,6 +46,13 @@ describe('gridTarget', () => {
     expect(gridTarget(g, 6, 'ArrowUp')).toBe(3)
   })
 
+  it('→ at the end of a row that wrapped onto a second line stays put', () => {
+    const g = [r(0, 0, 90, 40), r(100, 0, 90, 40), r(0, 50, 90, 40)]
+    expect(gridTarget(g, 1, 'ArrowRight')).toBe(1)
+    expect(gridTarget(g, 2, 'ArrowLeft')).toBe(2)
+    expect(gridTarget(g, 1, 'ArrowDown')).toBe(2)
+  })
+
   it('ignores left and right in a single column', () => {
     const g = grid(3, 1)
     expect(gridTarget(g, 1, 'ArrowRight')).toBe(1)
@@ -134,9 +141,10 @@ describe('gridTarget', () => {
       expect(gridTarget(g, load, 'ArrowDown')).toBe(load)
     })
 
-    it('↓ from Map lands on Quick save when Quick load cannot be used', () => {
+    it('↓ from Map lands on Quick save when Quick load cannot be used, and → from Quick save stays', () => {
       const without = [...tiles, quick[0], ...column]
       expect(gridTarget(without, map, 'ArrowDown')).toBe(3)
+      expect(gridTarget(without, 3, 'ArrowRight')).toBe(3)
     })
   })
 })

@@ -295,38 +295,101 @@ describe('GameMenu', () => {
     expect(w.find('.lq-note').exists()).toBe(false)
   })
 
-  it('moves between entries with the arrow keys, around the ends, skipping a dimmed one', async () => {
-    const game = useGameStore()
-    vi.mocked(game.getQuickSave).mockReturnValue({
-      slot: 0,
-      act: 'Act 3',
-      room: null,
-      timestamp: null,
-      quests: null,
-      outdated: true,
-    })
-    const w = mountMenu()
+  describe('the arrow keys', () => {
+    /** jsdom draws nothing: lay the entries out as drawn — three tiles, two quick tiles, then a column of rows. */
+    function layOut(): void {
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+        function (this: Element) {
+          const all = [...document.querySelectorAll('.lq-menu-entry')]
+          const at = all.indexOf(this)
+          const box =
+            at < 3
+              ? { left: at * 105, top: 0, width: 90, height: 60 }
+              : at < 5
+                ? { left: (at - 3) * 155, top: 70, width: 145, height: 40 }
+                : { left: 0, top: 120 + (at - 5) * 40, width: 300, height: 30 }
+          return box as DOMRect
+        },
+      )
+    }
     const focused = (): string | undefined =>
       document.activeElement?.getAttribute('aria-label') ??
       document.activeElement?.textContent?.trim()
-    await vi.waitFor(() => expect(focused()).toBe('Save'))
+    const press = (name: string): void => key(document.activeElement!, name)
 
-    key(document.activeElement!, 'ArrowDown')
-    expect(focused()).toBe('Load')
-    key(document.activeElement!, 'ArrowUp')
-    key(document.activeElement!, 'ArrowUp')
-    // Quick load is dimmed and passed over.
-    expect(focused()).toBe('Quick save')
-    key(document.activeElement!, 'ArrowUp')
-    expect(focused()).toBe('Map')
-    key(document.activeElement!, 'ArrowUp')
-    key(document.activeElement!, 'ArrowUp')
-    expect(focused()).toBe('Journal')
-    key(document.activeElement!, 'ArrowUp')
-    expect(focused()).toBe('Quit')
-    key(document.activeElement!, 'ArrowDown')
-    expect(focused()).toBe('Journal')
-    expect(w.emitted('open')).toBeUndefined()
+    afterEach(() => vi.restoreAllMocks())
+
+    it('← → move along a row of tiles and stop at its ends; in the column they do nothing', async () => {
+      layOut()
+      mountMenu({ focus: 'journal' })
+      await vi.waitFor(() => expect(focused()).toBe('Journal'))
+      press('ArrowLeft')
+      expect(focused()).toBe('Journal')
+      expect(sounds.move).not.toHaveBeenCalled()
+      press('ArrowRight')
+      press('ArrowRight')
+      press('ArrowRight')
+      expect(focused()).toBe('Map')
+      press('ArrowDown')
+      expect(focused()).toBe('Quick load')
+      press('ArrowRight')
+      expect(focused()).toBe('Quick load')
+      press('ArrowLeft')
+      press('ArrowLeft')
+      expect(focused()).toBe('Quick save')
+      press('ArrowDown')
+      expect(focused()).toBe('Save')
+      press('ArrowLeft')
+      press('ArrowRight')
+      expect(focused()).toBe('Save')
+    })
+
+    it('↓ goes to the nearest choice straight below, and ↑ back up', async () => {
+      layOut()
+      mountMenu({ focus: 'quests' })
+      await vi.waitFor(() => expect(focused()).toBe('Quests'))
+      press('ArrowUp')
+      expect(focused()).toBe('Quests')
+      press('ArrowDown')
+      expect(focused()).toBe('Quick save')
+      press('ArrowUp')
+      expect(focused()).toBe('Journal')
+      press('ArrowDown')
+      press('ArrowRight')
+      press('ArrowDown')
+      expect(focused()).toBe('Save')
+      press('ArrowUp')
+      expect(focused()).toBe('Quick save')
+    })
+
+    it('walks the column and stops at its foot', async () => {
+      layOut()
+      mountMenu()
+      await vi.waitFor(() => expect(focused()).toBe('Save'))
+      for (let i = 0; i < 12; i++) press('ArrowDown')
+      expect(focused()).toBe('Quit')
+      press('ArrowUp')
+      expect(focused()).toBe('Send feedback')
+    })
+
+    it('passes over a dimmed Quick load: ↓ from Map lands on Quick save', async () => {
+      vi.mocked(useGameStore().getQuickSave).mockReturnValue({
+        slot: 0,
+        act: 'Act 3',
+        room: null,
+        timestamp: null,
+        quests: null,
+        outdated: true,
+      })
+      layOut()
+      const w = mountMenu({ focus: 'map' })
+      await vi.waitFor(() => expect(focused()).toBe('Map'))
+      press('ArrowDown')
+      expect(focused()).toBe('Quick save')
+      press('ArrowRight')
+      expect(focused()).toBe('Quick save')
+      expect(w.emitted('open')).toBeUndefined()
+    })
   })
 
   it('has Send feedback between Help and Quit, with the key hint F2, and opens it', async () => {

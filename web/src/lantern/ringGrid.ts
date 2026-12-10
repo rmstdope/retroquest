@@ -64,9 +64,10 @@ function offset(from: Span, to: Span): number {
  * The box the ring goes to from `from` when an arrow key is pressed, among
  * `rects` (one per choice that can take the ring). It is the nearest box lying
  * wholly beyond `from` in that direction: of the nearest row (or column) of
- * such boxes, the one straight across from `from`, else the one nearest it;
- * a tie goes to the top one, then the left one. Returns `from` when nothing
- * lies that way.
+ * such boxes, the one straight across from `from`, else (↑ ↓ only) the one
+ * nearest it; a tie goes to the top one, then the left one. ← → stay in the
+ * row: they move only to a box level with `from`, so a row that wraps onto two
+ * lines is left with ↑ ↓. Returns `from` when nothing lies that way.
  */
 export function gridTarget(
   rects: GridRect[],
@@ -81,7 +82,9 @@ export function gridTarget(
       const [a, c] = spans(rect, vertical)
       return { i, gap: gap(along, a, forward), offset: offset(across, c) }
     })
-    .filter((c) => c.i !== from && c.gap >= -SLACK)
+    .filter(
+      (c) => c.i !== from && c.gap >= -SLACK && (vertical || c.offset === 0),
+    )
   if (!beyond.length) return from
   const nearest = Math.min(...beyond.map((c) => c.gap))
   const band = beyond.filter((c) => c.gap <= nearest + SAME_BAND)
