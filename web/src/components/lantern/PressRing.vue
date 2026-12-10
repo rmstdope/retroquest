@@ -185,13 +185,18 @@ function press(action: RingAction): void {
 
 /** How far the open fan is scrolled, in pixels. Each action's fan is its own element (keyed), so it opens at its top. */
 const fanScroll = ref(0)
+/** Whether the open fan is scrolled to its end, where its foot no longer fades (rq-a69v). */
+const fanAtEnd = ref(false)
 watch(openedId, () => {
   fanScroll.value = 0
+  fanAtEnd.value = false
 })
 
-/** Keep the fan's scroll, so its discs slide along the arc. */
+/** Keep the fan's scroll, so its discs slide along the arc and its foot fades only while there is more below. */
 function onFanScroll(event: Event): void {
-  fanScroll.value = (event.target as HTMLElement).scrollTop
+  const el = event.target as HTMLElement
+  fanScroll.value = el.scrollTop
+  fanAtEnd.value = el.scrollTop + el.clientHeight >= el.scrollHeight - 1
 }
 
 /**
@@ -391,7 +396,13 @@ onBeforeUnmount(() =>
       v-if="fan && opened"
       :key="opened.id"
       class="lq-ring-fan"
-      :class="[`lq-ring-fan-${fan.side}`, { 'lq-ring-scrolls': fan.scrolls }]"
+      :class="[
+        `lq-ring-fan-${fan.side}`,
+        {
+          'lq-ring-scrolls': fan.scrolls,
+          'lq-ring-more': fan.scrolls && !fanAtEnd,
+        },
+      ]"
       role="menu"
       :aria-label="opened.label.replace('…', '')"
       :style="fanStyle"
@@ -611,6 +622,10 @@ onBeforeUnmount(() =>
   overflow-y: auto;
   scrollbar-width: thin;
   pointer-events: auto;
+}
+/* A fan with more below fades over its last 40 pixels, onto the picture (rq-a69v). */
+.lq-ring-more {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
 }
 .lq-ring-fan-right {
   align-items: flex-start;
