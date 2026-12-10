@@ -1,0 +1,206 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The states — arrows go only where a choice lies · Arrow keys that follow the menu&#39;s layout</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.st{background:#1d1a16;padding:16px;border-radius:10px;font-family:Georgia,serif;color:#f4ecd2;max-width:640px}
+.st-g{display:grid;gap:8px;padding:8px;border-radius:12px;background:rgba(255,255,255,.08);margin-bottom:12px}
+.st-b{border-radius:8px;background:rgba(0,0,0,.35);padding:10px 12px;font-size:15px;min-width:0}
+.st-b.amber{background:#e8a33a;color:#1d1a16}
+.st-b.off{opacity:.4}
+.st-b.ring{outline:2px solid #f4ecd2;outline-offset:2px}
+.st ul{margin:0;padding-left:18px;font:14px/1.55 system-ui;color:#d8cfb8}
+.st li b{color:#f4ecd2}
+.st .k{font:600 12px system-ui;background:#e8a33a;color:#1d1a16;border-radius:4px;padding:0 5px}
+.st .keys{font:13px system-ui;color:#bdb39a;margin:10px 0 0}
+.st h4{margin:12px 0 6px;font:600 13px system-ui;color:#bdb39a}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">Arrow keys that follow the menu&#39;s layout</div>
+<h1 class="ux-heading">The states — arrows go only where a choice lies</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="1" id="ux-tab-1" aria-controls="ux-panel-1" aria-selected="true" tabindex="0">Title, with saves</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="2" id="ux-tab-2" aria-controls="ux-panel-2" aria-selected="false" tabindex="-1">Title, no saves</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="3" id="ux-tab-3" aria-controls="ux-panel-3" aria-selected="false" tabindex="-1">Title, every save too old</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="4" id="ux-tab-4" aria-controls="ux-panel-4" aria-selected="false" tabindex="-1">Escape menu</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="5" id="ux-tab-5" aria-controls="ux-panel-5" aria-selected="false" tabindex="-1">Save and load</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="6" id="ux-tab-6" aria-controls="ux-panel-6" aria-selected="false" tabindex="-1">Quests, quit, settings, the story&#39;s menu</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-1" aria-labelledby="ux-tab-1">
+<div class="ux-intro">
+<h2 class="ux-name">Title, with saves</h2>
+<p class="ux-cost">Continue on the left, a column beside it. On a phone held upright Continue sits on its own row above New game · Load game.</p>
+</div>
+<div class="ux-draw">
+<div class="st">
+<div class="st-g" style="grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr"><div class="st-b ring" style="grid-row:span 2">Continue<br><small>Act II · The mill</small></div><div class="st-b">✦ New game</div><div class="st-b">☰ Load game</div></div>
+<ul><li><span class="k">→</span> from Continue: <b>New game</b> (always the top one). <span class="k">←</span> from either: <b>Continue</b>.</li>
+<li><span class="k">↑</span> <span class="k">↓</span> between New game and Load game; stop at each end. On Continue they do nothing.</li>
+<li>Desktop game: Quit is a third row under Load game; the same rules.</li>
+<li>Phone upright: <span class="k">↓</span> from Continue lands on <b>New game</b> (the left one), <span class="k">↑</span> from either returns to Continue, <span class="k">←</span> <span class="k">→</span> between the two.</li></ul>
+</div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-2" aria-labelledby="ux-tab-2" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Title, no saves</h2>
+<p class="ux-cost">In the browser Start is alone; in the desktop game Quit sits beside it.</p>
+</div>
+<div class="ux-draw">
+<div class="st">
+<h4>Browser</h4>
+<div class="st-g"><div class="st-b amber ring" style="text-align:center">Start</div></div>
+<ul><li>Every arrow does nothing: there is nowhere to go.</li></ul>
+<h4>Desktop game</h4>
+<div class="st-g" style="grid-template-columns:3fr 1fr"><div class="st-b amber ring" style="text-align:center">Start</div><div class="st-b">⏻ Quit</div></div>
+<ul><li><span class="k">→</span> Start to <b>Quit</b>, <span class="k">←</span> back. <span class="k">→</span> on Quit and <span class="k">←</span> on Start do nothing.</li>
+<li><span class="k">↑</span> <span class="k">↓</span> do nothing.</li></ul>
+</div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-3" aria-labelledby="ux-tab-3" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Title, every save too old</h2>
+<p class="ux-cost">No Continue: New game and Load game side by side (desktop game: Load game and Quit stacked beside New game).</p>
+</div>
+<div class="ux-draw">
+<div class="st">
+<div class="st-g" style="grid-template-columns:1fr 1fr"><div class="st-b amber ring" style="text-align:center">New game</div><div class="st-b" style="text-align:center">☰ Load game</div></div>
+<ul><li><span class="k">←</span> <span class="k">→</span> between the two; <span class="k">↑</span> <span class="k">↓</span> do nothing.</li>
+<li>Desktop game: <span class="k">→</span> from New game lands on <b>Load game</b> (the top one), <span class="k">↑</span> <span class="k">↓</span> between Load game and Quit.</li></ul>
+</div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-4" aria-labelledby="ux-tab-4" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Escape menu</h2>
+<p class="ux-cost">Three tiles, two tiles, then a column of rows.</p>
+</div>
+<div class="ux-draw">
+<div class="st">
+<div class="st-g" style="grid-template-columns:repeat(3,1fr)"><div class="st-b">Journal</div><div class="st-b ring">Quests</div><div class="st-b">Map</div></div>
+<div class="st-g" style="grid-template-columns:1fr 1fr"><div class="st-b">Quick save</div><div class="st-b">Quick load</div></div>
+<div class="st-g"><div class="st-b">Save</div><div class="st-b">Load</div><div class="st-b">Settings</div><div class="st-b">Help</div><div class="st-b">Quit to the main menu</div></div>
+<ul><li><span class="k">←</span> <span class="k">→</span> along a row of tiles; stop at its ends. In the column they do nothing.</li>
+<li><span class="k">↓</span> goes to the nearest choice straight below: Journal → <b>Quick save</b>, Map → <b>Quick load</b>, Quests (between the two) → <b>Quick save</b>, the left one.</li>
+<li><span class="k">↓</span> from either quick tile → <b>Save</b>; <span class="k">↑</span> from Save → <b>Quick save</b> (the left one).</li>
+<li><span class="k">↑</span> on the top row and <span class="k">↓</span> on the last row do nothing.</li>
+<li>When Quick load can't be used (the quick save is too old) it is passed over: <span class="k">↓</span> from Map lands on <b>Quick save</b>.</li></ul>
+</div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-5" aria-labelledby="ux-tab-5" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Save and load</h2>
+<p class="ux-cost">The saves sit in a grid. The question that asks before a save is replaced or loaded has two buttons side by side.</p>
+</div>
+<div class="ux-draw">
+<div class="st">
+<div class="st-g" style="grid-template-columns:repeat(3,1fr)"><div class="st-b">Q · quick</div><div class="st-b ring">1</div><div class="st-b">2</div><div class="st-b">3</div><div class="st-b">4</div></div>
+<ul><li>Already moves the way it is drawn; what changes is that it no longer wraps round.</li>
+<li><span class="k">→</span> on the last save of a row, <span class="k">↓</span> on the last row and so on: nothing.</li>
+<li>A row with fewer saves: <span class="k">↓</span> lands on the nearest save in the row below (from 3, on 4).</li></ul>
+<h4>Asking before a save is replaced (or loaded)</h4>
+<div class="st-g" style="grid-template-columns:1fr 1fr"><div class="st-b ring" style="text-align:center">Cancel</div><div class="st-b amber" style="text-align:center">Replace</div></div>
+<ul><li><span class="k">←</span> <span class="k">→</span> between the two; <span class="k">↑</span> <span class="k">↓</span> do nothing.</li>
+<li>While the question is open the line of keys at the foot reads <b>← → move · Enter choose · Esc back</b>; otherwise it stays <b>↑ ↓ ← → move · Enter choose · Esc back</b>.</li></ul>
+</div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-6" aria-labelledby="ux-tab-6" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Quests, quit, settings, the story&#39;s menu</h2>
+<p class="ux-cost">The simple ones: a single column or a single row.</p>
+</div>
+<div class="ux-draw">
+<div class="st">
+<h4>Quests list · the menu under the story's name</h4>
+<ul><li>A column: <span class="k">↑</span> <span class="k">↓</span> move and stop at the first and the last; <span class="k">←</span> <span class="k">→</span> do nothing.</li></ul>
+<h4>Quit dialog</h4>
+<div class="st-g" style="grid-template-columns:repeat(3,1fr)"><div class="st-b amber ring" style="text-align:center">Save and quit</div><div class="st-b" style="text-align:center">Quit without saving</div><div class="st-b" style="text-align:center">Cancel</div></div>
+<ul><li>A row: <span class="k">←</span> <span class="k">→</span> move and stop at the ends; <span class="k">↑</span> <span class="k">↓</span> do nothing. On a phone so narrow that the buttons wrap onto two lines, they follow that: <span class="k">↑</span> <span class="k">↓</span>.</li></ul>
+<h4>Settings</h4>
+<ul><li>Unchanged in spirit: <span class="k">↑</span> <span class="k">↓</span> move between settings, now stopping at the first and last; <span class="k">←</span> <span class="k">→</span> change the setting (they already stop at its ends).</li></ul>
+<p class="keys">At every end the ring stays put, with no sound: the soft ting plays only when it moves.</p>
+</div>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
