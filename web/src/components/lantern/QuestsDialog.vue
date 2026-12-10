@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { listTarget } from '@/lantern/ringGrid'
 import { nextTick, onMounted, ref } from 'vue'
 import { useActEyebrow } from '@/composables/useActEyebrow'
 import JournalPanel from './JournalPanel.vue'
@@ -9,7 +10,7 @@ import type { KeyHint } from './KeyLine.vue'
  * The Quests window: the journal panel's quest list in a pane like the pause
  * menu's. Focus starts on the quest named `focus` (the one whose window just
  * closed), else on the first quest, else on the ✕; ↑ and ↓ move between the
- * quests, round the ends. ✕, Escape and the dimmed game emit `close`; a press
+ * quests, stopping at the first and the last. ✕, Escape and the dimmed game emit `close`; a press
  * in the list is also reported (`listPress`), for the layout to catch the
  * panels up first.
  */
@@ -38,16 +39,15 @@ onMounted(() => {
   })
 })
 
-/** Up and down move between the quests, round the ends. */
+/** Up and down move between the quests, stopping at the first and the last. */
 function onKeydown(event: KeyboardEvent): void {
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
   const all = rows()
   if (!all.length) return
   event.preventDefault()
   const at = all.indexOf(document.activeElement as HTMLElement)
-  const step = event.key === 'ArrowDown' ? 1 : -1
-  const next = at < 0 ? (step > 0 ? 0 : all.length - 1) : at + step
-  all[(next + all.length) % all.length].focus()
+  const to = listTarget(all.length, at, event.key === 'ArrowDown' ? 1 : -1)
+  if (to >= 0) all[to].focus()
 }
 </script>
 

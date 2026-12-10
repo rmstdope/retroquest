@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { listTarget } from '@/lantern/ringGrid'
 import { takeFocusStops } from '@/composables/canTakeFocus'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useSettingsStore, type ThemeSetting } from '@/stores/useSettingsStore'
@@ -26,8 +27,8 @@ import type { KeyHint } from './KeyLine.vue'
  * Content Studio has its own), as the layout's music player holds it.
  *
  * It works from the keyboard. Each row is a stop and the selection ring goes round
- * the whole row, starting on Theme: ↑ ↓ move between the rows (round the
- * ends, scrolling to keep the row in view; the Music, Sound effects and
+ * the whole row, starting on Theme: ↑ ↓ move between the rows (stopping at
+ * the first and the last, scrolling to keep the row in view; the Music, Sound effects and
  * Narration headings are not stops, their Volume rows are); ← → change the
  * ringed row at once (the next or previous choice, stopping at the ends; a
  * volume by 5, stopping at 0 and 100; a switch is flipped); Enter or Space
@@ -148,8 +149,12 @@ function onKeydown(event: KeyboardEvent): void {
     const rows = takeFocusStops(
       root.value?.querySelectorAll<HTMLElement>('[data-stop]') ?? [],
     )
-    const step = event.key === 'ArrowDown' ? 1 : -1
-    ring.ringTo(rows[(rows.indexOf(stop) + step + rows.length) % rows.length])
+    const to = listTarget(
+      rows.length,
+      rows.indexOf(stop),
+      event.key === 'ArrowDown' ? 1 : -1,
+    )
+    if (to >= 0) ring.ringTo(rows[to])
   } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault()
     change(kind, event.key === 'ArrowRight' ? 1 : -1)

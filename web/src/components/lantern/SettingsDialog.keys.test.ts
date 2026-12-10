@@ -68,7 +68,7 @@ describe('SettingsDialog from the keyboard', () => {
     expect(ringed()).toBe('theme')
   })
 
-  it('goes round 8 stops (9 with full screen), skipping the headings', async () => {
+  it('walks 8 stops (9 with full screen), skipping the headings, and stops at the first and the last', async () => {
     await open()
     const seen = [ringed()]
     for (let i = 0; i < 7; i++) {
@@ -86,10 +86,11 @@ describe('SettingsDialog from the keyboard', () => {
       'reduceMotion',
     ])
     press('ArrowDown')
-    expect(ringed()).toBe('theme')
-    press('ArrowUp')
     expect(ringed()).toBe('reduceMotion')
-    expect(sounds.move).toHaveBeenCalledTimes(9)
+    expect(sounds.move).toHaveBeenCalledTimes(7)
+    for (let i = 0; i < 8; i++) press('ArrowUp')
+    expect(ringed()).toBe('theme')
+    expect(sounds.move).toHaveBeenCalledTimes(14)
   })
 
   it('has a Full screen stop between Text size and Music volume where it works', async () => {
@@ -183,8 +184,9 @@ describe('SettingsDialog from the keyboard', () => {
   it('Enter, Space and the sideways arrows flip a switch, with the latch', async () => {
     await open()
     const settings = useSettingsStore()
-    press('ArrowUp')
+    for (let i = 0; i < 7; i++) press('ArrowDown')
     expect(ringed()).toBe('reduceMotion')
+    sounds.move.mockClear()
     press('Enter')
     expect(settings.reduceMotion).toBe('on')
     press(' ')
@@ -192,14 +194,13 @@ describe('SettingsDialog from the keyboard', () => {
     press('ArrowRight')
     expect(settings.reduceMotion).toBe('on')
     expect(sounds.choose).toHaveBeenCalledTimes(3)
-    expect(sounds.move).toHaveBeenCalledTimes(1)
+    expect(sounds.move).not.toHaveBeenCalled()
   })
 
   it('flips the Tutorial switch from the keyboard, as any switch row', async () => {
     await open()
     const tutorial = useTutorialSwitchStore()
-    press('ArrowUp')
-    press('ArrowUp')
+    for (let i = 0; i < 6; i++) press('ArrowDown')
     expect(ringed()).toBe('tutorial')
     press('Enter')
     expect(tutorial.on).toBe(false)
