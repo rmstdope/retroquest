@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest'
+import { MOTION_KINDS } from './motionKinds'
+import { createMotionScene } from './roomMotionScene'
+import { effectType } from './motionEffects'
+import { isSpotKind, madeEffect } from './roomMotion'
+
+/** A scene on a 320 × 180 canvas whose drawing is recorded by a stub 2D context. */
+function drawWith(kind: string): void {
+  const scene = createMotionScene()
+  scene.resize(320, 180, { width: 320, height: 180 })
+  const spot = [
+    [
+      [0.1, 0.1],
+      [0.9, 0.1],
+      [0.9, 0.9],
+      [0.1, 0.9],
+    ],
+  ]
+  const effect = madeEffect({ kind, spot })
+  if (!effect?.spot) throw new Error(`${kind} was not made`)
+  scene.setEffects(
+    effect.spot.map((polygon) => ({
+      kind: effect.kind,
+      box: { x: 0.1, y: 0.1, width: 0.8, height: 0.8 },
+      polygon,
+    })),
+    true,
+  )
+  scene.step(500)
+  const noop = (): void => undefined
+  const gradient = { addColorStop: noop }
+  const ctx = new Proxy(
+    {},
+    {
+      get: (_target, name) =>
+        name === 'canvas'
+          ? { width: 320 }
+          : name.toString().startsWith('create')
+            ? () => gradient
+            : noop,
+      set: () => true,
+    },
+  ) as unknown as CanvasRenderingContext2D
+  scene.draw(ctx)
+}
+
+describe('the table of kinds', () => {
+  it('names each kind once', () => {
+    const names = MOTION_KINDS.map((kind) => kind.type)
+    expect(new Set(names).size).toBe(names.length)
+  })
+
+  it('makes the manifest reader and the studio list follow the table', () => {
+    for (const kind of MOTION_KINDS) {
+      expect(effectType(kind.type)?.spot).toBe(kind.spot)
+      expect(isSpotKind(kind.type)).toBe(kind.spot)
+      expect(madeEffect({ kind: kind.type })?.kind).toBe(kind.type)
+    }
+  })
+
+  it.each(MOTION_KINDS.map((kind) => kind.type))(
+    'seeds, steps and draws %s in a scene without a switch of its own',
+    (kind) => {
+      expect(() => drawWith(kind)).not.toThrow()
+    },
+  )
+})

@@ -4,6 +4,7 @@ import {
   madeAreaBoxes,
   madeEffects,
   madeZoom,
+  SPOT_KINDS,
   DEFAULT_TITLE_ZOOM,
   type AreaBox,
   type RoomEffect,
@@ -308,17 +309,8 @@ describe('appliedMotion', () => {
 })
 
 describe("the title picture's kinds", () => {
-  it('reads the five kinds beside the old ones, each with its drawn spot and mark', () => {
-    const kinds = [
-      'ripples',
-      'heathaze',
-      'bubbles',
-      'lampglow',
-      'glints',
-      'clouds',
-      'stars',
-      'moonglow',
-    ]
+  it('reads every spot kind, each with its drawn spot and mark', () => {
+    const kinds = SPOT_KINDS
     const manifest = {
       a: {
         effects: kinds.map((kind) => ({

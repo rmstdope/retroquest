@@ -7,7 +7,8 @@ import {
   createMotionScene,
 } from './motionRenderer'
 import { createMotionScene as gameScene } from './roomMotionScene'
-import { appliedMotion, madeEffects } from './roomMotion'
+import { appliedMotion, madeEffects, SPOT_KINDS } from './roomMotion'
+import { MOTION_KINDS } from './motionKinds'
 import { seedRandom } from '@/testing/seededRandom'
 
 describe('the motion renderer the studio loads', () => {
@@ -23,48 +24,19 @@ describe('the motion renderer the studio loads', () => {
         expect(s.max, `${t.type} ${s.id}`).toBe(maxima[s.id])
   })
 
-  it('lists every effect type, spots first marked as needing a spot', () => {
-    expect(EFFECT_TYPES.map((t) => t.type).sort()).toEqual(
-      [
-        'dust',
-        'embers',
-        'fire',
-        'fireflies',
-        'glints',
-        'leaves',
-        'mist',
-        'moonglow',
-        'ripples',
-        'smoke',
-        'stars',
-        'water',
-        'clouds',
-        'rain',
-        'lightning',
-        'lightshafts',
-        'heathaze',
-        'bubbles',
-        'lampglow',
-      ].sort(),
+  it('lists every kind of the table, each spot kind marked as needing a spot', () => {
+    expect(EFFECT_TYPES.map((t) => t.type)).toEqual(
+      MOTION_KINDS.map((kind) => kind.type),
     )
-    const spots = EFFECT_TYPES.filter((t) => t.spot).map((t) => t.type)
-    expect(spots.sort()).toEqual(
-      [
-        'clouds',
-        'fire',
-        'glints',
-        'lightning',
-        'lightshafts',
-        'heathaze',
-        'bubbles',
-        'lampglow',
-        'moonglow',
-        'ripples',
-        'smoke',
-        'stars',
-        'water',
-      ].sort(),
+    expect(new Set(EFFECT_TYPES.map((t) => t.type)).size).toBe(
+      EFFECT_TYPES.length,
     )
+    expect(EFFECT_TYPES.filter((t) => t.spot).map((t) => t.type)).toEqual([
+      ...SPOT_KINDS,
+    ])
+    // A floating kind plays somewhere when no shape is drawn for it; a spot kind has none to play in.
+    for (const t of EFFECT_TYPES)
+      expect(t.defaultSpot !== undefined, t.type).toBe(!t.spot)
   })
 
   it('gives every type amount and (but lightning) speed, each inside its range and defaulting to 1', () => {

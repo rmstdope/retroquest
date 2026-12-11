@@ -1,8 +1,9 @@
 /**
  * The gentle movement laid over a room's painting: what floats anywhere over
- * the picture (dust, leaves, embers, fireflies, low mist, rain; each plays
- * inside the shapes drawn for it, else in its default placement) and what lives
- * on a drawn spot only (water, fire, smoke, heat haze, bubbles, lamp glow, lightning, light shafts). The game declares none
+ * the picture (each plays inside the shapes drawn for it, else in its default
+ * placement) and what lives on a drawn spot only. The kinds are the table in
+ * `motionKinds.ts`; this module's kind types are derived from it. The game
+ * declares none
  * of it: the navigator tunes each image's effects in Content Studio, and they reach the
  * game in the images manifest, under the image's `effects`, exactly as the
  * studio exports them: each with its `kind` (one the renderer has,
@@ -17,44 +18,20 @@
  * same. Nothing is saved.
  */
 import { effectType } from './motionEffects'
+import { MOTION_KINDS } from './motionKinds'
+import type { AnyMotionKind } from './motionKinds'
 
 /** What floats over the whole picture and needs no marking. */
-export type FloatKind =
-  'dust' | 'leaves' | 'embers' | 'fireflies' | 'mist' | 'rain'
+export type FloatKind = Extract<AnyMotionKind, { spot: false }>['type']
 /** What lives on a spot the navigator marks. */
-export type SpotKind =
-  | 'water'
-  | 'fire'
-  | 'smoke'
-  | 'ripples'
-  | 'heathaze'
-  | 'bubbles'
-  | 'glints'
-  | 'clouds'
-  | 'stars'
-  | 'moonglow'
-  | 'lightning'
-  | 'lightshafts'
-  | 'lampglow'
+export type SpotKind = Extract<AnyMotionKind, { spot: true }>['type']
 /** Any kind of movement. */
-export type MotionKind = FloatKind | SpotKind
+export type MotionKind = AnyMotionKind['type']
 
 /** The kinds that need a marked spot. */
-export const SPOT_KINDS: readonly SpotKind[] = [
-  'water',
-  'fire',
-  'smoke',
-  'ripples',
-  'heathaze',
-  'bubbles',
-  'glints',
-  'clouds',
-  'stars',
-  'moonglow',
-  'lightning',
-  'lightshafts',
-  'lampglow',
-]
+export const SPOT_KINDS: readonly SpotKind[] = MOTION_KINDS.flatMap((kind) =>
+  kind.spot ? [kind.type] : [],
+)
 
 /** A box on a picture: fractions of the picture, as the studio writes them. */
 export interface AreaBox {
