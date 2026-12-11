@@ -16,6 +16,7 @@ import {
   FLAG_MENDED_LIBRARY_ENCHANTMENTS,
   FLAG_READ_ANCIENT_CHRONICLE,
   FLAG_SPECTRAL_LIBRARIAN_FRIENDLY,
+  MOMENT_LORE_LIBRARIAN,
 } from '../Act2StoryFlags'
 
 /** The Ancient Amulet's name as the librarian's lines mark it. */
@@ -84,6 +85,7 @@ export class SpectralLibrarian extends Character {
     const usual = this.usualTalk(gameState)
     if (!due) return usual
     gameState.setStoryFlag(FLAG_LIBRARIAN_NAMED_THE_LAND, true)
+    gameState.recordMoment(MOMENT_LORE_LIBRARIAN)
     return (
       usual +
       '\n\n' +

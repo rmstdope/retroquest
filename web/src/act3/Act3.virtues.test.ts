@@ -16,6 +16,9 @@ import {
   FLAG_ACT3_POOLS_STILLED,
   FLAG_ACT3_RUINS_LEFT,
   FLAG_ACT3_SEA_SEALED_LETTER_READ,
+  MOMENT_PHANTOMS_FREED,
+  MOMENT_PRISON_MENDED,
+  MOMENT_WARDEN_TRUTH,
   VIRTUE_MERCY,
   VIRTUE_SELFLESS,
   VIRTUE_TRUTH,
@@ -78,6 +81,7 @@ describe('Pier Warden: truth', () => {
       told.indexOf(REMEMBERED_TRUTH),
     )
     expect(game.state.hasVirtue(VIRTUE_TRUTH)).toBe(true)
+    expect(game.state.momentIds()).toContain(MOMENT_WARDEN_TRUTH)
     const again = run(game, 'say truth to pier warden')
     expect(again).toContain('The boats are staying in.')
     expect(again).not.toContain('✦')
@@ -164,6 +168,7 @@ describe('Wandering phantoms: mercy', () => {
       answer.indexOf(REMEMBERED_MERCY),
     )
     expect(game.state.hasVirtue(VIRTUE_MERCY)).toBe(true)
+    expect(game.state.momentIds()).toContain(MOMENT_PHANTOMS_FREED)
     expect(
       game.state.currentRoom.characters.some(
         (c) => c.name === 'wandering phantoms',
@@ -273,6 +278,7 @@ describe("Dragon's prison: selflessness", () => {
       answer.indexOf(REMEMBERED_SELFLESS),
     )
     expect(game.state.hasVirtue(VIRTUE_SELFLESS)).toBe(true)
+    expect(game.state.momentIds()).toContain(MOMENT_PRISON_MENDED)
     expect(game.state.currentRoom.descriptionFor(game.state)).toMatch(
       /The sigils around the dragon burn steady and whole again\.$/,
     )

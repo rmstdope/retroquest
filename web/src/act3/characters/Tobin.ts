@@ -6,7 +6,11 @@ import {
   remembered,
   speech,
 } from '@/engine'
-import { FLAG_ACT3_TOBIN_GIVEN_CHARM, VIRTUE_SELFLESS } from '../Act3StoryFlags'
+import {
+  FLAG_ACT3_TOBIN_GIVEN_CHARM,
+  VIRTUE_SELFLESS,
+  MOMENT_TOBIN_CHARM,
+} from '../Act3StoryFlags'
 import { QuietCharm } from '../items/QuietCharm'
 
 /** Names the player may use for Tobin. */
@@ -58,6 +62,7 @@ export class Tobin extends Character {
     gameState.removeItemFromInventory(item.name)
     gameState.setStoryFlag(FLAG_ACT3_TOBIN_GIVEN_CHARM, true)
     gameState.addVirtue(VIRTUE_SELFLESS)
+    gameState.recordMoment(MOMENT_TOBIN_CHARM)
     return (
       `${characterName(this.name)} turns the pale stone over in his ` +
       'fingers. As his hand closes around it, the creak of the new braces ' +

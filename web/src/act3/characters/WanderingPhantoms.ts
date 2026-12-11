@@ -11,6 +11,7 @@ import {
   FLAG_ACT3_PHANTOMS_HEARD,
   FLAG_ACT3_SHELL_HEARD,
   VIRTUE_MERCY,
+  MOMENT_PHANTOMS_FREED,
 } from '../Act3StoryFlags'
 
 /** The one clear word under every whisper. */
@@ -96,6 +97,7 @@ export class WanderingPhantoms extends Character {
     }
     gameState.setStoryFlag(FLAG_ACT3_PHANTOMS_FREED, true)
     gameState.addVirtue(VIRTUE_MERCY)
+    gameState.recordMoment(MOMENT_PHANTOMS_FREED)
     const room = gameState.currentRoom
     room.characters = room.characters.filter((c) => c !== this)
     return (

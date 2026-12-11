@@ -25,6 +25,7 @@ import {
   FLAG_VISION_SHARED,
   QUEST_GATHERING_STORM,
   QUEST_KNIGHTS_TEST,
+  MOMENT_LORE_CEDRIC,
 } from '../Act2StoryFlags'
 import { FOUNDING_OATH } from '../oath'
 
@@ -205,6 +206,7 @@ export class SirCedric extends Character {
     const usual = this.talkReply(gameState)
     if (!due) return usual
     gameState.setStoryFlag(FLAG_CEDRIC_OATH_LINE_SAID, true)
+    gameState.recordMoment(MOMENT_LORE_CEDRIC)
     return (
       usual +
       '\n\n' +

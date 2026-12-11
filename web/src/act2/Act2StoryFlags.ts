@@ -111,3 +111,15 @@ export const FLAG_CEDRIC_OATH_LINE_SAID = 'cedric_oath_line_said'
 export function waterNymphRiddleFlag(riddle: number): string {
   return `water_nymph_riddle_${riddle}_completed`
 }
+
+/**
+ * The optional moments this act records with `recordMoment`, for the Steam
+ * achievements (the desktop game's table holds the same ids).
+ */
+export const MOMENT_CHILD_FLOWER = 'child_flower'
+export const MOMENT_MARCUS_TRUTH = 'marcus_truth'
+export const MOMENT_BRENN_FORGIVEN = 'brenn_forgiven'
+export const MOMENT_LORE_GRANT = 'lore2_grant'
+export const MOMENT_LORE_OATH = 'lore2_oath'
+export const MOMENT_LORE_LIBRARIAN = 'lore2_librarian'
+export const MOMENT_LORE_CEDRIC = 'lore2_cedric'

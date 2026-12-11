@@ -5,6 +5,7 @@ import {
   FLAG_ACT3_CHARRED_INSCRIPTION_READ,
   FLAG_ACT3_INSCRIPTION_MENDED,
   VIRTUE_MERCY,
+  MOMENT_NAME_RESTORED,
 } from '../Act3StoryFlags'
 import { CharredInscription } from './CharredInscription'
 import { parseTurn } from '@/lantern/parseTurn'

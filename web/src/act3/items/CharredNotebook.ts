@@ -1,4 +1,5 @@
 import { Item, writing, type GameState } from '@/engine'
+import { MOMENT_NOTEBOOK_READ, MOMENT_LORE_NOTEBOOK } from '../Act3StoryFlags'
 
 /**
  * A burned notebook of Malakar's, handed over by the Ash Scholar. Optional
@@ -16,8 +17,13 @@ export class CharredNotebook extends Item {
     })
   }
 
-  /** Read the three surviving entries; the text never changes and no state is set. */
-  override examine(_gameState: GameState): string {
+  /**
+   * Read the three surviving entries; the text never changes. The first
+   * reading is a secret found and the walk onto the moor a lore find.
+   */
+  override examine(gameState: GameState): string {
+    gameState.recordMoment(MOMENT_NOTEBOOK_READ)
+    gameState.recordMoment(MOMENT_LORE_NOTEBOOK)
     return (
       "Most of the notebook's pages have crumbled to flakes; three survive, " +
       'in a neat and patient hand.' +

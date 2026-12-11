@@ -3,7 +3,7 @@ import { Game } from '@/engine'
 import { Act2 } from '../Act2'
 import { WalkingStick } from '../items/WalkingStick'
 import { MountainFlower } from '../items/MountainFlower'
-import { VIRTUE_SELFLESS } from '../Act2StoryFlags'
+import { VIRTUE_SELFLESS, MOMENT_CHILD_FLOWER } from '../Act2StoryFlags'
 import {
   expectDialogueSpeaker,
   expectMarkupWellFormed,
@@ -156,6 +156,7 @@ describe('Families and the mountain flower (selfless moment)', () => {
     expectFamiliesSpeak(answer)
     expect(game.state.hasItem('mountain flower')).toBe(false)
     expect(game.state.hasVirtue(VIRTUE_SELFLESS)).toBe(true)
+    expect(game.state.momentIds()).toContain(MOMENT_CHILD_FLOWER)
   })
 
   it('drops the Wren line and adds nothing after the flower', () => {
@@ -184,6 +185,7 @@ describe('Families and the mountain flower (selfless moment)', () => {
     expect(answer).not.toContain('remembered')
     expect(game.state.hasItem('mountain flower')).toBe(true)
     expect(game.state.hasVirtue(VIRTUE_SELFLESS)).toBe(false)
+    expect(game.state.momentIds()).not.toContain(MOMENT_CHILD_FLOWER)
   })
 
   it('records the moment even when Act I already recorded selflessness', () => {

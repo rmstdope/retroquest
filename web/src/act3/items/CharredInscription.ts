@@ -4,6 +4,7 @@ import {
   FLAG_ACT3_CHARRED_INSCRIPTION_READ,
   FLAG_ACT3_INSCRIPTION_MENDED,
   VIRTUE_MERCY,
+  MOMENT_NAME_RESTORED,
 } from '../Act3StoryFlags'
 
 /**
@@ -84,6 +85,7 @@ export class CharredInscription extends Item {
     }
     gameState.setStoryFlag(FLAG_ACT3_INSCRIPTION_MENDED, true)
     gameState.addVirtue(VIRTUE_MERCY)
+    gameState.recordMoment(MOMENT_NAME_RESTORED)
     return (
       "The deeper cut fills. Malakar's name sits level with your parents' " +
       'again, as it was the day they wrote it.\n' +

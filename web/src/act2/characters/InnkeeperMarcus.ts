@@ -17,6 +17,7 @@ import {
   FLAG_INNKEEPERS_DAUGHTER_COMPLETED,
   FLAG_MARCUS_TOLD_TRUTH,
   VIRTUE_TRUTH,
+  MOMENT_MARCUS_TRUTH,
 } from '../Act2StoryFlags'
 
 /** The one ware he sells, by its name in his wares. */
@@ -98,6 +99,7 @@ export class InnkeeperMarcus extends Seller {
     }
     gameState.setStoryFlag(FLAG_MARCUS_TOLD_TRUTH, true)
     gameState.addVirtue(VIRTUE_TRUTH)
+    gameState.recordMoment(MOMENT_MARCUS_TRUTH)
     return (
       `You tell ${characterName('Marcus')} about the silver mask on ` +
       `${characterName('Elena')}'s wrist: the curse was no ill wind. ` +
