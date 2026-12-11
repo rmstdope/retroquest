@@ -7,6 +7,8 @@ import {
   MUSIC_DUCK,
   MUSIC_DUCK_FADE_MS,
   MUSIC_FADE_IN_MS,
+  MUSIC_OVERLAY_FADE_MS,
+  MUSIC_OVERLAY_SOFTEN,
   SILENCE,
   useMusic,
 } from './useMusic'
@@ -337,6 +339,69 @@ describe('useMusic', () => {
       useSettingsStore().musicVolume = 60
       useMusic(audio)
       expect(audio.volume).toBe(0.6)
+    })
+  })
+
+  // --- Softening under Steam's overlay ---
+
+  describe("while Steam's overlay is open", () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('softens to about a third over about half a second', () => {
+      expect(MUSIC_OVERLAY_SOFTEN).toBeCloseTo(1 / 3)
+      expect(MUSIC_OVERLAY_FADE_MS).toBe(500)
+    })
+
+    it('fades down to a third, then back up when the overlay closes', async () => {
+      useSettingsStore().musicVolume = 60
+      const overlay = ref(false)
+      useMusic(audio, ref(false), undefined, overlay)
+      expect(audio.volume).toBe(0.6)
+
+      overlay.value = true
+      await nextTick()
+      vi.advanceTimersByTime(MUSIC_OVERLAY_FADE_MS / 2)
+      expect(audio.volume).toBeLessThan(0.6)
+      expect(audio.volume).toBeGreaterThan(0.6 * MUSIC_OVERLAY_SOFTEN)
+      vi.advanceTimersByTime(MUSIC_OVERLAY_FADE_MS / 2)
+      expect(audio.volume).toBeCloseTo(0.6 * MUSIC_OVERLAY_SOFTEN)
+
+      overlay.value = false
+      await nextTick()
+      vi.advanceTimersByTime(MUSIC_OVERLAY_FADE_MS)
+      expect(audio.volume).toBeCloseTo(0.6)
+    })
+
+    it('softens to a third of the setting, not of the dip, with a voice waiting', async () => {
+      useSettingsStore().musicVolume = 60
+      const narrating = ref(true)
+      const overlay = ref(false)
+      useMusic(audio, narrating, undefined, overlay)
+      expect(audio.volume).toBeCloseTo(0.6 * MUSIC_DUCK)
+
+      overlay.value = true
+      await nextTick()
+      vi.advanceTimersByTime(MUSIC_OVERLAY_FADE_MS)
+      expect(audio.volume).toBeCloseTo(0.6 * MUSIC_OVERLAY_SOFTEN)
+
+      // The voice carries on as the overlay closes: back to the dip under it.
+      overlay.value = false
+      await nextTick()
+      vi.advanceTimersByTime(MUSIC_OVERLAY_FADE_MS)
+      expect(audio.volume).toBeCloseTo(0.6 * MUSIC_DUCK)
+    })
+
+    it('stays soft when the volume setting changes under the overlay', async () => {
+      const overlay = ref(true)
+      useMusic(audio, ref(false), undefined, overlay)
+      useSettingsStore().musicVolume = 90
+      await nextTick()
+      expect(audio.volume).toBeCloseTo(0.9 * MUSIC_OVERLAY_SOFTEN)
     })
   })
 
@@ -1036,6 +1101,22 @@ describe('useMusic on Web Audio', () => {
       await nextTick()
       await vi.advanceTimersByTimeAsync(MUSIC_DUCK_FADE_MS)
       expect(rainGain()).toBeCloseTo(MUSIC_DUCK)
+    })
+
+    it("softens the effects with the music under Steam's overlay", async () => {
+      vi.useFakeTimers()
+      const overlay = ref(false)
+      const music = useMusic(audio, ref(false), rainOnA, overlay)
+      music.loadTrack('a.mp3', 'A', 0, false, inA)
+      await vi.advanceTimersByTimeAsync(0)
+      overlay.value = true
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(MUSIC_OVERLAY_FADE_MS)
+      expect(rainGain()).toBeCloseTo(MUSIC_OVERLAY_SOFTEN)
+      overlay.value = false
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(MUSIC_OVERLAY_FADE_MS)
+      expect(rainGain()).toBeCloseTo(1)
     })
 
     it('fades the effects back up when the player returns mid-fade', async () => {
