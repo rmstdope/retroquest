@@ -304,6 +304,30 @@ describe('the studio handing a floating kind a shape', () => {
     expect(scene.count('fireflies')).toBeLessThan(whole.count('fireflies'))
   })
 
+  it('plays rain over the whole picture, or in its shape, as the game does', () => {
+    const studio = (effect: unknown): number => {
+      const scene = createMotionScene()
+      scene.resize(960, 540, { width: 1920, height: 1080 })
+      scene.setEffects([effect], true)
+      return scene.count('rain')
+    }
+    const game = (effect: unknown): number => {
+      const scene = gameScene()
+      scene.resize(960, 540, { width: 1920, height: 1080 })
+      scene.setEffects(
+        appliedMotion(madeEffects({ a: { effects: [effect] } }, 'a'), []),
+        true,
+      )
+      return scene.count('rain')
+    }
+    const whole = studio({ kind: 'rain', settings: {} })
+    expect(whole).toBeGreaterThan(0)
+    expect(whole).toBe(game({ kind: 'rain' }))
+    const inStrip = studio({ kind: 'rain', settings: {}, spot: [STRIP] })
+    expect(inStrip).toBe(game({ kind: 'rain', spot: [STRIP] }))
+    expect(inStrip).toBeLessThan(whole)
+  })
+
   it('plays its default placement when the shapes handed are none of them a shape', () => {
     const scene = createMotionScene()
     scene.resize(960, 540, { width: 1920, height: 1080 })

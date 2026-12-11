@@ -6,9 +6,11 @@
  * stepped and drawn. Everything is gentle: a few slow specks, at most a couple
  * of leaves at a time, a quiet trickle. The amount follows the size of what is
  * seen, so a small picture is no more crowded than a large one. A floating
- * kind (dust, leaves, embers, fireflies, mist) handed a drawn shape plays
+ * kind (dust, leaves, embers, fireflies, mist, rain) handed a drawn shape plays
  * inside it: its specks are as dense as over the whole picture by the area of
- * the shape, stay in it, and fade out as they near its line. A layer that
+ * the shape, stay in it, and fade out as they near its line. Rain falls in
+ * pale streaks slanting from the top right to the bottom left, and splashes in
+ * small rings in the lower third of where it plays. A layer that
  * stops applying fades out over about a second and a new one fades in; a room
  * entered fresh is run ahead first, so it is already under way.
  */
@@ -28,6 +30,15 @@ const FADE_MS = 1000
 
 /** The share of the distance to the shape's edge the moon's glow reaches at most, so it fades out inside the shape. */
 const GLOW_REACH = 0.9
+
+/** How far rain moves to the left for each pixel it falls. */
+const RAIN_SLANT = 0.22
+/** The streaks of rain on a 1280 × 720 canvas at amount 1. */
+const RAIN_STREAKS = 400
+/** The splashes that land on a tick over a 1280 × 720 canvas at amount and speed 1: about 70 a second. */
+const RAIN_SPLASHES_PER_TICK = 70 / 60
+/** The ticks a splash ring takes to widen and fade: a third of a second. */
+const SPLASH_TICKS = 20
 
 /** A rectangle in canvas pixels. */
 export interface Rect {
@@ -71,6 +82,8 @@ interface Layer {
   alpha: number
   target: 0 | 1
   parts: Particle[]
+  /** The rings of rain's splashes, apart from its streaks so `count` counts the streaks; empty for every other kind. */
+  splashes: Particle[]
   ticks: number
   /** Whether it was run ahead when it started, and so is again when it is laid anew. */
   warm: boolean
@@ -401,9 +414,10 @@ export function createMotionScene(): MotionScene {
     return `${spec.kind}${at}${mark}${shape}${set}`
   }
 
-  /** Seed the specks that are always there (dust, fireflies, mist). */
+  /** Seed the specks that are always there (dust, fireflies, mist, rain). */
   function seed(layer: Layer): void {
     layer.parts = []
+    layer.splashes = []
     const rect = layer.rect
     if (!rect) return
     const area = areaOf(layer)
@@ -480,6 +494,20 @@ export function createMotionScene(): MotionScene {
         }
         break
       }
+      case 'rain': {
+        // Over the rectangle widened to the right by the slant, so the rain
+        // that slants in covers its left side too, as densely as the rest.
+        const widened = (rect.w + RAIN_SLANT * rect.h) / rect.w
+        for (
+          let i = 0;
+          i < floatCount(RAIN_STREAKS, area * widened, amount);
+          i++
+        ) {
+          const y = rect.y + rnd() * rect.h
+          layer.parts.push(streak(rect, y, u, speed))
+        }
+        break
+      }
       case 'glints':
         for (let i = 0; i < floatCount(70, area, amount); i++)
           layer.parts.push({
@@ -531,6 +559,55 @@ export function createMotionScene(): MotionScene {
     }
   }
 
+  /** A streak of rain with its head at height `y`, anywhere across the rectangle the slant brings it into: its fall in `vx`, `vy`, its length in `r` and its brightness in `ph`. */
+  function streak(rect: Rect, y: number, u: number, speed: number): Particle {
+    const vy = (20 + rnd() * 9) * u * speed
+    return {
+      x:
+        rect.x +
+        rnd() * (rect.w + RAIN_SLANT * rect.h) -
+        RAIN_SLANT * (y - rect.y),
+      y,
+      vx: -RAIN_SLANT * vy,
+      vy,
+      r: (18 + rnd() * 16) * u,
+      l: 0,
+      m: 0,
+      ph: 0.16 + rnd() * 0.24,
+    }
+  }
+
+  /** Move the rain on a tick: the streaks fall, one past the bottom starts again above the top, and splashes land in the lower third of the layer's rectangle, inside its shape. */
+  function rainStep(
+    layer: Layer,
+    rect: Rect,
+    u: number,
+    amount: number,
+    speed: number,
+  ): void {
+    for (let i = 0; i < layer.parts.length; i++) {
+      const p = layer.parts[i]
+      p.x += p.vx
+      p.y += p.vy
+      if (p.y - p.r > rect.y + rect.h)
+        layer.parts[i] = streak(rect, rect.y - rnd() * p.vy, u, speed)
+    }
+    const splashes = layer.splashes
+    for (let i = splashes.length - 1; i >= 0; i--)
+      if (++splashes[i].l >= SPLASH_TICKS) splashes.splice(i, 1)
+    const share = areaOf(layer) / (BASE_WIDTH * BASE_HEIGHT)
+    if (share <= 0) return
+    const interval = 1 / (RAIN_SPLASHES_PER_TICK * share)
+    for (let d = dueCount(layer.ticks, interval, amount * speed); d > 0; d--)
+      for (let k = 0; k < 20; k++) {
+        const x = rect.x + rnd() * rect.w
+        const y = rect.y + rect.h * (2 / 3 + rnd() / 3)
+        if (!allowed(layer, x, y)) continue
+        splashes.push({ x, y, vx: 0, vy: 0, r: u, l: 0, m: 0, ph: 0 })
+        break
+      }
+  }
+
   function makeLayer(spec: MotionSpec, instant: boolean): Layer {
     const layer: Layer = {
       key: keyOf(spec),
@@ -540,6 +617,7 @@ export function createMotionScene(): MotionScene {
       alpha: instant ? 1 : 0,
       target: 1,
       parts: [],
+      splashes: [],
       ticks: 0,
       warm: instant,
     }
@@ -667,6 +745,9 @@ export function createMotionScene(): MotionScene {
           p.x += p.vx
           if (p.x - p.r > rect.x + rect.w) p.x -= rect.w + 500 * k()
         }
+        break
+      case 'rain':
+        rainStep(layer, rect, u, amount, speed)
         break
       case 'fire':
       case 'moonglow':
@@ -842,6 +923,28 @@ export function createMotionScene(): MotionScene {
           c.beginPath()
           c.arc(p.x, p.y, p.r + 0.6, 0, 7)
           c.fill()
+          c.stroke()
+        }
+        break
+      case 'rain':
+        c.lineCap = 'round'
+        c.lineWidth = 1.1 * u
+        for (const p of layer.parts) {
+          fade(c, layer, p.x, p.y)
+          c.strokeStyle = `rgba(214,224,238,${p.ph})`
+          c.beginPath()
+          c.moveTo(p.x, p.y)
+          c.lineTo(p.x + RAIN_SLANT * p.r, p.y - p.r)
+          c.stroke()
+        }
+        c.lineWidth = u
+        for (const q of layer.splashes) {
+          fade(c, layer, q.x, q.y)
+          const f = q.l / SPLASH_TICKS
+          const r = (1 + 5 * f) * q.r
+          c.strokeStyle = `rgba(220,228,240,${0.5 * (1 - f)})`
+          c.beginPath()
+          c.ellipse(q.x, q.y, r, r * 0.35, 0, 0, 7)
           c.stroke()
         }
         break

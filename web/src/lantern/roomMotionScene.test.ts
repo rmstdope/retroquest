@@ -152,6 +152,7 @@ describe('a scene', () => {
         { kind: 'embers' },
         { kind: 'fireflies' },
         { kind: 'mist' },
+        { kind: 'rain' },
         { kind: 'water', box: BOX },
         { kind: 'fire', box: BOX },
         { kind: 'smoke', box: BOX },
@@ -902,5 +903,193 @@ describe('a floating kind drawn inside a shape', () => {
       scene.setEffects([drawnIn(kind, small)], true)
       expect(watch(scene, kind, 240).length, kind).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('rain', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  const W = 1280
+  const H = 720
+  /** One frame of rain as drawn: each streak from its head to its tail, and each splash ring's centre and width. */
+  interface RainFrame {
+    streaks: { x: number; y: number; tx: number; ty: number }[]
+    splashes: { x: number; y: number; r: number }[]
+    clipped: boolean
+  }
+
+  /** A context that records the rain it is drawn. */
+  function recorder(frame: RainFrame): CanvasRenderingContext2D {
+    let head: { x: number; y: number } | null = null
+    return fakeContext({
+      moveTo: (x: number, y: number) => {
+        head = { x, y }
+      },
+      lineTo: (tx: number, ty: number) => {
+        if (head) frame.streaks.push({ ...head, tx, ty })
+        head = null
+      },
+      ellipse: (x: number, y: number, r: number) =>
+        frame.splashes.push({ x, y, r }),
+      clip: () => {
+        frame.clipped = true
+        frame.streaks.length = 0
+      },
+    })
+  }
+
+  /** The frames of `spec` drawn after each of `ticks` ticks of 1/60 s, from a scene under way. */
+  function frames(
+    spec: Parameters<ReturnType<typeof sceneOf>['setEffects']>[0][number],
+    ticks: number,
+  ): RainFrame[] {
+    const scene = sceneOf(W, H)
+    scene.setEffects([spec], true)
+    const seen: RainFrame[] = []
+    for (let i = 0; i < ticks; i++) {
+      scene.step(1000 / 60)
+      const frame: RainFrame = { streaks: [], splashes: [], clipped: false }
+      scene.draw(recorder(frame))
+      seen.push(frame)
+    }
+    return seen
+  }
+
+  /** How far each streak moved between two frames, leaving out those sent back to the top. */
+  function moves(a: RainFrame, b: RainFrame): { dx: number; dy: number }[] {
+    return a.streaks
+      .map((s, i) => ({ dx: b.streaks[i].x - s.x, dy: b.streaks[i].y - s.y }))
+      .filter((m) => m.dy >= 0)
+  }
+
+  it('has streaks, more for a bigger amount and none at amount 0', () => {
+    const count = (amount: number): number => {
+      const scene = sceneOf(W, H)
+      scene.setEffects([{ kind: 'rain', settings: { amount } }], true)
+      return scene.count('rain')
+    }
+    expect(count(1)).toBeGreaterThan(100)
+    expect(count(2)).toBeGreaterThan(count(1))
+    expect(count(0)).toBe(0)
+    seedRandom()
+    expect(frames({ kind: 'rain', settings: { amount: 0 } }, 60)).toEqual(
+      Array.from({ length: 60 }, () => ({
+        streaks: [],
+        splashes: [],
+        clipped: false,
+      })),
+    )
+  })
+
+  it('falls from the top right to the bottom left, each streak drawn along its fall', () => {
+    seedRandom()
+    const [a, b] = frames({ kind: 'rain' }, 2)
+    const moved = moves(a, b)
+    expect(moved.length).toBeGreaterThan(100)
+    for (const m of moved) {
+      expect(m.dy).toBeGreaterThan(10)
+      expect(m.dx).toBeLessThan(0)
+      expect(-m.dx / m.dy).toBeCloseTo(0.22, 5)
+    }
+    for (const s of a.streaks) {
+      // The tail trails up and to the right of the head.
+      expect(s.ty).toBeLessThan(s.y)
+      expect((s.tx - s.x) / (s.y - s.ty)).toBeCloseTo(0.22, 5)
+    }
+  })
+
+  it('falls faster for a bigger speed, and hangs still at speed 0', () => {
+    const fall = (speed: number): number => {
+      seedRandom()
+      const [a, b] = frames({ kind: 'rain', settings: { speed } }, 2)
+      const moved = moves(a, b)
+      return moved.reduce((sum, m) => sum + m.dy, 0) / moved.length
+    }
+    const ratio = fall(2) / fall(1)
+    expect(ratio).toBeGreaterThan(1.9)
+    expect(ratio).toBeLessThan(2.1)
+    expect(fall(0)).toBe(0)
+  })
+
+  it('splashes in the lower third of the picture, each ring gone in about a third of a second', () => {
+    seedRandom()
+    const seen = frames({ kind: 'rain' }, 120).slice(60)
+    const rings = seen.flatMap((f) => f.splashes)
+    expect(rings.length).toBeGreaterThan(0)
+    for (const r of rings) {
+      expect(r.y).toBeGreaterThanOrEqual((2 / 3) * H)
+      expect(r.y).toBeLessThanOrEqual(H)
+      expect(r.x).toBeGreaterThanOrEqual(0)
+      expect(r.x).toBeLessThanOrEqual(W)
+      expect(r.r).toBeLessThanOrEqual(6)
+    }
+    // About 70 a second, each live for 20 ticks: some 23 on the picture at once.
+    const live =
+      seen.reduce((sum, f) => sum + f.splashes.length, 0) / seen.length
+    expect(live).toBeGreaterThan(12)
+    expect(live).toBeLessThan(36)
+  })
+
+  it('does not splash while it hangs still at speed 0', () => {
+    seedRandom()
+    const seen = frames({ kind: 'rain', settings: { speed: 0 } }, 60)
+    expect(seen.flatMap((f) => f.splashes)).toEqual([])
+  })
+
+  it('splashes more for a bigger amount and not at all at amount 0', () => {
+    const rings = (amount: number): number => {
+      seedRandom()
+      return frames({ kind: 'rain', settings: { amount } }, 120).reduce(
+        (sum, f) => sum + f.splashes.length,
+        0,
+      )
+    }
+    expect(rings(2)).toBeGreaterThan(rings(1))
+    expect(rings(0)).toBe(0)
+  })
+
+  it('in a drawn shape, falls only inside it and splashes only in the lower third of it', () => {
+    seedRandom()
+    // A triangle: wide at the top, a point at the bottom.
+    const polygon = [
+      { x: 0.1, y: 0.1 },
+      { x: 0.7, y: 0.1 },
+      { x: 0.4, y: 0.7 },
+    ]
+    const box = { x: 0.1, y: 0.1, width: 0.6, height: 0.6 }
+    const seen = frames({ kind: 'rain', box, polygon }, 120)
+    expect(seen.every((f) => f.clipped)).toBe(true)
+    expect(seen.some((f) => f.streaks.length > 0)).toBe(true)
+    const rings = seen.flatMap((f) => f.splashes)
+    expect(rings.length).toBeGreaterThan(0)
+    for (const r of rings) {
+      const fx = r.x / W
+      const fy = r.y / H
+      expect(fy).toBeGreaterThanOrEqual(0.5)
+      expect(fy).toBeLessThanOrEqual(0.7)
+      // Inside the triangle: between its two slanting sides at that height.
+      const half = (0.3 * (0.7 - fy)) / 0.6
+      expect(Math.abs(fx - 0.4)).toBeLessThanOrEqual(half + 1e-9)
+    }
+  })
+
+  it('splashes in a shape fewer than over the whole picture, by its size', () => {
+    const rings = (spec: Parameters<typeof frames>[0]): number => {
+      seedRandom()
+      return frames(spec, 240).reduce((sum, f) => sum + f.splashes.length, 0)
+    }
+    const quarter = {
+      kind: 'rain' as const,
+      box: { x: 0.5, y: 0, width: 0.5, height: 0.5 },
+      polygon: [
+        { x: 0.5, y: 0 },
+        { x: 1, y: 0 },
+        { x: 1, y: 0.5 },
+        { x: 0.5, y: 0.5 },
+      ],
+    }
+    const whole = rings({ kind: 'rain' })
+    expect(rings(quarter)).toBeGreaterThan(whole / 8)
+    expect(rings(quarter)).toBeLessThan(whole / 2)
   })
 })
