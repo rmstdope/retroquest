@@ -23,10 +23,13 @@ export const BUBBLE_SIT_MAX_MS = 2000
 export const BUBBLE_POP_MS = 500
 /** How many times the bubble's radius the ring widens to. */
 export const RING_REACH = 5
-/** The bubble's faint green fill, its pale green rim, its bright highlight, and the colour of the ring it pops into (given its alpha). Every bubble is this green, whatever water is under it. */
+/** The bubble's faint green fill. Every bubble is this green, whatever water is under it. */
 export const BUBBLE_FILL = 'rgba(150,200,110,0.25)'
+/** The pale green rim of a bubble. */
 export const BUBBLE_RIM = 'rgba(185,225,140,0.8)'
+/** The small bright highlight on a bubble's upper left. */
 export const BUBBLE_HIGHLIGHT = 'rgba(235,255,215,0.9)'
+/** The colour of the popped ring, `alpha` (1 to 0) as visible. */
 export function bubbleRingColour(alpha: number): string {
   return `rgba(185,225,140,${(0.7 * alpha).toFixed(3)})`
 }
@@ -39,7 +42,7 @@ export const BUBBLE_RADIUS_MAX = 8
 export const BUBBLE_STAGGER_MIN_MS = 100
 export const BUBBLE_STAGGER_MAX_MS = 300
 /** How far a spot keeps from the shape's edge, in pixels of a 1920 pixel wide picture. */
-export const BUBBLE_EDGE_CLEARANCE = 12
+export const BUBBLE_EDGE_CLEARANCE = 28
 /** The most the sitting bubble's size is off from its own, as a share. */
 const WOBBLE = 0.06
 /** How long a wobble takes, in milliseconds. */

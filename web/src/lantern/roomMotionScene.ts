@@ -145,7 +145,7 @@ interface Layer {
   alpha: number
   target: 0 | 1
   parts: Particle[]
-  /** The rings of rain's splashes, apart from its streaks so `count` counts the streaks; empty for every other kind. */
+  /** Rain's splash rings, apart from its streaks so `count` counts the streaks, and the live bubbles of Bubbles; empty for every other kind. */
   splashes: Particle[]
   ticks: number
   /** Whether it was run ahead when it started, and so is again when it is laid anew. */

@@ -1976,14 +1976,41 @@ describe('bubbles', () => {
   })
 
   it('has a bubble surface, sit and pop in half the time at speed 2', () => {
-    /** The frames from the first bubble seen to the first ring after it, from the one spot of a small amount. */
+    /** The frames from the first bubble seen to the first ring after it, from the one spot of a small amount, with no run-ahead. */
     const frames = (speed: number): number => {
-      const seen = watch(pondScene({ amount: 0.2, speed }), 60)
+      seedRandom(5)
+      const scene = sceneOf(1280, 720)
+      scene.setSource(SOURCE)
+      scene.setEffects(
+        [{ kind: 'bubbles', settings: { amount: 0.2, speed }, ...POND }],
+        false,
+      )
+      const seen = watch(scene, 90)
       const first = seen.findIndex((f) => f.arcs.length > 0)
       const ring = seen.findIndex((f, i) => i > first && f.rings.length > 0)
+      expect(first).toBeGreaterThanOrEqual(0)
       return ring - first
     }
-    expect(frames(2)).toBeLessThan(frames(1))
+    const ratio = frames(1) / frames(2)
+    expect(ratio).toBeGreaterThan(1.7)
+    expect(ratio).toBeLessThan(2.3)
+  })
+
+  it('is held to its shape, and plays together with pond ripples', () => {
+    const scene = pondScene()
+    scene.setEffects(
+      [
+        { kind: 'ripples', ...POND },
+        { kind: 'bubbles', ...POND },
+      ],
+      true,
+    )
+    const clip = vi.fn()
+    const drawImage = vi.fn()
+    for (let i = 0; i < 600; i++) scene.step(16)
+    scene.draw(fakeContext({ clip, drawImage }))
+    expect(clip).toHaveBeenCalled()
+    expect(drawImage).toHaveBeenCalled()
   })
 
   it('stops with its patch: nothing is drawn once it has faded out', () => {
