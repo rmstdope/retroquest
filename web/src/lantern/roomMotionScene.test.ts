@@ -1073,6 +1073,89 @@ describe('rain', () => {
     }
   })
 
+  it('clips a shaped layer to the corners of its drawn shape', () => {
+    const polygon = [
+      { x: 0.1, y: 0.1 },
+      { x: 0.7, y: 0.1 },
+      { x: 0.4, y: 0.7 },
+    ]
+    const scene = sceneOf(W, H)
+    scene.setEffects(
+      [
+        {
+          kind: 'rain',
+          box: { x: 0.1, y: 0.1, width: 0.6, height: 0.6 },
+          polygon,
+        },
+      ],
+      true,
+    )
+    const path: number[][] = []
+    let clipPath: number[][] | null = null
+    scene.draw(
+      fakeContext({
+        beginPath: () => (path.length = 0),
+        moveTo: (x: number, y: number) => path.push([x, y]),
+        lineTo: (x: number, y: number) => path.push([x, y]),
+        clip: () => (clipPath ??= [...path]),
+      }),
+    )
+    expect(clipPath).toEqual(polygon.map((p) => [p.x * W, p.y * H]))
+  })
+
+  it('keeps a streak showing while its tail is still inside the shape', () => {
+    seedRandom()
+    // Rain is held in its shape by the clip, not by where its streaks are, so
+    // a streak whose head has just left the shape still shows the rest of it.
+    const polygon = [
+      { x: 0.2, y: 0.2 },
+      { x: 0.8, y: 0.2 },
+      { x: 0.8, y: 0.6 },
+      { x: 0.2, y: 0.6 },
+    ]
+    const scene = sceneOf(W, H)
+    scene.setEffects(
+      [
+        {
+          kind: 'rain',
+          box: { x: 0.2, y: 0.2, width: 0.6, height: 0.4 },
+          polygon,
+        },
+      ],
+      true,
+    )
+    const shown: { y: number; alpha: number }[] = []
+    let alpha = 1
+    let head: number | null = null
+    let clipped = false
+    const ctx = new Proxy({} as Record<string, unknown>, {
+      get: (t, key: string) => {
+        if (key === 'clip') return () => (clipped = true)
+        if (key === 'beginPath') return () => (head = null)
+        if (key === 'moveTo') return (_x: number, y: number) => (head = y)
+        if (key === 'stroke')
+          return () => {
+            if (clipped && head !== null) shown.push({ y: head, alpha })
+          }
+        if (key === 'createRadialGradient') return () => GRADIENT
+        return t[key] ?? noop
+      },
+      set: (t, key: string, value: unknown) => {
+        if (key === 'globalAlpha') alpha = Number(value)
+        t[key] = value
+        return true
+      },
+    }) as unknown as CanvasRenderingContext2D
+    for (let i = 0; i < 60; i++) {
+      scene.step(1000 / 60)
+      clipped = false
+      scene.draw(ctx)
+    }
+    expect(
+      shown.some((s) => s.y > 0.6 * H + 2 && s.y < 0.6 * H + 10 && s.alpha > 0),
+    ).toBe(true)
+  })
+
   it('splashes in a shape fewer than over the whole picture, by its size', () => {
     const rings = (spec: Parameters<typeof frames>[0]): number => {
       seedRandom()

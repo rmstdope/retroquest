@@ -930,7 +930,9 @@ export function createMotionScene(): MotionScene {
         c.lineCap = 'round'
         c.lineWidth = 1.1 * u
         for (const p of layer.parts) {
-          fade(c, layer, p.x, p.y)
+          // Faded at its middle, so a streak half out of the shape still shows
+          // the half the clip leaves in it.
+          fade(c, layer, p.x + (RAIN_SLANT * p.r) / 2, p.y - p.r / 2)
           c.strokeStyle = `rgba(214,224,238,${p.ph})`
           c.beginPath()
           c.moveTo(p.x, p.y)

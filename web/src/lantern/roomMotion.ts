@@ -1,20 +1,20 @@
 /**
  * The gentle movement laid over a room's painting: what floats anywhere over
- * the picture (dust, leaves, embers, fireflies, low mist, rain; each plays inside the
- * shapes drawn for it, else in its default placement) and what lives on a
- * drawn spot only (water, fire, smoke). The game declares none of it: the
+ * the picture (dust, leaves, embers, fireflies, low mist, rain; each plays
+ * inside the shapes drawn for it, else in its default placement) and what lives
+ * on a drawn spot only (water, fire, smoke). The game declares none of it: the
  * navigator tunes each image's effects in Content Studio, and they reach the
  * game in the images manifest, under the image's `effects`, exactly as the
  * studio exports them: each with its `kind` (one the renderer has,
  * `motionRenderer.ts`), its `settings` (numbers by setting id; a missing one
  * plays at its default), an optional tie to the story through one of the
  * image's patch ids (`patch` applies while that patch is laid, `unlessPatch`
- * while it is not), the `spot` the navigator drew (one or more
- * shapes, each a list of `[x, y]` corners in picture fractions) and an
- * optional `mark` (`[x, y]`, where its light comes from). A spot kind plays
- * once in each of its shapes; a floating kind with no drawn shape plays in its
- * default placement, a spot kind with none has no movement, and the rest of
- * the room moves all the same. Nothing is saved.
+ * while it is not), the `spot` the navigator drew (one or more shapes, each a
+ * list of `[x, y]` corners in picture fractions) and an optional `mark`
+ * (`[x, y]`, where its light comes from). A spot kind plays once in each of its
+ * shapes; a floating kind with no drawn shape plays in its default placement, a
+ * spot kind with none has no movement, and the rest of the room moves all the
+ * same. Nothing is saved.
  */
 import { effectType } from './motionEffects'
 
