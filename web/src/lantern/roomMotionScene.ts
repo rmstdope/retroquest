@@ -325,8 +325,11 @@ export function createMotionScene(): MotionScene {
   }
 
   /** The lifted colour of the picture at the fractions (`fx`, `fy`) of it, or plain light where it cannot be read. */
-  function beamColour(fx: number, fy: number): Rgb {
-    const data = pictureColours()
+  function beamColour(
+    data: Uint8ClampedArray | null,
+    fx: number,
+    fy: number,
+  ): Rgb {
     if (!data) return PLAIN_LIGHT
     const x = Math.min(
       SAMPLE_WIDTH - 1,
@@ -1155,6 +1158,7 @@ export function createMotionScene(): MotionScene {
           { x: rect.x + rect.w, y: rect.y + rect.h },
           { x: rect.x, y: rect.y + rect.h },
         ]
+    const data = pictureColours()
     const level = Math.min(
       1,
       BEAM_PEAK * amount * breathLevel(clock, speed, beam.ph),
@@ -1178,6 +1182,7 @@ export function createMotionScene(): MotionScene {
       const boost = streakBoost((i + 0.5) / BEAM_STRIPS, centres)
       const alpha = Math.min(1, level * (1 + STREAK_LIFT * boost)) * side
       const [r, g, b] = beamColour(
+        data,
         (cx - left) / drawnW,
         (column.min - top) / drawnH + 0.01,
       )

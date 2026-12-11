@@ -51,19 +51,14 @@ export function streakBoost(
   fraction: number,
   centres: readonly number[],
 ): number {
-  const side = Math.min(1, Math.min(fraction, 1 - fraction) / SIDE_MARGIN)
+  const sideOf = (at: number): number =>
+    Math.min(1, Math.min(at, 1 - at) / SIDE_MARGIN)
   let best = 0
   for (const c of centres) {
-    const d = Math.abs(fraction - c) / STREAK_HALF_WIDTH
-    best = Math.max(best, Math.max(0, 1 - d))
+    const near = Math.max(0, 1 - Math.abs(fraction - c) / STREAK_HALF_WIDTH)
+    best = Math.max(best, near * Math.min(sideOf(fraction), sideOf(c)))
   }
-  // A streak sitting on a side fades with it.
-  const sideOfStreak = (c: number): number =>
-    Math.min(1, Math.min(c, 1 - c) / SIDE_MARGIN)
-  const nearest = centres.reduce((a, b) =>
-    Math.abs(fraction - a) <= Math.abs(fraction - b) ? a : b,
-  )
-  return best * Math.min(side, sideOfStreak(nearest))
+  return best
 }
 
 /** `colour` lifted towards white, so the beam brightens the picture instead of darkening it. */

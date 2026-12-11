@@ -1471,7 +1471,7 @@ describe('light shafts', () => {
     vi.stubGlobal('OffscreenCanvas', FakeOffscreen)
   }
 
-  /** The strips one frame draws, with `clips` counting the clips. */
+  /** The strips one frame draws. */
   function strips(scene: ReturnType<typeof sceneOf>): Strip[] {
     const out: Strip[] = []
     let stops: string[] = []
@@ -1495,7 +1495,7 @@ describe('light shafts', () => {
       .map(Number)
   }
 
-  /** A scene with a beam on the whole fade-in done. */
+  /** A scene with a beam already laid, at full strength. */
   function beamScene(
     settings?: Record<string, number>,
     spot: typeof BEAM = BEAM,
@@ -1660,6 +1660,29 @@ describe('light shafts', () => {
     }
     const xs = [3000, 3600, 4200, 4800].map(peakX)
     expect(new Set(xs).size).toBeGreaterThan(1)
+  })
+
+  it('reads the picture once a frame, even while it is not decoded yet', () => {
+    const made: number[] = []
+    class Blank {
+      constructor() {
+        made.push(1)
+      }
+      getContext(): unknown {
+        return {
+          drawImage: noop,
+          getImageData: () => ({
+            data: new Uint8ClampedArray(SAMPLE_W * SAMPLE_H * 4),
+          }),
+        }
+      }
+    }
+    vi.stubGlobal('OffscreenCanvas', Blank)
+    const scene = beamScene()
+    scene.step(16)
+    made.length = 0
+    expect(strips(scene).length).toBeGreaterThan(10)
+    expect(made.length).toBe(1)
   })
 
   it('stops with its patch and with less motion: nothing is drawn once it is gone', () => {
