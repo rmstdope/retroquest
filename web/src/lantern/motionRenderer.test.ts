@@ -39,6 +39,7 @@ describe('the motion renderer the studio loads', () => {
         'stars',
         'water',
         'clouds',
+        'rain',
       ].sort(),
     )
     const spots = EFFECT_TYPES.filter((t) => t.spot).map((t) => t.type)
@@ -81,6 +82,13 @@ describe('the motion renderer the studio loads', () => {
         t.settings.some((s) => s.id === 'strength'),
       ).map((t) => t.type),
     ).toEqual(['ripples'])
+  })
+
+  it('offers Rain as a floating type with only Amount and Speed', () => {
+    const rain = effectType('rain')
+    expect(rain?.title).toBe('Rain')
+    expect(rain?.spot).toBe(false)
+    expect(rain?.settings.map((s) => s.title)).toEqual(['Amount', 'Speed'])
   })
 
   it('finds a type, and reads a setting with its default and clamped range', () => {
@@ -214,13 +222,13 @@ describe('the scene the studio drives', () => {
   it('ignores a kind it does not have', () => {
     const scene = createMotionScene()
     scene.resize(960, 540, { width: 1920, height: 1080 })
-    scene.setEffects([{ kind: 'rain', settings: {} }], true)
+    scene.setEffects([{ kind: 'hail', settings: {} }], true)
     expect(scene.isEmpty()).toBe(true)
   })
 })
 
 describe('the default placement the renderer reports', () => {
-  const FLOATING = ['dust', 'leaves', 'embers', 'fireflies', 'mist']
+  const FLOATING = ['dust', 'leaves', 'embers', 'fireflies', 'mist', 'rain']
 
   it('gives each floating type the shape it plays in when none is drawn', () => {
     for (const type of FLOATING) {
@@ -238,7 +246,7 @@ describe('the default placement the renderer reports', () => {
     }
   })
 
-  it('reports dust, leaves and embers over the whole picture, fireflies in their lower band and mist in its low band', () => {
+  it('reports dust, leaves, embers and rain over the whole picture, fireflies in their lower band and mist in its low band', () => {
     const box = (type: string): number[] => {
       const points = effectType(type)?.defaultSpot?.[0] ?? []
       const xs = points.map((p) => p[0])
@@ -250,7 +258,7 @@ describe('the default placement the renderer reports', () => {
         Math.max(...ys),
       ]
     }
-    for (const type of ['dust', 'leaves', 'embers'])
+    for (const type of ['dust', 'leaves', 'embers', 'rain'])
       expect(box(type)).toEqual([0, 0, 1, 1])
     expect(box('fireflies')).toEqual([0.1, 0.5, 0.9, 0.9])
     expect(box('mist')).toEqual([0, 0.6, 1, 1])
@@ -294,6 +302,30 @@ describe('the studio handing a floating kind a shape', () => {
     whole.resize(960, 540, { width: 1920, height: 1080 })
     whole.setEffects([{ kind: 'fireflies', settings: {} }], true)
     expect(scene.count('fireflies')).toBeLessThan(whole.count('fireflies'))
+  })
+
+  it('plays rain over the whole picture, or in its shape, as the game does', () => {
+    const studio = (effect: unknown): number => {
+      const scene = createMotionScene()
+      scene.resize(960, 540, { width: 1920, height: 1080 })
+      scene.setEffects([effect], true)
+      return scene.count('rain')
+    }
+    const game = (effect: unknown): number => {
+      const scene = gameScene()
+      scene.resize(960, 540, { width: 1920, height: 1080 })
+      scene.setEffects(
+        appliedMotion(madeEffects({ a: { effects: [effect] } }, 'a'), []),
+        true,
+      )
+      return scene.count('rain')
+    }
+    const whole = studio({ kind: 'rain', settings: {} })
+    expect(whole).toBeGreaterThan(0)
+    expect(whole).toBe(game({ kind: 'rain' }))
+    const inStrip = studio({ kind: 'rain', settings: {}, spot: [STRIP] })
+    expect(inStrip).toBe(game({ kind: 'rain', spot: [STRIP] }))
+    expect(inStrip).toBeLessThan(whole)
   })
 
   it('plays its default placement when the shapes handed are none of them a shape', () => {

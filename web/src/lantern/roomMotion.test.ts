@@ -146,7 +146,7 @@ describe('madeEffects', () => {
     const manifest = {
       a: {
         effects: [
-          { kind: 'rain' },
+          { kind: 'hail' },
           null,
           7,
           { type: 'dust' },
@@ -224,6 +224,30 @@ describe('appliedMotion', () => {
       { kind: 'dust', settings: { speed: 2 } },
       { kind: 'fire', polygon: POND_POINTS, box: POND_BOX },
       { kind: 'mist' },
+    ])
+  })
+
+  it('keeps a rain effect, over the whole picture or in its shape, only while its patch holds', () => {
+    const rain = madeEffects(
+      {
+        a: {
+          effects: [
+            { kind: 'rain', settings: { amount: 2 }, unlessPatch: 'calm' },
+            {
+              kind: 'rain',
+              patch: 'storm',
+              spot: [POND_POINTS.map((p) => [p.x, p.y])],
+            },
+          ],
+        },
+      },
+      'a',
+    )
+    expect(appliedMotion(rain, [])).toEqual([
+      { kind: 'rain', settings: { amount: 2 } },
+    ])
+    expect(appliedMotion(rain, ['storm', 'calm'])).toEqual([
+      { kind: 'rain', polygon: POND_POINTS, box: POND_BOX },
     ])
   })
 
