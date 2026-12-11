@@ -12,7 +12,9 @@ interface StudioEffect {
   on: boolean
   settings: Record<string, number>
   patch?: string
+  unlessPatch?: string
   spot?: [number, number][][]
+  mark?: [number, number]
 }
 
 /** The images manifest the studio exported, as the game fetches it. */
@@ -74,12 +76,14 @@ describe('the movement the images manifest carries', () => {
         .sort()
         .filter((kind) => saved[kind].on)
         .map((kind) => {
-          const { settings, patch, spot } = saved[kind]
+          const { settings, patch, unlessPatch, spot, mark } = saved[kind]
           return {
             kind,
             settings,
             ...(patch !== undefined && { patch }),
+            ...(unlessPatch !== undefined && { unlessPatch }),
             ...(spot && { spot }),
+            ...(mark && { mark }),
           }
         })
       // Compared as text: a studio save writes the keys in this order too, so any other order is a diff.
