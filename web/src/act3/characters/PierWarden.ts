@@ -21,6 +21,7 @@ import {
   FLAG_ACT3_WARDEN_LIE_TOLD,
   FLAG_ACT3_WARDEN_TRUTH_TOLD,
   VIRTUE_TRUTH,
+  MOMENT_WARDEN_TRUTH,
 } from '../Act3StoryFlags'
 import { Locker } from '../items/Locker'
 import { RustedLockerKey } from '../items/RustedLockerKey'
@@ -160,6 +161,7 @@ export class PierWarden extends Character {
     }
     gameState.setStoryFlag(FLAG_ACT3_WARDEN_TRUTH_TOLD, true)
     gameState.addVirtue(VIRTUE_TRUTH)
+    gameState.recordMoment(MOMENT_WARDEN_TRUTH)
     return (
       `You tell the ${characterName(this.name)} what you know: this is ` +
       'no season. Something is draining the king, and the sea with him, ' +

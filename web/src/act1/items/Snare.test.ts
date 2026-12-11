@@ -3,7 +3,11 @@ import { Game } from '@/engine'
 import { Act1 } from '../Act1'
 import { SharpKnife } from './SharpKnife'
 import { Snare } from './Snare'
-import { FLAG_FOX_KIT_FREED, VIRTUE_MERCY } from '../Act1StoryFlags'
+import {
+  FLAG_FOX_KIT_FREED,
+  VIRTUE_MERCY,
+  MOMENT_FOX_KIT_FREED,
+} from '../Act1StoryFlags'
 import { executeCommands } from '@/testing/gameHelpers'
 
 /** An Act I game on the Forest Path with the sharp knife in the pack. */
@@ -89,6 +93,7 @@ describe('the snare', () => {
       expect(answer).toContain(NEED_BLADE)
       expect(game.state.getStoryFlag(FLAG_FOX_KIT_FREED)).toBe(false)
       expect(game.state.hasVirtue(VIRTUE_MERCY)).toBe(false)
+      expect(game.state.momentIds()).not.toContain(MOMENT_FOX_KIT_FREED)
     },
   )
 
@@ -107,6 +112,7 @@ describe('the snare', () => {
       answer.endsWith('[event]✦ Mercy — this will be remembered[/event]'),
     ).toBe(true)
     expect(game.state.hasVirtue(VIRTUE_MERCY)).toBe(true)
+    expect(game.state.momentIds()).toContain(MOMENT_FOX_KIT_FREED)
     expect(game.state.getStoryFlag(FLAG_FOX_KIT_FREED)).toBe(true)
     expect(game.state.hasItem('sharp knife')).toBe(true)
   })

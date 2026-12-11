@@ -13,6 +13,7 @@ import {
   FLAG_PATCHES_RETURNED,
   FLAG_RUSTY_HOE_FIRST_COIN_FOUND,
   FLAG_VEGETABLE_FIELD_WATERED,
+  MOMENT_LORE_MARK,
 } from '../Act1StoryFlags'
 import { Candle } from './Candle'
 import { DullKnife } from './DullKnife'
@@ -637,14 +638,19 @@ export const SCENERY_BY_ROOM: Record<string, SceneryDef[]> = {
             "The bell is the priest's to ring.",
         ),
     },
-    plain(
+    staged(
       'VillageChapel.mark',
       'mark over the door',
       ['mark', 'shape', 'carving'],
-      'A tree under two moons, cut into the stone over the door. ' +
-        'The weather has worn it almost smooth. ' +
-        'The lower moon is cut shallower than the upper, like a moon seen ' +
-        'in water.',
+      (gameState) => {
+        gameState.recordMoment(MOMENT_LORE_MARK)
+        return (
+          'A tree under two moons, cut into the stone over the door. ' +
+          'The weather has worn it almost smooth. ' +
+          'The lower moon is cut shallower than the upper, like a moon seen ' +
+          'in water.'
+        )
+      },
     ),
     plain(
       'VillageChapel.pews',

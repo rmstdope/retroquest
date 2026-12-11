@@ -8,7 +8,11 @@ import {
   saysAnyOf,
   type NameOptions,
 } from '@/engine'
-import { FLAG_ACT4_TRUTH_TOLD, VIRTUE_TRUTH } from '../Act4StoryFlags'
+import {
+  FLAG_ACT4_TRUTH_TOLD,
+  VIRTUE_TRUTH,
+  MOMENT_REFLECTION_TRUTH,
+} from '../Act4StoryFlags'
 import { endingPlayed } from '../endings'
 
 /** The motive the reflection waits for; the king without it is only part of the truth. */
@@ -97,6 +101,7 @@ export class TrueSelf extends Character {
     }
     gameState.setStoryFlag(FLAG_ACT4_TRUTH_TOLD, true)
     gameState.addVirtue(VIRTUE_TRUTH)
+    gameState.recordMoment(MOMENT_REFLECTION_TRUTH)
     return (
       'You tell it the truth: that you did not come only for the king. You ' +
       'came because you want Malakar to pay for what he took from you, and ' +

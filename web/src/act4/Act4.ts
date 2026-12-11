@@ -35,6 +35,7 @@ import {
   FLAG_ACT4_MAIN_STARTED,
   FLAG_ACT4_TOWER_STAIR_OPEN,
   LEGACY_FLAG_ACT4_LOYALTY_TOKEN_RAISED,
+  MOMENTS_FROM_FLAGS,
 } from './Act4StoryFlags'
 import { ENDING_HOOKS, endingPlayed } from './endings'
 import { ACT4_CLASSES } from './classes'
@@ -171,6 +172,7 @@ export class Act4 extends Act {
    * their own `refreshSavedText`.
    */
   override afterLoad(gameState: GameState): void {
+    this.recordMomentsFromFlags(gameState, MOMENTS_FROM_FLAGS)
     for (const quest of gameState.completedQuests)
       if (quest instanceof TheFinalStand) quest.checkUpdate(gameState)
     const gates = gameState.allRooms.FortressGates

@@ -13,6 +13,7 @@ import {
   FLAG_SHOWED_JOURNAL_TO_HISTORIANS,
   FLAG_READ_TRAVELERS_JOURNAL,
   FLAG_RESEARCHED_FAMILY_HERITAGE,
+  MOMENT_LORE_GRANT,
 } from '../Act2StoryFlags'
 import { TravelersJournal } from '../items/TravelersJournal'
 
@@ -48,6 +49,7 @@ export class Historians extends Character {
     const usual = this.usualTalk(gameState)
     if (!due) return usual
     gameState.setStoryFlag(FLAG_HISTORIANS_OATH_LINE_SAID, true)
+    gameState.recordMoment(MOMENT_LORE_GRANT)
     return (
       usual +
       '\n\n' +

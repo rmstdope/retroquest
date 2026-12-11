@@ -53,6 +53,13 @@ export class GameState {
    */
   virtues: string[] = []
   /**
+   * The named optional moments found so far (virtue moments, secrets, lore
+   * finds), each once, by the id its act gives it. Carried into the next act's
+   * state like the virtues. Declared without a value so that saves made before
+   * it existed still load; `recordMoment` makes it.
+   */
+  moments?: string[]
+  /**
    * The sound triggers fired since the UI last took them. Declared without a
    * value so that saves made before it existed still load; `fireSound` makes it.
    */
@@ -147,6 +154,17 @@ export class GameState {
    */
   addVirtue(virtue: string): void {
     this.virtues.push(virtue)
+  }
+
+  /** Records the optional moment `id` the first time it happens; later calls change nothing. */
+  recordMoment(id: string): void {
+    this.moments ??= []
+    if (!this.moments.includes(id)) this.moments.push(id)
+  }
+
+  /** The ids of the optional moments recorded so far, in the order they happened. */
+  momentIds(): string[] {
+    return [...(this.moments ?? [])]
   }
 
   /** How many moments of the virtue have been recorded, in this or an earlier act. */

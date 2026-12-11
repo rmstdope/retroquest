@@ -9,6 +9,7 @@ import {
 import {
   FLAG_ACT4_FIELD_GREEN,
   FLAG_ACT4_HOME_REACHED,
+  MOMENT_LORE_MOOR,
 } from '../Act4StoryFlags'
 import { Field } from '../items/Field'
 
@@ -82,6 +83,7 @@ export class Grow extends Spell {
    */
   private greenTheField(gameState: GameState): string {
     gameState.setStoryFlag(FLAG_ACT4_FIELD_GREEN, true)
+    gameState.recordMoment(MOMENT_LORE_MOOR)
     return [
       'You press your hands into the dry earth and say the smallest spell ' +
         'you know. Green runs out from your fingers along the rows. Leaves ' +

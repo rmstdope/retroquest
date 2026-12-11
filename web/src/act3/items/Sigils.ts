@@ -4,6 +4,7 @@ import {
   FLAG_ACT3_DRAGONS_SCALE_ACQUIRED,
   FLAG_ACT3_SIGILS_MENDED,
   VIRTUE_SELFLESS,
+  MOMENT_PRISON_MENDED,
 } from '../Act3StoryFlags'
 
 /** The sigils as they stand before the scale is taken. */
@@ -66,6 +67,7 @@ export class Sigils extends Item {
     }
     gameState.setStoryFlag(FLAG_ACT3_SIGILS_MENDED, true)
     gameState.addVirtue(VIRTUE_SELFLESS)
+    gameState.recordMoment(MOMENT_PRISON_MENDED)
     return (
       'Light runs along the cracked ring like water finding its course. The ' +
       'sigils brighten, steady, and hold.\n' +

@@ -41,6 +41,7 @@ import {
   FLAG_MAP_FAREWELL_PLAYED,
   FLAG_SHADOWS_OVER_WILLOWBROOK_COMPLETED,
   FLAG_VEGETABLE_FIELD_WATERED,
+  MOMENTS_FROM_FLAGS,
 } from './Act1StoryFlags'
 import { ACT1_CLASSES } from './classes'
 import { ACT1_GOLDEN_PATH } from './Act1GoldenPath'
@@ -134,6 +135,7 @@ export class Act1 extends Act {
    * whose saved wording changed refresh it themselves (`refreshSavedText`).
    */
   override afterLoad(gameState: GameState): void {
+    this.recordMomentsFromFlags(gameState, MOMENTS_FROM_FLAGS)
     const rooms = gameState.allRooms
     if (!rooms.EliorsCottage.getItemByName('hearth')) {
       rooms.EliorsCottage.addItem(new Hearth())

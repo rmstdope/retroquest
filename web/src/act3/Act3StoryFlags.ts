@@ -157,3 +157,30 @@ export const FLAG_ACT3_MIRA_FORGIVEN = 'act3_mira_forgiven'
 export const FLAG_ACT3_MIRA_REPROACHED = 'act3_mira_reproached'
 /** Set once the Ancient Dragon has told of the first Wardens coming off the moor (said once). */
 export const FLAG_ACT3_DRAGON_MOOR_LINE_SAID = 'act3_dragon_moor_line_said'
+
+/**
+ * The optional moments this act records with `recordMoment`, for the Steam
+ * achievements (the desktop game's table holds the same ids).
+ */
+export const MOMENT_WARDEN_TRUTH = 'warden_truth'
+export const MOMENT_PHANTOMS_FREED = 'phantoms_freed'
+export const MOMENT_TOBIN_CHARM = 'tobin_charm'
+export const MOMENT_PRISON_MENDED = 'prison_mended'
+export const MOMENT_NAME_RESTORED = 'name_restored'
+export const MOMENT_NOTEBOOK_READ = 'notebook_read'
+export const MOMENT_LORE_NOTEBOOK = 'lore3_notebook'
+export const MOMENT_LORE_STELES = 'lore3_steles'
+export const MOMENT_LORE_DRAGON = 'lore3_dragon'
+
+/**
+ * The optional moments a story flag already says happened, as `[flag, moment]`
+ * pairs: a save made before moments were recorded gets them on load.
+ */
+export const MOMENTS_FROM_FLAGS: readonly (readonly [string, string])[] = [
+  [FLAG_ACT3_WARDEN_TRUTH_TOLD, MOMENT_WARDEN_TRUTH],
+  [FLAG_ACT3_PHANTOMS_FREED, MOMENT_PHANTOMS_FREED],
+  [FLAG_ACT3_TOBIN_GIVEN_CHARM, MOMENT_TOBIN_CHARM],
+  [FLAG_ACT3_SIGILS_MENDED, MOMENT_PRISON_MENDED],
+  [FLAG_ACT3_INSCRIPTION_MENDED, MOMENT_NAME_RESTORED],
+  [FLAG_ACT3_DRAGON_MOOR_LINE_SAID, MOMENT_LORE_DRAGON],
+]

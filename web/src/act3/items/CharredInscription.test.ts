@@ -5,6 +5,7 @@ import {
   FLAG_ACT3_CHARRED_INSCRIPTION_READ,
   FLAG_ACT3_INSCRIPTION_MENDED,
   VIRTUE_MERCY,
+  MOMENT_NAME_RESTORED,
 } from '../Act3StoryFlags'
 import { CharredInscription } from './CharredInscription'
 import { parseTurn } from '@/lantern/parseTurn'
@@ -137,6 +138,7 @@ describe('CharredInscription mending', () => {
     )
     expect(game.state.getStoryFlag(FLAG_ACT3_INSCRIPTION_MENDED)).toBe(true)
     expect(game.state.virtueCount(VIRTUE_MERCY)).toBe(1)
+    expect(game.state.momentIds()).toContain(MOMENT_NAME_RESTORED)
     expectMarkupWellFormed(answer)
   })
 

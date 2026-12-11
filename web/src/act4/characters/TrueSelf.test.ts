@@ -7,6 +7,7 @@ import {
   FLAG_ACT4_REDEMPTION_ENDING,
   FLAG_ACT4_SACRIFICE_ENDING,
   FLAG_ACT4_TRUTH_TOLD,
+  MOMENT_REFLECTION_TRUTH,
 } from '../Act4StoryFlags'
 import {
   expectDialogueSpeaker,
@@ -37,6 +38,7 @@ describe('TrueSelf', () => {
     const told = new TrueSelf().sayTo(game.state, words)
     expect(told).toContain('[event]✦ Truth — this will be remembered[/event]')
     expect(game.state.getStoryFlag(FLAG_ACT4_TRUTH_TOLD)).toBe(true)
+    expect(game.state.momentIds()).toContain(MOMENT_REFLECTION_TRUTH)
   })
 
   it.each([

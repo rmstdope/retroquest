@@ -14,6 +14,7 @@ import {
   FLAG_THORNE_HEALING_TOLD,
   VIRTUE_MERCY,
   QUEST_LOST_CARAVAN,
+  MOMENT_BRENN_FORGIVEN,
 } from '../Act2StoryFlags'
 import { SecretDocuments } from '../items/SecretDocuments'
 
@@ -63,6 +64,7 @@ export class CaravanMasterThorne extends Character {
     }
     gameState.setStoryFlag(FLAG_BRENN_FORGIVEN, true)
     gameState.addVirtue(VIRTUE_MERCY)
+    gameState.recordMoment(MOMENT_BRENN_FORGIVEN)
     return (
       `You speak for ${characterName('Brenn')}: the path gave way under him too, and fear is ` +
       'not the same as cowardice. He came back to tell you, when he ' +

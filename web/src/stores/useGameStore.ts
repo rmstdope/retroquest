@@ -1678,6 +1678,7 @@ export const useGameStore = defineStore('game', () => {
     shortNames.value = b.controller.getShortNames()
     // The desktop game counts the known spells toward its Steam achievements.
     desktopShell()?.noteSpells(b.controller.getSpellIds())
+    desktopShell()?.noteMoments(b.controller.getMoments())
   }
 
   /**
@@ -1856,6 +1857,7 @@ export const useGameStore = defineStore('game', () => {
       b.controller.getSpellIds(),
       b.controller.finishedActs(),
     )
+    desktopShell()?.noteMoments(b.controller.getMoments())
     loadNumber.value++
     clearNewDots()
     actEndPending.value = false

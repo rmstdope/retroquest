@@ -20,6 +20,7 @@ import {
   FLAG_ACT4_SORCERESS_OF_LIES_COMPLETED,
   FLAG_ACT4_WARRIORS_AT_PEACE,
   VIRTUE_MERCY,
+  MOMENT_WARRIORS_REST,
 } from '../Act4StoryFlags'
 
 /** What the light does where there is nothing to redeem. */
@@ -99,6 +100,7 @@ export class RedemptionsLight extends Spell {
     gameState.setStoryFlag(FLAG_ACT4_WARRIORS_AT_PEACE, true)
     gameState.setStoryFlag(FLAG_ACT4_CEDRIC_FORGAVE, true)
     gameState.addVirtue(VIRTUE_MERCY)
+    gameState.recordMoment(MOMENT_WARRIORS_REST)
     return (
       'Soft light spills from your hands across the hall. One by one the ' +
       "ghostly warriors lower their blades. One puts a hand on another's " +

@@ -5,6 +5,7 @@ import {
   FLAG_BRENN_FORGIVEN,
   FLAG_FOUND_LOST_CARAVAN,
   VIRTUE_MERCY,
+  MOMENT_BRENN_FORGIVEN,
 } from '../Act2StoryFlags'
 import {
   expectDialogueSpeaker,
@@ -112,6 +113,7 @@ describe('Caravan Master Thorne and Brenn (mercy moment)', () => {
     expectMarkupWellFormed(answer)
     expectDialogueSpeaker(answer, 'caravan master thorne')
     expect(game.state.hasVirtue(VIRTUE_MERCY)).toBe(true)
+    expect(game.state.momentIds()).toContain(MOMENT_BRENN_FORGIVEN)
     expect(game.state.getStoryFlag(FLAG_BRENN_FORGIVEN)).toBe(true)
   })
 
@@ -154,6 +156,7 @@ describe('Caravan Master Thorne and Brenn (mercy moment)', () => {
     expect(answer).toContain('Ask me again when my people are home')
     expect(answer).not.toContain('remembered')
     expect(game.state.hasVirtue(VIRTUE_MERCY)).toBe(false)
+    expect(game.state.momentIds()).not.toContain(MOMENT_BRENN_FORGIVEN)
     expectDialogueSpeaker(answer, 'caravan master thorne')
   })
 
@@ -165,6 +168,7 @@ describe('Caravan Master Thorne and Brenn (mercy moment)', () => {
 
     expect(answer).toContain('Ask me again when my people are home')
     expect(game.state.hasVirtue(VIRTUE_MERCY)).toBe(false)
+    expect(game.state.momentIds()).not.toContain(MOMENT_BRENN_FORGIVEN)
   })
 })
 

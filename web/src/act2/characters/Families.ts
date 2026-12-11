@@ -13,6 +13,7 @@ import {
   FLAG_HELPED_ELDERLY_RESIDENTS,
   FLAG_WREN_FLOWER_GIVEN,
   VIRTUE_SELFLESS,
+  MOMENT_CHILD_FLOWER,
 } from '../Act2StoryFlags'
 import { WalkingStick } from '../items/WalkingStick'
 import { MountainFlower } from '../items/MountainFlower'
@@ -155,6 +156,7 @@ export class Families extends Character {
     gameState.removeItemFromInventory(flower.name)
     gameState.setStoryFlag(FLAG_WREN_FLOWER_GIVEN, true)
     gameState.addVirtue(VIRTUE_SELFLESS)
+    gameState.recordMoment(MOMENT_CHILD_FLOWER)
     return (
       'A mother carries the flower down the lane to the end house. A little ' +
       'later a thin face appears at the window, holding it up to the light.' +

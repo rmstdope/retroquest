@@ -42,6 +42,7 @@ import { CedricksLostHonorQuest } from './quests/CedricksLostHonorQuest'
 import {
   FLAG_CEDRIC_PAID_FOR_SUPPLIES,
   FLAG_GATHERING_STORM_COMPLETED,
+  MOMENTS_FROM_FLAGS,
 } from './Act2StoryFlags'
 import { ACT2_CLASSES } from './classes'
 import { ACT2_GOLDEN_PATH } from './Act2GoldenPath'
@@ -155,6 +156,7 @@ export class Act2 extends Act {
    * Safe to run on every load.
    */
   override afterLoad(gameState: GameState): void {
+    this.recordMomentsFromFlags(gameState, MOMENTS_FROM_FLAGS)
     const warehouse = gameState.allRooms.MerchantsWarehouse
     if (!warehouse.characters.some((c) => c instanceof Brenn))
       warehouse.characters.push(new Brenn())

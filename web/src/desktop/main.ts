@@ -16,6 +16,7 @@ import {
 } from 'electron'
 import { aboutPanel } from './aboutPanel'
 import { serveActAchievements } from './actAchievements'
+import { MomentRecord, serveMomentAchievements } from './momentAchievements'
 import { serveSaveAchievements } from './saveAchievements'
 import { serveSpellAchievements, SpellRecord } from './spellAchievements'
 import {
@@ -128,6 +129,8 @@ if (
     serveSpellAchievements(ipcMain, steamClient, spellRecord)
     // Finishing an act earns its achievement, and the last the game's.
     serveActAchievements(ipcMain, steamClient)
+    // Optional moments and Twinmoor lore earn their achievements.
+    serveMomentAchievements(ipcMain, steamClient, new MomentRecord())
     // A loaded save unlocks what its progress has earned, in play order.
     serveSaveAchievements(ipcMain, steamClient, spellRecord)
     const root = join(import.meta.dirname, '../dist')

@@ -1,4 +1,5 @@
 import { Item, clue, type GameState } from '@/engine'
+import { MOMENT_LORE_STELES } from '../Act3StoryFlags'
 
 /** Ancient stone pillars at the shore's edge with ward sigils; source of Moon Rune shards. */
 export class Steles extends Item {
@@ -35,7 +36,8 @@ export class Steles extends Item {
   }
 
   /** Override examine with detailed description of the steles and fragments. */
-  override examine(_gameState: GameState): string {
+  override examine(gameState: GameState): string {
+    gameState.recordMoment(MOMENT_LORE_STELES)
     return (
       'The steles bear shallow moon-marks, pores packed with salt. ' +
       'Loose pale fragments glint in crevices—likely usable in sigil work. ' +

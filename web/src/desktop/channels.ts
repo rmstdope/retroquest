@@ -10,6 +10,7 @@ export const CHANNELS = {
   saveWrite: 'save-write',
   saveRemove: 'save-remove',
   spellsKnown: 'spells-known',
+  momentsFound: 'moments-found',
   actFinished: 'act-finished',
   saveLoaded: 'save-loaded',
   steamOverlay: 'steam-overlay',

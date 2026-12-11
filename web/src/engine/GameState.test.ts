@@ -453,6 +453,21 @@ describe('GameState', () => {
     })
   })
 
+  describe('moments', () => {
+    it('records each moment once, in order, and starts empty', () => {
+      const state = new GameState(
+        new Room({ name: 'A', description: '' }),
+        {},
+        [],
+      )
+      expect(state.momentIds()).toEqual([])
+      state.recordMoment('a')
+      state.recordMoment('b')
+      state.recordMoment('a')
+      expect(state.momentIds()).toEqual(['a', 'b'])
+    })
+  })
+
   describe('virtues', () => {
     it('counts every recorded moment of a virtue and reports unknown ones as absent', () => {
       const state = new GameState(

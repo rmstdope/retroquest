@@ -20,6 +20,7 @@ import {
   FLAG_ACT3_PHANTOMS_HEARD,
   FLAG_ACT3_SHELL_HEARD,
   FLAG_ACT3_SIGILS_MENDED,
+  MOMENT_LORE_DRAGON,
 } from '../Act3StoryFlags'
 
 /** The ancient dragon who guards the Dragon's Scale and holds memories. */
@@ -117,6 +118,7 @@ export class AncientDragon extends Character {
     const usual = this.talkReply(gameState)
     if (!due) return usual
     gameState.setStoryFlag(FLAG_ACT3_DRAGON_MOOR_LINE_SAID, true)
+    gameState.recordMoment(MOMENT_LORE_DRAGON)
     return (
       usual +
       '\n\n' +

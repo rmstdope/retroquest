@@ -27,6 +27,7 @@ import {
   FLAG_GRANDMOTHER_BAKED_BREAD,
   FLAG_JOURNAL_READ,
   FLAG_GRANDMOTHER_MOOR_LINE_SAID,
+  MOMENT_LORE_GRANDMOTHER,
   FLAG_GRANDMOTHER_SAW_LOCKET,
   FLAG_LANTERN_LIT,
   FLAG_MAGIC_FULLY_UNLOCKED,
@@ -155,6 +156,7 @@ export class Grandmother extends Character {
       return ''
     }
     gameState.setStoryFlag(FLAG_GRANDMOTHER_MOOR_LINE_SAID, true)
+    gameState.recordMoment(MOMENT_LORE_GRANDMOTHER)
     return (
       '\n' +
       speech(

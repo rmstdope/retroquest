@@ -7,6 +7,7 @@ import {
   FLAG_ACT4_JUSTICE_ENDING,
   FLAG_ACT4_KING_ENDING_LINE_SAID,
   FLAG_ACT4_KING_OATH_SAID,
+  MOMENT_LORE_KING,
   FLAG_ACT4_REDEMPTION_ENDING,
   FLAG_ACT4_SACRIFICE_ENDING,
 } from './Act4StoryFlags'
@@ -63,6 +64,7 @@ describe('Twinmoor lore in Act IV', () => {
       true,
     )
     expect(loaded.state.getStoryFlag(FLAG_ACT4_KING_OATH_SAID)).toBe(true)
+    expect(loaded.state.momentIds()).toEqual([MOMENT_LORE_KING])
     const after = new KingAlden().talkTo(loaded.state)
     expect(after).not.toContain(OATH_LINE)
     expect(after).toContain('The kingdom will remember what you did here')

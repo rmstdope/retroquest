@@ -42,13 +42,13 @@ describe('CharredNotebook', () => {
     expect(text.indexOf('Lysa says')).toBeLessThan(text.indexOf('The Wasting'))
   })
 
-  it('reads the same every time and changes nothing', () => {
+  it('reads the same every time and changes nothing but the moments found', () => {
     const game = new Game([new Act3()])
     const notebook = new CharredNotebook()
-    const before = JSON.stringify(game.toSaveData())
     const first = notebook.examine(game.state)
+    const afterFirst = JSON.stringify(game.toSaveData())
     expect(notebook.examine(game.state)).toBe(first)
-    expect(JSON.stringify(game.toSaveData())).toBe(before)
+    expect(JSON.stringify(game.toSaveData())).toBe(afterFirst)
     expect(first).not.toContain('glow')
   })
 })

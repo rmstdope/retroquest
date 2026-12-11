@@ -2,7 +2,11 @@ import { describe, it, expect } from 'vitest'
 import { Game } from '@/engine'
 import { GuardiansChain } from '../items/GuardiansChain'
 import { LoyaltyToken } from '../items/LoyaltyToken'
-import { FLAG_ACT4_CHAIN_GIVEN, VIRTUE_SELFLESS } from '../Act4StoryFlags'
+import {
+  FLAG_ACT4_CHAIN_GIVEN,
+  MOMENT_CAPTAIN_CHAIN,
+  VIRTUE_SELFLESS,
+} from '../Act4StoryFlags'
 import { Act4 } from '../Act4'
 import {
   FLAG_ACT4_CAPTAIN_APOLOGY_HEARD,
@@ -207,6 +211,7 @@ describe('CaptainOfTheGuard', () => {
       expectMarkupWellFormed(answer)
       expect(game.state.virtueCount(VIRTUE_SELFLESS)).toBe(1)
       expect(game.state.getStoryFlag(FLAG_ACT4_CHAIN_GIVEN)).toBe(true)
+      expect(game.state.momentIds()).toContain(MOMENT_CAPTAIN_CHAIN)
       expect(
         game.state.inventory.some((i) => i instanceof GuardiansChain),
       ).toBe(false)

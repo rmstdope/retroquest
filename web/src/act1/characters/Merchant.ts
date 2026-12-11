@@ -24,6 +24,7 @@ import { WitheredCarrot } from '../items/WitheredCarrot'
 import {
   FLAG_KEPT_MOTHERS_RING,
   FLAG_MERCHANT_NEWS_HEARD,
+  MOMENT_MERCHANT_BREAD,
   VIRTUE_SELFLESS,
 } from '../Act1StoryFlags'
 
@@ -142,6 +143,7 @@ export class Merchant extends Character {
     gameState.removeItemFromInventory(item.name)
     this.fed = true
     gameState.addVirtue(VIRTUE_SELFLESS)
+    gameState.recordMoment(MOMENT_MERCHANT_BREAD)
     return (
       `The ${characterName(this.name)} unwraps the cloth and simply holds the ` +
       'loaf for a moment. ' +

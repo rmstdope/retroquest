@@ -11,6 +11,7 @@ import {
   FLAG_KNOWS_ELENA_CURSE,
   FLAG_MARCUS_TOLD_TRUTH,
   VIRTUE_TRUTH,
+  MOMENT_MARCUS_TRUTH,
 } from '../Act2StoryFlags'
 import {
   expectDialogueSpeaker,
@@ -86,6 +87,7 @@ describe('Innkeeper Marcus and the truth (truth moment)', () => {
     expectMarkupWellFormed(answer)
     expectDialogueSpeaker(answer, 'innkeeper marcus')
     expect(game.state.hasVirtue(VIRTUE_TRUTH)).toBe(true)
+    expect(game.state.momentIds()).toContain(MOMENT_MARCUS_TRUTH)
     expect(game.state.getStoryFlag(FLAG_MARCUS_TOLD_TRUTH)).toBe(true)
   })
 
@@ -138,6 +140,7 @@ describe('Innkeeper Marcus and the truth (truth moment)', () => {
     expect(answer).toContain('The only truth I care about is over there')
     expect(answer).not.toContain('remembered')
     expect(game.state.hasVirtue(VIRTUE_TRUTH)).toBe(false)
+    expect(game.state.momentIds()).not.toContain(MOMENT_MARCUS_TRUTH)
     expectDialogueSpeaker(answer, 'innkeeper marcus')
   })
 
@@ -148,6 +151,7 @@ describe('Innkeeper Marcus and the truth (truth moment)', () => {
 
     expect(answer).toContain("don't seem to understand")
     expect(game.state.hasVirtue(VIRTUE_TRUTH)).toBe(false)
+    expect(game.state.momentIds()).not.toContain(MOMENT_MARCUS_TRUTH)
   })
 })
 

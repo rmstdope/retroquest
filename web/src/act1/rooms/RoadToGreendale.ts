@@ -2,6 +2,7 @@ import { characterName, Room, type GameState } from '@/engine'
 import { RustySaw } from '../items/RustySaw'
 import { Merchant } from '../characters/Merchant'
 import { Scenery } from '../items/Scenery'
+import { MOMENT_LORE_ROAD } from '../Act1StoryFlags'
 
 const ROAD_DESCRIPTION =
   'The main road out of Willowbrook runs east under old oaks, their ' +
@@ -23,8 +24,12 @@ export class RoadToGreendale extends Room {
     })
   }
 
-  /** The road's look: always the current wording, even for an older save. */
-  override descriptionFor(_gameState: GameState): string {
+  /**
+   * The road's look: always the current wording, even for an older save.
+   * Seeing it shows the moor, a lore find.
+   */
+  override descriptionFor(gameState: GameState): string {
+    gameState.recordMoment(MOMENT_LORE_ROAD)
     return ROAD_DESCRIPTION
   }
 }

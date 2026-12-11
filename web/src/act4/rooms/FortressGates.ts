@@ -12,6 +12,7 @@ import {
   FLAG_ACT4_BARRIERS_DISABLED,
   FLAG_ACT4_SHATTERED_WARD_GUARDIANS_COMPLETED,
   FLAG_ACT4_SHATTERED_WARD_GUARDIANS_STARTED,
+  MOMENT_LORE_GATES,
 } from '../Act4StoryFlags'
 
 /** The Warden sigil on the gate arch, in Act III's words. */
@@ -89,9 +90,11 @@ export class FortressGates extends Room {
 
   /**
    * The gates' look follows the story: derived from the story flags, so a
-   * loaded game always shows the description that matches.
+   * loaded game always shows the description that matches. Seeing it shows
+   * the moor, the act's first lore find.
    */
   override descriptionFor(gameState: GameState): string {
+    gameState.recordMoment(MOMENT_LORE_GATES)
     return this.isSolved(gameState)
       ? GATES_AFTER_DESCRIPTION
       : GATES_BEFORE_DESCRIPTION

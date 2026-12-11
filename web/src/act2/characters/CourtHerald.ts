@@ -10,6 +10,7 @@ import {
   FLAG_COURT_HERALD_FORMAL_PRESENTATION,
   FLAG_COURT_HERALD_OATH_LINE_SAID,
   FLAG_RESEARCHED_FAMILY_HERITAGE,
+  MOMENT_LORE_OATH,
 } from '../Act2StoryFlags'
 import { FOUNDING_OATH } from '../oath'
 import { EntryPass } from '../items/EntryPass'
@@ -64,6 +65,7 @@ export class CourtHerald extends Character {
     const usual = this.usualTalk(gameState)
     if (!due) return usual
     gameState.setStoryFlag(FLAG_COURT_HERALD_OATH_LINE_SAID, true)
+    gameState.recordMoment(MOMENT_LORE_OATH)
     return (
       usual +
       '\n\n' +

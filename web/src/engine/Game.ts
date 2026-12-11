@@ -146,6 +146,7 @@ export class Game implements CommandTarget {
     const state = new GameState(startingRoom, act.rooms, act.quests)
     if (previous) {
       state.virtues = [...previous.virtues]
+      state.moments = previous.momentIds()
       for (const earlier of this.acts.slice(0, actIndex)) {
         for (const flag of earlier.carriedFlags()) {
           if (previous.getStoryFlag(flag)) state.setStoryFlag(flag, true)

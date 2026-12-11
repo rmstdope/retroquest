@@ -1973,6 +1973,22 @@ describe('Game', () => {
       expect(fresh.state.hasVirtue('mercy')).toBe(true)
     })
 
+    it('carries a recorded moment into the next act and through a save round-trip', () => {
+      const game = twoActGame()
+      game.newTurn()
+      game.newTurn()
+      game.state.recordMoment('lore_1_x')
+      ;(game.acts[0] as StateAct).done = true
+      game.newTurn()
+      game.newTurn()
+      game.newTurn()
+      expect(game.currentAct).toBe(1)
+      expect(game.state.momentIds()).toEqual(['lore_1_x'])
+      const fresh = twoActGame()
+      fresh.loadSaveData(game.toSaveData())
+      expect(fresh.state.momentIds()).toEqual(['lore_1_x'])
+    })
+
     it('exposes the save data for other storages and rejects broken data', () => {
       const game = twoActGame()
       const data = game.toSaveData()

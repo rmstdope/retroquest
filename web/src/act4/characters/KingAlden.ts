@@ -3,6 +3,7 @@ import {
   FLAG_ACT4_ELIXIR_ON_KING,
   FLAG_ACT4_KING_ENDING_LINE_SAID,
   FLAG_ACT4_KING_OATH_SAID,
+  MOMENT_LORE_KING,
 } from '../Act4StoryFlags'
 import { endingPlayed, type Ending } from '../endings'
 import { AncientAmulet } from '../items/AncientAmulet'
@@ -72,6 +73,7 @@ export class KingAlden extends Character {
         gameState.setStoryFlag(FLAG_ACT4_KING_ENDING_LINE_SAID, true)
       } else if (!gameState.getStoryFlag(FLAG_ACT4_KING_OATH_SAID)) {
         gameState.setStoryFlag(FLAG_ACT4_KING_OATH_SAID, true)
+        gameState.recordMoment(MOMENT_LORE_KING)
         return dialogue(
           'King Alden',
           'Every king of Twinmoor swears to hold what the Wardens bind. In ' +
