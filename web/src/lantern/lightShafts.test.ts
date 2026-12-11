@@ -68,4 +68,12 @@ describe('liftTowardsLight', () => {
     expect(b).toBeLessThanOrEqual(255)
     expect(liftTowardsLight([255, 255, 255])).toEqual([255, 255, 255])
   })
+
+  it('keeps a muted pane colour readable as colour, not as near-white', () => {
+    const [r, g, b] = liftTowardsLight([186, 130, 130])
+    expect(r - g).toBeGreaterThan(40)
+    expect(r - b).toBeGreaterThan(40)
+    const [r2, , b2] = liftTowardsLight([120, 130, 190])
+    expect(b2 - r2).toBeGreaterThan(50)
+  })
 })

@@ -17,7 +17,9 @@ const STREAK_HALF_WIDTH = 0.07
 /** How far from the beam's sides a streak fades out, as a fraction of its width. */
 const SIDE_MARGIN = 0.12
 /** How far a colour is lifted towards white. */
-const LIFT = 0.45
+const LIFT = 0.3
+/** How much a colour's distance from grey is multiplied before it is lifted, so a muted pane still reads as colour. */
+const SATURATION = 1.6
 
 /** A colour as red, green and blue, each 0 to 255. */
 export type Rgb = [number, number, number]
@@ -61,7 +63,11 @@ export function streakBoost(
   return best
 }
 
-/** `colour` lifted towards white, so the beam brightens the picture instead of darkening it. */
+/** `colour` made more vivid and then lifted towards white, so a pane reads as its colour and the beam brightens the picture instead of darkening it. */
 export function liftTowardsLight(colour: Rgb): Rgb {
-  return colour.map((v) => Math.round(v + (255 - v) * LIFT)) as Rgb
+  const grey = 0.299 * colour[0] + 0.587 * colour[1] + 0.114 * colour[2]
+  return colour.map((v) => {
+    const vivid = Math.min(255, Math.max(0, grey + (v - grey) * SATURATION))
+    return Math.round(vivid + (255 - vivid) * LIFT)
+  }) as Rgb
 }
