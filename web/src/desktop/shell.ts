@@ -53,6 +53,12 @@ export interface DesktopShell {
    * other copy ignores it.
    */
   noteActFinished(act: number): void
+  /**
+   * Tell the game's shell that a save has just been loaded: the spells (by
+   * id) it knows and how many acts it has finished. The Steam copy unlocks
+   * what that progress has earned, any other copy ignores it.
+   */
+  noteSaveLoaded(spellIds: readonly string[], finishedActs: number): void
 }
 
 declare global {

@@ -16,7 +16,8 @@ import {
 } from 'electron'
 import { aboutPanel } from './aboutPanel'
 import { serveActAchievements } from './actAchievements'
-import { serveSpellAchievements } from './spellAchievements'
+import { serveSaveAchievements } from './saveAchievements'
+import { serveSpellAchievements, SpellRecord } from './spellAchievements'
 import {
   loadSteamworks,
   packagedSteamAppId,
@@ -123,9 +124,12 @@ if (
     // The saves live in a folder of their own, for Steam Cloud to carry.
     serveSaveFiles(ipcMain, saveFolder(app.getPath('appData')))
     // Spells learned count toward the Steam achievements, in the Steam copy.
-    serveSpellAchievements(ipcMain, steamClient)
+    const spellRecord = new SpellRecord()
+    serveSpellAchievements(ipcMain, steamClient, spellRecord)
     // Finishing an act earns its achievement, and the last the game's.
     serveActAchievements(ipcMain, steamClient)
+    // A loaded save unlocks what its progress has earned, in play order.
+    serveSaveAchievements(ipcMain, steamClient, spellRecord)
     const root = join(import.meta.dirname, '../dist')
     protocol.handle(APP_SCHEME, (request) => appFileResponse(root, request))
     // The packaged app's version is the game's; `npm run desktop` has no

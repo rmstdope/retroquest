@@ -96,25 +96,35 @@ export class SpellRecord {
 
   /**
    * Count `spellIds`, the spells known in the game being played: add those
-   * not counted before to Steam's stats and unlock, in order, each milestone
-   * reached and not yet unlocked. Spells already counted make no Steam call.
-   * While Steam has no stats to give, or refuses to store them, nothing is
-   * unlocked, and the next call tries again.
+   * not counted before to Steam's stats and return how many spells Steam has
+   * counted now. Spells already counted make no Steam call. Null while Steam
+   * has no stats to give, or refuses to store them: nothing is counted then,
+   * and the next call tries again.
    */
-  note(steam: SteamAchievements, spellIds: readonly string[]): void {
+  count(steam: SteamAchievements, spellIds: readonly string[]): number | null {
     const known = maskOf(spellIds)
-    if ((known & ~this.counted) === 0) return
     const before = steam.stats.getInt(SPELLS_COUNTED)
-    if (before === null) return
+    if (before === null) return null
     const after = before | known
     const count = bitCount(after)
     if (after !== before) {
       steam.stats.setInt(SPELLS_COUNTED, after)
       steam.stats.setInt(SPELLS_LEARNED, count)
       // Refused (the stats not yet published, say): the next call tries again.
-      if (!steam.stats.store()) return
+      if (!steam.stats.store()) return null
     }
     this.counted = after
+    return count
+  }
+
+  /**
+   * Count `spellIds` (see {@link count}) and unlock, in order, each milestone
+   * reached and not yet unlocked. Spells already counted make no Steam call.
+   */
+  note(steam: SteamAchievements, spellIds: readonly string[]): void {
+    if ((maskOf(spellIds) & ~this.counted) === 0) return
+    const count = this.count(steam, spellIds)
+    if (count === null) return
     for (const { name, spells } of SPELL_ACHIEVEMENTS) {
       if (count >= spells && !steam.achievement.isActivated(name)) {
         steam.achievement.activate(name)
@@ -134,13 +144,13 @@ interface Emitter {
 /**
  * Count the spells the page names on `CHANNELS.spellsKnown` while `client`
  * gives a connected Steam. A failing Steam goes to the main process's log; the
- * game says nothing and plays on.
+ * game says nothing and plays on. `record` is shared with a save's catch-up.
  */
 export function serveSpellAchievements(
   ipc: Emitter,
   client: () => SteamAchievements | null,
+  record: SpellRecord = new SpellRecord(),
 ): void {
-  const record = new SpellRecord()
   ipc.on(CHANNELS.spellsKnown, (_event, spellIds) => {
     const steam = client()
     if (steam === null) return

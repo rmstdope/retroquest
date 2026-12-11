@@ -532,6 +532,17 @@ export class GameController {
     }
   }
 
+  /**
+   * How many acts the game has finished: those it has gone past, and the
+   * current one when its closing page is showing (between acts, or at the end
+   * of the game).
+   */
+  finishedActs(): number {
+    const onClosingPage =
+      this.game.isActTransitioning() || this.game.isGameOver()
+    return this.game.currentAct + (onClosingPage ? 1 : 0)
+  }
+
   /** The act's statistics; between acts, the finished act's. */
   getActStats(): ActStats {
     const progress = this.getQuestProgress()

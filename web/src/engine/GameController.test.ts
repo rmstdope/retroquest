@@ -750,6 +750,14 @@ describe('GameController', () => {
       ctrl.game.newTurn()
     }
 
+    it('counts the acts the game is past, or on the closing page of', () => {
+      const ctrl = twoActController()
+      expect(ctrl.finishedActs()).toBe(0)
+      endFirstAct(ctrl)
+      expect(ctrl.game.isActTransitioning()).toBe(true)
+      expect(ctrl.finishedActs()).toBe(1)
+    })
+
     it('still reports the completion that ended the act', () => {
       const ctrl = twoActController()
       endFirstAct(ctrl)
