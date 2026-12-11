@@ -1,0 +1,172 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>While the Steam overlay is open, what does the game do? · The Steam overlay and Steam&#39;s pop-ups over the game</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.ov{font:14px system-ui,sans-serif;color:#222;display:flex;flex-direction:column;gap:12px;max-width:860px}
+.ov .scr{position:relative;border:1.5px solid #333;border-radius:6px;background:#14110d;color:#e8e2c8;font:14px Georgia,serif;padding:12px 14px;min-height:230px;overflow:hidden}
+.ov .scr .bar{color:#998;font:11px system-ui,sans-serif;margin-bottom:8px}
+.ov .scr p{margin:0 0 8px;max-width:440px}
+.ov .scr .said{background:#4a3d1e;border-radius:2px}
+.ov .scr .type{position:absolute;left:14px;bottom:12px;width:300px;border:1px solid #6b5f45;border-radius:3px;padding:4px 8px;color:#b9ad8c;font:13px Georgia,serif}
+.ov .shade{position:absolute;inset:0;background:rgba(10,16,24,.72)}
+.ov .steam{position:absolute;right:14px;top:14px;width:250px;max-width:46%;background:#1b2838;color:#c7d5e0;border-radius:4px;padding:10px 12px;font:12px system-ui,sans-serif;box-shadow:0 2px 10px #000a}
+.ov .steam b{color:#fff;display:block;margin-bottom:6px}
+.ov .steam .row{border-top:1px solid #2a3f55;padding:5px 0}
+.ov .sound{display:flex;flex-wrap:wrap;gap:8px}
+.ov .chip{border:1px solid #ccc;border-radius:12px;padding:3px 10px;font-size:12.5px;background:#fafafa}
+.ov .chip.on{border-color:#2b8a3e;color:#2b8a3e}
+.ov .chip.paused{border-color:#e67700;color:#b35c00}
+.ov .chip.soft{border-color:#1971c2;color:#1971c2}
+.ov .chip.off{border-color:#c92a2a;color:#c92a2a}
+.ov .note{color:#555;font-size:12.5px}
+.ov h4{margin:4px 0 0;font-size:13px}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The Steam overlay and Steam&#39;s pop-ups over the game</div>
+<h1 class="ux-heading">While the Steam overlay is open, what does the game do?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — Narration waits, music softens<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — Everything carries on</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="C" id="ux-tab-C" aria-controls="ux-panel-C" aria-selected="false" tabindex="-1">C — All sound stops</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — Narration waits, music softens<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">A line cut off mid-sentence picks up where it stopped, not from its start.</p>
+<p class="ux-why">Recommended: Steam asks games to pause while the overlay is open; in a story game what can be missed is the spoken line and the read-along, so those wait.</p>
+</div>
+<div class="ux-draw">
+<div class="ov">
+<div class="scr">
+<div class="bar">RetroQuest · Steam overlay open (Shift+Tab)</div>
+<p>Mira looks up from her herbs. <span class="said">"The road east is not safe for a lone traveller,</span> not since the bridge fell."</p>
+<p>You are in the herbalist's cottage.</p>
+<div class="type">What do you do?</div>
+<div class="shade"></div>
+<div class="steam"><b>Steam overlay</b><div class="row">Friends · Chat</div><div class="row">Achievements</div><div class="row">Web browser</div></div>
+</div>
+<div class="sound"><span class="chip paused">Narration: waits mid-line</span><span class="chip paused">Read-along highlight: stops where the voice stopped</span><span class="chip soft">Music and room sounds: quieter</span></div>
+<p class="note">Shift+Tab again (or Steam's close) closes the overlay: the voice carries on from where it stopped, the highlight with it, and the music comes back up. The screen underneath never changes, and nothing typed in the overlay reaches the game's typing box.</p>
+</div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — Everything carries on</h2>
+<p class="ux-cost">A line spoken while the overlay is open is missed, and the read-along runs on behind it.</p>
+</div>
+<div class="ux-draw">
+<div class="ov">
+<div class="scr">
+<div class="bar">RetroQuest · Steam overlay open (Shift+Tab)</div>
+<p>Mira looks up from her herbs. "The road east is not safe for a lone traveller, <span class="said">not since the bridge fell."</span></p>
+<p>You are in the herbalist's cottage.</p>
+<div class="type">What do you do?</div>
+<div class="shade"></div>
+<div class="steam"><b>Steam overlay</b><div class="row">Friends · Chat</div><div class="row">Achievements</div><div class="row">Web browser</div></div>
+</div>
+<div class="sound"><span class="chip on">Narration: keeps talking</span><span class="chip on">Read-along highlight: keeps moving</span><span class="chip on">Music and room sounds: as loud as before</span></div>
+<p class="note">The same as switching to another window today: the game takes no notice of the overlay at all.</p>
+</div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-C" aria-labelledby="ux-tab-C" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">C — All sound stops</h2>
+<p class="ux-cost">Opening the overlay for a second drops the whole room into silence.</p>
+</div>
+<div class="ux-draw">
+<div class="ov">
+<div class="scr">
+<div class="bar">RetroQuest · Steam overlay open (Shift+Tab)</div>
+<p>Mira looks up from her herbs. <span class="said">"The road east is not safe for a lone traveller,</span> not since the bridge fell."</p>
+<p>You are in the herbalist's cottage.</p>
+<div class="type">What do you do?</div>
+<div class="shade"></div>
+<div class="steam"><b>Steam overlay</b><div class="row">Friends · Chat</div><div class="row">Achievements</div><div class="row">Web browser</div></div>
+</div>
+<div class="sound"><span class="chip paused">Narration: waits mid-line</span><span class="chip paused">Read-along highlight: stops</span><span class="chip off">Music and room sounds: silent</span></div>
+<p class="note">Everything comes back when the overlay closes: the voice from where it stopped, the music where it was.</p>
+</div>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
