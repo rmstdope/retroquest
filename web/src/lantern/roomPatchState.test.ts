@@ -8,6 +8,7 @@ import { FLAG_PATCHES_STAYED_WITH_GRANDMOTHER } from '@/act1/Act1StoryFlags'
 import { Patches } from '@/act1/characters/Patches'
 import { FLAG_PATCHES_RETURNED } from '@/act1/Act1StoryFlags'
 import { Key } from '@/act1/items/Key'
+import { HiddenGlade } from '@/act1/rooms/HiddenGlade'
 import { Lantern } from '@/act1/items/Lantern'
 import { WitheredCarrot } from '@/act1/items/WitheredCarrot'
 import { Act2 } from '@/act2/Act2'
@@ -38,6 +39,20 @@ describe('appliedPatchIds', () => {
     executeCommands(game, ['take bucket'])
     expect(appliedPatchIds(act, 'VillageSquare', game.state)).toContain(
       'bucket-taken',
+    )
+  })
+
+  it("lays the glade's darkness-lifted patch only once the light spell has lifted the darkness", () => {
+    const act = new Act1()
+    const game = new Game([act])
+    const glade = game.state.allRooms.HiddenGlade
+    if (!(glade instanceof HiddenGlade)) throw new Error('Expected the glade')
+    expect(appliedPatchIds(act, 'HiddenGlade', game.state)).not.toContain(
+      'darkness-lifted',
+    )
+    glade.lightSpellCast = true
+    expect(appliedPatchIds(act, 'HiddenGlade', game.state)).toContain(
+      'darkness-lifted',
     )
   })
 

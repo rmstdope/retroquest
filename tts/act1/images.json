@@ -539,6 +539,11 @@
         "area": "rare-flower"
       },
       {
+        "id": "darkness-lifted",
+        "title": "Darkness lifted",
+        "text": "Make the glade sunlit: the unnatural dimness gone, warm daylight falling through the gap in the canopy."
+      },
+      {
         "id": "deer-appears",
         "title": "Deer appears",
         "text": "Add Deer to the picture.",

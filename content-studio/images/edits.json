@@ -185,20 +185,42 @@
       },
       "effects": {
         "dust": {
-          "title": "Dust",
           "on": true,
           "settings": {
             "amount": 3,
             "speed": 1
           }
         },
-        "leaves": {
-          "title": "Leaves",
-          "on": false,
+        "lightshafts": {
+          "on": true,
           "settings": {
             "amount": 1,
             "speed": 1
-          }
+          },
+          "spot": [
+            [
+              [
+                0.255,
+                0.12
+              ],
+              [
+                0.275,
+                0.12
+              ],
+              [
+                0.42,
+                0.88
+              ],
+              [
+                0.26,
+                0.84
+              ]
+            ]
+          ],
+          "mark": [
+            0.262,
+            0.2
+          ]
         }
       }
     },
@@ -357,7 +379,6 @@
       },
       "effects": {
         "dust": {
-          "title": "Dust",
           "on": true,
           "settings": {
             "amount": 1,
@@ -365,7 +386,6 @@
           }
         },
         "embers": {
-          "title": "Embers",
           "on": true,
           "settings": {
             "amount": 3.4,
@@ -393,7 +413,6 @@
           ]
         },
         "fire": {
-          "title": "Fire",
           "on": true,
           "settings": {
             "amount": 1,
@@ -421,8 +440,34 @@
             ]
           ]
         },
+        "heathaze": {
+          "on": true,
+          "settings": {
+            "amount": 1,
+            "speed": 1
+          },
+          "spot": [
+            [
+              [
+                0.25,
+                0.3
+              ],
+              [
+                0.42,
+                0.3
+              ],
+              [
+                0.44,
+                0.62
+              ],
+              [
+                0.24,
+                0.62
+              ]
+            ]
+          ]
+        },
         "smoke": {
-          "title": "Smoke",
           "on": true,
           "settings": {
             "amount": 3,
@@ -780,7 +825,6 @@
       },
       "effects": {
         "dust": {
-          "title": "Dust",
           "on": true,
           "settings": {
             "amount": 1,
@@ -788,7 +832,6 @@
           }
         },
         "embers": {
-          "title": "Embers",
           "on": true,
           "settings": {
             "amount": 5,
@@ -816,7 +859,6 @@
           ]
         },
         "fire": {
-          "title": "Fire",
           "on": true,
           "settings": {
             "amount": 1,
@@ -844,8 +886,41 @@
             ]
           ]
         },
+        "lampglow": {
+          "on": true,
+          "patch": "lantern-lit",
+          "unlessPatch": "lantern-carried",
+          "settings": {
+            "amount": 1,
+            "glow": 1,
+            "speed": 1
+          },
+          "spot": [
+            [
+              [
+                0.8,
+                0.44
+              ],
+              [
+                0.9,
+                0.44
+              ],
+              [
+                0.9,
+                0.6
+              ],
+              [
+                0.8,
+                0.6
+              ]
+            ]
+          ],
+          "mark": [
+            0.844792,
+            0.503704
+          ]
+        },
         "smoke": {
-          "title": "Smoke",
           "on": true,
           "settings": {
             "amount": 2.3,
@@ -1189,7 +1264,6 @@
       },
       "effects": {
         "dust": {
-          "title": "Dust",
           "on": true,
           "settings": {
             "amount": 1,
@@ -1197,12 +1271,43 @@
           }
         },
         "leaves": {
-          "title": "Leaves",
           "on": true,
           "settings": {
             "amount": 1,
             "speed": 1
           }
+        },
+        "lightshafts": {
+          "on": true,
+          "patch": "darkness-lifted",
+          "settings": {
+            "amount": 1,
+            "speed": 1
+          },
+          "spot": [
+            [
+              [
+                0.46,
+                0
+              ],
+              [
+                0.54,
+                0
+              ],
+              [
+                0.68,
+                0.8
+              ],
+              [
+                0.4,
+                0.8
+              ]
+            ]
+          ],
+          "mark": [
+            0.5,
+            0.05
+          ]
         }
       }
     },
@@ -1717,23 +1822,48 @@
       },
       "effects": {
         "dust": {
-          "title": "Dust",
           "on": true,
           "settings": {
             "amount": 2.7,
             "speed": 3.65
           }
         },
-        "fireflies": {
-          "title": "Fireflies",
-          "on": false,
+        "lightning": {
+          "on": true,
           "settings": {
             "amount": 1,
-            "speed": 1
-          }
+            "glow": 1
+          },
+          "spot": [
+            [
+              [
+                0.25,
+                0.02
+              ],
+              [
+                0.85,
+                0.02
+              ],
+              [
+                0.82,
+                0.45
+              ],
+              [
+                0.62,
+                0.68
+              ],
+              [
+                0.4,
+                0.6
+              ],
+              [
+                0.25,
+                0.4
+              ]
+            ]
+          ]
         },
         "mist": {
-          "title": "Mist",
           "on": true,
           "settings": {
             "amount": 5,
@@ -1756,6 +1886,33 @@
               [
                 1,
                 0
+              ]
+            ]
+          ]
+        },
+        "rain": {
+          "on": true,
+          "settings": {
+            "amount": 1,
+            "speed": 1
+          },
+          "spot": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
               ]
             ]
           ]
@@ -1951,15 +2108,40 @@
       },
       "effects": {
         "dust": {
-          "title": "Dust",
           "on": true,
           "settings": {
             "amount": 5,
             "speed": 3.85
           }
         },
+        "heathaze": {
+          "on": true,
+          "settings": {
+            "amount": 1,
+            "speed": 1
+          },
+          "spot": [
+            [
+              [
+                0.0519,
+                0.4
+              ],
+              [
+                0.9481,
+                0.4
+              ],
+              [
+                0.9481,
+                0.8939
+              ],
+              [
+                0.0519,
+                0.8981
+              ]
+            ]
+          ]
+        },
         "leaves": {
-          "title": "Leaves",
           "on": true,
           "settings": {
             "amount": 3.65,
@@ -1967,7 +2149,6 @@
           }
         },
         "mist": {
-          "title": "Mist",
           "on": true,
           "settings": {
             "amount": 3,
@@ -2309,7 +2490,6 @@
       },
       "effects": {
         "dust": {
-          "title": "Dust",
           "on": true,
           "settings": {
             "amount": 1.55,
@@ -2317,10 +2497,8 @@
           }
         },
         "fire": {
-          "title": "Fire",
           "on": true,
           "patch": "candle-lit",
-          "patchTitle": "Candle lit",
           "settings": {
             "amount": 1,
             "glow": 1,
@@ -2343,6 +2521,51 @@
               [
                 0.476563,
                 0.510185
+              ]
+            ]
+          ]
+        },
+        "lightshafts": {
+          "on": true,
+          "settings": {
+            "amount": 1,
+            "speed": 1
+          },
+          "spot": [
+            [
+              [
+                0.13,
+                0.28
+              ],
+              [
+                0.2,
+                0.32
+              ],
+              [
+                0.45,
+                0.62
+              ],
+              [
+                0.36,
+                0.78
+              ]
+            ],
+            [
+              [
+                0.52,
+                0.3
+              ],
+              [
+                0.58,
+                0.3
+              ],
+              [
+                0.72,
+                0.58
+              ],
+              [
+                0.6,
+                0.6
               ]
             ]
           ]
@@ -2537,8 +2760,47 @@
         }
       },
       "effects": {
+        "bubbles": {
+          "on": true,
+          "unlessPatch": "well-purified",
+          "settings": {
+            "amount": 1,
+            "speed": 1
+          },
+          "spot": [
+            [
+              [
+                0.4,
+                0.69
+              ],
+              [
+                0.55,
+                0.67
+              ],
+              [
+                0.72,
+                0.76
+              ],
+              [
+                0.7,
+                0.84
+              ],
+              [
+                0.56,
+                0.95
+              ],
+              [
+                0.47,
+                0.95
+              ],
+              [
+                0.31,
+                0.83
+              ]
+            ]
+          ]
+        },
         "dust": {
-          "title": "Dust",
           "on": true,
           "settings": {
             "amount": 3.25,
@@ -2546,7 +2808,6 @@
           }
         },
         "leaves": {
-          "title": "Leaves",
           "on": true,
           "settings": {
             "amount": 2.65,
@@ -2554,7 +2815,6 @@
           }
         },
         "ripples": {
-          "title": "Pond ripples",
           "on": true,
           "settings": {
             "amount": 5,
