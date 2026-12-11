@@ -729,6 +729,7 @@ describe('GameController', () => {
         quests: [new FlagQuest('Main Arc', true), new SimpleQuest('Side A')],
         musicFile: '',
         musicInfo: '',
+        classes: { FlagQuest },
       })
       // A later act starts from a copy of itself, so its classes are registered.
       const second = new Act({
@@ -756,6 +757,46 @@ describe('GameController', () => {
       endFirstAct(ctrl)
       expect(ctrl.game.isActTransitioning()).toBe(true)
       expect(ctrl.finishedActs()).toBe(1)
+    })
+
+    /** A fresh game of the same two acts, loaded from `data`. */
+    function loadedInto(data: string): GameController {
+      const ctrl = twoActController()
+      expect(ctrl.game.loadSaveData(data)).toContain('loaded')
+      return ctrl
+    }
+
+    it('counts the first act finished in a save made between the acts', () => {
+      const ctrl = twoActController()
+      endFirstAct(ctrl)
+      expect(loadedInto(ctrl.game.toSaveData()).finishedActs()).toBe(1)
+    })
+
+    it('counts no act finished in a save made while the first runs', () => {
+      const ctrl = twoActController()
+      expect(loadedInto(ctrl.game.toSaveData()).finishedActs()).toBe(0)
+    })
+
+    it('counts the last act finished in a save made on the final page', () => {
+      const only = (): GameController => {
+        const act = new FlagAct({
+          name: 'Only',
+          rooms: { Hall: new Room({ name: 'Hall', description: 'A hall.' }) },
+          quests: [new FlagQuest('Final', true)],
+          musicFile: '',
+          musicInfo: '',
+          classes: { FlagQuest },
+        })
+        return new GameController(new Game([act]))
+      }
+      const ctrl = only()
+      startAct(ctrl)
+      ctrl.game.state.setStoryFlag(FLAG_ACT_DONE, true)
+      ctrl.game.newTurn()
+      expect(ctrl.game.isGameOver()).toBe(true)
+      const loaded = only()
+      loaded.game.loadSaveData(ctrl.game.toSaveData())
+      expect(loaded.finishedActs()).toBe(1)
     })
 
     it('still reports the completion that ended the act', () => {

@@ -243,3 +243,27 @@ describe('serveSpellAchievements', () => {
     log.mockRestore()
   })
 })
+
+describe('SpellRecord.count', () => {
+  it('stores the new spells and returns how many Steam has counted', () => {
+    const steam = fakeSteam()
+    const count = new SpellRecord().count(steam, SPELL_IDS.slice(0, 4))
+    expect(count).toBe(4)
+    expect(steam.values[SPELLS_LEARNED]).toBe(4)
+    expect(steam.unlocked).toEqual([])
+  })
+
+  it('returns null while Steam has no stats to give', () => {
+    const steam = fakeSteam({ [SPELLS_COUNTED]: null })
+    expect(new SpellRecord().count(steam, SPELL_IDS.slice(0, 4))).toBeNull()
+  })
+
+  it('returns null when Steam refuses to store, and counts again next time', () => {
+    const steam = fakeSteam()
+    const record = new SpellRecord()
+    steam.stats.store = () => false
+    expect(record.count(steam, SPELL_IDS.slice(0, 4))).toBeNull()
+    steam.stats.store = () => true
+    expect(record.count(steam, SPELL_IDS.slice(0, 4))).toBe(4)
+  })
+})
