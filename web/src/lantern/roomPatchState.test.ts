@@ -6,10 +6,16 @@ import { describe, expect, it } from 'vitest'
 import { Act1 } from '@/act1/Act1'
 import { FLAG_PATCHES_STAYED_WITH_GRANDMOTHER } from '@/act1/Act1StoryFlags'
 import { Patches } from '@/act1/characters/Patches'
-import { FLAG_PATCHES_RETURNED } from '@/act1/Act1StoryFlags'
+import {
+  FLAG_DEER_CAN_BE_OBSERVED,
+  FLAG_PATCHES_RETURNED,
+} from '@/act1/Act1StoryFlags'
 import { Key } from '@/act1/items/Key'
 import { HiddenGlade } from '@/act1/rooms/HiddenGlade'
 import { Lantern } from '@/act1/items/Lantern'
+import { RareFlower } from '@/act1/items/RareFlower'
+import { ShinyPebble } from '@/act1/items/ShinyPebble'
+import { Deer } from '@/act1/characters/Deer'
 import { WitheredCarrot } from '@/act1/items/WitheredCarrot'
 import { Act2 } from '@/act2/Act2'
 import { Act3 } from '@/act3/Act3'
@@ -54,6 +60,33 @@ describe('appliedPatchIds', () => {
     expect(appliedPatchIds(act, 'HiddenGlade', game.state)).toContain(
       'darkness-lifted',
     )
+  })
+
+  it('paints the lit glade over the deer, so the deer stays, and the taken pebble over the lit glade', () => {
+    const act = new Act1()
+    const game = new Game([act])
+    const glade = game.state.allRooms.HiddenGlade
+    if (!(glade instanceof HiddenGlade)) throw new Error('Expected the glade')
+    const patches = act.roomPatches('HiddenGlade')
+    const patch = (id: string): ImagePatch | undefined =>
+      patches.find((p) => p.id === id)
+    expect(patch('darkness-lifted')?.over).toBe('deer-appears')
+    expect(patch('shiny-pebble-lit-taken')?.over).toBe('darkness-lifted')
+    // The real order: the deer comes on rest, its flower is picked, then the light.
+    glade.items = glade.items.filter((i) => !(i instanceof ShinyPebble))
+    game.state.setStoryFlag(FLAG_DEER_CAN_BE_OBSERVED, true)
+    glade.rest(game.state)
+    glade.items = glade.items.filter((i) => !(i instanceof RareFlower))
+    glade.lightSpellCast = true
+    // The lit picture rests on the deer, and the glade cannot be lit without it.
+    expect(glade.characters.some((c) => c instanceof Deer)).toBe(true)
+    expect(glade.items.some((i) => i instanceof RareFlower)).toBe(false)
+    expect(appliedPatchIds(act, 'HiddenGlade', game.state)).toEqual([
+      'deer-appears',
+      'shiny-pebble-taken',
+      'darkness-lifted',
+      'shiny-pebble-lit-taken',
+    ])
   })
 
   it('shows an appears patch only once the thing is in the room', () => {
