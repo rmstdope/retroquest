@@ -2,6 +2,7 @@
  * What the desktop game offers its page. The web game has none of it, so a
  * missing shell means "in a browser".
  */
+import type { AppStorage } from '../storage/appStorage'
 
 /** The systems the desktop game is built for. */
 export type DesktopSystem = 'windows' | 'mac'
@@ -30,6 +31,11 @@ export interface DesktopShell {
   onCloseRequest(heard: () => void): () => void
   /** Close the game at once. */
   quit(): void
+  /**
+   * The game's saves, kept in files of their own that Steam Cloud can carry
+   * between computers. A failure throws, as the browser's storage does.
+   */
+  readonly saves: AppStorage
 }
 
 declare global {
