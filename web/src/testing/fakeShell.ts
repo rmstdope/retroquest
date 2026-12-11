@@ -11,6 +11,7 @@ export function fakeShell({
   let on = fullscreen
   const heardFullscreen = new Set<(on: boolean) => void>()
   const heardClose = new Set<() => void>()
+  const heardOverlay = new Set<(open: boolean) => void>()
   const shell = {
     system,
     isFullscreen: vi.fn(() => on),
@@ -32,6 +33,12 @@ export function fakeShell({
       }
     },
     quit: vi.fn(),
+    onSteamOverlay: (heard: (open: boolean) => void) => {
+      heardOverlay.add(heard)
+      return () => {
+        heardOverlay.delete(heard)
+      }
+    },
     saves: createMemoryStorage(),
     noteSpells: vi.fn(),
   } satisfies DesktopShell
@@ -41,5 +48,9 @@ export function fakeShell({
     /** The player closes the window from outside. */
     close: (): void => heardClose.forEach((heard) => heard()),
     fullscreenHeard: (): number => heardFullscreen.size,
+    /** Steam's overlay opens (`true`) or closes over the window. */
+    overlay: (open: boolean): void =>
+      heardOverlay.forEach((heard) => heard(open)),
+    overlayHeard: (): number => heardOverlay.size,
   }
 }
