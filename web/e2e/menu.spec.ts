@@ -211,6 +211,7 @@ async function stubDesktopShell(page: Page): Promise<void> {
       // shell must carry them: the page reads them as it starts.
       saves: localStorage,
       noteSpells: () => undefined,
+      noteMoments: () => undefined,
     }
   })
 }
