@@ -30,7 +30,6 @@ describe('Act I optional moments (Steam achievements)', () => {
     expect(game.state.momentIds()).toEqual([
       MOMENT_LORE_MARK,
       MOMENT_LORE_NAMING,
-      MOMENT_LORE_RUMOUR,
     ])
   })
 
