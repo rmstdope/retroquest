@@ -40,6 +40,7 @@ describe('the motion renderer the studio loads', () => {
         'water',
         'clouds',
         'rain',
+        'lightning',
       ].sort(),
     )
     const spots = EFFECT_TYPES.filter((t) => t.spot).map((t) => t.type)
@@ -48,6 +49,7 @@ describe('the motion renderer the studio loads', () => {
         'clouds',
         'fire',
         'glints',
+        'lightning',
         'moonglow',
         'ripples',
         'smoke',
@@ -57,11 +59,12 @@ describe('the motion renderer the studio loads', () => {
     )
   })
 
-  it('gives every type amount and speed, each inside its range and defaulting to 1', () => {
+  it('gives every type amount and (but lightning) speed, each inside its range and defaulting to 1', () => {
     for (const t of EFFECT_TYPES) {
       const ids = t.settings.map((s) => s.id)
       expect(ids).toContain('amount')
-      expect(ids).toContain('speed')
+      // Lightning takes no Speed: its flashes keep their own time.
+      if (t.type !== 'lightning') expect(ids).toContain('speed')
       for (const s of t.settings) {
         expect(s.min).toBeLessThan(s.max)
         expect(s.default).toBeGreaterThanOrEqual(s.min)
@@ -76,7 +79,7 @@ describe('the motion renderer the studio loads', () => {
       EFFECT_TYPES.filter((t) => t.settings.some((s) => s.id === 'glow')).map(
         (t) => t.type,
       ),
-    ).toEqual(['fire', 'moonglow'])
+    ).toEqual(['fire', 'moonglow', 'lightning'])
     expect(
       EFFECT_TYPES.filter((t) =>
         t.settings.some((s) => s.id === 'strength'),
@@ -89,6 +92,13 @@ describe('the motion renderer the studio loads', () => {
     expect(rain?.title).toBe('Rain')
     expect(rain?.spot).toBe(false)
     expect(rain?.settings.map((s) => s.title)).toEqual(['Amount', 'Speed'])
+  })
+
+  it('offers Lightning as a spot type with only Amount and Glow', () => {
+    const lightning = effectType('lightning')
+    expect(lightning?.title).toBe('Lightning')
+    expect(lightning?.spot).toBe(true)
+    expect(lightning?.settings.map((s) => s.title)).toEqual(['Amount', 'Glow'])
   })
 
   it('finds a type, and reads a setting with its default and clamped range', () => {

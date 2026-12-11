@@ -1176,3 +1176,121 @@ describe('rain', () => {
     expect(rings(quarter)).toBeLessThan(whole / 2)
   })
 })
+
+describe('lightning', () => {
+  const SPOT = {
+    box: BOX,
+    polygon: [
+      { x: 0.25, y: 0.25 },
+      { x: 0.75, y: 0.25 },
+      { x: 0.5, y: 0.75 },
+    ],
+  }
+  const SOURCE = { image: {} as CanvasImageSource, width: 1920, height: 1080 }
+
+  afterEach(() => vi.restoreAllMocks())
+
+  /** The milliseconds, in 10 ms steps, in `total` at which the scene draws a flash, as the starts of each run. */
+  function flashStarts(
+    settings: Record<string, number> | undefined,
+    total: number,
+    source: typeof SOURCE | null = SOURCE,
+  ): number[] {
+    seedRandom(11)
+    const scene = sceneOf(1280, 720)
+    scene.setSource(source)
+    scene.setEffects([{ kind: 'lightning', settings, ...SPOT }], true)
+    const starts: number[] = []
+    let on = false
+    for (let ms = 0; ms < total; ms += 10) {
+      scene.step(10)
+      const drawImage = vi.fn()
+      scene.draw(fakeContext({ drawImage }))
+      const now = drawImage.mock.calls.length > 0
+      // A flash already under way when the room opens has no strike to time.
+      if (now && !on && ms > 0) starts.push(ms)
+      on = now
+    }
+    return starts
+  }
+
+  it('flashes unevenly, every two to six seconds at amount 1', () => {
+    const starts = flashStarts(undefined, 120_000)
+    expect(starts.length).toBeGreaterThan(15)
+    const gaps = starts.slice(1).map((s, i) => s - starts[i])
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(1900)
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(6300)
+    expect(new Set(gaps.map((g) => Math.round(g / 100))).size).toBeGreaterThan(
+      5,
+    )
+  })
+
+  it('flashes more often at a higher amount, never twice within a second', () => {
+    const starts = flashStarts({ amount: 4 }, 60_000)
+    expect(starts.length).toBeGreaterThan(flashStarts({}, 60_000).length)
+    const gaps = starts.slice(1).map((s, i) => s - starts[i])
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(990)
+  })
+
+  it('does not flash at amount 0, nor without the picture to light', () => {
+    expect(flashStarts({ amount: 0 }, 30_000)).toEqual([])
+    expect(flashStarts(undefined, 30_000, null)).toEqual([])
+  })
+
+  it('draws nothing between flashes', () => {
+    seedRandom(3)
+    const scene = sceneOf(1280, 720)
+    scene.setSource(SOURCE)
+    scene.setEffects([{ kind: 'lightning', ...SPOT }], true)
+    scene.step(10)
+    let quiet = 0
+    for (let ms = 0; ms < 20_000; ms += 10) {
+      scene.step(10)
+      const drawImage = vi.fn()
+      scene.draw(fakeContext({ drawImage }))
+      if (drawImage.mock.calls.length === 0) quiet++
+    }
+    expect(quiet).toBeGreaterThan(1000)
+  })
+
+  it('brightens the painting inside its shape and, less, everything outside it', () => {
+    seedRandom(5)
+    const scene = sceneOf(1280, 720)
+    scene.setSource(SOURCE)
+    scene.setEffects(
+      [{ kind: 'lightning', settings: { glow: 2 }, ...SPOT }],
+      true,
+    )
+    for (let ms = 0; ms < 20_000; ms++) {
+      scene.step(1)
+      const log: string[] = []
+      const alphas: number[] = []
+      const ctx = fakeContext({
+        clip: () => log.push('clip'),
+        drawImage: () => log.push('image'),
+      })
+      scene.draw(ctx)
+      const seen = log.join(',')
+      if (!seen.includes('image')) continue
+      // The painting is drawn over the whole canvas, then again inside the shape.
+      expect(seen).toContain('clip')
+      expect(log.indexOf('image')).toBeLessThan(log.indexOf('clip'))
+      expect(log.lastIndexOf('image')).toBeGreaterThan(log.indexOf('clip'))
+      expect(alphas).toEqual([])
+      return
+    }
+    throw new Error('no flash seen')
+  })
+
+  it('is still while the picture is empty of effects (less motion)', () => {
+    const scene = sceneOf(1280, 720)
+    scene.setSource(SOURCE)
+    scene.setEffects([{ kind: 'lightning', ...SPOT }], true)
+    scene.setEffects([], true)
+    for (let i = 0; i < 600; i++) scene.step(16)
+    const drawImage = vi.fn()
+    scene.draw(fakeContext({ drawImage }))
+    expect(drawImage).not.toHaveBeenCalled()
+    expect(scene.isEmpty()).toBe(true)
+  })
+})

@@ -10,13 +10,16 @@
  * inside it: its specks are as dense as over the whole picture by the area of
  * the shape, stay in it, and fade out as they near its line. Rain falls in
  * pale streaks slanting from the top right to the bottom left, and splashes in
- * small rings in the lower third of where it plays. A layer that
+ * small rings in the lower third of where it plays. Lightning flashes now and
+ * then in its drawn shape: the painting added to itself, so the bolts flare
+ * and the dark sky stays deep, and a little everywhere else. A layer that
  * stops applying fades out over about a second and a new one fades in; a room
  * entered fresh is run ahead first, so it is already under way.
  */
 import { isSpotKind } from './roomMotion'
 import type { AreaBox, MotionKind, MotionSpec } from './roomMotion'
 import { settingValue } from './motionEffects'
+import { FLASH_MS, flashGapMs, lightningEnvelope } from './lightning'
 
 /** The size the amounts of the drawing are for. */
 const BASE_WIDTH = 1280
@@ -28,6 +31,8 @@ const WARM_TICKS = 600
 /** How long a layer takes to fade in or out. */
 const FADE_MS = 1000
 
+/** How strongly a lightning flash brightens the picture outside its shape, against inside it. */
+const OUTSIDE_FLASH = 0.12
 /** The share of the distance to the shape's edge the moon's glow reaches at most, so it fades out inside the shape. */
 const GLOW_REACH = 0.9
 
@@ -508,6 +513,21 @@ export function createMotionScene(): MotionScene {
         }
         break
       }
+      case 'lightning':
+        // One speck holds the flash: `l` is the milliseconds since its strike
+        // (-1 while the sky is dark), `m` the milliseconds to the next.
+        if (amount > 0)
+          layer.parts.push({
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            r: 0,
+            l: -1,
+            m: flashGapMs(amount, rnd()),
+            ph: 0,
+          })
+        break
       case 'glints':
         for (let i = 0; i < floatCount(70, area, amount); i++)
           layer.parts.push({
@@ -749,6 +769,19 @@ export function createMotionScene(): MotionScene {
       case 'rain':
         rainStep(layer, rect, u, amount, speed)
         break
+      case 'lightning':
+        for (const p of parts) {
+          if (p.l >= 0) {
+            p.l += TICK_MS
+            if (p.l >= FLASH_MS) p.l = -1
+          }
+          p.m -= TICK_MS
+          if (p.m <= 0) {
+            p.l = 0
+            p.m = flashGapMs(amount, rnd())
+          }
+        }
+        break
       case 'fire':
       case 'moonglow':
       case 'ripples':
@@ -892,6 +925,98 @@ export function createMotionScene(): MotionScene {
     if (layer.points) c.globalAlpha = layer.alpha * fadeAt(layer, x, y)
   }
 
+  /** The path of the layer's drawn shape on `c`: its polygon, else its rectangle. */
+  function shapePath(
+    c: CanvasRenderingContext2D,
+    layer: Layer,
+    rect: Rect,
+  ): void {
+    c.beginPath()
+    if (layer.spec.polygon) {
+      layer.spec.polygon.forEach((point, i) => {
+        const at = pointPosition(point, { width, height }, picture)
+        if (i === 0) c.moveTo(at.x, at.y)
+        else c.lineTo(at.x, at.y)
+      })
+      c.closePath()
+    } else c.rect(rect.x, rect.y, rect.w, rect.h)
+  }
+
+  /** The painting, drawn onto `c` as it lies on the canvas. */
+  function paintPicture(
+    c: CanvasRenderingContext2D,
+    from: PictureSource,
+  ): void {
+    const drawnW = picture.width * cover()
+    const drawnH = picture.height * cover()
+    c.drawImage(
+      from.image,
+      (width - drawnW) / 2,
+      (height - drawnH) / 2,
+      drawnW,
+      drawnH,
+    )
+  }
+
+  /**
+   * The painting inside the layer's shape, kept to the shape with a soft edge
+   * where the browser can make one (an offscreen canvas masked by the blurred
+   * shape), else with the shape's hard line.
+   */
+  function paintSoftly(
+    c: CanvasRenderingContext2D,
+    layer: Layer,
+    rect: Rect,
+    from: PictureSource,
+  ): void {
+    if (typeof OffscreenCanvas === 'undefined') {
+      c.save()
+      shapePath(c, layer, rect)
+      c.clip()
+      paintPicture(c, from)
+      c.restore()
+      return
+    }
+    const off = new OffscreenCanvas(width, height)
+    const o = off.getContext('2d')
+    if (!o) return
+    paintPicture(o as unknown as CanvasRenderingContext2D, from)
+    // Only the blurred shadow of the shape, thrown from far off the canvas, is kept.
+    const far = 4 * Math.max(width, height)
+    o.globalCompositeOperation = 'destination-in'
+    o.shadowColor = '#000'
+    o.shadowBlur = 24 * unit()
+    o.shadowOffsetX = far
+    o.translate(-far, 0)
+    shapePath(o as unknown as CanvasRenderingContext2D, layer, rect)
+    o.fillStyle = '#000'
+    o.fill()
+    c.drawImage(off, 0, 0)
+  }
+
+  /**
+   * One lightning flash: the painting added to itself, so its bright bolts and
+   * lit cloud edges flare while its dark sky stays deep, with no colour laid
+   * over it. Everything outside the shape brightens far less than inside.
+   */
+  function drawLightning(
+    c: CanvasRenderingContext2D,
+    layer: Layer,
+    rect: Rect,
+  ): void {
+    const flash = layer.parts[0]
+    if (!source || !flash || flash.l < 0) return
+    const glow = settingValue('lightning', layer.spec.settings, 'glow')
+    const strength = lightningEnvelope(flash.l) * glow * layer.alpha
+    if (strength <= 0) return
+    c.globalCompositeOperation = 'lighter'
+    c.globalAlpha = Math.min(1, OUTSIDE_FLASH * strength)
+    paintPicture(c, source)
+    c.globalAlpha = Math.min(1, strength)
+    paintSoftly(c, layer, rect, source)
+    paintSoftly(c, layer, rect, source)
+  }
+
   function drawLayer(c: CanvasRenderingContext2D, layer: Layer): void {
     const rect = layer.rect
     if (!rect) return
@@ -901,6 +1026,11 @@ export function createMotionScene(): MotionScene {
     const speed = settingValue(kind, layer.spec.settings, 'speed')
     c.save()
     c.globalAlpha = layer.alpha
+    if (kind === 'lightning') {
+      drawLightning(c, layer, rect)
+      c.restore()
+      return
+    }
     // Smoke drifts and spreads past its spot, so only the other spots are held to their shape.
     if (layer.spec.polygon && kind !== 'smoke') {
       c.beginPath()

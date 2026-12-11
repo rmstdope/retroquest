@@ -184,6 +184,12 @@ export const EFFECT_TYPES: readonly EffectType[] = [
     spot: true,
     settings: [AMOUNT, SPEED, GLOW],
   },
+  {
+    type: 'lightning',
+    title: 'Lightning',
+    spot: true,
+    settings: [AMOUNT, GLOW],
+  },
 ]
 
 /** The effect type `type`, or undefined when the renderer has none of that name. */
