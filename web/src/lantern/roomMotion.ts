@@ -3,8 +3,7 @@
  * the picture (each plays inside the shapes drawn for it, else in its default
  * placement) and what lives on a drawn spot only. The kinds are the table in
  * `motionKinds.ts`; this module's kind types are derived from it. The game
- * declares none
- * of it: the navigator tunes each image's effects in Content Studio, and they reach the
+ * declares none of it: the navigator tunes each image's effects in Content Studio, and they reach the
  * game in the images manifest, under the image's `effects`, exactly as the
  * studio exports them: each with its `kind` (one the renderer has,
  * `motionRenderer.ts`), its `settings` (numbers by setting id; a missing one

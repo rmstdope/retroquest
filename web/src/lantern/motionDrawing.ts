@@ -5,8 +5,8 @@
  * and the painting redrawn (the flash and the heat haze). Each takes the
  * scene's `SceneEnv`; none knows of any one kind.
  */
-import { pointPosition } from './motionGeometry'
 import {
+  pointPosition,
   distanceToLine,
   insideShape,
   polygonArea,

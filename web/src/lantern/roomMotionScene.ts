@@ -64,7 +64,7 @@ function kindDef(kind: MotionKind): MotionKindDef {
   return def
 }
 
-/** What the studio can read of the scene it drives. */
+/** What a scene is driven through. */
 export interface MotionScene {
   /** The picture itself, for the effects that redraw it (pond ripples); null while it is not there. */
   setSource(source: PictureSource | null): void

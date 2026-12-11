@@ -8,10 +8,9 @@ export const fire = defineKind({
   title: 'Fire',
   spot: true,
   settings: [AMOUNT, SPEED, GLOW],
-  draw(c, layer, rect, env, { u, speed }) {
+  draw(c, layer, rect, env, { u, amount, speed }) {
     const t = env.clock
     const glow = env.setting(layer, 'glow')
-    const amount = env.setting(layer, 'amount')
     const flicker =
       0.2 +
       0.09 * Math.sin((t * speed) / 130) +

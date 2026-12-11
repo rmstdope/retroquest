@@ -7,6 +7,11 @@ import { isSpotKind, madeEffect } from './roomMotion'
 /** A scene on a 320 × 180 canvas whose drawing is recorded by a stub 2D context. */
 function drawWith(kind: string): void {
   const scene = createMotionScene()
+  scene.setSource({
+    image: {} as CanvasImageSource,
+    width: 320,
+    height: 180,
+  })
   scene.resize(320, 180, { width: 320, height: 180 })
   const spot = [
     [
