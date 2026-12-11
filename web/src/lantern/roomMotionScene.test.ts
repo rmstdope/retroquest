@@ -1876,6 +1876,24 @@ describe('light shafts', () => {
     }
   })
 
+  it('is half opaque at the top of its breath at amount 1, between its streaks', () => {
+    stubPicture([200, 200, 200])
+    let brightest = 0
+    for (let ms = 0; ms < 6000; ms += 100) {
+      const scene = beamScene()
+      scene.step(ms)
+      const [top] = rows(scene)
+      const base = Math.min(
+        ...top.stops
+          .filter((s) => s.at >= 0.25 && s.at <= 0.75)
+          .map((s) => rgba(s.colour)[3]),
+      )
+      brightest = Math.max(brightest, top.alpha * base)
+    }
+    expect(brightest).toBeGreaterThan(0.45)
+    expect(brightest).toBeLessThanOrEqual(0.5)
+  })
+
   it('reads the picture once a frame, even while it is not decoded yet', () => {
     const made: number[] = []
     class Blank {
