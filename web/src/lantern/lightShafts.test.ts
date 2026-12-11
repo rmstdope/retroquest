@@ -3,6 +3,7 @@ import {
   BREATH_MS,
   CROSS_MS,
   STREAK_COUNT,
+  beamPhase,
   breathLevel,
   liftTowardsLight,
   streakBoost,
@@ -75,5 +76,28 @@ describe('liftTowardsLight', () => {
     expect(r - b).toBeGreaterThan(40)
     const [r2, , b2] = liftTowardsLight([120, 130, 190])
     expect(b2 - r2).toBeGreaterThan(50)
+  })
+})
+
+describe('beamPhase', () => {
+  /** The millisecond within one breath at which a beam of this phase peaks. */
+  const peakMs = (phase: number): number => {
+    let best = 0
+    for (let ms = 0; ms < BREATH_MS; ms += 10)
+      if (breathLevel(ms, 1, phase) > breathLevel(best, 1, phase)) best = ms
+    return best
+  }
+
+  it('puts the first two beams half a breath apart', () => {
+    expect(beamPhase(0)).toBe(0)
+    expect(beamPhase(1)).toBeCloseTo(Math.PI)
+  })
+
+  it('keeps any two of the first four beams at least 1.5 s apart at speed 1', () => {
+    for (let a = 0; a < 4; a++)
+      for (let b = a + 1; b < 4; b++) {
+        const gap = Math.abs(peakMs(beamPhase(a)) - peakMs(beamPhase(b)))
+        expect(Math.min(gap, BREATH_MS - gap)).toBeGreaterThanOrEqual(1490)
+      }
   })
 })

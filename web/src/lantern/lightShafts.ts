@@ -21,6 +21,17 @@ const LIFT = 0.3
 /** How much a colour's distance from grey is multiplied before it is lifted, so a muted pane still reads as colour. */
 const SATURATION = 1.6
 
+/** The breathing phase (radians) of the `slot`th beam on a picture: 0, half a turn, then the quarters, so the first two beams peak half a period apart and later ones are spread as wide as can be. */
+export function beamPhase(slot: number): number {
+  let fraction = 0
+  let step = 0.5
+  for (let n = slot; n > 0; n = Math.floor(n / 2)) {
+    if (n % 2 === 1) fraction += step
+    step /= 2
+  }
+  return fraction * 2 * Math.PI
+}
+
 /** A colour as red, green and blue, each 0 to 255. */
 export type Rgb = [number, number, number]
 

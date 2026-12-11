@@ -45,6 +45,7 @@ import {
 import { LAMP_REACH_PX, lampFlicker, lampGlowColour } from './lampGlow'
 import { hazeEnvelope, hazePush, hazeSide } from './heatHaze'
 import {
+  beamPhase,
   breathLevel,
   liftTowardsLight,
   streakBoost,
@@ -670,8 +671,15 @@ export function createMotionScene(): MotionScene {
           })
         break
       case 'lightshafts':
-        // One speck holds the beam's phase, so two beams breathe out of step.
-        if (amount > 0)
+        // One speck holds the beam's phase. Each beam on the picture takes the
+        // next phase of a fixed sequence, so two beams never breathe together.
+        if (amount > 0) {
+          const before = layers.includes(layer)
+            ? layers.slice(0, layers.indexOf(layer))
+            : layers
+          const slot = before.filter(
+            (l) => l.spec.kind === 'lightshafts',
+          ).length
           layer.parts.push({
             x: 0,
             y: 0,
@@ -680,8 +688,9 @@ export function createMotionScene(): MotionScene {
             r: 0,
             l: 0,
             m: 0,
-            ph: rnd() * 2 * Math.PI,
+            ph: beamPhase(slot),
           })
+        }
         break
       case 'bubbles': {
         // The spots are the layer's specks: `m` is the time left to the next
