@@ -3,7 +3,8 @@
  * then runs this file with `node`, on a Mac. The result, the game's folder in
  * `dist-desktop/mac/`, is what Steam uploads as a depot: the app at the top, for
  * Apple-chip and Intel Macs alike, and no installer. It is not signed with
- * Apple.
+ * Apple. With `STEAM_APP_ID` set it is the Steam copy, as on Windows
+ * (`windowsPackage.ts`).
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -14,7 +15,12 @@ import { packager, type Options } from '@electron/packager'
 import { GAME_NAME } from '../engine/gameName.ts'
 import { COPYRIGHT } from './gameCredits.ts'
 import { macIconset } from './macIcon.ts'
-import { stageApp, versionOf } from './windowsPackage.ts'
+import {
+  STEAM_NATIVE_FILES,
+  stageApp,
+  steamPackageOf,
+  versionOf,
+} from './windowsPackage.ts'
 
 /** What the app is called and what Finder's Get Info says, for `version`. */
 export function macPackagerOptions(version: string): Omit<Options, 'dir'> {
@@ -27,8 +33,11 @@ export function macPackagerOptions(version: string): Omit<Options, 'dir'> {
     appVersion: version,
     buildVersion: version,
     appCopyright: COPYRIGHT,
-    asar: true,
-    // The staged app has no dependencies: the shell is two built files.
+    asar: { unpack: STEAM_NATIVE_FILES },
+    // Steam's files are the same in the Intel and Apple-chip halves: each
+    // `.node` serves one chip, and Steam's own library is already for both.
+    osxUniversal: { x64ArchFiles: STEAM_NATIVE_FILES },
+    // The staged app is already exactly what runs (`stageApp`).
     prune: false,
     overwrite: true,
   }
@@ -54,7 +63,7 @@ async function packageMac(): Promise<string> {
   const version = versionOf(join(web, 'package.json'))
   const folder = join(web, 'dist-desktop/mac', GAME_NAME)
   try {
-    stageApp(web, stage, version)
+    stageApp(web, stage, version, steamPackageOf('osx'))
     const [packed] = await packager({
       ...macPackagerOptions(version),
       dir: stage,
@@ -85,5 +94,9 @@ async function packageMac(): Promise<string> {
 }
 
 if (process.argv[1] === import.meta.filename) {
-  console.log(`Mac build: ${await packageMac()}`)
+  const steam = steamPackageOf('osx')
+  console.log(
+    `Mac build${steam ? ` for Steam (App ID ${steam.appId})` : ''}: ` +
+      (await packageMac()),
+  )
 }

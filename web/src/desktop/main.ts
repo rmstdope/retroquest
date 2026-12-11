@@ -15,6 +15,7 @@ import {
   shell,
 } from 'electron'
 import { aboutPanel } from './aboutPanel'
+import { loadSteamworks, packagedSteamAppId, startSteam } from './steam'
 import { APP_SCHEME, APP_URL, appFileResponse } from './appFiles'
 import { editingShortcut, isExternalLink, isOwnPage, macMenu } from './chrome'
 import { saveFolder, serveSaveFiles } from './saveFiles'
@@ -93,6 +94,15 @@ protocol.registerSchemesAsPrivileged([
 // first window forward.
 if (!app.requestSingleInstanceLock()) {
   app.quit()
+} else if (
+  // The Steam copy opened outside Steam: Steam starts it again, so this one
+  // closes at once, before any window, saying nothing.
+  startSteam(
+    packagedSteamAppId(join(app.getAppPath(), 'package.json')),
+    loadSteamworks,
+  ) === 'restart'
+) {
+  app.exit(0)
 } else {
   app.on('second-instance', () => {
     const [window] = BrowserWindow.getAllWindows()

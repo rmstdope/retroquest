@@ -38,8 +38,8 @@ The game loads at `http://localhost:5173` and starts at once.
 |---|---|
 | `npm run dev` | Start dev server with hot reload |
 | `npm run desktop` | Build and start the game in its own desktop window (Electron, nothing installed or packaged; the first run downloads Electron). How the window was left (full screen or its size) is kept in the `Tales of Twinmoor` folder of the system's application data, and the saves in its `saves` folder, which Steam Cloud syncs ([docs/steam-cloud.md](../docs/steam-cloud.md)) |
-| `npm run desktop:windows` | Package the game for Windows (64-bit, unsigned) into `dist-desktop/windows/Tales of Twinmoor/`, the folder to upload to Steam as a depot. Works from a Mac; the first run downloads Electron for Windows |
-| `npm run desktop:mac` | Package the game for the Mac (Apple chip and Intel in one app, not signed with Apple) into `dist-desktop/mac/Tales of Twinmoor/`, the folder to upload to Steam as a depot. Only works on a Mac; the first run downloads Electron for both chips |
+| `npm run desktop:windows` | Package the game for Windows (64-bit, unsigned) into `dist-desktop/windows/Tales of Twinmoor/`, the folder to upload to Steam as a depot (with `STEAM_APP_ID=<App ID>` set, so it connects to Steam). Works from a Mac; the first run downloads Electron for Windows |
+| `npm run desktop:mac` | Package the game for the Mac (Apple chip and Intel in one app, not signed with Apple) into `dist-desktop/mac/Tales of Twinmoor/`, the folder to upload to Steam as a depot (with `STEAM_APP_ID=<App ID>` set, so it connects to Steam). Only works on a Mac; the first run downloads Electron for both chips |
 | `npm run build` | Type-check and build for production (output: `dist/`) |
 | `npm run preview` | Preview the production build locally |
 | `npm run test` | Run Vitest unit tests |
