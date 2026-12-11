@@ -1632,7 +1632,10 @@ export const useGameStore = defineStore('game', () => {
     }
   }
 
-  /** Read the room, journal, music, input state and completions from the bridge. */
+  /**
+   * Read the room, journal, music, input state and completions from the
+   * bridge, and hand the desktop game the known spells.
+   */
   function refreshPanels(): void {
     const b = requireBridge()
     const bag = b.controller.getInventory()
@@ -1666,6 +1669,8 @@ export const useGameStore = defineStore('game', () => {
     syncMusic(b)
     acceptInput.value = b.controller.isAcceptingInput()
     shortNames.value = b.controller.getShortNames()
+    // The desktop game counts the known spells toward its Steam achievements.
+    desktopShell()?.noteSpells(b.controller.getSpellIds())
   }
 
   /**

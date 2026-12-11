@@ -436,6 +436,22 @@ describe('GameController', () => {
       expect(new Set(after.map((entry) => entry.id)).size).toBe(2)
     })
 
+    it('names the known spells by their ids, in the order learned', () => {
+      const ctrl = makeController()
+      expect(ctrl.getSpellIds()).toEqual([])
+      ctrl.game.state.learnSpell(
+        new Spell({ id: 'light', name: 'light', description: 'Lights.' }),
+      )
+      ctrl.game.state.learnSpell(
+        new Spell({
+          id: 'prophetic_vision',
+          name: 'prophetic vision',
+          description: 'Sees.',
+        }),
+      )
+      expect(ctrl.getSpellIds()).toEqual(['light', 'prophetic_vision'])
+    })
+
     it('lists inventory with counts and spells as markup, and quests as data', () => {
       const ctrl = makeController()
       const state = ctrl.game.state

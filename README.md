@@ -46,6 +46,8 @@ The first run of each downloads Electron for that platform. To play a packaged c
 
 Steam Cloud carries the desktop game's saves between a player's computers; [docs/steam-cloud.md](docs/steam-cloud.md) says where they are kept and what to enter in Steamworks.
 
+The Steam copy unlocks Steam achievements; [docs/steam-achievements.md](docs/steam-achievements.md) lists them and says what to enter in Steamworks.
+
 You do not have to build them yourself: every CI run of `main` offers `Tales-of-Twinmoor-<version>-Mac.zip` and `Tales-of-Twinmoor-<version>-Windows.zip` on the run's page for 90 days.
 
 Neither copy is signed, so the first launch is stopped by the system:

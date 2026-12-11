@@ -33,6 +33,7 @@ export function fakeShell({
     },
     quit: vi.fn(),
     saves: createMemoryStorage(),
+    noteSpells: vi.fn(),
   } satisfies DesktopShell
   window.desktopShell = shell
   return {

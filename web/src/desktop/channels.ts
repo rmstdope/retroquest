@@ -9,4 +9,5 @@ export const CHANNELS = {
   saveRead: 'save-read',
   saveWrite: 'save-write',
   saveRemove: 'save-remove',
+  spellsKnown: 'spells-known',
 } as const

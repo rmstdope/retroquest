@@ -45,6 +45,8 @@ const shell: DesktopShell = {
   onCloseRequest: (heard) => listen(CHANNELS.closeRequest, () => heard()),
   quit: () => ipcRenderer.send(CHANNELS.quit),
   saves,
+  noteSpells: (spellIds) =>
+    ipcRenderer.send(CHANNELS.spellsKnown, [...spellIds]),
 }
 
 contextBridge.exposeInMainWorld('desktopShell', shell)

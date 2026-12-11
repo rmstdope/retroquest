@@ -10,6 +10,13 @@ import {
   steamClient,
 } from './steam'
 import type { SteamLibrary } from './steam'
+import type { SteamAchievements } from './spellAchievements'
+
+/** The client the fake library connects to. */
+const CLIENT: SteamAchievements = {
+  achievement: { activate: () => true, isActivated: () => false },
+  stats: { getInt: () => 0, setInt: () => true, store: () => true },
+}
 
 /** A Steam library that answers as told, recording what it was asked. */
 function fakeSteam(answers: {
@@ -24,7 +31,7 @@ function fakeSteam(answers: {
     }),
     init: vi.fn(() => {
       if (answers.initFails) throw new Error('Steam is not running')
-      return { achievement: {} }
+      return CLIENT
     }),
   }
 }
@@ -95,7 +102,7 @@ describe('startSteam', () => {
     expect(startSteam(480, () => steam)).toBe('connected')
     expect(steam.restartAppIfNecessary).toHaveBeenCalledWith(480)
     expect(steam.init).toHaveBeenCalledWith(480)
-    expect(steamClient()).toEqual({ achievement: {} })
+    expect(steamClient()).toBe(CLIENT)
   })
 
   it('asks for a restart, without connecting, when opened outside Steam', () => {

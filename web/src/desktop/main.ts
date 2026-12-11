@@ -15,7 +15,13 @@ import {
   shell,
 } from 'electron'
 import { aboutPanel } from './aboutPanel'
-import { loadSteamworks, packagedSteamAppId, startSteam } from './steam'
+import { serveSpellAchievements } from './spellAchievements'
+import {
+  loadSteamworks,
+  packagedSteamAppId,
+  startSteam,
+  steamClient,
+} from './steam'
 import { APP_SCHEME, APP_URL, appFileResponse } from './appFiles'
 import { editingShortcut, isExternalLink, isOwnPage, macMenu } from './chrome'
 import { saveFolder, serveSaveFiles } from './saveFiles'
@@ -115,6 +121,8 @@ if (
   void app.whenReady().then(() => {
     // The saves live in a folder of their own, for Steam Cloud to carry.
     serveSaveFiles(ipcMain, saveFolder(app.getPath('appData')))
+    // Spells learned count toward the Steam achievements, in the Steam copy.
+    serveSpellAchievements(ipcMain, steamClient)
     const root = join(import.meta.dirname, '../dist')
     protocol.handle(APP_SCHEME, (request) => appFileResponse(root, request))
     // The packaged app's version is the game's; `npm run desktop` has no
