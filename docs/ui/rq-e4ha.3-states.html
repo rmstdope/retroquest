@@ -1,0 +1,186 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The states — As that save loads · Loading a save unlocks the Steam achievements it already earned</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.s3 .win{position:relative;background:#1d1a16;color:#e9dfc8;border-radius:8px;height:200px;max-width:640px;font:15px/1.5 Georgia,serif;overflow:hidden;border:1px solid #444}
+.s3 .bar{background:#2b2622;color:#bba;font:12px system-ui,sans-serif;padding:5px 10px}
+.s3 .body{padding:16px 20px}
+.s3 .stack{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.s3 .steam{background:linear-gradient(#2a475e,#1b2838);color:#c7d5e0;font:12px system-ui,sans-serif;border-radius:4px;padding:7px 10px;width:200px;box-shadow:0 2px 6px #0008}
+.s3 .steam b{display:block;color:#fff;font-size:13px}
+.s3 .steam.later{opacity:.45}
+.s3 .list{background:#1b2838;color:#c7d5e0;font:13px system-ui,sans-serif;border-radius:6px;padding:10px 14px;max-width:640px}
+.s3 .list div{padding:4px 0;border-bottom:1px solid #2a3f55}
+.s3 .list small{color:#8fa3b5}
+.s3 .meter{display:inline-block;width:120px;height:6px;background:#2a3f55;border-radius:3px;vertical-align:middle;margin-left:8px}
+.s3 .meter i{display:block;height:6px;background:#66c0f4;border-radius:3px}
+.s3 .note{color:#555;font:13px system-ui,sans-serif;margin:8px 0 0;max-width:640px}
+.s3 ol{font:13px system-ui,sans-serif;color:#333;padding-left:20px}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">Loading a save unlocks the Steam achievements it already earned</div>
+<h1 class="ux-heading">The states — As that save loads</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="1" id="ux-tab-1" aria-controls="ux-panel-1" aria-selected="true" tabindex="0">Earned, not yet unlocked</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="2" id="ux-tab-2" aria-controls="ux-panel-2" aria-selected="false" tabindex="-1">Spell bars</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="3" id="ux-tab-3" aria-controls="ux-panel-3" aria-selected="false" tabindex="-1">Already earned</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="4" id="ux-tab-4" aria-controls="ux-panel-4" aria-selected="false" tabindex="-1">Nothing earned yet</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="5" id="ux-tab-5" aria-controls="ux-panel-5" aria-selected="false" tabindex="-1">Steam not reachable</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="6" id="ux-tab-6" aria-controls="ux-panel-6" aria-selected="false" tabindex="-1">A save the game cannot load</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="7" id="ux-tab-7" aria-controls="ux-panel-7" aria-selected="false" tabindex="-1">Outside Steam, or in a browser</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-1" aria-labelledby="ux-tab-1">
+<div class="ux-intro">
+<h2 class="ux-name">Earned, not yet unlocked</h2>
+<p class="ux-cost">The save&#39;s progress has earned achievements Steam has not seen.</p>
+</div>
+<div class="ux-draw">
+<div class="s3"><div class="win"><div class="bar">RetroQuest</div><div class="body">You are at the Old Mill. The wheel is still.</div>
+<div class="stack"><div class="steam"><span>Achievement unlocked</span><b>The First Word</b></div><div class="steam later"><span>next</span><b>The First Mile</b></div></div></div>
+<p class="note">As the room appears, Steam shows a pop-up for each, one after another, in the order they would have been earned in play. The game's own screen does not change, and the player can play on while they show. For an Act III save with 13 spells:</p>
+<ol><li>The First Word</li><li>The First Mile</li><li>Nine Words</li><li>Far From Home</li></ol>
+<p class="note">An act counts as finished once the save has gone past it, or is on its closing page. A save on Act IV's closing page also unlocks The Last Door and then Welcome Home.</p></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-2" aria-labelledby="ux-tab-2" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Spell bars</h2>
+<p class="ux-cost">Spells in the save move the bars, without a pop-up of their own.</p>
+</div>
+<div class="ux-draw">
+<div class="s3"><div class="list">
+<div>Nine Words <small>Learn 9 spells.</small> — unlocked</div>
+<div>Every Word Remembered <small>Learn every spell.</small><span class="meter"><i style="width:76%"></i></span> <small>13 / 17</small></div>
+</div>
+<p class="note">Every spell the save has learned counts once, toward the same count as spells learned in play. Steam's list shows the new count; no progress pop-up appears.</p></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-3" aria-labelledby="ux-tab-3" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Already earned</h2>
+<p class="ux-cost">Everything this save has earned is already unlocked.</p>
+</div>
+<div class="ux-draw">
+<div class="s3"><div class="win"><div class="bar">RetroQuest</div><div class="body">You are at the Old Mill. The wheel is still.</div></div>
+<p class="note">Nothing at all, however often the save is loaded. A save that has earned only some of what is already unlocked shows pop-ups only for the rest.</p></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-4" aria-labelledby="ux-tab-4" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Nothing earned yet</h2>
+<p class="ux-cost">A save from early in Act I, before the first spell.</p>
+</div>
+<div class="ux-draw">
+<div class="s3"><div class="win"><div class="bar">RetroQuest</div><div class="body">You are in the village square.</div></div>
+<p class="note">Nothing. The save loads exactly as today.</p></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-5" aria-labelledby="ux-tab-5" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Steam not reachable</h2>
+<p class="ux-cost">Steam is offline or not answering as the save loads.</p>
+</div>
+<div class="ux-draw">
+<div class="s3"><div class="win"><div class="bar">RetroQuest</div><div class="body">You are at the Old Mill. The wheel is still.</div></div>
+<p class="note">The game says nothing and plays on. Steam unlocks them, with its pop-ups, once it is back.</p></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-6" aria-labelledby="ux-tab-6" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">A save the game cannot load</h2>
+<p class="ux-cost">A save from an older version of the game, which this version cannot load.</p>
+</div>
+<div class="ux-draw">
+<div class="s3"><p class="note">Exactly as today: it cannot be loaded, so it earns nothing.</p></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-7" aria-labelledby="ux-tab-7" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Outside Steam, or in a browser</h2>
+<p class="ux-cost">The desktop game started outside Steam, or the web version.</p>
+</div>
+<div class="ux-draw">
+<div class="s3"><div class="win"><div class="bar">RetroQuest</div><div class="body">You are at the Old Mill. The wheel is still.</div></div>
+<p class="note">No achievements and no mention of them anywhere. Loading a save is exactly as today.</p></div>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
