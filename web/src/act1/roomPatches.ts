@@ -3,6 +3,7 @@ import { Candle } from './items/Candle'
 import { Lantern } from './items/Lantern'
 import { Mechanism } from './items/Mechanism'
 import { EliorsCottage } from './rooms/EliorsCottage'
+import { HiddenGlade } from './rooms/HiddenGlade'
 import { Shopkeeper } from './characters/Shopkeeper'
 import { Snare } from './items/Snare'
 import { Well } from './items/Well'
@@ -281,6 +282,19 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
         'faintly glowing.',
       area: 'rare-flower',
       when: 'present',
+    },
+    {
+      id: 'darkness-lifted',
+      title: 'Darkness lifted',
+      text:
+        'Make the glade sunlit: the unnatural dimness gone, warm daylight ' +
+        'falling through the gap in the canopy.',
+      // Once the light spell has lifted the darkness; the room's own flag, so
+      // it holds whichever room the player stands in.
+      when: (c) => {
+        const glade = c.state.allRooms.HiddenGlade
+        return glade instanceof HiddenGlade && glade.lightSpellCast
+      },
     },
     {
       id: 'deer-appears',
