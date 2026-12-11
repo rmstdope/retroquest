@@ -4,8 +4,10 @@
  * A copy is the Steam copy when it was packaged with a Steam App ID
  * (`STEAM_APP_ID`, read by {@link steamAppIdOf}); any other copy never loads
  * Steam's library. The Steam copy, opened outside Steam, asks Steam to start it
- * again and quits; started from Steam, it connects, and Steam shows the player
- * in game. When Steam cannot be reached the game plays on and says nothing.
+ * again and quits; started from Steam, it connects, Steam shows the player in
+ * game, and Steam may draw its overlay (Shift+Tab, its achievement pop-ups)
+ * over the window. When Steam cannot be reached the game plays on and says
+ * nothing.
  *
  * Nothing here imports Electron, so the decisions are tested in plain node.
  */
@@ -19,6 +21,11 @@ export interface SteamLibrary {
   restartAppIfNecessary(appId: number): boolean
   /** Connects to the running Steam client; throws when there is none. */
   init(appId: number): SteamAchievements
+  /**
+   * Lets Steam draw its overlay over the Electron window: it changes how the
+   * window is drawn, so it runs before the app is ready.
+   */
+  electronEnableSteamOverlay(): void
 }
 
 /**
@@ -66,7 +73,8 @@ export function packagedSteamAppId(manifestFile: string): number | null {
 
 /**
  * Starts Steam for a copy packaged with `appId` (`null`: not the Steam copy),
- * loading Steam's library with `load` only for the Steam copy.
+ * loading Steam's library with `load` only for the Steam copy. A copy that
+ * connects also lets Steam draw its overlay; one that cannot is unreachable.
  */
 export function startSteam(
   appId: number | null,
@@ -77,7 +85,9 @@ export function startSteam(
   try {
     const steam = load()
     if (steam.restartAppIfNecessary(appId)) return 'restart'
-    client = steam.init(appId)
+    const connected = steam.init(appId)
+    steam.electronEnableSteamOverlay()
+    client = connected
     return 'connected'
   } catch (error) {
     // The agreed experience: the game says nothing and plays on. The main
