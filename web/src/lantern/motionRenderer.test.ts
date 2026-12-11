@@ -42,6 +42,7 @@ describe('the motion renderer the studio loads', () => {
         'rain',
         'lightning',
         'lightshafts',
+        'heathaze',
       ].sort(),
     )
     const spots = EFFECT_TYPES.filter((t) => t.spot).map((t) => t.type)
@@ -52,6 +53,7 @@ describe('the motion renderer the studio loads', () => {
         'glints',
         'lightning',
         'lightshafts',
+        'heathaze',
         'moonglow',
         'ripples',
         'smoke',
