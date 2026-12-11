@@ -32,6 +32,11 @@ export interface DesktopShell {
   /** Close the game at once. */
   quit(): void
   /**
+   * Hear of Steam's overlay opening (`true`) or closing over the window, in
+   * the Steam copy; returns what stops the hearing.
+   */
+  onSteamOverlay(heard: (open: boolean) => void): () => void
+  /**
    * The game's saves, kept in files of their own that Steam Cloud can carry
    * between computers. A failure throws, as the browser's storage does.
    */

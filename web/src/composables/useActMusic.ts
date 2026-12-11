@@ -12,6 +12,7 @@ import {
   type AmbienceSource,
 } from './useMusic'
 import { prepareAmbience, type Ambience } from './ambience'
+import { useSteamOverlay } from './useSteamOverlay'
 import { loadChosenEffects, sceneClips } from './chosenEffects'
 import { fetchAudioBuffer } from './musicVoice'
 import { roomTrackId } from '@/lantern/musicLists'
@@ -70,6 +71,9 @@ const MEDIA_KEYS: readonly MediaSessionAction[] = ['play', 'pause', 'stop']
  * time, the effects its mix binds to it, as the narration reaches the scene
  * (`musicSoundFirings`); it is not kept for effects not yet loaded. With the effects off, none are fetched; a clip shared
  * by the last two rooms is decoded once.
+ *
+ * Music and effects soften together while Steam's overlay is open over the
+ * game (`useSteamOverlay`).
  *
  * When the calling component's scope ends, the music stops and the
  * listeners are removed.
@@ -187,7 +191,7 @@ export function useActMusic(): ReturnType<typeof useMusic> {
   const audio = new Audio()
   audio.loop = true
   const { isNarrating } = storeToRefs(useNarrationStore())
-  const music = useMusic(audio, isNarrating, ambienceFor)
+  const music = useMusic(audio, isNarrating, ambienceFor, useSteamOverlay())
   /** Whether a track has been asked for yet; only the first can be the title page's. */
   let started = false
 

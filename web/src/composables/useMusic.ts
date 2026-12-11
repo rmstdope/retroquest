@@ -17,6 +17,14 @@ const URL_PATTERN = /(https?:\/\/[^\s]+)/g
 export const MUSIC_DUCK = 0.35
 /** How long the music takes to dip under a voice, or to come back up, in ms. */
 export const MUSIC_DUCK_FADE_MS = 400
+/**
+ * Share of the music volume kept while Steam's overlay is open over the game
+ * (the voice waits then, so this replaces the dip under it rather than adding
+ * to it).
+ */
+export const MUSIC_OVERLAY_SOFTEN = 1 / 3
+/** How long the music takes to soften for Steam's overlay, or to come back, in ms. */
+export const MUSIC_OVERLAY_FADE_MS = 500
 /** How long one loop takes to fade out while the next fades in, in ms. */
 export const MUSIC_CROSSFADE_MS = 1500
 /**
@@ -63,6 +71,9 @@ const NO_AMBIENCE: AmbienceSource = () => Promise.resolve(null)
  * player's settings, so changes made anywhere (top bar, Settings dialog)
  * apply immediately. While `narrating` is true the music fades down to
  * `MUSIC_DUCK` of its volume, so voices stand out, and fades back up after.
+ * While `softened` is true (Steam's overlay is open) it fades to
+ * `MUSIC_OVERLAY_SOFTEN` of its volume instead, over `MUSIC_OVERLAY_FADE_MS`,
+ * and back when it closes.
  * When a different track replaces one that is playing, the old one keeps
  * playing on its own element and fades out while the new one fades in on a
  * second element (`MUSIC_CROSSFADE_MS`), so the old loop never reloads and
@@ -92,6 +103,7 @@ export function useMusic(
   audio: HTMLAudioElement,
   narrating: Readonly<Ref<boolean>> = ref(false),
   ambienceFor: AmbienceSource = NO_AMBIENCE,
+  softened: Readonly<Ref<boolean>> = ref(false),
 ) {
   const settings = useSettingsStore()
   const currentMusicFile = ref('')
@@ -412,7 +424,7 @@ export function useMusic(
    */
   function fadeOutActive(ms: number): void {
     const old = active
-    const duckAtStart = narrating.value ? MUSIC_DUCK : 1
+    const duckAtStart = dip()
     const startVolume = old.volume / duckAtStart
     let step = 0
     const entry = {
@@ -420,7 +432,7 @@ export function useMusic(
       file: currentMusicFile.value,
       timer: setInterval(() => {
         step++
-        const duck = narrating.value ? MUSIC_DUCK : 1
+        const duck = dip()
         old.volume = Math.max(0, startVolume * duck * (1 - step / FADE_STEPS))
         if (step >= FADE_STEPS) {
           clearInterval(entry.timer)
@@ -432,11 +444,23 @@ export function useMusic(
     outgoing.push(entry)
   }
 
-  // The volume the music should be at: the setting, dipped under a voice.
-  const targetVolume = computed(
-    () => (settings.musicVolume / 100) * (narrating.value ? MUSIC_DUCK : 1),
-  )
+  // The volume the music should be at: the setting, dipped under a voice or
+  // softened under Steam's overlay.
+  const targetVolume = computed(() => (settings.musicVolume / 100) * dip())
   let fade: ReturnType<typeof setInterval> | null = null
+
+  /** The share of the set volume the music plays at now. */
+  function dip(): number {
+    if (softened.value) return MUSIC_OVERLAY_SOFTEN
+    return narrating.value ? MUSIC_DUCK : 1
+  }
+
+  /** Fades to the target over `ms` after a voice or the overlay came or went. */
+  function follow(ms: number): void {
+    // A music not yet sounding keeps its silence for the fade-in to rise from.
+    if (pendingFadeIn === 0 && !rise && fadedOutMs === 0)
+      fadeTo(targetVolume.value, ms)
+  }
 
   /** Moves the volume to `volume` over `ms`, replacing any fade under way. */
   function fadeTo(volume: number, ms: number = MUSIC_DUCK_FADE_MS): void {
@@ -456,11 +480,8 @@ export function useMusic(
 
   base.volume = targetVolume.value
   // A voice starting or ending fades the music; a settings change applies at once.
-  watch(narrating, () => {
-    // A music not yet sounding keeps its silence for the fade-in to rise from.
-    if (pendingFadeIn === 0 && !rise && fadedOutMs === 0)
-      fadeTo(targetVolume.value)
-  })
+  watch(narrating, () => follow(MUSIC_DUCK_FADE_MS))
+  watch(softened, () => follow(MUSIC_OVERLAY_FADE_MS))
   watch(
     () => settings.musicVolume,
     () => {

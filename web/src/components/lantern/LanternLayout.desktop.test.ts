@@ -7,6 +7,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import LanternLayout from './LanternLayout.vue'
 import { useFeedbackStore } from '@/stores/useFeedbackStore'
 import { useGameStore } from '@/stores/useGameStore'
+import { useNarrationStore } from '@/stores/useNarrationStore'
 import { fakeShell } from '@/testing/fakeShell'
 
 describe('LanternLayout in the desktop game', () => {
@@ -139,5 +140,21 @@ describe('LanternLayout in the desktop game', () => {
 
     expect(game.quitAsked).toBe(false)
     expect(titles(w)).toEqual([])
+  })
+
+  it("holds the narration while Steam's overlay is open, and lets it go on after", async () => {
+    const pause = vi.spyOn(useNarrationStore(), 'pause')
+    const resume = vi.spyOn(useNarrationStore(), 'resume')
+    const w = mountLayout()
+
+    desktop.overlay(true)
+    await nextTick()
+    expect(pause).toHaveBeenCalledOnce()
+    // The game's own screen does not change for it.
+    expect(titles(w)).toEqual([])
+
+    desktop.overlay(false)
+    await nextTick()
+    expect(resume).toHaveBeenCalledOnce()
   })
 })

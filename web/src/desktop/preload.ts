@@ -44,6 +44,8 @@ const shell: DesktopShell = {
   setAskBeforeClose: (ask) => ipcRenderer.send(CHANNELS.askBeforeClose, ask),
   onCloseRequest: (heard) => listen(CHANNELS.closeRequest, () => heard()),
   quit: () => ipcRenderer.send(CHANNELS.quit),
+  onSteamOverlay: (heard) =>
+    listen(CHANNELS.steamOverlay, (open) => heard(open === true)),
   saves,
   noteSpells: (spellIds) =>
     ipcRenderer.send(CHANNELS.spellsKnown, [...spellIds]),

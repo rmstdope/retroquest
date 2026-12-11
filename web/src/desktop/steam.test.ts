@@ -23,7 +23,11 @@ function fakeSteam(answers: {
   restart?: boolean
   initFails?: boolean
   restartFails?: boolean
-}): SteamLibrary & { init: ReturnType<typeof vi.fn> } {
+  overlayFails?: boolean
+}): SteamLibrary & {
+  init: ReturnType<typeof vi.fn>
+  electronEnableSteamOverlay: ReturnType<typeof vi.fn>
+} {
   return {
     restartAppIfNecessary: vi.fn(() => {
       if (answers.restartFails) throw new Error('no steam_api')
@@ -32,6 +36,9 @@ function fakeSteam(answers: {
     init: vi.fn(() => {
       if (answers.initFails) throw new Error('Steam is not running')
       return CLIENT
+    }),
+    electronEnableSteamOverlay: vi.fn(() => {
+      if (answers.overlayFails) throw new Error('no electron')
     }),
   }
 }
@@ -103,6 +110,32 @@ describe('startSteam', () => {
     expect(steam.restartAppIfNecessary).toHaveBeenCalledWith(480)
     expect(steam.init).toHaveBeenCalledWith(480)
     expect(steamClient()).toBe(CLIENT)
+  })
+
+  it('lets Steam draw its overlay over a copy that connected', () => {
+    const steam = fakeSteam({})
+    startSteam(480, () => steam)
+    expect(steam.electronEnableSteamOverlay).toHaveBeenCalledOnce()
+    expect(steam.init.mock.invocationCallOrder[0]).toBeLessThan(
+      steam.electronEnableSteamOverlay.mock.invocationCallOrder[0],
+    )
+  })
+
+  it('never turns the overlay on for a copy that did not connect', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    for (const answers of [{ restart: true }, { initFails: true }]) {
+      const steam = fakeSteam(answers)
+      startSteam(480, () => steam)
+      expect(steam.electronEnableSteamOverlay).not.toHaveBeenCalled()
+    }
+  })
+
+  it('plays on, unconnected, when the overlay cannot be turned on', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(startSteam(480, () => fakeSteam({ overlayFails: true }))).toBe(
+      'unreachable',
+    )
+    expect(steamClient()).toBeNull()
   })
 
   it('asks for a restart, without connecting, when opened outside Steam', () => {
