@@ -187,6 +187,7 @@ describe('AreaPress', () => {
       things[0],
       { x: 50, y: 60 },
       false,
+      expect.any(MouseEvent),
     ])
   })
 

@@ -105,7 +105,12 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   pointing: [direction: string | null]
-  press: [thing: AreaThing, at: { x: number; y: number }, onMark: true]
+  press: [
+    thing: AreaThing,
+    at: { x: number; y: number },
+    onMark: true,
+    event: MouseEvent,
+  ]
 }>()
 
 /** What a name is made of beyond its words: the padding and the border, and about the width of one letter. */
@@ -466,6 +471,7 @@ function press(spot: AreaThing, event: MouseEvent): void {
     },
     { x: event.clientX, y: event.clientY },
     true,
+    event,
   )
 }
 

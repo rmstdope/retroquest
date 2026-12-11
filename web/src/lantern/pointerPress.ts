@@ -46,6 +46,8 @@ export interface PointerPress {
   way: boolean
   /** A thing is in hand on the belt. */
   hand: boolean
+  /** For the picture: a thing on it has already taken this press (it sent a command), so the story's first line is not hurried past. */
+  taken: boolean
   /** For the story: the press landed on a button, link or name, which keeps it. */
   onControl: boolean
 }
@@ -65,6 +67,7 @@ export function quietPress(
     blocked: false,
     way: false,
     hand: false,
+    taken: false,
     onControl: false,
     ...over,
   }
@@ -123,9 +126,12 @@ function beltPress(press: PointerPress): PointerPressDecision {
  * talk's still to come) comes up first, for the picture, the belt, a way's
  * dot and the compass, and a press never walks from the old room. While words
  * are being told those presses only hurry them, a way out's too. After that a
- * way goes at once or a thing takes the press.
+ * way goes at once or a thing takes the press. A press a thing has already
+ * taken (it sent a command as the click went by) is not heard again by the
+ * picture under it: it does nothing.
  */
 export function decidePointerPress(press: PointerPress): PointerPressDecision {
+  if (press.taken) return { action: 'none' }
   switch (press.kind) {
     case 'speech':
       return { action: 'hurry' }

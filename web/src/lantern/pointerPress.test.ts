@@ -121,6 +121,22 @@ describe('decidePointerPress', () => {
     })
   })
 
+  describe('a press a thing on the picture has already taken', () => {
+    it('hurries nothing, whatever is going on', () => {
+      expect(decidePointerPress(press('picture', { taken: true })).action).toBe(
+        'none',
+      )
+      expect(
+        decidePointerPress(press('picture', { taken: true, telling: true }))
+          .action,
+      ).toBe('none')
+      expect(
+        decidePointerPress(press('picture', { taken: true, scene: true }))
+          .action,
+      ).toBe('none')
+    })
+  })
+
   describe('the speech and the story text', () => {
     it('the speech always hurries', () => {
       expect(decidePointerPress(press('speech')).action).toBe('hurry')

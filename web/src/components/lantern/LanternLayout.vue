@@ -430,18 +430,13 @@ function wayPressed(event: MouseEvent): string | null {
   )
 }
 
-/** The click now on the stage has already sent a command (see `onPicturePress`). */
-let pressSent = false
-/** A click reaches the stage, before anything on the picture takes it. */
-function onPicturePressStart(): void {
-  pressSent = false
-}
+/** The clicks a thing on the picture has taken by sending a command; the picture under it hears the same click as it bubbles (see `onPicturePress`). */
+const takenClicks = new WeakSet<Event>()
 
 /** Go the way out in `direction` at once, as a press on its dot or its painted place does. */
 function goWay(direction: string): void {
   narration.skipAll()
   belt.emptyHand()
-  pressSent = true
   game.submitCommand(`go ${direction}`)
 }
 
@@ -454,8 +449,8 @@ function onCompassGo(direction: string): void {
  * A press on the picture itself shows the rest of an unnarrated turn's speech
  * at once, and a narrated turn is tapped on like the story, whether or not
  * anyone speaks in it (one block hurried; held, it skips the telling). A press
- * that has already sent a command on its way here (a thing on the picture sent
- * what is in hand) hurries nothing: its answer has only just begun to be told.
+ * that a thing on the picture has already taken on its way here (it sent what is
+ * in hand) hurries nothing: its answer has only just begun to be told.
  */
 function onPicturePress(event: MouseEvent): void {
   if (!(event.target instanceof Element)) return
@@ -467,10 +462,9 @@ function onPicturePress(event: MouseEvent): void {
   )
     return
   tapOnPicture()
-  if (pressSent) return
   const way = wayPressed(event)
   if (!onPicture && way === null) return
-  pressOn('picture', { way: way !== null }, way)
+  pressOn('picture', { way: way !== null, taken: takenClicks.has(event) }, way)
 }
 
 /** What the belt of pictures last measured at the foot of the picture (the folded tab's height while it is put away). */
@@ -790,6 +784,7 @@ function onWordsPress(event: MouseEvent): void {
     { areaId: dot.areaId, name: dot.name, label: dot.label, kind: dot.kind },
     { x: event.clientX, y: event.clientY },
     true,
+    event,
   )
 }
 
@@ -1783,6 +1778,7 @@ function pressOf(
     blocked: dialogOpen(),
     way: false,
     hand: belt.hand !== null,
+    taken: false,
     onControl: false,
     ...over,
   }
@@ -1906,11 +1902,12 @@ function ringFootClear(): number {
   return Math.max(0, foot - top)
 }
 
-/** A thing of the picture is pressed, at `at` in the window: send what is in hand to it, or open its ring, if the game takes a move and the words have settled. `onMark` says the press is on the thing's own mark or name, which may stand over another way. */
+/** A thing of the picture is pressed, at `at` in the window by `event` (whose click is then marked taken, when what is in hand is sent): send what is in hand to it, or open its ring, if the game takes a move and the words have settled. `onMark` says the press is on the thing's own mark or name, which may stand over another way. */
 function onAreaPress(
   thing: AreaThing,
   at: { x: number; y: number },
   onMark = false,
+  event?: MouseEvent,
 ): void {
   const box = stageEl.value?.getBoundingClientRect()
   if (!box || !staged.value) return
@@ -1919,6 +1916,7 @@ function onAreaPress(
   const wayUnder = !onMark && !!areaNamesEl.value?.wayAt(at.x, at.y)
   const answer = pressOn('thing', { way: wayUnder })
   if (answer === 'send-hand' && belt.hand) {
+    if (event) takenClicks.add(event)
     sendHand(handCommand(belt.hand, thing))
   } else if (answer === 'open-ring') {
     ring.value = {
@@ -1934,9 +1932,10 @@ function onHitPress(
   thing: AreaThing,
   at: { x: number; y: number },
   byName: boolean,
+  event: MouseEvent,
 ): void {
   const mark = byName ? areaNamesEl.value?.markOf(thing.areaId) : null
-  onAreaPress(thing, mark ?? at, byName)
+  onAreaPress(thing, mark ?? at, byName, event)
 }
 
 /** What the pointer is over while a belt picture is dragged: a pocket of the belt, a thing or person of the picture (not a way out), or nothing. */
@@ -2140,7 +2139,6 @@ function sendFrom(
   const before = whereWeAre()
   ring.value = null
   belt.emptyHand()
-  pressSent = true
   // The game refused a press from the ring: the ring stays open on its thing, the button marked and the reason said (rq-doxb).
   // Refused at once, focus stays where it was; refused once a gain still flying has landed (rq-pj11), the ring comes back and nothing more moves focus.
   let refused = false
@@ -3145,7 +3143,6 @@ watch(namesBlocked, (blocked) => {
               ...(belt.hand ? { cursor: 'crosshair' } : {}),
               ...(wayArrow ? { cursor: wayCursor(wayArrow) } : {}),
             }"
-            @click.capture="onPicturePressStart"
             @click="onPicturePress"
             @pointermove="onStagePointer"
             @pointerdown="onStageTouch"
