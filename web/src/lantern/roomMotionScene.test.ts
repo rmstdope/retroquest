@@ -1565,19 +1565,19 @@ describe('light shafts', () => {
     ],
   }
   const SOURCE = { image: {} as CanvasImageSource, width: 1920, height: 1080 }
-  const SAMPLE_W = 96
-  const SAMPLE_H = 54
+  const SAMPLE_W = 192
+  const SAMPLE_H = 108
 
   afterEach(() => vi.unstubAllGlobals())
 
-  /** One strip as drawn: where, and the colour and alpha of the gradient's start. */
-  interface Strip {
+  /** One row of the beam as drawn: where it is, how strongly it is drawn and the gradient across it. */
+  interface Row {
     x: number
     y: number
     w: number
     h: number
-    from: string
-    to: string
+    alpha: number
+    stops: { at: number; colour: string }[]
   }
 
   /** Paint with an offscreen canvas that "sees" a picture whose left half is `left` and right half `right` (rgb), or none at all. */
@@ -1613,18 +1613,29 @@ describe('light shafts', () => {
     vi.stubGlobal('OffscreenCanvas', FakeOffscreen)
   }
 
-  /** The strips one frame draws. */
-  function strips(scene: ReturnType<typeof sceneOf>): Strip[] {
-    const out: Strip[] = []
-    let stops: string[] = []
-    const ctx = fakeContext({
+  /** The rows one frame draws, top to bottom. */
+  function rows(scene: ReturnType<typeof sceneOf>): Row[] {
+    const out: Row[] = []
+    let stops: { at: number; colour: string }[] = []
+    let alpha = 1
+    const target = {
       createLinearGradient: () => {
         stops = []
-        return { addColorStop: (_o: number, c: string) => stops.push(c) }
+        return {
+          addColorStop: (at: number, colour: string) =>
+            stops.push({ at, colour }),
+        }
       },
       fillRect: (x: number, y: number, w: number, h: number) =>
-        out.push({ x, y, w, h, from: stops[0], to: stops[1] }),
-    })
+        out.push({ x, y, w, h, alpha, stops }),
+    } as Record<string, unknown>
+    const ctx = new Proxy(target, {
+      get: (t, key: string) => t[key] ?? noop,
+      set: (_t, key: string, value: number) => {
+        if (key === 'globalAlpha') alpha = value
+        return true
+      },
+    }) as unknown as CanvasRenderingContext2D
     scene.draw(ctx)
     return out
   }
@@ -1651,84 +1662,131 @@ describe('light shafts', () => {
 
   it('draws nothing at amount 0, and nothing for a beam that is not placed', () => {
     stubPicture([200, 30, 30])
-    expect(strips(beamScene({ amount: 0 }))).toEqual([])
+    expect(rows(beamScene({ amount: 0 }))).toEqual([])
     const scene = sceneOf(1280, 720)
     scene.setEffects([], true)
-    expect(strips(scene)).toEqual([])
+    expect(rows(scene)).toEqual([])
   })
 
-  it('lays a beam from the shape top edge to its bottom edge, inside the shape', () => {
+  it('lays a beam from the shape top edge to its bottom edge, rows touching without overlap', () => {
     stubPicture([200, 30, 30])
     const scene = beamScene()
     scene.step(16)
-    const drawn = strips(scene)
-    expect(drawn.length).toBeGreaterThan(10)
+    const drawn = rows(scene)
+    expect(drawn.length).toBeGreaterThan(20)
     // Picture 1280 × 720: the shape runs from y 144 to 576.
-    for (const s of drawn) {
-      expect(s.y).toBeGreaterThanOrEqual(144 - 0.01)
-      expect(s.y + s.h).toBeLessThanOrEqual(576 + 0.01)
+    expect(drawn[0].y).toBeCloseTo(144, 0)
+    const last = drawn[drawn.length - 1]
+    expect(last.y + last.h).toBeCloseTo(576, 0)
+    for (let i = 1; i < drawn.length; i++)
+      expect(drawn[i].y).toBeCloseTo(drawn[i - 1].y + drawn[i - 1].h, 5)
+  })
+
+  it('follows the slant of the shape: each row spans the shape at that height', () => {
+    stubPicture([200, 30, 30])
+    const scene = beamScene()
+    scene.step(16)
+    const drawn = rows(scene)
+    for (const r of drawn) {
+      const t = (r.y + r.h / 2 - 144) / 432
+      expect(r.x).toBeCloseTo(512 - 128 * t, 0)
+      expect(r.x + r.w).toBeCloseTo(768 + 128 * t, 0)
     }
-    // The beam is wider at its bottom: the widest strip row is not the narrowest, and every strip is clear at its bottom.
-    expect(Math.min(...drawn.map((s) => s.x))).toBeLessThan(
-      Math.min(...drawn.filter((s) => s.y === 144).map((s) => s.x)) + 1,
-    )
-    for (const s of drawn) {
-      expect(rgba(s.from)[3]).toBeGreaterThan(0)
-      expect(rgba(s.to)[3]).toBe(0)
-    }
+  })
+
+  it('is brightest at the top and clear at the bottom', () => {
+    stubPicture([200, 30, 30])
+    const scene = beamScene()
+    scene.step(16)
+    const drawn = rows(scene)
+    expect(drawn[0].alpha).toBeGreaterThan(drawn[10].alpha)
+    expect(drawn[drawn.length - 1].alpha).toBeLessThan(drawn[0].alpha / 10)
+    expect(drawn[0].alpha).toBeGreaterThan(0)
   })
 
   it('takes the colour of the picture under each part of its top edge, lifted towards light', () => {
     stubPicture([200, 30, 30], [30, 30, 200])
     const scene = beamScene()
     scene.step(16)
-    const drawn = strips(scene)
-    const left = drawn.filter((s) => s.x + s.w / 2 < 600)
-    const right = drawn.filter((s) => s.x + s.w / 2 > 680)
-    expect(left.length).toBeGreaterThan(3)
-    expect(right.length).toBeGreaterThan(3)
+    const { stops } = rows(scene)[0]
+    const left = stops.filter((s) => s.at > 0.15 && s.at < 0.4)
+    const right = stops.filter((s) => s.at > 0.6 && s.at < 0.85)
+    expect(left.length).toBeGreaterThan(2)
+    expect(right.length).toBeGreaterThan(2)
     for (const s of left) {
-      const [r, , b] = rgba(s.from)
-      expect(r).toBeGreaterThan(b)
+      const [r, , b] = rgba(s.colour)
+      expect(r).toBeGreaterThan(b + 60)
       expect(r).toBeGreaterThan(200)
     }
     for (const s of right) {
-      const [r, , b] = rgba(s.from)
-      expect(b).toBeGreaterThan(r)
+      const [r, , b] = rgba(s.colour)
+      expect(b).toBeGreaterThan(r + 60)
       expect(b).toBeGreaterThan(200)
     }
+  })
+
+  it('keeps each pane colour down the whole slanted beam', () => {
+    stubPicture([200, 30, 30], [30, 30, 200])
+    const scene = beamScene()
+    scene.step(16)
+    const drawn = rows(scene)
+    const bottom = drawn[drawn.length - 2].stops
+    const at = (stops: Row['stops'], f: number) =>
+      rgba(stops.find((s) => s.at >= f)!.colour)
+    expect(at(bottom, 0.25)[0]).toBeGreaterThan(at(bottom, 0.25)[2])
+    expect(at(bottom, 0.75)[2]).toBeGreaterThan(at(bottom, 0.75)[0])
+  })
+
+  it('reads the colours along a top edge that is not level, across its whole width', () => {
+    stubPicture([200, 30, 30], [30, 30, 200])
+    const tilted = {
+      box: { x: 0.3, y: 0.2, width: 0.4, height: 0.6 },
+      polygon: [
+        { x: 0.4, y: 0.2 },
+        { x: 0.7, y: 0.25 },
+        { x: 0.7, y: 0.8 },
+        { x: 0.3, y: 0.8 },
+      ],
+    }
+    const scene = beamScene(undefined, tilted)
+    scene.step(16)
+    const { stops } = rows(scene)[0]
+    const [r, , b] = rgba(stops.find((s) => s.at >= 0.9)!.colour)
+    expect(b).toBeGreaterThan(r + 60)
+    const [r2, , b2] = rgba(stops.find((s) => s.at >= 0.1)!.colour)
+    expect(r2).toBeGreaterThan(b2 + 60)
   })
 
   it('is the colour of plain light where the picture cannot be read', () => {
     stubPicture(null)
     const scene = beamScene()
     scene.step(16)
-    const drawn = strips(scene)
-    expect(drawn.length).toBeGreaterThan(10)
-    const [r, g, b] = rgba(drawn[0].from)
+    const { stops } = rows(scene)[0]
+    const [r, g, b] = rgba(stops[Math.floor(stops.length / 2)].colour)
     expect(r).toBeGreaterThan(g)
     expect(g).toBeGreaterThan(b)
   })
 
-  it('is brightest in the middle and clear at its sides', () => {
+  it('is soft at its sides: clear at both ends of every row, strongest inside', () => {
     stubPicture([200, 200, 200])
     const scene = beamScene()
     scene.step(16)
-    const drawn = [...strips(scene)].sort((a, b) => a.x - b.x)
-    const alphas = drawn.map((s) => rgba(s.from)[3])
-    expect(Math.min(alphas[0], alphas[alphas.length - 1])).toBeLessThan(
-      Math.max(...alphas) / 2,
-    )
+    for (const r of rows(scene)) {
+      const alphas = r.stops.map((s) => rgba(s.colour)[3])
+      expect(alphas[0]).toBe(0)
+      expect(alphas[alphas.length - 1]).toBe(0)
+      expect(Math.max(...alphas)).toBeGreaterThan(0.5)
+    }
   })
 
-  /** The brightest strip alpha of the scene at each of `times` (ms). */
+  /** The brightest row alpha of the scene at each of `times` (ms). */
   function brightness(scene: ReturnType<typeof sceneOf>, times: number[]) {
     const out: number[] = []
     let now = 0
     for (const t of times) {
       scene.step(t - now)
       now = t
-      out.push(Math.max(...strips(scene).map((s) => rgba(s.from)[3])))
+      out.push(rows(scene)[0].alpha)
     }
     return out
   }
@@ -1780,28 +1838,29 @@ describe('light shafts', () => {
       true,
     )
     scene.step(1500)
-    const drawn = strips(scene)
+    const drawn = rows(scene)
     const first = Math.max(
-      ...drawn.filter((s) => s.x > 300).map((s) => rgba(s.from)[3]),
+      ...drawn.filter((r) => r.x > 300).map((r) => r.alpha),
     )
     const second = Math.max(
-      ...drawn.filter((s) => s.x < 300).map((s) => rgba(s.from)[3]),
+      ...drawn.filter((r) => r.x + r.w < 300).map((r) => r.alpha),
     )
     expect(first).not.toBeCloseTo(second, 2)
   })
 
   it('has fainter streaks that drift sideways across the beam', () => {
     stubPicture([200, 200, 200])
-    /** The strip x where the beam is brightest along its top, a streak being on it. */
-    const peakX = (ms: number): number => {
+    /** Where, across the top row, the beam is brightest, a streak being on it. */
+    const peakAt = (ms: number): number => {
       const scene = beamScene()
       scene.step(ms)
-      const top = strips(scene).filter((s) => s.y === 144)
-      return top.reduce((a, b) => (rgba(a.from)[3] >= rgba(b.from)[3] ? a : b))
-        .x
+      const { stops } = rows(scene)[0]
+      return stops.reduce((a, b) =>
+        rgba(a.colour)[3] >= rgba(b.colour)[3] ? a : b,
+      ).at
     }
-    const xs = [3000, 3600, 4200, 4800].map(peakX)
-    expect(new Set(xs).size).toBeGreaterThan(1)
+    const at = [3000, 3600, 4200, 4800].map(peakAt)
+    expect(new Set(at).size).toBeGreaterThan(1)
   })
 
   it('reads the picture once a frame, even while it is not decoded yet', () => {
@@ -1823,7 +1882,7 @@ describe('light shafts', () => {
     const scene = beamScene()
     scene.step(16)
     made.length = 0
-    expect(strips(scene).length).toBeGreaterThan(10)
+    expect(rows(scene).length).toBeGreaterThan(10)
     expect(made.length).toBe(1)
   })
 
@@ -1833,7 +1892,7 @@ describe('light shafts', () => {
     scene.step(16)
     scene.setEffects([], false)
     for (let i = 0; i < 90; i++) scene.step(16)
-    expect(strips(scene)).toEqual([])
+    expect(rows(scene)).toEqual([])
     expect(scene.isEmpty()).toBe(true)
   })
 })

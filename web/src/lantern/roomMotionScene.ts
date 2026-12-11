@@ -75,8 +75,14 @@ const HAZE_COLUMN_PX = 32
 const HAZE_COLUMN_OVERLAP_PX = 4
 /** How close a shape's side must lie to the picture's edge to count as running to it, in canvas pixels. */
 const HAZE_EDGE_PX = 1.5
-/** How many vertical strips a light beam is laid in across its width. */
-const BEAM_STRIPS = 48
+/** How tall a row of a light beam is, in canvas pixels. */
+const BEAM_ROW_PX = 3
+/** How many steps the colours and strength across a light beam are cut into. */
+const BEAM_STOPS = 32
+/** How far down the shape, as a share of its height, a vertex still counts as part of its top edge. */
+const BEAM_TOP_BAND = 0.1
+/** How far below the shape's top edge, as a share of its height, the beam's top edge is read, so a pointed top still has width. */
+const BEAM_TOP_INSET = 0.02
 /** How bright a beam is at its brightest at Amount 1 (its opacity at the top). */
 const BEAM_PEAK = 0.5
 /** How much a streak lifts the beam's brightness where it passes, as a share of it. */
@@ -84,8 +90,8 @@ const STREAK_LIFT = 0.4
 /** How much of a beam's width, at each side, it fades out over. */
 const BEAM_SIDE = 0.2
 /** The size of the small copy of the picture a beam reads its colours from. */
-const SAMPLE_WIDTH = 96
-const SAMPLE_HEIGHT = 54
+const SAMPLE_WIDTH = 192
+const SAMPLE_HEIGHT = 108
 /** The colour of light where the picture cannot be read. */
 const PLAIN_LIGHT: Rgb = [255, 236, 190]
 
@@ -1240,11 +1246,13 @@ export function createMotionScene(): MotionScene {
   }
 
   /**
-   * One light beam: vertical strips across the shape, each from the shape's
-   * top edge at that column to its bottom, brightest at the top and clear at
-   * the bottom, coloured by the picture under the top edge, fading at the
-   * sides, breathing, with streaks drifting across. Held to the shape by the
-   * clip drawLayer set.
+   * One light beam: rows laid from the shape's top edge to its bottom edge,
+   * each as wide as the shape is at that height, so a slanted shape gives a
+   * slanted beam. Every row is one soft-sided gradient across it, coloured
+   * by the picture along the top edge (the same colours all the way down),
+   * with the streaks lifting it as they drift across. The rows grow clearer
+   * towards the bottom and breathe together. Held to the shape by the clip
+   * drawLayer set.
    */
   function drawLightShafts(
     c: CanvasRenderingContext2D,
@@ -1265,6 +1273,22 @@ export function createMotionScene(): MotionScene {
           { x: rect.x + rect.w, y: rect.y + rect.h },
           { x: rect.x, y: rect.y + rect.h },
         ]
+    const topY = Math.min(...shape.map((p) => p.y))
+    const bottomY = Math.max(...shape.map((p) => p.y))
+    const span = bottomY - topY
+    if (span < 1) return
+    // The top edge as far as it reaches: the shape's upper vertices, or a thin cut below a pointed top.
+    const upper = shape.filter((p) => p.y <= topY + span * BEAM_TOP_BAND)
+    let topSpan = {
+      min: Math.min(...upper.map((p) => p.x)),
+      max: Math.max(...upper.map((p) => p.x)),
+    }
+    if (topSpan.max - topSpan.min < 1) {
+      const cut = spanAcross(shape, 'row', topY + span * BEAM_TOP_INSET)
+      if (!cut) return
+      topSpan = cut
+    }
+    if (topSpan.max - topSpan.min < 1) return
     const data = pictureColours()
     const level = Math.min(
       1,
@@ -1275,34 +1299,43 @@ export function createMotionScene(): MotionScene {
     const drawnH = picture.height * cover()
     const left = (width - drawnW) / 2
     const top = (height - drawnH) / 2
-    const stripW = rect.w / BEAM_STRIPS
-    for (let i = 0; i < BEAM_STRIPS; i++) {
-      const cx = rect.x + (i + 0.5) * stripW
-      const column = spanAcross(shape, 'column', cx)
-      if (!column || column.max - column.min < 1) continue
-      const row = spanAcross(shape, 'row', (column.min + column.max) / 2)
-      const wide = row ? row.max - row.min : rect.w
-      const side = row
-        ? Math.min(1, Math.min(cx - row.min, row.max - cx) / (BEAM_SIDE * wide))
-        : 1
-      if (side <= 0) continue
-      const boost = streakBoost((i + 0.5) / BEAM_STRIPS, centres)
-      const alpha = Math.min(1, level * (1 + STREAK_LIFT * boost)) * side
+    // The colours and strength across the beam, the same for every row.
+    const stops = Array.from({ length: BEAM_STOPS + 1 }, (_, i) => {
+      const f = i / BEAM_STOPS
+      const edge = Math.min(f, 1 - f) / BEAM_SIDE
+      const side = edge >= 1 ? 1 : edge * edge * (3 - 2 * edge)
+      const alpha = Math.min(
+        1,
+        side * (1 + STREAK_LIFT * streakBoost(f, centres)),
+      )
+      const x = topSpan.min + f * (topSpan.max - topSpan.min)
+      // Read at this column's own top, where the glass is.
+      const edgeY = spanAcross(shape, 'column', x)?.min ?? topY
       const [r, g, b] = beamColour(
         data,
-        (cx - left) / drawnW,
-        (column.min - top) / drawnH + 0.01,
+        (x - left) / drawnW,
+        (edgeY - top) / drawnH + 0.01,
       )
-      const g2 = c.createLinearGradient(0, column.min, 0, column.max)
-      g2.addColorStop(0, `rgba(${r},${g},${b},${alpha})`)
-      g2.addColorStop(1, `rgba(${r},${g},${b},0)`)
-      c.fillStyle = g2
-      c.fillRect(
-        cx - stripW / 2 - 0.5,
-        column.min,
-        stripW + 1,
-        column.max - column.min,
-      )
+      return { f, colour: `rgba(${r},${g},${b},${alpha})` }
+    })
+    const rowCount = Math.ceil(span / BEAM_ROW_PX)
+    let y0 = Math.round(topY)
+    for (let i = 0; i < rowCount; i++) {
+      const y1 =
+        i === rowCount - 1
+          ? Math.round(bottomY)
+          : Math.round(topY + (i + 1) * BEAM_ROW_PX)
+      const middle = (y0 + y1) / 2
+      const row = spanAcross(shape, 'row', middle)
+      if (row && row.max - row.min >= 1 && y1 > y0) {
+        const fade = 1 - (middle - topY) / span
+        const g2 = c.createLinearGradient(row.min, 0, row.max, 0)
+        for (const stop of stops) g2.addColorStop(stop.f, stop.colour)
+        c.globalAlpha = layer.alpha * level * fade
+        c.fillStyle = g2
+        c.fillRect(row.min, y0, row.max - row.min, y1 - y0)
+      }
+      y0 = y1
     }
   }
 
