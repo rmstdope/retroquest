@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: false,
       target: 'node22',
       rolldownOptions: {
-        external: ['electron'],
+        external: ['electron', 'steamworks.js'],
         output: preload
           ? { format: 'cjs' as const, entryFileNames: 'preload.cjs' }
           : {},

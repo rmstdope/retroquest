@@ -35,6 +35,13 @@ To package a copy to hand out or upload to Steam as a depot:
 | `npm run desktop:mac --prefix web` | The Mac app, for Apple-chip and Intel Macs in one. Only works on a Mac. | `web/dist-desktop/mac/Tales of Twinmoor/` |
 | `npm run desktop:windows --prefix web` | The 64-bit Windows program, with everything it needs beside it and no installer. Works on Windows or from a Mac. | `web/dist-desktop/windows/Tales of Twinmoor/` |
 
+These copies know nothing of Steam. The copy uploaded to Steam is packaged with the game's Steam App ID, which makes it connect to Steam when Steam starts it, and makes Steam start it again when it is opened any other way:
+
+```bash
+STEAM_APP_ID=<the game's App ID> npm run desktop:mac --prefix web
+STEAM_APP_ID=<the game's App ID> npm run desktop:windows --prefix web
+```
+
 The first run of each downloads Electron for that platform. To play a packaged copy, open `Tales of Twinmoor.app` on the Mac, or run `Tales of Twinmoor.exe` on Windows.
 
 Steam Cloud carries the desktop game's saves between a player's computers; [docs/steam-cloud.md](docs/steam-cloud.md) says where they are kept and what to enter in Steamworks.

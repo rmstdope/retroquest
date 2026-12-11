@@ -15,6 +15,7 @@ import {
   shell,
 } from 'electron'
 import { aboutPanel } from './aboutPanel'
+import { loadSteamworks, packagedSteamAppId, startSteam } from './steam'
 import { APP_SCHEME, APP_URL, appFileResponse } from './appFiles'
 import { editingShortcut, isExternalLink, isOwnPage, macMenu } from './chrome'
 import { saveFolder, serveSaveFiles } from './saveFiles'
@@ -89,9 +90,19 @@ protocol.registerSchemesAsPrivileged([
   },
 ])
 
-// Two copies would share one save store, so a second start only brings the
-// first window forward.
-if (!app.requestSingleInstanceLock()) {
+// The Steam copy opened outside Steam: Steam starts it again, so this one
+// closes at once, before any window, saying nothing. Asked before the
+// single-instance lock, so the copy Steam starts never finds it still held.
+if (
+  startSteam(
+    packagedSteamAppId(join(app.getAppPath(), 'package.json')),
+    loadSteamworks,
+  ) === 'restart'
+) {
+  app.exit(0)
+} else if (!app.requestSingleInstanceLock()) {
+  // Two copies would share one save store, so a second start only brings the
+  // first window forward.
   app.quit()
 } else {
   app.on('second-instance', () => {

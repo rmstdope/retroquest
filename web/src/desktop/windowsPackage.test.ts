@@ -19,6 +19,26 @@ mkdirSync(join(web, 'dist-desktop'))
 writeFileSync(join(web, 'dist', 'index.html'), 'game')
 writeFileSync(join(web, 'dist-desktop', 'main.js'), 'main')
 writeFileSync(join(web, 'dist-desktop', 'preload.cjs'), 'preload')
+// Steam's library as npm installs it, with every platform's files.
+const library = join(web, 'node_modules', 'steamworks.js')
+for (const folder of ['osx', 'win64', 'linux64']) {
+  mkdirSync(join(library, 'dist', folder), { recursive: true })
+}
+writeFileSync(join(library, 'package.json'), '{}')
+writeFileSync(join(library, 'index.js'), 'steam')
+writeFileSync(join(library, 'client.d.ts'), 'types')
+writeFileSync(join(library, 'dist', 'osx', 'libsteam_api.dylib'), 'lib')
+writeFileSync(
+  join(library, 'dist', 'osx', 'steamworksjs.darwin-arm64.node'),
+  'n',
+)
+writeFileSync(join(library, 'dist', 'win64', 'steam_api64.dll'), 'dll')
+writeFileSync(join(library, 'dist', 'win64', 'steam_api64.lib'), 'lib')
+writeFileSync(
+  join(library, 'dist', 'win64', 'steamworksjs.win32-x64-msvc.node'),
+  'n',
+)
+writeFileSync(join(library, 'dist', 'linux64', 'libsteam_api.so'), 'so')
 afterAll(() => rmSync(web, { recursive: true, force: true }))
 
 describe('packagerOptions', () => {
@@ -36,6 +56,12 @@ describe('packagerOptions', () => {
         ProductName: 'Tales of Twinmoor: Wardens of the Dawn',
         OriginalFilename: 'Tales of Twinmoor.exe',
       },
+    })
+  })
+
+  it("leaves Steam's native files outside the archive, where they can load", () => {
+    expect(packagerOptions('1.0.0').asar).toEqual({
+      unpack: '**/node_modules/steamworks.js/dist/**',
     })
   })
 })
@@ -62,5 +88,32 @@ describe('stageApp', () => {
       type: 'module',
       main: 'dist-desktop/main.js',
     })
+    expect(manifest).not.toHaveProperty('steamAppId')
+  })
+
+  it("makes the Steam copy: the App ID in the manifest and only its platform's library", () => {
+    const stage = join(web, 'steam-stage')
+    stageApp(web, stage, '1.0.0', { appId: 480, platform: 'win64' })
+    expect(readdirSync(stage).sort()).toEqual([
+      'dist',
+      'dist-desktop',
+      'node_modules',
+      'package.json',
+    ])
+    const manifest = JSON.parse(
+      readFileSync(join(stage, 'package.json'), 'utf8'),
+    ) as unknown
+    expect(manifest).toMatchObject({ steamAppId: 480 })
+    const copied = join(stage, 'node_modules', 'steamworks.js')
+    expect(readdirSync(copied).sort()).toEqual([
+      'dist',
+      'index.js',
+      'package.json',
+    ])
+    expect(readdirSync(join(copied, 'dist'))).toEqual(['win64'])
+    expect(readdirSync(join(copied, 'dist', 'win64')).sort()).toEqual([
+      'steam_api64.dll',
+      'steamworksjs.win32-x64-msvc.node',
+    ])
   })
 })

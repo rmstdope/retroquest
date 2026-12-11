@@ -14,4 +14,14 @@ describe('macPackagerOptions', () => {
       appCopyright: '© 2026 Henrik Kurelid',
     })
   })
+
+  it("keeps Steam's native files outside the archive, and whole in both halves of the app", () => {
+    const options = macPackagerOptions('1.0.0')
+    expect(options.asar).toEqual({
+      unpack: '**/node_modules/steamworks.js/dist/**',
+    })
+    expect(options.osxUniversal).toEqual({
+      x64ArchFiles: '**/node_modules/steamworks.js/dist/**',
+    })
+  })
 })
