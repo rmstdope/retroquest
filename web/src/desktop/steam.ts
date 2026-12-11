@@ -78,8 +78,11 @@ export function startSteam(
     if (steam.restartAppIfNecessary(appId)) return 'restart'
     client = steam.init(appId)
     return 'connected'
-  } catch {
-    // The agreed experience: the game says nothing and plays on.
+  } catch (error) {
+    // The agreed experience: the game says nothing and plays on. The main
+    // process's log is out of the player's sight, so a broken Steam package
+    // still leaves a trace there.
+    console.error('Steam could not be reached:', error)
     return 'unreachable'
   }
 }

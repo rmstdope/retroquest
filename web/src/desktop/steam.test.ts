@@ -2,7 +2,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import {
   packagedSteamAppId,
   startSteam,
@@ -82,6 +82,8 @@ describe('packagedSteamAppId', () => {
 })
 
 describe('startSteam', () => {
+  afterEach(() => vi.restoreAllMocks())
+
   it('never loads the library in a copy that is not from Steam', () => {
     const load = vi.fn(() => fakeSteam({}))
     expect(startSteam(null, load)).toBe('not-steam')
@@ -103,6 +105,7 @@ describe('startSteam', () => {
   })
 
   it('plays on when Steam cannot be reached', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
     expect(startSteam(480, () => fakeSteam({ initFails: true }))).toBe(
       'unreachable',
     )
@@ -110,6 +113,7 @@ describe('startSteam', () => {
   })
 
   it('plays on when the library cannot load or answer', () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
     expect(
       startSteam(480, () => {
         throw new Error('cannot find module')
@@ -118,5 +122,8 @@ describe('startSteam', () => {
     expect(startSteam(480, () => fakeSteam({ restartFails: true }))).toBe(
       'unreachable',
     )
+    // Out of the player's sight, but a broken Steam package leaves a trace.
+    expect(logged).toHaveBeenCalledTimes(2)
+    expect(String(logged.mock.calls[0])).toContain('cannot find module')
   })
 })
