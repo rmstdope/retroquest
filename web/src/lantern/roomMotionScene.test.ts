@@ -1447,6 +1447,7 @@ describe('light shafts', () => {
       vi.stubGlobal('OffscreenCanvas', undefined)
       return
     }
+    const [leftColour, rightColour] = [left, right]
     class FakeOffscreen {
       constructor(
         public width: number,
@@ -1459,7 +1460,7 @@ describe('light shafts', () => {
             const data = new Uint8ClampedArray(SAMPLE_W * SAMPLE_H * 4)
             for (let y = 0; y < SAMPLE_H; y++)
               for (let x = 0; x < SAMPLE_W; x++) {
-                const [r, g, b] = x < SAMPLE_W / 2 ? left : right
+                const [r, g, b] = x < SAMPLE_W / 2 ? leftColour : rightColour
                 data.set([r, g, b, 255], (y * SAMPLE_W + x) * 4)
               }
             return { data }
