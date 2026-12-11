@@ -21,7 +21,10 @@ export const ACT_ACHIEVEMENTS: Readonly<Record<number, readonly string[]>> = {
   4: ['ACT_4_FINISHED', 'GAME_FINISHED'],
 }
 
-/** Unlock what finishing act `act` earns and Steam does not yet have. */
+/**
+ * Unlock what finishing act `act` earns and Steam does not yet have. A refused
+ * unlock is not retried here: catching up on load (rq-e4ha.3) recovers it.
+ */
 export function unlockActAchievements(
   steam: SteamAchievements,
   act: number,

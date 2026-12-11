@@ -1625,6 +1625,16 @@ describe('useGameStore', () => {
       }
     })
 
+    it('says nothing to a shell in a browser when an act ends', async () => {
+      await startPlaying()
+      bridge.controller.isActRunning.mockReturnValue(false)
+      bridge.controller.isAcceptingInput.mockReturnValue(false)
+      bridge.controller.getActCompleteText.mockReturnValue('Act 1 done!')
+      bridge.controller.getNextActIntro.mockReturnValue('Act 2 begins.')
+      expect(() => store.submitCommand('use map')).not.toThrow()
+      expect(store.modalChapter).toMatchObject({ kind: 'complete' })
+    })
+
     it('tells the desktop game the last act ended as the final page opens', async () => {
       await startPlaying()
       const noteActFinished = vi.fn()
