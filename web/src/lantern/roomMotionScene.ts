@@ -10,13 +10,16 @@
  * inside it: its specks are as dense as over the whole picture by the area of
  * the shape, stay in it, and fade out as they near its line. Rain falls in
  * pale streaks slanting from the top right to the bottom left, and splashes in
- * small rings in the lower third of where it plays. A layer that
+ * small rings in the lower third of where it plays. Lightning flashes now and
+ * then in its drawn shape: the painting added to itself, so the bolts flare
+ * and the dark sky stays deep, and a little everywhere else. A layer that
  * stops applying fades out over about a second and a new one fades in; a room
  * entered fresh is run ahead first, so it is already under way.
  */
 import { isSpotKind } from './roomMotion'
 import type { AreaBox, MotionKind, MotionSpec } from './roomMotion'
 import { settingValue } from './motionEffects'
+import { FLASH_MS, flashGapMs, lightningEnvelope } from './lightning'
 
 /** The size the amounts of the drawing are for. */
 const BASE_WIDTH = 1280
@@ -28,6 +31,8 @@ const WARM_TICKS = 600
 /** How long a layer takes to fade in or out. */
 const FADE_MS = 1000
 
+/** How strongly a lightning flash brightens the picture outside its shape, against inside it. */
+const OUTSIDE_FLASH = 0.12
 /** The share of the distance to the shape's edge the moon's glow reaches at most, so it fades out inside the shape. */
 const GLOW_REACH = 0.9
 
@@ -94,7 +99,13 @@ export interface PictureSource {
   image: CanvasImageSource
   width: number
   height: number
+  /** The patches laid over the painting now, in order, for the effects that redraw what is shown (lightning); absent means none. */
+  patches?: () => CanvasImageSource[]
 }
+
+/** A 2D context of a canvas or an offscreen canvas. */
+type DrawingContext =
+  CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 
 /** What a scene is driven through. */
 export interface MotionScene {
@@ -263,6 +274,18 @@ export function createMotionScene(): MotionScene {
   let picture: PictureSize = { width: 16, height: 9 }
   let layers: Layer[] = []
   let source: PictureSource | null = null
+  let scratch: OffscreenCanvas | null = null
+
+  /** A cleared offscreen 2D context of `w` × `h` pixels, kept between frames; null where the browser has no offscreen canvas. */
+  function scratchContext(
+    w: number,
+    h: number,
+  ): OffscreenCanvasRenderingContext2D | null {
+    if (typeof OffscreenCanvas === 'undefined') return null
+    if (!scratch || scratch.width !== w || scratch.height !== h)
+      scratch = new OffscreenCanvas(w, h)
+    return scratch.getContext('2d')
+  }
 
   /** Canvas pixels to a picture pixel when the picture is shown trimmed to fill the canvas. */
   function cover(): number {
@@ -508,6 +531,21 @@ export function createMotionScene(): MotionScene {
         }
         break
       }
+      case 'lightning':
+        // One speck holds the flash: `l` is the milliseconds since its strike
+        // (-1 while the sky is dark), `m` the milliseconds to the next.
+        if (amount > 0)
+          layer.parts.push({
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            r: 0,
+            l: -1,
+            m: flashGapMs(amount, rnd()),
+            ph: 0,
+          })
+        break
       case 'glints':
         for (let i = 0; i < floatCount(70, area, amount); i++)
           layer.parts.push({
@@ -749,6 +787,19 @@ export function createMotionScene(): MotionScene {
       case 'rain':
         rainStep(layer, rect, u, amount, speed)
         break
+      case 'lightning':
+        for (const p of parts) {
+          if (p.l >= 0) {
+            p.l += TICK_MS
+            if (p.l >= FLASH_MS) p.l = -1
+          }
+          p.m -= TICK_MS
+          if (p.m <= 0) {
+            p.l = 0
+            p.m = flashGapMs(amount, rnd())
+          }
+        }
+        break
       case 'fire':
       case 'moonglow':
       case 'ripples':
@@ -892,6 +943,112 @@ export function createMotionScene(): MotionScene {
     if (layer.points) c.globalAlpha = layer.alpha * fadeAt(layer, x, y)
   }
 
+  /** The path of the layer's drawn shape on `c`: its polygon, else its rectangle. */
+  function shapePath(c: DrawingContext, layer: Layer, rect: Rect): void {
+    c.beginPath()
+    if (layer.spec.polygon) {
+      layer.spec.polygon.forEach((point, i) => {
+        const at = pointPosition(point, { width, height }, picture)
+        if (i === 0) c.moveTo(at.x, at.y)
+        else c.lineTo(at.x, at.y)
+      })
+      c.closePath()
+    } else c.rect(rect.x, rect.y, rect.w, rect.h)
+  }
+
+  /** The painting as it is shown, patches included, drawn onto `c` as it lies on the canvas. */
+  function paintPicture(c: DrawingContext, from: PictureSource): void {
+    const drawnW = picture.width * cover()
+    const drawnH = picture.height * cover()
+    const left = (width - drawnW) / 2
+    const top = (height - drawnH) / 2
+    c.drawImage(from.image, left, top, drawnW, drawnH)
+    for (const patch of from.patches?.() ?? [])
+      c.drawImage(patch, left, top, drawnW, drawnH)
+  }
+
+  /** The painting added to itself `passes` times at `alpha` over what `c` holds, so bright paint flares towards white and dark paint stays deep. */
+  function addPicture(
+    c: DrawingContext,
+    from: PictureSource,
+    alpha: number,
+    passes: number,
+  ): void {
+    c.globalCompositeOperation = 'lighter'
+    c.globalAlpha = alpha
+    for (let i = 0; i < passes; i++) paintPicture(c, from)
+    c.globalCompositeOperation = 'source-over'
+  }
+
+  /**
+   * The flared painting laid over the layer's shape on `c`, with a soft edge
+   * where the browser can make one (an offscreen canvas, at the canvas's own
+   * resolution, masked by the blurred shape), else with the shape's hard line.
+   */
+  function flareInside(
+    c: CanvasRenderingContext2D,
+    layer: Layer,
+    rect: Rect,
+    from: PictureSource,
+    alpha: number,
+  ): void {
+    const pixels = c.canvas ? c.canvas.width / width : 1
+    const o = scratchContext(
+      Math.max(1, Math.round(width * pixels)),
+      Math.max(1, Math.round(height * pixels)),
+    )
+    if (!o) {
+      c.save()
+      shapePath(c, layer, rect)
+      c.clip()
+      paintPicture(c, from)
+      addPicture(c, from, alpha, 2)
+      c.restore()
+      return
+    }
+    o.setTransform(pixels, 0, 0, pixels, 0, 0)
+    o.clearRect(0, 0, width, height)
+    paintPicture(o, from)
+    addPicture(o, from, alpha, 2)
+    // Only the blurred shadow of the shape, thrown from far off the canvas, is kept.
+    const far = 4 * Math.max(width, height)
+    o.globalAlpha = 1
+    o.globalCompositeOperation = 'destination-in'
+    o.shadowColor = '#000'
+    o.shadowBlur = 24 * unit() * pixels
+    o.shadowOffsetX = far * pixels
+    o.translate(-far, 0)
+    shapePath(o, layer, rect)
+    o.fillStyle = '#000'
+    o.fill()
+    o.shadowColor = 'transparent'
+    o.globalCompositeOperation = 'source-over'
+    c.drawImage(o.canvas, 0, 0, width, height)
+  }
+
+  /**
+   * One lightning flash. The effects canvas lies over the painting, so it
+   * repaints the painting a little brighter instead of laying colour on it:
+   * the whole picture a little, and inside the shape (softly) a lot, the
+   * bolts and lit cloud edges flaring while the dark sky stays deep.
+   */
+  function drawLightning(
+    c: CanvasRenderingContext2D,
+    layer: Layer,
+    rect: Rect,
+  ): void {
+    const flash = layer.parts[0]
+    if (!source || !flash || flash.l < 0) return
+    const glow = settingValue('lightning', layer.spec.settings, 'glow')
+    const strength = lightningEnvelope(flash.l) * glow * layer.alpha
+    if (strength <= 0) return
+    c.globalAlpha = 1
+    paintPicture(c, source)
+    addPicture(c, source, Math.min(1, OUTSIDE_FLASH * strength), 1)
+    c.globalAlpha = 1
+    flareInside(c, layer, rect, source, Math.min(1, strength))
+  }
+
   function drawLayer(c: CanvasRenderingContext2D, layer: Layer): void {
     const rect = layer.rect
     if (!rect) return
@@ -901,6 +1058,11 @@ export function createMotionScene(): MotionScene {
     const speed = settingValue(kind, layer.spec.settings, 'speed')
     c.save()
     c.globalAlpha = layer.alpha
+    if (kind === 'lightning') {
+      drawLightning(c, layer, rect)
+      c.restore()
+      return
+    }
     // Smoke drifts and spreads past its spot, so only the other spots are held to their shape.
     if (layer.spec.polygon && kind !== 'smoke') {
       c.beginPath()
@@ -1239,14 +1401,18 @@ export function createMotionScene(): MotionScene {
     },
     draw(ctx) {
       ctx.clearRect(0, 0, width, height)
-      // The ripples redraw the painting itself, so they lie under every other
-      // layer, whatever order the manifest lists them in; else they would
-      // paint over the glints, mist and specks drawn before them.
+      // The lightning and the ripples redraw the painting itself, so they lie
+      // under every other layer, whatever order the manifest lists them in;
+      // else they would paint over the glints, mist and specks drawn before
+      // them. The flash comes first, so it never hides the ripples' water.
       const shown = layers.filter((l) => l.alpha > 0)
+      for (const layer of shown)
+        if (layer.spec.kind === 'lightning') drawLayer(ctx, layer)
       for (const layer of shown)
         if (layer.spec.kind === 'ripples') drawLayer(ctx, layer)
       for (const layer of shown)
-        if (layer.spec.kind !== 'ripples') drawLayer(ctx, layer)
+        if (layer.spec.kind !== 'ripples' && layer.spec.kind !== 'lightning')
+          drawLayer(ctx, layer)
     },
     isEmpty() {
       return layers.length === 0
