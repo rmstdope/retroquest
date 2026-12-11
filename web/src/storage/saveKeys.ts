@@ -15,14 +15,19 @@ export const SLOTS_KEY = 'retroquest_save_slots'
 /** The saves made under a name. */
 export const NAMED_KEY = 'retroquest_named_saves'
 
-/** Every key a save is kept under. */
-export const SAVE_KEYS: readonly string[] = [
-  QUICK_KEY,
-  QUICK_META_KEY,
-  QUICK_STORY_KEY,
-  SLOTS_KEY,
-  NAMED_KEY,
+/**
+ * The save keys, in the groups that hold one save between them: the quick
+ * save's data, details and story belong together, and must never be mixed
+ * with another quick save's.
+ */
+export const SAVE_GROUPS: readonly (readonly string[])[] = [
+  [QUICK_KEY, QUICK_META_KEY, QUICK_STORY_KEY],
+  [SLOTS_KEY],
+  [NAMED_KEY],
 ]
+
+/** Every key a save is kept under. */
+export const SAVE_KEYS: readonly string[] = SAVE_GROUPS.flat()
 
 /** Whether `key` is one a save is kept under. */
 export function isSaveKey(key: string): boolean {

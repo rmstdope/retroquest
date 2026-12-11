@@ -4,7 +4,13 @@ import {
   createMemoryStorage,
   type AppStorage,
 } from '@/storage/appStorage'
-import { NAMED_KEY, QUICK_KEY, SLOTS_KEY } from '@/storage/saveKeys'
+import {
+  NAMED_KEY,
+  QUICK_KEY,
+  QUICK_META_KEY,
+  QUICK_STORY_KEY,
+  SLOTS_KEY,
+} from '@/storage/saveKeys'
 import {
   desktopStorage,
   installDesktopSaves,
@@ -68,6 +74,57 @@ describe('moveSavesToFiles', () => {
 
     expect(files.getItem(QUICK_KEY)).toBe('from the cloud')
     expect(local.getItem(QUICK_KEY)).toBe('from before')
+  })
+
+  it('moves the quick save whole or not at all, never mixing two', () => {
+    const files = createMemoryStorage()
+    const local = createMemoryStorage()
+    // The cloud's quick save has no story; the old one on this computer has.
+    files.setItem(QUICK_KEY, 'cloud data')
+    files.setItem(QUICK_META_KEY, 'cloud meta')
+    local.setItem(QUICK_KEY, 'old data')
+    local.setItem(QUICK_META_KEY, 'old meta')
+    local.setItem(QUICK_STORY_KEY, 'old story')
+
+    moveSavesToFiles(files, local)
+
+    expect(files.getItem(QUICK_STORY_KEY)).toBeNull()
+    expect(local.getItem(QUICK_STORY_KEY)).toBe('old story')
+  })
+
+  it('moves all three parts of a quick save together', () => {
+    const files = createMemoryStorage()
+    const local = createMemoryStorage()
+    local.setItem(QUICK_KEY, 'data')
+    local.setItem(QUICK_META_KEY, 'meta')
+    local.setItem(QUICK_STORY_KEY, 'story')
+
+    moveSavesToFiles(files, local)
+
+    expect(files.getItem(QUICK_KEY)).toBe('data')
+    expect(files.getItem(QUICK_META_KEY)).toBe('meta')
+    expect(files.getItem(QUICK_STORY_KEY)).toBe('story')
+    expect(local.getItem(QUICK_STORY_KEY)).toBeNull()
+  })
+
+  it('takes back a quick save that failed part-way, keeping it to move next time', () => {
+    const memory = createMemoryStorage()
+    const files: AppStorage = {
+      ...memory,
+      setItem: (key: string, value: string) => {
+        if (key === QUICK_STORY_KEY) throw new Error('disk full')
+        memory.setItem(key, value)
+      },
+    }
+    const local = createMemoryStorage()
+    local.setItem(QUICK_KEY, 'data')
+    local.setItem(QUICK_STORY_KEY, 'story')
+
+    moveSavesToFiles(files, local)
+
+    expect(files.getItem(QUICK_KEY)).toBeNull()
+    expect(local.getItem(QUICK_KEY)).toBe('data')
+    expect(local.getItem(QUICK_STORY_KEY)).toBe('story')
   })
 
   it('keeps a save it could not move, to try again at the next start', () => {

@@ -6,7 +6,7 @@
  * storage, as before.
  */
 import { setAppStorage, type AppStorage } from '../storage/appStorage'
-import { isSaveKey, SAVE_KEYS } from '../storage/saveKeys'
+import { isSaveKey, SAVE_GROUPS } from '../storage/saveKeys'
 import { desktopShell } from './shell'
 
 /** Storage that sends the save keys to `files` and every other key to `local`. */
@@ -24,17 +24,35 @@ export function desktopStorage(
 }
 
 /**
- * Move each save kept in `local` (where the desktop game kept them before)
- * into `files`, unless a file already holds that save: then both stay as they
- * are. A save that cannot be moved stays in `local`, to be moved next time.
+ * Move the saves kept in `local` (where the desktop game kept them before)
+ * into `files`, one group of keys at a time (`SAVE_GROUPS`): a group moves
+ * whole, and only when no file holds any of its keys yet; otherwise both stay
+ * as they are, so two quick saves are never mixed. A group that cannot be
+ * moved stays in `local`, to be moved next time.
  */
 export function moveSavesToFiles(files: AppStorage, local: AppStorage): void {
-  for (const key of SAVE_KEYS) {
+  for (const group of SAVE_GROUPS) {
+    const written: string[] = []
     try {
-      const kept = local.getItem(key)
-      if (kept === null || files.getItem(key) !== null) continue
-      files.setItem(key, kept)
-      local.removeItem(key)
+      if (group.some((key) => files.getItem(key) !== null)) continue
+      const kept = group.filter((key) => local.getItem(key) !== null)
+      for (const key of kept) {
+        files.setItem(key, local.getItem(key) ?? '')
+        written.push(key)
+      }
+      for (const key of kept) local.removeItem(key)
+    } catch (error) {
+      console.error(error)
+      undo(files, written)
+    }
+  }
+}
+
+/** Take back the files of a group whose move failed part-way; best effort. */
+function undo(files: AppStorage, written: readonly string[]): void {
+  for (const key of written) {
+    try {
+      files.removeItem(key)
     } catch (error) {
       console.error(error)
     }
