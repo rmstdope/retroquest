@@ -1863,6 +1863,19 @@ describe('light shafts', () => {
     expect(new Set(at).size).toBeGreaterThan(1)
   })
 
+  it("shows a streak as a brighter band across the beam's middle, not only at its edges", () => {
+    stubPicture([200, 200, 200])
+    for (const ms of [1000, 3000, 5000, 7000, 9000]) {
+      const scene = beamScene()
+      scene.step(ms)
+      const middle = rows(scene)[0]
+        .stops.filter((s) => s.at >= 0.25 && s.at <= 0.75)
+        .map((s) => rgba(s.colour)[3])
+      expect(Math.max(...middle) - Math.min(...middle)).toBeGreaterThan(0.1)
+      expect(Math.max(...middle)).toBeLessThanOrEqual(1)
+    }
+  })
+
   it('reads the picture once a frame, even while it is not decoded yet', () => {
     const made: number[] = []
     class Blank {

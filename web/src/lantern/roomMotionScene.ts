@@ -1316,10 +1316,9 @@ export function createMotionScene(): MotionScene {
       const f = i / BEAM_STOPS
       const edge = Math.min(f, 1 - f) / BEAM_SIDE
       const side = edge >= 1 ? 1 : edge * edge * (3 - 2 * edge)
-      const alpha = Math.min(
-        1,
-        side * (1 + STREAK_LIFT * streakBoost(f, centres)),
-      )
+      // The beam sits at 1 / (1 + lift) of full, so a streak can raise it by the lift without the top being clamped away.
+      const alpha =
+        (side * (1 + STREAK_LIFT * streakBoost(f, centres))) / (1 + STREAK_LIFT)
       const x = topSpan.min + f * (topSpan.max - topSpan.min)
       // Read at this column's own top, where the glass is.
       const edgeY = spanAcross(shape, 'column', x)?.min ?? topY
