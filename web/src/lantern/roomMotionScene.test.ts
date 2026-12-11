@@ -296,7 +296,14 @@ describe("the title picture's kinds", () => {
   ]
   const MARK = { x: 0.5, y: 0.3 }
   const SPOT = { box: { ...BOX, mark: MARK }, polygon: POLYGON }
-  const KINDS = ['ripples', 'glints', 'clouds', 'stars', 'moonglow'] as const
+  const KINDS = [
+    'ripples',
+    'heathaze',
+    'glints',
+    'clouds',
+    'stars',
+    'moonglow',
+  ] as const
 
   /** A source picture for the ripples to redraw. */
   const SOURCE = { image: {} as CanvasImageSource, width: 1920, height: 1080 }
@@ -388,6 +395,65 @@ describe("the title picture's kinds", () => {
     const drawImage = vi.fn()
     scene.draw(fakeContext({ drawImage }))
     expect(drawImage).not.toHaveBeenCalled()
+  })
+
+  it('redraws the picture for the heat haze only with the picture, a shape and an amount above 0', () => {
+    for (const [source, amount, drawn] of [
+      [SOURCE, 1, true],
+      [null, 1, false],
+      [SOURCE, 0, false],
+    ] as const) {
+      const scene = sceneOf(1280, 720)
+      scene.setSource(source)
+      scene.setEffects(
+        [{ kind: 'heathaze', settings: { amount }, ...SPOT }],
+        true,
+      )
+      for (let i = 0; i < 30; i++) scene.step(1000 / 60)
+      const drawImage = vi.fn()
+      scene.draw(fakeContext({ drawImage }))
+      expect(drawImage.mock.calls.length > 0, `${amount}`).toBe(drawn)
+    }
+  })
+
+  it('pushes the haze sideways more near the bottom of its shape than near the top', () => {
+    const scene = sceneOf(1280, 720)
+    scene.setSource(SOURCE)
+    scene.setEffects([{ kind: 'heathaze', ...SPOT }], true)
+    scene.step(500)
+    const drawImage = vi.fn()
+    scene.draw(fakeContext({ drawImage }))
+    const rows = drawImage.mock.calls.map((c) => ({
+      sx: c[1] as number,
+      dx: c[5] as number,
+      dy: c[6] as number,
+    }))
+    expect(rows.length).toBeGreaterThan(10)
+    const ys = rows.map((r) => r.dy)
+    const middle = (Math.min(...ys) + Math.max(...ys)) / 2
+    const spread = (list: typeof rows): number =>
+      Math.max(...list.map((r) => Math.abs(r.dx - (r.sx * 1280) / 1920)))
+    expect(spread(rows.filter((r) => r.dy > middle))).toBeGreaterThan(
+      spread(rows.filter((r) => r.dy <= middle)),
+    )
+  })
+
+  it('draws the heat haze under the glints, whatever order the manifest lists them in', () => {
+    const scene = run(['glints', 'heathaze'], undefined, 400)
+    const calls: string[] = []
+    const log = (name: string) => (): void => {
+      calls.push(name)
+    }
+    scene.draw(
+      fakeContext({
+        drawImage: log('drawImage'),
+        fillRect: log('fillRect'),
+        stroke: log('stroke'),
+      }),
+    )
+    expect(calls.lastIndexOf('drawImage')).toBeLessThan(
+      calls.findIndex((c) => c !== 'drawImage'),
+    )
   })
 
   it("draws the moon's glow with the mark as its centre and shows nothing at amount 0", () => {

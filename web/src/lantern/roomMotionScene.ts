@@ -23,6 +23,7 @@ import { isSpotKind } from './roomMotion'
 import type { AreaBox, MotionKind, MotionSpec } from './roomMotion'
 import { settingValue } from './motionEffects'
 import { FLASH_MS, flashGapMs, lightningEnvelope } from './lightning'
+import { hazeEnvelope, hazePush } from './heatHaze'
 import {
   breathLevel,
   liftTowardsLight,
@@ -41,6 +42,20 @@ const WARM_TICKS = 600
 /** How long a layer takes to fade in or out. */
 const FADE_MS = 1000
 
+/** The kinds that redraw the painting itself, so they lie under every other layer. */
+const REDRAWS_PICTURE: readonly MotionKind[] = [
+  'lightning',
+  'ripples',
+  'heathaze',
+]
+/** How tall a strip of the heat haze's picture is, in canvas pixels. */
+const HAZE_ROW_PX = 3
+/** How wide a column of a strip is, in canvas pixels: each is pushed on its own so the sides can fade. */
+const HAZE_COLUMN_PX = 24
+/** How much of the shape's width the haze takes to fade out at a side, as a fraction. */
+const HAZE_SIDE_FADE = 0.25
+/** How close a shape's side must lie to the picture's edge to count as running to it, in canvas pixels. */
+const HAZE_EDGE_PX = 1.5
 /** How many vertical strips a light beam is laid in across its width. */
 const BEAM_STRIPS = 48
 /** How bright a beam is at its brightest at Amount 1 (its opacity at the top). */
@@ -885,6 +900,7 @@ export function createMotionScene(): MotionScene {
       case 'fire':
       case 'moonglow':
       case 'ripples':
+      case 'heathaze':
       case 'glints':
       case 'stars':
       case 'lightshafts':
@@ -1199,6 +1215,60 @@ export function createMotionScene(): MotionScene {
     }
   }
 
+  /**
+   * Heat haze: the picture inside the layer's shape redrawn in rows, each cut
+   * into short columns that are pushed sideways by the climbing waves. The push
+   * is strongest at the bottom of the shape and fades towards its top and its
+   * sides, except along a side that lies on the picture's own edge, where it
+   * stays strong. The caller has clipped to the shape.
+   */
+  function drawHeatHaze(
+    c: CanvasRenderingContext2D,
+    layer: Layer,
+    rect: Rect,
+  ): void {
+    if (!source) return
+    const amount = settingValue('heathaze', layer.spec.settings, 'amount')
+    const speed = settingValue('heathaze', layer.spec.settings, 'speed')
+    if (amount <= 0) return
+    const drawnW = picture.width * cover()
+    const drawnH = picture.height * cover()
+    const left = (width - drawnW) / 2
+    const top = (height - drawnH) / 2
+    const onEdge = (distance: number): boolean => distance <= HAZE_EDGE_PX
+    const fadeLeft = !onEdge(Math.abs(rect.x - left))
+    const fadeRight = !onEdge(Math.abs(rect.x + rect.w - (left + drawnW)))
+    const fadeTop = !onEdge(Math.abs(rect.y - top))
+    const side = Math.max(1, rect.w * HAZE_SIDE_FADE)
+    for (let y = rect.y; y < rect.y + rect.h; y += HAZE_ROW_PX) {
+      const vertical = fadeTop ? hazeEnvelope((y - rect.y) / rect.h) : 1
+      const sy = ((y - top) / drawnH) * source.height
+      for (let x = rect.x; x < rect.x + rect.w; x += HAZE_COLUMN_PX) {
+        const w = Math.min(HAZE_COLUMN_PX, rect.x + rect.w - x)
+        const mid = x + w / 2
+        const horizontal = Math.min(
+          fadeLeft ? hazeEnvelope((mid - rect.x) / side) : 1,
+          fadeRight ? hazeEnvelope((rect.x + rect.w - mid) / side) : 1,
+        )
+        const push =
+          hazePush(y - rect.y, mid - rect.x, clock, amount, k(), speed) *
+          vertical *
+          horizontal
+        c.drawImage(
+          source.image,
+          ((x - left) / drawnW) * source.width,
+          sy,
+          (w / drawnW) * source.width,
+          (HAZE_ROW_PX / drawnH) * source.height,
+          x + push,
+          y,
+          w + 0.5,
+          HAZE_ROW_PX + 0.2,
+        )
+      }
+    }
+  }
+
   function drawLayer(c: CanvasRenderingContext2D, layer: Layer): void {
     const rect = layer.rect
     if (!rect) return
@@ -1464,6 +1534,9 @@ export function createMotionScene(): MotionScene {
       case 'lightshafts':
         drawLightShafts(c, layer, rect)
         break
+      case 'heathaze':
+        drawHeatHaze(c, layer, rect)
+        break
       case 'ripples': {
         if (!source) break
         const amount = settingValue('ripples', layer.spec.settings, 'amount')
@@ -1557,7 +1630,7 @@ export function createMotionScene(): MotionScene {
     },
     draw(ctx) {
       ctx.clearRect(0, 0, width, height)
-      // The lightning and the ripples redraw the painting itself, so they lie
+      // The lightning, the ripples and the heat haze redraw the painting itself, so they lie
       // under every other layer, whatever order the manifest lists them in;
       // else they would paint over the glints, mist and specks drawn before
       // them. The flash comes first, so it never hides the ripples' water.
@@ -1565,10 +1638,10 @@ export function createMotionScene(): MotionScene {
       for (const layer of shown)
         if (layer.spec.kind === 'lightning') drawLayer(ctx, layer)
       for (const layer of shown)
-        if (layer.spec.kind === 'ripples') drawLayer(ctx, layer)
-      for (const layer of shown)
-        if (layer.spec.kind !== 'ripples' && layer.spec.kind !== 'lightning')
+        if (layer.spec.kind === 'ripples' || layer.spec.kind === 'heathaze')
           drawLayer(ctx, layer)
+      for (const layer of shown)
+        if (!REDRAWS_PICTURE.includes(layer.spec.kind)) drawLayer(ctx, layer)
     },
     isEmpty() {
       return layers.length === 0

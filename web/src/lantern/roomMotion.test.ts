@@ -309,7 +309,14 @@ describe('appliedMotion', () => {
 
 describe("the title picture's kinds", () => {
   it('reads the five kinds beside the old ones, each with its drawn spot and mark', () => {
-    const kinds = ['ripples', 'glints', 'clouds', 'stars', 'moonglow']
+    const kinds = [
+      'ripples',
+      'heathaze',
+      'glints',
+      'clouds',
+      'stars',
+      'moonglow',
+    ]
     const manifest = {
       a: {
         effects: kinds.map((kind) => ({
