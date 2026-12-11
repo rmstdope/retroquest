@@ -1848,6 +1848,48 @@ describe('light shafts', () => {
     expect(first).not.toBeCloseTo(second, 2)
   })
 
+  it('peaks two beams at least 1.5 s apart, whatever the random seed', () => {
+    stubPicture([200, 200, 200])
+    const other = {
+      box: { x: 0.0, y: 0.2, width: 0.2, height: 0.6 },
+      polygon: [
+        { x: 0.05, y: 0.2 },
+        { x: 0.15, y: 0.2 },
+        { x: 0.2, y: 0.8 },
+        { x: 0.0, y: 0.8 },
+      ],
+    }
+    for (let seed = 1; seed <= 6; seed++) {
+      seedRandom(seed)
+      const scene = sceneOf(1280, 720)
+      scene.setSource(SOURCE)
+      scene.setEffects(
+        [
+          { kind: 'lightshafts', ...BEAM },
+          { kind: 'lightshafts', ...other },
+        ],
+        true,
+      )
+      const best = [
+        { at: 0, alpha: -1 },
+        { at: 0, alpha: -1 },
+      ]
+      for (let ms = 0; ms < 6000; ms += 100) {
+        scene.step(100)
+        const drawn = rows(scene)
+        const levels = [
+          drawn.filter((r) => r.x > 300),
+          drawn.filter((r) => r.x + r.w < 300),
+        ].map((own) => Math.max(...own.map((r) => r.alpha)))
+        levels.forEach((alpha, i) => {
+          if (alpha > best[i].alpha) best[i] = { at: ms, alpha }
+        })
+      }
+      const gap = Math.abs(best[0].at - best[1].at)
+      expect(Math.min(gap, 6000 - gap)).toBeGreaterThanOrEqual(1500)
+    }
+  })
+
   it('has fainter streaks that drift sideways across the beam', () => {
     stubPicture([200, 200, 200])
     /** Where, across the top row, the beam is brightest, a streak being on it. */
