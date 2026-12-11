@@ -404,8 +404,13 @@ function shownPicture(): PictureSource | null {
   if (!image) return null
   return {
     image,
-    width: image.naturalWidth || 1,
-    height: image.naturalHeight || 1,
+    // Read when drawn, since the picture may not be decoded yet when the scene starts.
+    get width(): number {
+      return image.naturalWidth || 1
+    },
+    get height(): number {
+      return image.naturalHeight || 1
+    },
     patches: () =>
       Array.from(
         root.value?.querySelectorAll<HTMLImageElement>('img.lq-patch-on') ?? [],

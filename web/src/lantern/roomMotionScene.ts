@@ -967,16 +967,16 @@ export function createMotionScene(): MotionScene {
       c.drawImage(patch, left, top, drawnW, drawnH)
   }
 
-  /** The painting added to itself twice at `alpha` over what `c` holds, so bright paint flares towards white and dark paint stays deep. */
+  /** The painting added to itself `passes` times at `alpha` over what `c` holds, so bright paint flares towards white and dark paint stays deep. */
   function addPicture(
     c: DrawingContext,
     from: PictureSource,
     alpha: number,
+    passes: number,
   ): void {
     c.globalCompositeOperation = 'lighter'
     c.globalAlpha = alpha
-    paintPicture(c, from)
-    paintPicture(c, from)
+    for (let i = 0; i < passes; i++) paintPicture(c, from)
     c.globalCompositeOperation = 'source-over'
   }
 
@@ -1002,14 +1002,14 @@ export function createMotionScene(): MotionScene {
       shapePath(c, layer, rect)
       c.clip()
       paintPicture(c, from)
-      addPicture(c, from, alpha)
+      addPicture(c, from, alpha, 2)
       c.restore()
       return
     }
     o.setTransform(pixels, 0, 0, pixels, 0, 0)
     o.clearRect(0, 0, width, height)
     paintPicture(o, from)
-    addPicture(o, from, alpha)
+    addPicture(o, from, alpha, 2)
     // Only the blurred shadow of the shape, thrown from far off the canvas, is kept.
     const far = 4 * Math.max(width, height)
     o.globalAlpha = 1
@@ -1044,7 +1044,7 @@ export function createMotionScene(): MotionScene {
     if (strength <= 0) return
     c.globalAlpha = 1
     paintPicture(c, source)
-    addPicture(c, source, Math.min(1, OUTSIDE_FLASH * strength))
+    addPicture(c, source, Math.min(1, OUTSIDE_FLASH * strength), 1)
     c.globalAlpha = 1
     flareInside(c, layer, rect, source, Math.min(1, strength))
   }
@@ -1401,15 +1401,15 @@ export function createMotionScene(): MotionScene {
     },
     draw(ctx) {
       ctx.clearRect(0, 0, width, height)
-      // The ripples redraw the painting itself, so they lie under every other
-      // layer, whatever order the manifest lists them in; else they would
-      // paint over the glints, mist and specks drawn before them.
+      // The lightning and the ripples redraw the painting itself, so they lie
+      // under every other layer, whatever order the manifest lists them in;
+      // else they would paint over the glints, mist and specks drawn before
+      // them. The flash comes first, so it never hides the ripples' water.
       const shown = layers.filter((l) => l.alpha > 0)
       for (const layer of shown)
-        if (layer.spec.kind === 'ripples') drawLayer(ctx, layer)
-      // The lightning repaints it brightened, so it lies next, under the specks.
-      for (const layer of shown)
         if (layer.spec.kind === 'lightning') drawLayer(ctx, layer)
+      for (const layer of shown)
+        if (layer.spec.kind === 'ripples') drawLayer(ctx, layer)
       for (const layer of shown)
         if (layer.spec.kind !== 'ripples' && layer.spec.kind !== 'lightning')
           drawLayer(ctx, layer)
