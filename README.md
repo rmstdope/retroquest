@@ -37,6 +37,8 @@ To package a copy to hand out or upload to Steam as a depot:
 
 The first run of each downloads Electron for that platform. To play a packaged copy, open `Tales of Twinmoor.app` on the Mac, or run `Tales of Twinmoor.exe` on Windows.
 
+Steam Cloud carries the desktop game's saves between a player's computers; [docs/steam-cloud.md](docs/steam-cloud.md) says where they are kept and what to enter in Steamworks.
+
 You do not have to build them yourself: every CI run of `main` offers `Tales-of-Twinmoor-<version>-Mac.zip` and `Tales-of-Twinmoor-<version>-Windows.zip` on the run's page for 90 days.
 
 Neither copy is signed, so the first launch is stopped by the system:
