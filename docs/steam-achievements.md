@@ -42,6 +42,17 @@ alone. The code is `web/src/desktop/actAchievements.ts`.
 | `ACT_4_FINISHED` | The Last Door | Finish Act IV. | none |
 | `GAME_FINISHED` | Welcome Home | Finish the game. | none |
 
+## Loading a save
+
+Whenever a save is loaded (Continue, or Load game from the title page or the menu), the game tells
+the Steam copy which spells the save knows and how many acts it has finished (the acts it is past,
+and the act whose closing page it is on). Everything that progress has earned and Steam does not
+have is unlocked at once, in the order it would have been earned in play: *The First Word*, *The
+First Mile*, *Nine Words*, *Far From Home*, *Tested*, *Every Word Remembered*, *The Last Door*,
+*Welcome Home*. A save does not record when each spell was learned, so this order is fixed (Act I
+teaches 7 spells, so nine comes in Act II; the 17th is learned in Act IV). Saves made before
+achievements existed count the same way. The code is `web/src/desktop/saveAchievements.ts`.
+
 ## What to enter in Steamworks
 
 In the Steamworks partner site, open the app, then **Stats & Achievements**.

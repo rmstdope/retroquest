@@ -67,6 +67,7 @@ function createMockBridge() {
     getInventoryIdentities: vi.fn(() => [{ id: 1, name: 'Sword' }]),
     getSpells: vi.fn(() => [{ name: 'Heal', description: 'Restores HP' }]),
     getSpellIds: vi.fn(() => ['heal']),
+    finishedActs: vi.fn(() => 0),
     getActiveQuests: vi.fn((): QuestSummary[] => [
       {
         name: 'Find Key',
@@ -611,6 +612,38 @@ describe('useGameStore', () => {
   describe('loadFromTitle', () => {
     beforeEach(async () => {
       await store.initGame()
+    })
+
+    it('tells the desktop game what a loaded save has finished and learned', () => {
+      const noteSaveLoaded = vi.fn()
+      vi.stubGlobal('window', {
+        desktopShell: { noteSaveLoaded, noteSpells: vi.fn() },
+      })
+      bridge.controller.getSpellIds.mockReturnValue(['light', 'grow'])
+      bridge.controller.finishedActs.mockReturnValue(2)
+      try {
+        expect(store.loadFromTitle(3)).toBe(true)
+      } finally {
+        vi.unstubAllGlobals()
+      }
+      expect(noteSaveLoaded).toHaveBeenCalledExactlyOnceWith(
+        ['light', 'grow'],
+        2,
+      )
+    })
+
+    it('tells the desktop game nothing when the load fails', () => {
+      const noteSaveLoaded = vi.fn()
+      vi.stubGlobal('window', {
+        desktopShell: { noteSaveLoaded, noteSpells: vi.fn() },
+      })
+      bridge.loadFromSlot.mockReturnValue('[failure] No save.')
+      try {
+        store.loadFromTitle(3)
+      } finally {
+        vi.unstubAllGlobals()
+      }
+      expect(noteSaveLoaded).not.toHaveBeenCalled()
     })
 
     it('loads a slot and leaves the title page and the opening chapter page', () => {

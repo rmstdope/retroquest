@@ -1851,6 +1851,11 @@ export const useGameStore = defineStore('game', () => {
   function applyLoad(b: GameBridge, command: string | null): void {
     dropHold()
     rememberLoadedAct(b)
+    // The desktop game unlocks what the save has already earned (Steam).
+    desktopShell()?.noteSaveLoaded(
+      b.controller.getSpellIds(),
+      b.controller.finishedActs(),
+    )
     loadNumber.value++
     clearNewDots()
     actEndPending.value = false

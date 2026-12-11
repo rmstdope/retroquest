@@ -532,6 +532,21 @@ export class GameController {
     }
   }
 
+  /**
+   * How many acts the game has finished: those it has gone past, and the
+   * current one when its closing page is showing (between acts, or at the end
+   * of the game) or its goal is already met. The last matters for a loaded
+   * save: a game over saves as the last act, complete, and loads running.
+   */
+  finishedActs(): number {
+    const { currentAct, acts, state } = this.game
+    const onClosingPage =
+      this.game.isActTransitioning() ||
+      this.game.isGameOver() ||
+      acts[currentAct].isCompleted(state)
+    return currentAct + (onClosingPage ? 1 : 0)
+  }
+
   /** The act's statistics; between acts, the finished act's. */
   getActStats(): ActStats {
     const progress = this.getQuestProgress()
