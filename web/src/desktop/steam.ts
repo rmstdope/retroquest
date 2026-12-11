@@ -11,13 +11,14 @@
  */
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import type { SteamAchievements } from './spellAchievements'
 
 /** The part of Steam's library (`steamworks.js`) the game starts with. */
 export interface SteamLibrary {
   /** True when this copy was not started by Steam and Steam will start it. */
   restartAppIfNecessary(appId: number): boolean
   /** Connects to the running Steam client; throws when there is none. */
-  init(appId: number): unknown
+  init(appId: number): SteamAchievements
 }
 
 /**
@@ -27,7 +28,7 @@ export interface SteamLibrary {
  */
 export type SteamStart = 'not-steam' | 'restart' | 'connected' | 'unreachable'
 
-let client: unknown = null
+let client: SteamAchievements | null = null
 
 /**
  * The App ID a package is made with, from the `STEAM_APP_ID` setting: `null`
@@ -88,7 +89,7 @@ export function startSteam(
 }
 
 /** The connected Steam client, or `null` when the game is not connected. */
-export function steamClient(): unknown {
+export function steamClient(): SteamAchievements | null {
   return client
 }
 

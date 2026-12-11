@@ -66,6 +66,7 @@ function createMockBridge() {
     getInventory: vi.fn(() => [{ name: 'Sword', description: 'Sharp' }]),
     getInventoryIdentities: vi.fn(() => [{ id: 1, name: 'Sword' }]),
     getSpells: vi.fn(() => [{ name: 'Heal', description: 'Restores HP' }]),
+    getSpellIds: vi.fn(() => ['heal']),
     getActiveQuests: vi.fn((): QuestSummary[] => [
       {
         name: 'Find Key',
@@ -578,6 +579,24 @@ describe('useGameStore', () => {
       expect(store.spellEntries).toEqual([fire.name])
       expect(store.activeQuests).toEqual([questA])
       expect(store.completedQuests).toEqual([questB])
+    })
+
+    it('tells the desktop game which spells are known, for Steam to count', () => {
+      const noteSpells = vi.fn()
+      vi.stubGlobal('window', { desktopShell: { noteSpells } })
+      bridge.controller.getSpellIds.mockReturnValue(['light', 'grow'])
+      try {
+        store.refreshPanels()
+      } finally {
+        vi.unstubAllGlobals()
+      }
+      expect(noteSpells).toHaveBeenLastCalledWith(['light', 'grow'])
+    })
+
+    it('asks for no spell ids in a browser', () => {
+      bridge.controller.getSpellIds.mockClear()
+      store.refreshPanels()
+      expect(bridge.controller.getSpellIds).not.toHaveBeenCalled()
     })
 
     it('syncs acceptInput', () => {

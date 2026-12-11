@@ -36,6 +36,12 @@ export interface DesktopShell {
    * between computers. A failure throws, as the browser's storage does.
    */
   readonly saves: AppStorage
+  /**
+   * Tell the game's shell which spells (by id) are known in the game being
+   * played; the Steam copy counts them toward its achievements, any other
+   * copy ignores them.
+   */
+  noteSpells(spellIds: readonly string[]): void
 }
 
 declare global {

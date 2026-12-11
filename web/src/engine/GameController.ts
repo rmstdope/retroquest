@@ -436,6 +436,14 @@ export class GameController {
     }))
   }
 
+  /**
+   * The ids of the known spells (`prophetic_vision`), in the order learned:
+   * the desktop game counts them toward its Steam achievements.
+   */
+  getSpellIds(): string[] {
+    return this.game.state.knownSpells.map((spell) => spell.id)
+  }
+
   saveGame(name?: string): string {
     return this.game.save(name)
   }
