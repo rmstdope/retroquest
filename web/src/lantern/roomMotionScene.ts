@@ -79,6 +79,8 @@ const HAZE_EDGE_PX = 1.5
 const BEAM_ROW_PX = 3
 /** How many steps the colours and strength across a light beam are cut into. */
 const BEAM_STOPS = 32
+/** How far down the shape, as a share of its height, a vertex still counts as part of its top edge. */
+const BEAM_TOP_BAND = 0.1
 /** How far below the shape's top edge, as a share of its height, the beam's top edge is read, so a pointed top still has width. */
 const BEAM_TOP_INSET = 0.02
 /** How bright a beam is at its brightest at Amount 1 (its opacity at the top). */
@@ -1275,8 +1277,18 @@ export function createMotionScene(): MotionScene {
     const bottomY = Math.max(...shape.map((p) => p.y))
     const span = bottomY - topY
     if (span < 1) return
-    const topSpan = spanAcross(shape, 'row', topY + span * BEAM_TOP_INSET)
-    if (!topSpan || topSpan.max - topSpan.min < 1) return
+    // The top edge as far as it reaches: the shape's upper vertices, or a thin cut below a pointed top.
+    const upper = shape.filter((p) => p.y <= topY + span * BEAM_TOP_BAND)
+    let topSpan = {
+      min: Math.min(...upper.map((p) => p.x)),
+      max: Math.max(...upper.map((p) => p.x)),
+    }
+    if (topSpan.max - topSpan.min < 1) {
+      const cut = spanAcross(shape, 'row', topY + span * BEAM_TOP_INSET)
+      if (!cut) return
+      topSpan = cut
+    }
+    if (topSpan.max - topSpan.min < 1) return
     const data = pictureColours()
     const level = Math.min(
       1,
@@ -1296,10 +1308,13 @@ export function createMotionScene(): MotionScene {
         1,
         side * (1 + STREAK_LIFT * streakBoost(f, centres)),
       )
+      const x = topSpan.min + f * (topSpan.max - topSpan.min)
+      // Read at this column's own top, where the glass is.
+      const edgeY = spanAcross(shape, 'column', x)?.min ?? topY
       const [r, g, b] = beamColour(
         data,
-        (topSpan.min + f * (topSpan.max - topSpan.min) - left) / drawnW,
-        (topY - top) / drawnH + 0.01,
+        (x - left) / drawnW,
+        (edgeY - top) / drawnH + 0.01,
       )
       return { f, colour: `rgba(${r},${g},${b},${alpha})` }
     })

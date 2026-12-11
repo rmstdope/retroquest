@@ -1737,6 +1737,26 @@ describe('light shafts', () => {
     expect(at(bottom, 0.75)[2]).toBeGreaterThan(at(bottom, 0.75)[0])
   })
 
+  it('reads the colours along a top edge that is not level, across its whole width', () => {
+    stubPicture([200, 30, 30], [30, 30, 200])
+    const tilted = {
+      box: { x: 0.3, y: 0.2, width: 0.4, height: 0.6 },
+      polygon: [
+        { x: 0.4, y: 0.2 },
+        { x: 0.7, y: 0.25 },
+        { x: 0.7, y: 0.8 },
+        { x: 0.3, y: 0.8 },
+      ],
+    }
+    const scene = beamScene(undefined, tilted)
+    scene.step(16)
+    const { stops } = rows(scene)[0]
+    const [r, , b] = rgba(stops.find((s) => s.at >= 0.9)!.colour)
+    expect(b).toBeGreaterThan(r + 60)
+    const [r2, , b2] = rgba(stops.find((s) => s.at >= 0.1)!.colour)
+    expect(r2).toBeGreaterThan(b2 + 60)
+  })
+
   it('is the colour of plain light where the picture cannot be read', () => {
     stubPicture(null)
     const scene = beamScene()
