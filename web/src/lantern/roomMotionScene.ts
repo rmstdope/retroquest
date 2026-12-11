@@ -42,6 +42,7 @@ import {
   bubbleRunSize,
   bubbleSpotCount,
 } from './bubbles'
+import { LAMP_REACH_PX, lampFlicker, lampGlowColour } from './lampGlow'
 import { hazeEnvelope, hazePush, hazeSide } from './heatHaze'
 import {
   breathLevel,
@@ -91,7 +92,17 @@ const PLAIN_LIGHT: Rgb = [255, 236, 190]
 
 /** How strongly a lightning flash brightens the picture outside its shape, against inside it. */
 const OUTSIDE_FLASH = 0.12
-/** The share of the distance to the shape's edge the moon's glow reaches at most, so it fades out inside the shape. */
+/** How opaque a lamp's light is at the flame at Glow 1, before it flickers. */
+const LAMP_PEAK_ALPHA = 0.5
+/** Where a lamp's light is, and how much of its peak, from the flame (0) to the end of its reach (1): a smooth fall-off. */
+const LAMP_FALLOFF: readonly (readonly [number, number])[] = [
+  [0, 1],
+  [0.25, 0.6],
+  [0.5, 0.28],
+  [0.75, 0.08],
+  [1, 0],
+]
+/** The share of the distance to the shape's edge the moon's and lamp's glow reaches at most, so it fades out inside the shape. */
 const GLOW_REACH = 0.9
 
 /** How far rain moves to the left for each pixel it falls. */
@@ -990,6 +1001,7 @@ export function createMotionScene(): MotionScene {
       }
       case 'fire':
       case 'moonglow':
+      case 'lampglow':
       case 'ripples':
       case 'heathaze':
       case 'glints':
@@ -1618,6 +1630,40 @@ export function createMotionScene(): MotionScene {
         )
         g.addColorStop(0, `rgba(235,240,255,${a})`)
         g.addColorStop(1, 'rgba(235,240,255,0)')
+        c.globalCompositeOperation = 'lighter'
+        c.fillStyle = g
+        c.fillRect(rect.x, rect.y, rect.w, rect.h)
+        break
+      }
+      case 'lampglow': {
+        const amount = settingValue('lampglow', layer.spec.settings, 'amount')
+        const speed = settingValue('lampglow', layer.spec.settings, 'speed')
+        const glow = settingValue('lampglow', layer.spec.settings, 'glow')
+        if (amount <= 0 || glow <= 0) break
+        // As the moon's glow: a mark outside the shape sends the light to the middle of the
+        // shape's rectangle, and when that lies outside the shape too, nothing is drawn.
+        const mark = lightOf(layer)
+        const light =
+          edgeDistance(mark, layer) > 0
+            ? mark
+            : { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 }
+        // The pool keeps its size; only its brightness wavers.
+        const radius = Math.min(
+          LAMP_REACH_PX * k() * amount,
+          GLOW_REACH * edgeDistance(light, layer),
+        )
+        if (radius <= 0) break
+        const a = LAMP_PEAK_ALPHA * glow * lampFlicker(t * speed)
+        const g = c.createRadialGradient(
+          light.x,
+          light.y,
+          0,
+          light.x,
+          light.y,
+          radius,
+        )
+        for (const [at, share] of LAMP_FALLOFF)
+          g.addColorStop(at, lampGlowColour(a * share))
         c.globalCompositeOperation = 'lighter'
         c.fillStyle = g
         c.fillRect(rect.x, rect.y, rect.w, rect.h)

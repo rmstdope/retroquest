@@ -313,6 +313,7 @@ describe("the title picture's kinds", () => {
       'ripples',
       'heathaze',
       'bubbles',
+      'lampglow',
       'glints',
       'clouds',
       'stars',
