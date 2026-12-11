@@ -9,9 +9,6 @@ export const CHANNELS = {
   saveRead: 'save-read',
   saveWrite: 'save-write',
   saveRemove: 'save-remove',
-  spellsKnown: 'spells-known',
-  momentsFound: 'moments-found',
-  actFinished: 'act-finished',
-  saveLoaded: 'save-loaded',
+  progress: 'progress',
   steamOverlay: 'steam-overlay',
 } as const

@@ -1569,9 +1569,10 @@ export const useGameStore = defineStore('game', () => {
    * the game and any other leads on.
    */
   function afterActEnds(): void {
-    desktopShell()?.noteActFinished(
-      requireBridge().controller.getQuestProgress().actNumber,
-    )
+    desktopShell()?.note({
+      kind: 'actFinished',
+      act: requireBridge().controller.getQuestProgress().actNumber,
+    })
     if (requireBridge().controller.isGameOver()) queueGameOver()
     else triggerActTransitionModals()
   }
@@ -1677,8 +1678,14 @@ export const useGameStore = defineStore('game', () => {
     acceptInput.value = b.controller.isAcceptingInput()
     shortNames.value = b.controller.getShortNames()
     // The desktop game counts the known spells toward its Steam achievements.
-    desktopShell()?.noteSpells(b.controller.getSpellIds())
-    desktopShell()?.noteMoments(b.controller.getMoments())
+    desktopShell()?.note({
+      kind: 'spellsKnown',
+      spellIds: b.controller.getSpellIds(),
+    })
+    desktopShell()?.note({
+      kind: 'momentsFound',
+      ids: b.controller.getMoments(),
+    })
   }
 
   /**
@@ -1853,11 +1860,15 @@ export const useGameStore = defineStore('game', () => {
     dropHold()
     rememberLoadedAct(b)
     // The desktop game unlocks what the save has already earned (Steam).
-    desktopShell()?.noteSaveLoaded(
-      b.controller.getSpellIds(),
-      b.controller.finishedActs(),
-    )
-    desktopShell()?.noteMoments(b.controller.getMoments())
+    desktopShell()?.note({
+      kind: 'saveLoaded',
+      spellIds: b.controller.getSpellIds(),
+      finishedActs: b.controller.finishedActs(),
+    })
+    desktopShell()?.note({
+      kind: 'momentsFound',
+      ids: b.controller.getMoments(),
+    })
     loadNumber.value++
     clearNewDots()
     actEndPending.value = false

@@ -5,14 +5,12 @@ import { ACT3_CLASSES } from '../act3/classes'
 import { ACT4_CLASSES } from '../act4/classes'
 import { Spell } from '../engine/Spell'
 import {
-  serveSpellAchievements,
   SPELL_IDS,
   SPELLS_COUNTED,
   SPELLS_LEARNED,
   SpellRecord,
   type SteamAchievements,
 } from './spellAchievements'
-import { CHANNELS } from './channels'
 
 /** A Steam account kept in memory: its stats, and the order things unlocked. */
 function fakeSteam(
@@ -183,64 +181,6 @@ describe('SpellRecord', () => {
     steam.values[SPELLS_COUNTED] = 0
     record.note(steam, first(1))
     expect(steam.unlocked).toEqual(['FIRST_WORD'])
-  })
-})
-
-/** An `ipcMain` stand-in that keeps the listener of each channel. */
-function fakeIpc(): {
-  on: (
-    channel: string,
-    listener: (event: unknown, ...args: unknown[]) => void,
-  ) => void
-  send: (channel: string, ...args: unknown[]) => void
-} {
-  const listeners: Record<
-    string,
-    (event: unknown, ...args: unknown[]) => void
-  > = {}
-  return {
-    on: (channel, listener) => {
-      listeners[channel] = listener
-    },
-    send: (channel, ...args) => listeners[channel]?.({}, ...args),
-  }
-}
-
-describe('serveSpellAchievements', () => {
-  it('counts the spells the page names while Steam is connected', () => {
-    const ipc = fakeIpc()
-    const steam = fakeSteam()
-    serveSpellAchievements(ipc, () => steam)
-    ipc.send(CHANNELS.spellsKnown, ['light'])
-    expect(steam.unlocked).toEqual(['FIRST_WORD'])
-  })
-
-  it('does nothing without Steam', () => {
-    const ipc = fakeIpc()
-    serveSpellAchievements(ipc, () => null)
-    expect(() => ipc.send(CHANNELS.spellsKnown, ['light'])).not.toThrow()
-  })
-
-  it('ignores a message that is not a list of ids', () => {
-    const ipc = fakeIpc()
-    const steam = fakeSteam()
-    serveSpellAchievements(ipc, () => steam)
-    ipc.send(CHANNELS.spellsKnown, 'light')
-    ipc.send(CHANNELS.spellsKnown, [1, 2])
-    expect(steam.values[SPELLS_LEARNED]).toBe(0)
-  })
-
-  it('logs a failing Steam and says nothing to the game', () => {
-    const ipc = fakeIpc()
-    const steam = fakeSteam()
-    steam.stats.getInt = (): number => {
-      throw new Error('Steam went away')
-    }
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    serveSpellAchievements(ipc, () => steam)
-    expect(() => ipc.send(CHANNELS.spellsKnown, ['light'])).not.toThrow()
-    expect(log).toHaveBeenCalled()
-    log.mockRestore()
   })
 })
 

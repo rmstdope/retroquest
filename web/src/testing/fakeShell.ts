@@ -2,6 +2,7 @@
 import { vi } from 'vitest'
 import type { DesktopShell, DesktopSystem } from '@/desktop/shell'
 import { createMemoryStorage } from '@/storage/appStorage'
+import { installIdleShell } from './idleShell'
 
 /** The fake shell, and what a test asks of it. Delete `window.desktopShell` afterwards. */
 export function fakeShell({
@@ -13,7 +14,7 @@ export function fakeShell({
   const heardClose = new Set<() => void>()
   const heardOverlay = new Set<(open: boolean) => void>()
   const shell = {
-    system,
+    ...installIdleShell(system),
     isFullscreen: vi.fn(() => on),
     toggleFullscreen: vi.fn(() => {
       on = !on
@@ -40,10 +41,7 @@ export function fakeShell({
       }
     },
     saves: createMemoryStorage(),
-    noteSpells: vi.fn(),
-    noteMoments: vi.fn(),
-    noteActFinished: vi.fn(),
-    noteSaveLoaded: vi.fn(),
+    note: vi.fn(),
   } satisfies DesktopShell
   window.desktopShell = shell
   return {

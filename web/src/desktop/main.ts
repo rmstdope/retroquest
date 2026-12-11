@@ -15,10 +15,7 @@ import {
   shell,
 } from 'electron'
 import { aboutPanel } from './aboutPanel'
-import { serveActAchievements } from './actAchievements'
-import { MomentRecord, serveMomentAchievements } from './momentAchievements'
-import { serveSaveAchievements } from './saveAchievements'
-import { serveSpellAchievements, SpellRecord } from './spellAchievements'
+import { serveProgress } from './serveProgress'
 import {
   loadSteamworks,
   packagedSteamAppId,
@@ -124,15 +121,8 @@ if (
   void app.whenReady().then(() => {
     // The saves live in a folder of their own, for Steam Cloud to carry.
     serveSaveFiles(ipcMain, saveFolder(app.getPath('appData')))
-    // Spells learned count toward the Steam achievements, in the Steam copy.
-    const spellRecord = new SpellRecord()
-    serveSpellAchievements(ipcMain, steamClient, spellRecord)
-    // Finishing an act earns its achievement, and the last the game's.
-    serveActAchievements(ipcMain, steamClient)
-    // Optional moments and Twinmoor lore earn their achievements.
-    serveMomentAchievements(ipcMain, steamClient, new MomentRecord())
-    // A loaded save unlocks what its progress has earned, in play order.
-    serveSaveAchievements(ipcMain, steamClient, spellRecord)
+    // The player's progress earns the Steam achievements, in the Steam copy.
+    serveProgress(ipcMain, steamClient)
     const root = join(import.meta.dirname, '../dist')
     protocol.handle(APP_SCHEME, (request) => appFileResponse(root, request))
     // The packaged app's version is the game's; `npm run desktop` has no

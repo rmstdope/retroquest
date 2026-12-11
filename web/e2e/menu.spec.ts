@@ -3,6 +3,7 @@
  * opened from it comes back to it, Quit lands on the main menu, and F switches
  * full screen.
  */
+import { installIdleShell } from '../src/testing/idleShell'
 import { test, expect, type Page } from './fixtures'
 
 /** Start a new game on a laptop and close the opening chapter page. */
@@ -195,27 +196,6 @@ test('a very small window scrolls the list and keeps the key line at the foot', 
   expect(fit.keysTop).toBeGreaterThanOrEqual(fit.contentBottom)
 })
 
-/** The desktop game's shell, as the page sees it, stubbed in before the page loads. */
-async function stubDesktopShell(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    window.desktopShell = {
-      system: 'mac',
-      isFullscreen: () => false,
-      toggleFullscreen: () => undefined,
-      onFullscreen: () => () => undefined,
-      setAskBeforeClose: () => undefined,
-      onCloseRequest: () => () => undefined,
-      quit: () => undefined,
-      onSteamOverlay: () => () => undefined,
-      // The save files, kept in the page's own storage for the test. Every
-      // shell must carry them: the page reads them as it starts.
-      saves: localStorage,
-      noteSpells: () => undefined,
-      noteMoments: () => undefined,
-    }
-  })
-}
-
 /** Seed a quick save from an older version, so the menu shows its note. */
 async function seedOldQuickSave(page: Page): Promise<void> {
   await page.addInitScript(() => {
@@ -233,7 +213,8 @@ for (const note of [false, true]) {
   test(`in the desktop game, Quit game is visible without scrolling in every window up to a tall one${note ? ', with the old quick save note' : ''}`, async ({
     page,
   }): Promise<void> => {
-    await stubDesktopShell(page)
+    // The desktop game, as far as the page can tell.
+    await page.addInitScript(installIdleShell, 'mac')
     if (note) await seedOldQuickSave(page)
     await page.setViewportSize({ width: 1280, height: 772 })
     await page.goto('/')

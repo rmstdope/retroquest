@@ -47,12 +47,7 @@ const shell: DesktopShell = {
   onSteamOverlay: (heard) =>
     listen(CHANNELS.steamOverlay, (open) => heard(open === true)),
   saves,
-  noteSpells: (spellIds) =>
-    ipcRenderer.send(CHANNELS.spellsKnown, [...spellIds]),
-  noteMoments: (ids) => ipcRenderer.send(CHANNELS.momentsFound, [...ids]),
-  noteActFinished: (act) => ipcRenderer.send(CHANNELS.actFinished, act),
-  noteSaveLoaded: (spellIds, finishedActs) =>
-    ipcRenderer.send(CHANNELS.saveLoaded, [...spellIds], finishedActs),
+  note: (progress) => ipcRenderer.send(CHANNELS.progress, progress),
 }
 
 contextBridge.exposeInMainWorld('desktopShell', shell)

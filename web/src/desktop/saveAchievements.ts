@@ -14,7 +14,6 @@
  * Nothing here imports Electron, so the rules are tested in plain node.
  */
 import { ACT_ACHIEVEMENTS } from './actAchievements'
-import { CHANNELS } from './channels'
 import {
   SPELL_ACHIEVEMENTS,
   type SpellRecord,
@@ -59,39 +58,4 @@ export function catchUpAchievements(
       steam.achievement.activate(name)
     }
   }
-}
-
-/** Something that tells of its events, as Electron's `ipcMain` does. */
-interface Emitter {
-  on(
-    channel: string,
-    listener: (event: unknown, ...args: unknown[]) => void,
-  ): unknown
-}
-
-/**
- * Catch up the save the page names on `CHANNELS.saveLoaded` (its spell ids and
- * its finished acts) while `client` gives a connected Steam. A failing Steam
- * goes to the main process's log; the game says nothing and plays on.
- */
-export function serveSaveAchievements(
-  ipc: Emitter,
-  client: () => SteamAchievements | null,
-  record: SpellRecord,
-): void {
-  ipc.on(CHANNELS.saveLoaded, (_event, spellIds, finishedActs) => {
-    const steam = client()
-    if (steam === null || typeof finishedActs !== 'number') return
-    if (
-      !Array.isArray(spellIds) ||
-      !spellIds.every((id) => typeof id === 'string')
-    ) {
-      return
-    }
-    try {
-      catchUpAchievements(steam, record, spellIds, finishedActs)
-    } catch (error) {
-      console.error('Steam could not unlock what the save earned:', error)
-    }
-  })
 }

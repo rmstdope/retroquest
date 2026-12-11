@@ -13,7 +13,6 @@
  *
  * Nothing here imports Electron, so the rules are tested in plain node.
  */
-import { CHANNELS } from './channels'
 
 /**
  * Every different spell of the game, by id. A spell's position is its bit in
@@ -131,39 +130,4 @@ export class SpellRecord {
       }
     }
   }
-}
-
-/** Something that tells of its events, as Electron's `ipcMain` does. */
-interface Emitter {
-  on(
-    channel: string,
-    listener: (event: unknown, ...args: unknown[]) => void,
-  ): unknown
-}
-
-/**
- * Count the spells the page names on `CHANNELS.spellsKnown` while `client`
- * gives a connected Steam. A failing Steam goes to the main process's log; the
- * game says nothing and plays on. `record` is shared with a save's catch-up.
- */
-export function serveSpellAchievements(
-  ipc: Emitter,
-  client: () => SteamAchievements | null,
-  record: SpellRecord = new SpellRecord(),
-): void {
-  ipc.on(CHANNELS.spellsKnown, (_event, spellIds) => {
-    const steam = client()
-    if (steam === null) return
-    if (
-      !Array.isArray(spellIds) ||
-      !spellIds.every((id) => typeof id === 'string')
-    ) {
-      return
-    }
-    try {
-      record.note(steam, spellIds)
-    } catch (error) {
-      console.error('Steam could not count the spells:', error)
-    }
-  })
 }

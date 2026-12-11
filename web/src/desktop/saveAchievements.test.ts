@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { CHANNELS } from './channels'
-import { catchUpAchievements, serveSaveAchievements } from './saveAchievements'
+import { catchUpAchievements } from './saveAchievements'
 import {
   SPELL_IDS,
   SpellRecord,
@@ -94,49 +93,5 @@ describe('catchUpAchievements', () => {
     catchUpAchievements(steam, record, spells, 0)
     record.note(steam, spells)
     expect(steam.unlocked).toEqual(['FIRST_WORD'])
-  })
-})
-
-describe('serveSaveAchievements', () => {
-  function serve(client: () => SteamAchievements | null): {
-    send: (...args: unknown[]) => void
-  } {
-    let listener: (event: unknown, ...args: unknown[]) => void = () => {}
-    serveSaveAchievements(
-      {
-        on: (channel, heard) => {
-          if (channel === CHANNELS.saveLoaded) listener = heard
-        },
-      },
-      client,
-      new SpellRecord(),
-    )
-    return { send: (...args) => listener({}, ...args) }
-  }
-
-  it('catches up the save the page names', () => {
-    const steam = fakeSteam()
-    serve(() => steam).send(['light'], 1)
-    expect(steam.unlocked).toEqual(['FIRST_WORD', 'ACT_1_FINISHED'])
-  })
-
-  it('does nothing without Steam or with a message that is not a save', () => {
-    const steam = fakeSteam()
-    serve(() => null).send(['light'], 1)
-    const served = serve(() => steam)
-    served.send('light', 1)
-    served.send(['light'], 'one')
-    expect(steam.unlocked).toEqual([])
-  })
-
-  it('says nothing to the game when Steam fails', () => {
-    const steam = fakeSteam()
-    steam.achievement.isActivated = () => {
-      throw new Error('Steam is gone')
-    }
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    expect(() => serve(() => steam).send(['light'], 1)).not.toThrow()
-    expect(log).toHaveBeenCalled()
-    log.mockRestore()
   })
 })

@@ -3,6 +3,7 @@
  * missing shell means "in a browser".
  */
 import type { AppStorage } from '../storage/appStorage'
+import type { ShellProgress } from './progress'
 
 /** The systems the desktop game is built for. */
 export type DesktopSystem = 'windows' | 'mac'
@@ -42,29 +43,10 @@ export interface DesktopShell {
    */
   readonly saves: AppStorage
   /**
-   * Tell the game's shell which spells (by id) are known in the game being
-   * played; the Steam copy counts them toward its achievements, any other
-   * copy ignores them.
+   * Tell the game's shell what the player has reached; the Steam copy counts
+   * it toward its achievements, any other copy ignores it.
    */
-  noteSpells(spellIds: readonly string[]): void
-  /**
-   * Tell the game's shell which optional moments (virtue moments, secrets and
-   * lore finds, by id) have been found in the game being played; the Steam
-   * copy counts them toward its achievements, any other copy ignores them.
-   */
-  noteMoments(ids: readonly string[]): void
-  /**
-   * Tell the game's shell that act `act` (1 to 4) has just ended; the Steam
-   * copy earns that act's achievements (the last act's also the game's), any
-   * other copy ignores it.
-   */
-  noteActFinished(act: number): void
-  /**
-   * Tell the game's shell that a save has just been loaded: the spells (by
-   * id) it knows and how many acts it has finished. The Steam copy unlocks
-   * what that progress has earned, any other copy ignores it.
-   */
-  noteSaveLoaded(spellIds: readonly string[], finishedActs: number): void
+  note(progress: ShellProgress): void
 }
 
 declare global {

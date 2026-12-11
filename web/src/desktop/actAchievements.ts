@@ -10,7 +10,6 @@
  *
  * Nothing here imports Electron, so the rules are tested in plain node.
  */
-import { CHANNELS } from './channels'
 import type { SteamAchievements } from './spellAchievements'
 
 /** The achievements (Steam API names) earned by finishing each act, in order. */
@@ -32,32 +31,4 @@ export function unlockActAchievements(
   for (const name of ACT_ACHIEVEMENTS[act] ?? []) {
     if (!steam.achievement.isActivated(name)) steam.achievement.activate(name)
   }
-}
-
-/** Something that tells of its events, as Electron's `ipcMain` does. */
-interface Emitter {
-  on(
-    channel: string,
-    listener: (event: unknown, ...args: unknown[]) => void,
-  ): unknown
-}
-
-/**
- * Unlock the act the page names on `CHANNELS.actFinished` while `client` gives
- * a connected Steam. A failing Steam goes to the main process's log; the game
- * says nothing and plays on.
- */
-export function serveActAchievements(
-  ipc: Emitter,
-  client: () => SteamAchievements | null,
-): void {
-  ipc.on(CHANNELS.actFinished, (_event, act) => {
-    const steam = client()
-    if (steam === null || typeof act !== 'number') return
-    try {
-      unlockActAchievements(steam, act)
-    } catch (error) {
-      console.error('Steam could not unlock the act achievements:', error)
-    }
-  })
 }
