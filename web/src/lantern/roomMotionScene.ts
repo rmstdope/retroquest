@@ -84,8 +84,12 @@ const BEAM_STOPS = 32
 const BEAM_TOP_BAND = 0.1
 /** How far below the shape's top edge, as a share of its height, the beam's top edge is read, so a pointed top still has width. */
 const BEAM_TOP_INSET = 0.02
-/** How bright a beam is at its brightest at Amount 1 (its opacity at the top). */
-const BEAM_PEAK = 0.5
+/**
+ * How bright a beam is at its brightest at Amount 1: the row opacity at the
+ * top, before the stops' own 1 / (1 + STREAK_LIFT) base. Between streaks the
+ * beam is then 0.5 at the top of its breath, and a streak lifts it to 0.7.
+ */
+const BEAM_PEAK = 0.7
 /** How much a streak lifts the beam's brightness where it passes, as a share of it. */
 const STREAK_LIFT = 0.4
 /** How much of a beam's width, at each side, it fades out over. */
@@ -1316,10 +1320,9 @@ export function createMotionScene(): MotionScene {
       const f = i / BEAM_STOPS
       const edge = Math.min(f, 1 - f) / BEAM_SIDE
       const side = edge >= 1 ? 1 : edge * edge * (3 - 2 * edge)
-      const alpha = Math.min(
-        1,
-        side * (1 + STREAK_LIFT * streakBoost(f, centres)),
-      )
+      // The beam sits at 1 / (1 + lift) of full, so a streak can raise it by the lift without the top being clamped away.
+      const alpha =
+        (side * (1 + STREAK_LIFT * streakBoost(f, centres))) / (1 + STREAK_LIFT)
       const x = topSpan.min + f * (topSpan.max - topSpan.min)
       // Read at this column's own top, where the glass is.
       const edgeY = spanAcross(shape, 'column', x)?.min ?? topY
