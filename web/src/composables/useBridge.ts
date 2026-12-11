@@ -85,10 +85,9 @@ function readStoredSave<T extends StoredSave>(entry: unknown): T | null {
   return isSaveData((entry as StoredSave).data) ? (entry as T) : null
 }
 
-/** Read and validate persisted named saves from `appStorage`. */
-function readStoredNamedSaves(): StoredNamedSave[] {
+/** The named saves `raw` holds; none when it holds nothing this engine can read. */
+function parseStoredNamedSaves(raw: string | null): StoredNamedSave[] {
   try {
-    const raw = appStorage.getItem(NAMED_KEY)
     if (!raw) return []
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
@@ -104,18 +103,43 @@ function readStoredNamedSaves(): StoredNamedSave[] {
 }
 
 /**
- * Read persisted 8-slot save data from `appStorage`.
- * Always returns an array of exactly 8 entries (null = empty slot).
+ * The named saves in `appStorage`, for showing and loading: a storage that
+ * cannot be read shows none. A save must not write over them on that
+ * account, so it reads with `parseStoredNamedSaves` and lets the failure stop it.
  */
-function readStoredSaveSlots(): (StoredSaveSlot | null)[] {
+function readStoredNamedSaves(): StoredNamedSave[] {
   try {
-    const raw = appStorage.getItem(SLOTS_KEY)
+    return parseStoredNamedSaves(appStorage.getItem(NAMED_KEY))
+  } catch {
+    return []
+  }
+}
+
+/**
+ * The 8 slots `raw` holds, always exactly 8 entries (null = empty slot); all
+ * empty when it holds nothing this engine can read.
+ */
+function parseStoredSaveSlots(raw: string | null): (StoredSaveSlot | null)[] {
+  try {
     if (!raw) return Array(SLOT_COUNT).fill(null)
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed) || parsed.length !== SLOT_COUNT) {
       return Array(SLOT_COUNT).fill(null)
     }
     return parsed.map((entry: unknown) => readStoredSave<StoredSaveSlot>(entry))
+  } catch {
+    return Array(SLOT_COUNT).fill(null)
+  }
+}
+
+/**
+ * The 8 slots in `appStorage`, for showing and loading: a storage that cannot
+ * be read shows them empty. A save must not write over them on that account,
+ * so it reads with `parseStoredSaveSlots` and lets the failure stop it.
+ */
+function readStoredSaveSlots(): (StoredSaveSlot | null)[] {
+  try {
+    return parseStoredSaveSlots(appStorage.getItem(SLOTS_KEY))
   } catch {
     return Array(SLOT_COUNT).fill(null)
   }
@@ -320,7 +344,12 @@ export function useBridge(loader: () => Promise<ActClass[]> = loadActs) {
 
   /** The quick save as one stored save, from the keys it is kept under; null when there is none this engine can read. */
   function readQuickSave(): StoredSave | null {
-    const data = appStorage.getItem(QUICK_KEY)
+    let data: string | null
+    try {
+      data = appStorage.getItem(QUICK_KEY)
+    } catch {
+      return null
+    }
     if (!isSaveData(data)) return null
     const meta = readQuickMeta()
     return {
@@ -410,7 +439,8 @@ export function useBridge(loader: () => Promise<ActClass[]> = loadActs) {
       return '[failure]Invalid save slot.[/failure]'
     const { game } = requireGame()
     return withStoryIfRoom(story, (told) => {
-      const stored = readStoredSaveSlots()
+      // A failed read stops the save: the other slots are never written over.
+      const stored = parseStoredSaveSlots(appStorage.getItem(SLOTS_KEY))
       stored[slot - 1] = {
         slot,
         ...buildStoredSave(game.toSaveData(), saveDetails(), told),
@@ -430,7 +460,8 @@ export function useBridge(loader: () => Promise<ActClass[]> = loadActs) {
   function saveNamedGame(name: string, story: unknown = null): string {
     const { game } = requireGame()
     return withStoryIfRoom(story, (told) => {
-      const saves = readStoredNamedSaves()
+      // A failed read stops the save: the other named saves are never written over.
+      const saves = parseStoredNamedSaves(appStorage.getItem(NAMED_KEY))
       const entry: StoredNamedSave = {
         name,
         ...buildStoredSave(game.toSaveData(), saveDetails(), told),

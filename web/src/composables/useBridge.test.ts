@@ -16,8 +16,12 @@ import type { SaveSlot } from '@/types/bridge'
 /** Minimal localStorage mock shared across all tests in this file. */
 const localStorageMock = (() => {
   let store: Record<string, string | null> = {}
+  let blocked: string[] = []
   return {
-    getItem: vi.fn((key: string) => store[key] ?? null),
+    getItem: vi.fn((key: string) => {
+      if (blocked.includes(key)) throw new Error('EBUSY')
+      return store[key] ?? null
+    }),
     setItem: vi.fn((key: string, value: string) => {
       store[key] = value
     }),
@@ -26,9 +30,16 @@ const localStorageMock = (() => {
     }),
     clear: vi.fn(() => {
       store = {}
+      blocked = []
     }),
     _setRaw: (key: string, value: string | null) => {
       store[key] = value
+    },
+    /** What is kept under `key`, read past any block. */
+    _peek: (key: string): string | null => store[key] ?? null,
+    /** Reading `key` fails from now on, as a save file another program holds does. */
+    _block: (key: string) => {
+      blocked.push(key)
     },
   }
 })()
@@ -733,6 +744,36 @@ describe('useBridge', () => {
       bridge.quickSaveGame()
       expect(bridge.getSaveSlots()[1].outdated).toBe(false)
       expect(bridge.getQuickSave()!.outdated).toBe(false)
+    })
+  })
+
+  describe('saves that cannot be read', () => {
+    it('keeps the other slots when the slots cannot be read', async () => {
+      const bridge = await runningBridge()
+      bridge.saveToSlot(1)
+      const before = localStorageMock._peek('retroquest_save_slots')
+      localStorageMock._block('retroquest_save_slots')
+
+      expect(bridge.saveToSlot(2)).toMatch(/^\[failure\]/)
+      expect(localStorageMock._peek('retroquest_save_slots')).toBe(before)
+    })
+
+    it('keeps the other named saves when they cannot be read', async () => {
+      const bridge = await runningBridge()
+      bridge.saveNamedGame('first')
+      const before = localStorageMock._peek('retroquest_named_saves')
+      localStorageMock._block('retroquest_named_saves')
+
+      expect(bridge.saveNamedGame('second')).toMatch(/^\[failure\]/)
+      expect(localStorageMock._peek('retroquest_named_saves')).toBe(before)
+    })
+
+    it('shows no quick save, without failing, when it cannot be read', async () => {
+      const bridge = await runningBridge()
+      bridge.quickSaveGame()
+      localStorageMock._block('retroquest_save')
+
+      expect(bridge.getQuickSave()).toBe(null)
     })
   })
 
