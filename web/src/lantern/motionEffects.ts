@@ -140,6 +140,13 @@ export const EFFECT_TYPES: readonly EffectType[] = [
     defaultSpot: band(0, 0.6, 1, 1),
   },
   {
+    type: 'rain',
+    title: 'Rain',
+    spot: false,
+    settings: [AMOUNT, SPEED],
+    defaultSpot: WHOLE_PICTURE,
+  },
+  {
     type: 'water',
     title: 'Running water',
     spot: true,

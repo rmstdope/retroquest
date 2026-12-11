@@ -1,6 +1,6 @@
 /**
  * The gentle movement laid over a room's painting: what floats anywhere over
- * the picture (dust, leaves, embers, fireflies, low mist; each plays inside the
+ * the picture (dust, leaves, embers, fireflies, low mist, rain; each plays inside the
  * shapes drawn for it, else in its default placement) and what lives on a
  * drawn spot only (water, fire, smoke). The game declares none of it: the
  * navigator tunes each image's effects in Content Studio, and they reach the
@@ -19,7 +19,8 @@
 import { effectType } from './motionEffects'
 
 /** What floats over the whole picture and needs no marking. */
-export type FloatKind = 'dust' | 'leaves' | 'embers' | 'fireflies' | 'mist'
+export type FloatKind =
+  'dust' | 'leaves' | 'embers' | 'fireflies' | 'mist' | 'rain'
 /** What lives on a spot the navigator marks. */
 export type SpotKind =
   | 'water'
