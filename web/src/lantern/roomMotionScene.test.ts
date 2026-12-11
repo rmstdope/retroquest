@@ -438,6 +438,81 @@ describe("the title picture's kinds", () => {
     )
   })
 
+  describe('the haze at the edges of its shape', () => {
+    /** Each strip drawn for a haze shape of `box` (picture fractions) on a canvas of `size`: where it lies and the most it was pushed over a few seconds. */
+    function drawn(
+      box: { x: number; y: number; width: number; height: number },
+      size: [number, number],
+    ): { push: number; x: number; y: number }[] {
+      const polygon = [
+        { x: box.x, y: box.y },
+        { x: box.x + box.width, y: box.y },
+        { x: box.x + box.width, y: box.y + box.height },
+        { x: box.x, y: box.y + box.height },
+      ]
+      const scene = sceneOf(size[0], size[1])
+      scene.setSource(SOURCE)
+      scene.setEffects([{ kind: 'heathaze', box, polygon }], true)
+      const cover = Math.max(size[0] / 1920, size[1] / 1080)
+      const left = (size[0] - 1920 * cover) / 2
+      let worst: { push: number; x: number; y: number }[] = []
+      for (let t = 0; t < 40; t++) {
+        scene.step(70)
+        const calls: number[][] = []
+        const drawImage = (...a: number[]): void => {
+          calls.push(a)
+        }
+        scene.draw(fakeContext({ drawImage }))
+        worst = calls.map((c, i) => ({
+          push: Math.max(
+            Math.abs(c[5] - (left + c[1] * cover)),
+            worst[i]?.push ?? 0,
+          ),
+          x: c[5],
+          y: c[6],
+        }))
+      }
+      return worst
+    }
+    /** The most any of `list` was pushed. */
+    const most = (list: { push: number }[]): number =>
+      Math.max(0, ...list.map((r) => r.push))
+    const MID = { x: 0.3, y: 0.2, width: 0.4, height: 0.7 }
+
+    it('fades the sides of a shape in the middle of the picture, and keeps a side on the picture edge strong', () => {
+      for (const size of [
+        [1280, 720],
+        [1280, 900],
+      ] as [number, number][]) {
+        const inside = drawn(MID, size)
+        const left = Math.min(...inside.map((r) => r.x))
+        expect(
+          most(inside.filter((r) => r.x < left + 20)),
+          `${size}`,
+        ).toBeLessThan(0.3 * most(inside))
+        const atEdge = drawn({ ...MID, x: 0 }, size)
+        expect(most(atEdge.filter((r) => r.x < 20)), `${size}`).toBeGreaterThan(
+          0.5 * most(atEdge),
+        )
+      }
+    })
+
+    it('fades the last rows of a shape in the middle of the picture, but not one that reaches the picture bottom', () => {
+      const lastRows =
+        (list: { y: number }[]) =>
+        (r: { y: number }): boolean =>
+          r.y > Math.max(...list.map((s) => s.y)) - 8
+      const inside = drawn(MID, [1280, 720])
+      expect(most(inside.filter(lastRows(inside)))).toBeLessThan(
+        0.25 * most(inside),
+      )
+      const grounded = drawn({ ...MID, y: 0.3 }, [1280, 720])
+      expect(most(grounded.filter(lastRows(grounded)))).toBeGreaterThan(
+        0.5 * most(grounded),
+      )
+    })
+  })
+
   it('draws the heat haze under the glints, whatever order the manifest lists them in', () => {
     const scene = run(['glints', 'heathaze'], undefined, 400)
     const calls: string[] = []

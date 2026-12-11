@@ -4,21 +4,34 @@ import {
   HAZE_PUSH,
   HAZE_WAVELENGTH,
   hazeEnvelope,
+  hazeSide,
   hazePush,
 } from './heatHaze'
 
 describe('the heat haze envelope', () => {
-  it('is strongest at the bottom and gone at the top, rising smoothly', () => {
-    expect(hazeEnvelope(1)).toBe(1)
+  it('is gone at the top, strongest low and eased out again at the very bottom', () => {
     expect(hazeEnvelope(0)).toBe(0)
-    expect(hazeEnvelope(0.5)).toBeGreaterThan(0)
-    expect(hazeEnvelope(0.5)).toBeLessThan(1)
+    expect(hazeEnvelope(0.85)).toBeGreaterThan(0.9)
+    expect(hazeEnvelope(1)).toBe(0)
     expect(hazeEnvelope(0.8)).toBeGreaterThan(hazeEnvelope(0.4))
+    expect(hazeEnvelope(0.4)).toBeGreaterThan(hazeEnvelope(0.1))
+  })
+
+  it('stays strong to the bottom when the shape runs to the picture edge', () => {
+    expect(hazeEnvelope(1, false)).toBe(1)
+    expect(hazeEnvelope(0, false)).toBe(0)
   })
 
   it('clamps depths outside the shape', () => {
     expect(hazeEnvelope(-1)).toBe(0)
-    expect(hazeEnvelope(2)).toBe(1)
+    expect(hazeEnvelope(2, false)).toBe(1)
+  })
+
+  it('fades in from a side', () => {
+    expect(hazeSide(0)).toBe(0)
+    expect(hazeSide(0.09)).toBeGreaterThan(0)
+    expect(hazeSide(0.09)).toBeLessThan(1)
+    expect(hazeSide(0.5)).toBe(1)
   })
 })
 

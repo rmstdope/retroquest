@@ -23,7 +23,7 @@ import { isSpotKind } from './roomMotion'
 import type { AreaBox, MotionKind, MotionSpec } from './roomMotion'
 import { settingValue } from './motionEffects'
 import { FLASH_MS, flashGapMs, lightningEnvelope } from './lightning'
-import { hazeEnvelope, hazePush } from './heatHaze'
+import { hazeEnvelope, hazePush, hazeSide } from './heatHaze'
 import {
   breathLevel,
   liftTowardsLight,
@@ -49,11 +49,11 @@ const REDRAWS_PICTURE: readonly MotionKind[] = [
   'heathaze',
 ]
 /** How tall a strip of the heat haze's picture is, in canvas pixels. */
-const HAZE_ROW_PX = 3
+const HAZE_ROW_PX = 4
 /** How wide a column of a strip is, in canvas pixels: each is pushed on its own so the sides can fade. */
-const HAZE_COLUMN_PX = 24
-/** How much of the shape's width the haze takes to fade out at a side, as a fraction. */
-const HAZE_SIDE_FADE = 0.25
+const HAZE_COLUMN_PX = 32
+/** How far a column reaches under its right-hand neighbour, so a push that differs between them leaves no gap. */
+const HAZE_COLUMN_OVERLAP_PX = 4
 /** How close a shape's side must lie to the picture's edge to count as running to it, in canvas pixels. */
 const HAZE_EDGE_PX = 1.5
 /** How many vertical strips a light beam is laid in across its width. */
@@ -1218,9 +1218,9 @@ export function createMotionScene(): MotionScene {
   /**
    * Heat haze: the picture inside the layer's shape redrawn in rows, each cut
    * into short columns that are pushed sideways by the climbing waves. The push
-   * is strongest at the bottom of the shape and fades towards its top and its
-   * sides, except along a side that lies on the picture's own edge, where it
-   * stays strong. The caller has clipped to the shape.
+   * is strongest low in the shape and fades towards its top, its sides and its
+   * very bottom, except along a side or the bottom that lies on the
+   * picture's own visible edge, where it stays strong. The caller has clipped to the shape.
    */
   function drawHeatHaze(
     c: CanvasRenderingContext2D,
@@ -1235,20 +1235,21 @@ export function createMotionScene(): MotionScene {
     const drawnH = picture.height * cover()
     const left = (width - drawnW) / 2
     const top = (height - drawnH) / 2
-    const onEdge = (distance: number): boolean => distance <= HAZE_EDGE_PX
-    const fadeLeft = !onEdge(Math.abs(rect.x - left))
-    const fadeRight = !onEdge(Math.abs(rect.x + rect.w - (left + drawnW)))
-    const fadeTop = !onEdge(Math.abs(rect.y - top))
-    const side = Math.max(1, rect.w * HAZE_SIDE_FADE)
+    // The picture's edges as far as they show: a cropped picture runs past the canvas.
+    const onEdge = (shape: number, edge: number): boolean =>
+      Math.abs(shape - edge) <= HAZE_EDGE_PX
+    const fadeLeft = !onEdge(rect.x, Math.max(0, left))
+    const fadeRight = !onEdge(rect.x + rect.w, Math.min(width, left + drawnW))
+    const fadeBottom = !onEdge(rect.y + rect.h, Math.min(height, top + drawnH))
     for (let y = rect.y; y < rect.y + rect.h; y += HAZE_ROW_PX) {
-      const vertical = fadeTop ? hazeEnvelope((y - rect.y) / rect.h) : 1
+      const vertical = hazeEnvelope((y - rect.y) / rect.h, fadeBottom)
       const sy = ((y - top) / drawnH) * source.height
       for (let x = rect.x; x < rect.x + rect.w; x += HAZE_COLUMN_PX) {
         const w = Math.min(HAZE_COLUMN_PX, rect.x + rect.w - x)
         const mid = x + w / 2
         const horizontal = Math.min(
-          fadeLeft ? hazeEnvelope((mid - rect.x) / side) : 1,
-          fadeRight ? hazeEnvelope((rect.x + rect.w - mid) / side) : 1,
+          fadeLeft ? hazeSide((mid - rect.x) / rect.w) : 1,
+          fadeRight ? hazeSide((rect.x + rect.w - mid) / rect.w) : 1,
         )
         const push =
           hazePush(y - rect.y, mid - rect.x, clock, amount, k(), speed) *
@@ -1262,7 +1263,7 @@ export function createMotionScene(): MotionScene {
           (HAZE_ROW_PX / drawnH) * source.height,
           x + push,
           y,
-          w + 0.5,
+          w + HAZE_COLUMN_OVERLAP_PX,
           HAZE_ROW_PX + 0.2,
         )
       }
