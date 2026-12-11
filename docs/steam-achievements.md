@@ -118,8 +118,8 @@ In the Steamworks partner site, open the app, then **Stats & Achievements**.
    and maximum from the table; `FIRST_WORD` has no progress stat.
 3. **Publish** the changes (*Publish → Prepare for Publishing → Publish*). Until they are
    published, Steam knows none of them and the game's calls change nothing.
-3. For the optional moments: **Stats**, the eight `LORE_<n>_FOUND` and `LORE_<n>_COUNTED` (type
+4. For the optional moments: **Stats**, the eight `LORE_<n>_FOUND` and `LORE_<n>_COUNTED` (type
    **INT**, set by **Client**, *Increment Only*, min `0`, default `0`, max as in the table above).
    **Achievements**, once per row of the optional-moments table: set the **Hidden** box for the 18
    marked yes, set *Progress Stat* to `LORE_<n>_FOUND` with its maximum for the four lore ones.
-   Publish as above.
+   Publish them with the rest (step 3).

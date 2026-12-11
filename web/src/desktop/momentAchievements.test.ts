@@ -11,12 +11,15 @@ import {
 import type { SteamAchievements } from './spellAchievements'
 
 /** A Steam account kept in memory: its stats, and the order things unlocked. */
-function fakeSteam(
-  refuseStore = false,
-): SteamAchievements & { values: Record<string, number>; unlocked: string[] } {
+function fakeSteam(refuseStore = false): SteamAchievements & {
+  values: Record<string, number>
+  unlocked: string[]
+  stored: number
+} {
   const steam = {
     values: {} as Record<string, number>,
     unlocked: [] as string[],
+    stored: 0,
     achievement: {
       activate: (name: string): boolean => {
         steam.unlocked.push(name)
@@ -30,7 +33,10 @@ function fakeSteam(
         steam.values[name] = value
         return true
       },
-      store: (): boolean => !refuseStore,
+      store: (): boolean => {
+        steam.stored++
+        return !refuseStore
+      },
     },
   }
   return steam
@@ -83,8 +89,13 @@ describe('MomentRecord', () => {
     const steam = fakeSteam(true)
     const record = new MomentRecord()
     record.note(steam, ['nonsense', LORE_FINDS[3][0]])
-    steam.stats.store = (): boolean => true
+    expect(steam.stored).toBe(1)
+    steam.stats.store = (): boolean => {
+      steam.stored++
+      return true
+    }
     record.note(steam, [LORE_FINDS[3][0], 'nonsense'])
+    expect(steam.stored).toBe(2)
     expect(steam.values[loreFoundStat(3)]).toBe(1)
     expect(steam.unlocked).toEqual([])
   })

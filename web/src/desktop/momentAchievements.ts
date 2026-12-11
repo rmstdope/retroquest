@@ -96,6 +96,9 @@ export class MomentRecord {
   /** The moment ids last handled by this run, so a repeat makes no Steam call. */
   private handled = new Set<string>()
 
+  /** The acts whose lore count was set but not yet stored: the next call stores it again. */
+  private unsaved = new Set<number>()
+
   /**
    * Handle `ids`, the moments found in the game being played: unlock each
    * hidden achievement not yet unlocked, count each lore find not counted
@@ -141,10 +144,14 @@ export class MomentRecord {
     if (before === null) return false
     const after = before | known
     const count = bitCount(after)
-    if (after !== before) {
+    if (after !== before || this.unsaved.has(act)) {
       steam.stats.setInt(loreCountedStat(act), after)
       steam.stats.setInt(loreFoundStat(act), count)
-      if (!steam.stats.store()) return false
+      if (!steam.stats.store()) {
+        this.unsaved.add(act)
+        return false
+      }
+      this.unsaved.delete(act)
     }
     const name = loreAchievement(act)
     if (
