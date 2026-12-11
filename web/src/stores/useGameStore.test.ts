@@ -1606,6 +1606,48 @@ describe('useGameStore', () => {
       expect(store.turns[1]).not.toHaveProperty('restored')
     })
 
+    it('tells the desktop game which act ended as its closing page opens', async () => {
+      await startPlaying()
+      const noteActFinished = vi.fn()
+      vi.stubGlobal('window', {
+        desktopShell: { noteActFinished, noteSpells: vi.fn() },
+      })
+      try {
+        bridge.controller.isActRunning.mockReturnValue(false)
+        bridge.controller.isAcceptingInput.mockReturnValue(false)
+        bridge.controller.getActCompleteText.mockReturnValue('Act 1 done!')
+        bridge.controller.getNextActIntro.mockReturnValue('Act 2 begins.')
+        store.submitCommand('use map')
+        expect(noteActFinished).toHaveBeenCalledExactlyOnceWith(1)
+        expect(store.modalChapter).toMatchObject({ kind: 'complete' })
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    })
+
+    it('tells the desktop game the last act ended as the final page opens', async () => {
+      await startPlaying()
+      const noteActFinished = vi.fn()
+      vi.stubGlobal('window', {
+        desktopShell: { noteActFinished, noteSpells: vi.fn() },
+      })
+      try {
+        bridge.controller.getQuestProgress.mockReturnValue({
+          completed: 4,
+          total: 4,
+          actNumber: 4,
+          mainQuest: 'The Long Night',
+        })
+        bridge.controller.isActRunning.mockReturnValue(false)
+        bridge.controller.isAcceptingInput.mockReturnValue(false)
+        bridge.controller.isGameOver.mockReturnValue(true)
+        store.submitCommand('use crown')
+        expect(noteActFinished).toHaveBeenCalledExactlyOnceWith(4)
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    })
+
     it('keeps the act-completing answer in the old room; arrival marks the new one', async () => {
       await startPlaying()
       // The command completes the act: the engine already holds the next act's state

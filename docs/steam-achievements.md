@@ -27,6 +27,21 @@ The game never asks Steam for a progress pop-up, so Steam's pop-up appears only 
 earned; the bars move in Steam's list. The code is `web/src/desktop/spellAchievements.ts`. Its
 `SPELL_IDS` decide each spell's bit, so a new spell is only ever added at the end of that list.
 
+## Acts finished
+
+Five achievements, none hidden. Each is earned the moment the act's closing page opens (not when
+the player presses on), whatever came before it. Finishing Act IV earns two, *The Last Door*
+first, then *Welcome Home*, whichever of the three endings was chosen. One already earned is left
+alone. The code is `web/src/desktop/actAchievements.ts`.
+
+| API name | Name | Description | Progress |
+|---|---|---|---|
+| `ACT_1_FINISHED` | The First Mile | Finish Act I. | none |
+| `ACT_2_FINISHED` | Far From Home | Finish Act II. | none |
+| `ACT_3_FINISHED` | Tested | Finish Act III. | none |
+| `ACT_4_FINISHED` | The Last Door | Finish Act IV. | none |
+| `GAME_FINISHED` | Welcome Home | Finish the game. | none |
+
 ## What to enter in Steamworks
 
 In the Steamworks partner site, open the app, then **Stats & Achievements**.
@@ -36,7 +51,7 @@ In the Steamworks partner site, open the app, then **Stats & Achievements**.
      max `17`, default `0`, display name `Spells learned`.
    - `SPELLS_COUNTED`: type **INT**, set by **Client**, *Increment Only* ticked, min `0`,
      max `131071`, default `0`, display name `Spells counted`.
-2. **Achievements**, *New Achievement*, once per row of the first table: the API name, the name
+2. **Achievements**, *New Achievement*, once per row of the tables above: the API name, the name
    and the description exactly as written there, set by **Client**, not hidden, with an icon.
    For `NINE_WORDS` and `EVERY_WORD`, set *Progress Stat* to `SPELLS_LEARNED` with the minimum
    and maximum from the table; `FIRST_WORD` has no progress stat.

@@ -15,6 +15,7 @@ import {
   shell,
 } from 'electron'
 import { aboutPanel } from './aboutPanel'
+import { serveActAchievements } from './actAchievements'
 import { serveSpellAchievements } from './spellAchievements'
 import {
   loadSteamworks,
@@ -123,6 +124,8 @@ if (
     serveSaveFiles(ipcMain, saveFolder(app.getPath('appData')))
     // Spells learned count toward the Steam achievements, in the Steam copy.
     serveSpellAchievements(ipcMain, steamClient)
+    // Finishing an act earns its achievement, and the last the game's.
+    serveActAchievements(ipcMain, steamClient)
     const root = join(import.meta.dirname, '../dist')
     protocol.handle(APP_SCHEME, (request) => appFileResponse(root, request))
     // The packaged app's version is the game's; `npm run desktop` has no

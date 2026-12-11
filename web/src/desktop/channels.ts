@@ -10,5 +10,6 @@ export const CHANNELS = {
   saveWrite: 'save-write',
   saveRemove: 'save-remove',
   spellsKnown: 'spells-known',
+  actFinished: 'act-finished',
   steamOverlay: 'steam-overlay',
 } as const
