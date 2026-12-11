@@ -44,6 +44,7 @@ describe('the motion renderer the studio loads', () => {
         'lightshafts',
         'heathaze',
         'bubbles',
+        'lampglow',
       ].sort(),
     )
     const spots = EFFECT_TYPES.filter((t) => t.spot).map((t) => t.type)
@@ -56,6 +57,7 @@ describe('the motion renderer the studio loads', () => {
         'lightshafts',
         'heathaze',
         'bubbles',
+        'lampglow',
         'moonglow',
         'ripples',
         'smoke',
@@ -85,7 +87,7 @@ describe('the motion renderer the studio loads', () => {
       EFFECT_TYPES.filter((t) => t.settings.some((s) => s.id === 'glow')).map(
         (t) => t.type,
       ),
-    ).toEqual(['fire', 'moonglow', 'lightning'])
+    ).toEqual(['fire', 'moonglow', 'lightning', 'lampglow'])
     expect(
       EFFECT_TYPES.filter((t) =>
         t.settings.some((s) => s.id === 'strength'),

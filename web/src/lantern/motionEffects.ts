@@ -64,7 +64,7 @@ function band(
   ]
 }
 
-/** The amount of an effect: 1 is the density the game always had. For fire and the moon's glow it widens the glow's reach (inside the spot); for pond ripples it is how closely the waves are spaced, and 0 stills them. */
+/** The amount of an effect: 1 is the density the game always had. For fire, the moon's glow and a lamp's glow it widens the glow's reach (inside the spot); for pond ripples it is how closely the waves are spaced, and 0 stills them. */
 const AMOUNT: EffectSetting = {
   id: 'amount',
   title: 'Amount',
@@ -207,6 +207,12 @@ export const EFFECT_TYPES: readonly EffectType[] = [
     title: 'Light shafts',
     spot: true,
     settings: [AMOUNT, SPEED],
+  },
+  {
+    type: 'lampglow',
+    title: 'Lamp glow',
+    spot: true,
+    settings: [AMOUNT, SPEED, GLOW],
   },
 ]
 

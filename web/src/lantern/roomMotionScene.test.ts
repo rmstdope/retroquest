@@ -2082,3 +2082,127 @@ describe('bubbles', () => {
     expect(scene.isEmpty()).toBe(true)
   })
 })
+
+describe('lamp glow', () => {
+  /** A canvas 1280 × 720, where the picture's 1920 pixels are drawn 2/3 as wide. */
+  const SIZE: [number, number] = [1280, 720]
+  const MIDDLE = { x: 0.5, y: 0.5 }
+
+  /** What drawing a scene with one lamp glow asked of the canvas. */
+  interface Drawn {
+    gradients: number[][]
+    stops: [number, string][][]
+    composite: string[]
+  }
+
+  /** Draws a lamp glow of `settings` after `ms` milliseconds and records its gradients. */
+  function draw(
+    extra: Partial<{
+      settings: Record<string, number>
+      mark: { x: number; y: number }
+      polygon: { x: number; y: number }[]
+    }> = {},
+    ms = 0,
+  ): Drawn {
+    const scene = sceneOf(...SIZE)
+    scene.setEffects(
+      [
+        {
+          kind: 'lampglow',
+          settings: extra.settings,
+          box: { ...BOX, mark: extra.mark ?? MIDDLE },
+          polygon: extra.polygon,
+        },
+      ],
+      true,
+    )
+    if (ms > 0) scene.step(ms)
+    const out: Drawn = { gradients: [], stops: [], composite: [] }
+    const createRadialGradient = (...args: number[]) => {
+      out.gradients.push(args)
+      const stops: [number, string][] = []
+      out.stops.push(stops)
+      return {
+        addColorStop: (at: number, colour: string) => stops.push([at, colour]),
+      }
+    }
+    const ctx = fakeContext({ createRadialGradient })
+    scene.draw(
+      new Proxy(ctx, {
+        set: (t, key: string, value) => {
+          if (key === 'globalCompositeOperation') out.composite.push(value)
+          return true
+        },
+      }),
+    )
+    return out
+  }
+
+  /** The opacity of a gradient's first stop. */
+  const peak = (d: Drawn): number =>
+    Number(/,([\d.e-]+)\)$/.exec(d.stops[0][0][1])?.[1])
+
+  it('lights a pool at the mark, 80 pixels out on a 960 pixel picture, brightest at the flame', () => {
+    const d = draw()
+    const [x, y, inner, , , radius] = d.gradients[0]
+    expect(x).toBeCloseTo(640)
+    expect(y).toBeCloseTo(360)
+    expect(inner).toBe(0)
+    // 80 px on 960 is 106.7 px on 1280.
+    expect(radius).toBeCloseTo(106.67, 1)
+    expect(d.composite).toContain('lighter')
+    expect(d.stops[0][0][1]).toMatch(/^rgba\(255,214,140,/)
+    expect(d.stops[0][0][0]).toBe(0)
+    expect(d.stops[0].at(-1)).toEqual([1, 'rgba(255,214,140,0)'])
+  })
+
+  it('reaches further with its amount, but fades out before the nearest edge of the shape', () => {
+    expect(draw({ settings: { amount: 1.2 } }).gradients[0][5]).toBeGreaterThan(
+      draw().gradients[0][5],
+    )
+    for (const amount of [1, 3, 5]) {
+      const radius = draw({ settings: { amount } }).gradients[0][5]
+      expect(radius).toBeLessThan(180)
+    }
+  })
+
+  it('shines from the middle of the shape when the mark lies outside it', () => {
+    const [x, y] = draw({ mark: { x: 0.9, y: 0.3 } }).gradients[0]
+    expect(x).toBeCloseTo(640)
+    expect(y).toBeCloseTo(360)
+  })
+
+  it('plays nothing when the mark and the middle are both outside the shape', () => {
+    const hollow = [
+      { x: 0.25, y: 0.25 },
+      { x: 0.75, y: 0.25 },
+      { x: 0.75, y: 0.35 },
+      { x: 0.35, y: 0.35 },
+      { x: 0.35, y: 0.75 },
+      { x: 0.25, y: 0.75 },
+    ]
+    expect(
+      draw({ mark: { x: 0.9, y: 0.3 }, polygon: hollow }).gradients,
+    ).toHaveLength(0)
+  })
+
+  it('shows no light at amount 0 or glow 0', () => {
+    expect(draw({ settings: { amount: 0 } }).gradients).toHaveLength(0)
+    expect(draw({ settings: { glow: 0 } }).gradients).toHaveLength(0)
+  })
+
+  it('is brighter with more glow and wavers over time, but not at speed 0', () => {
+    expect(peak(draw({ settings: { glow: 2 } }))).toBeGreaterThan(peak(draw()))
+    const levels = [0, 300, 700, 1100, 1700].map((ms) => peak(draw({}, ms)))
+    expect(new Set(levels).size).toBeGreaterThan(2)
+    const still = [0, 300, 700, 1100, 1700].map((ms) =>
+      peak(draw({ settings: { speed: 0 } }, ms)),
+    )
+    expect(new Set(still).size).toBe(1)
+  })
+
+  it('keeps the pool the same size while it wavers', () => {
+    const radii = [0, 500, 1000].map((ms) => draw({}, ms).gradients[0][5])
+    expect(new Set(radii).size).toBe(1)
+  })
+})

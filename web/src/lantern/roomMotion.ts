@@ -2,7 +2,7 @@
  * The gentle movement laid over a room's painting: what floats anywhere over
  * the picture (dust, leaves, embers, fireflies, low mist, rain; each plays
  * inside the shapes drawn for it, else in its default placement) and what lives
- * on a drawn spot only (water, fire, smoke, heat haze, bubbles, lightning, light shafts). The game declares none
+ * on a drawn spot only (water, fire, smoke, heat haze, bubbles, lamp glow, lightning, light shafts). The game declares none
  * of it: the navigator tunes each image's effects in Content Studio, and they reach the
  * game in the images manifest, under the image's `effects`, exactly as the
  * studio exports them: each with its `kind` (one the renderer has,
@@ -35,6 +35,7 @@ export type SpotKind =
   | 'moonglow'
   | 'lightning'
   | 'lightshafts'
+  | 'lampglow'
 /** Any kind of movement. */
 export type MotionKind = FloatKind | SpotKind
 
@@ -52,6 +53,7 @@ export const SPOT_KINDS: readonly SpotKind[] = [
   'moonglow',
   'lightning',
   'lightshafts',
+  'lampglow',
 ]
 
 /** A box on a picture: fractions of the picture, as the studio writes them. */
