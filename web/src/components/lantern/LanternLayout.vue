@@ -66,6 +66,7 @@ import TutorialNote from './TutorialNote.vue'
 import TutorialRings from './TutorialRings.vue'
 import { provideFocusReturn } from '@/composables/useFocusReturn'
 import { useFullscreen } from '@/composables/useFullscreen'
+import { useSteamOverlay } from '@/composables/useSteamOverlay'
 import { useDesktopQuit } from '@/composables/useDesktopQuit'
 import { nameActions, type NameAction } from '@/lantern/nameActions'
 import { parseCountedName } from '@/lantern/inventoryChanges'
@@ -2532,15 +2533,20 @@ watch(
   },
 )
 
-// The narration waits, mid-line, while the menu or anything from it is open;
-// the music and the room's sounds play on. A window of the journey opened from
-// the game (J, Q, M) is not the menu: it lets the voice read on and catches up.
+/** Whether Steam's overlay is open over the game (the Steam copy only). */
+const steamOverlay = useSteamOverlay()
+
+// The narration waits, mid-line, while the menu or anything from it is open,
+// or Steam's overlay; the music and the room's sounds play on (softened under
+// the overlay, by `useActMusic`). A window of the journey opened from the game
+// (J, Q, M) is not the menu: it lets the voice read on and catches up.
 watch(
   () =>
     (gameDialog.value !== null &&
       !(isJourney(gameDialog.value) && menuEntry.value === null)) ||
     game.quitAsked ||
-    feedback.open,
+    feedback.open ||
+    steamOverlay.value,
   (open) => (open ? narration.pause() : narration.resume()),
 )
 
