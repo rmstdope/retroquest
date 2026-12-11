@@ -127,6 +127,25 @@ describe('moveSavesToFiles', () => {
     expect(local.getItem(QUICK_STORY_KEY)).toBe('story')
   })
 
+  it('keeps every moved file when clearing the old copies fails', () => {
+    const files = createMemoryStorage()
+    const memory = createMemoryStorage()
+    const local: AppStorage = {
+      ...memory,
+      removeItem: (key: string) => {
+        if (key === QUICK_STORY_KEY) throw new Error('blocked')
+        memory.removeItem(key)
+      },
+    }
+    local.setItem(QUICK_KEY, 'data')
+    local.setItem(QUICK_STORY_KEY, 'story')
+
+    moveSavesToFiles(files, local)
+
+    expect(files.getItem(QUICK_KEY)).toBe('data')
+    expect(files.getItem(QUICK_STORY_KEY)).toBe('story')
+  })
+
   it('keeps a save it could not move, to try again at the next start', () => {
     const files: AppStorage = {
       ...createMemoryStorage(),

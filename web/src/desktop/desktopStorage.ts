@@ -27,23 +27,34 @@ export function desktopStorage(
  * Move the saves kept in `local` (where the desktop game kept them before)
  * into `files`, one group of keys at a time (`SAVE_GROUPS`): a group moves
  * whole, and only when no file holds any of its keys yet; otherwise both stay
- * as they are, so two quick saves are never mixed. A group that cannot be
- * moved stays in `local`, to be moved next time.
+ * as they are, so two quick saves are never mixed. A group whose files
+ * cannot all be written stays in `local`, to be moved next time; once they
+ * are written, an old copy that cannot be cleared from `local` stays behind.
  */
 export function moveSavesToFiles(files: AppStorage, local: AppStorage): void {
   for (const group of SAVE_GROUPS) {
     const written: string[] = []
     try {
       if (group.some((key) => files.getItem(key) !== null)) continue
-      const kept = group.filter((key) => local.getItem(key) !== null)
-      for (const key of kept) {
-        files.setItem(key, local.getItem(key) ?? '')
+      for (const key of group) {
+        const kept = local.getItem(key)
+        if (kept === null) continue
+        files.setItem(key, kept)
         written.push(key)
       }
-      for (const key of kept) local.removeItem(key)
     } catch (error) {
       console.error(error)
       undo(files, written)
+      continue
+    }
+    // Every file is written, so the move is done: an old copy that cannot be
+    // cleared only stays behind, unread.
+    for (const key of written) {
+      try {
+        local.removeItem(key)
+      } catch (error) {
+        console.error(error)
+      }
     }
   }
 }
