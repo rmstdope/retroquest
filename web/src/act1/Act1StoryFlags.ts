@@ -100,6 +100,21 @@ export const VIRTUE_MERCY = 'mercy'
 export const VIRTUE_TRUTH = 'truth'
 export const VIRTUE_SELFLESS = 'selfless'
 
+/**
+ * The optional moments Act I records with `recordMoment`, for the Steam
+ * achievements (the desktop game's table holds the same ids): the three
+ * virtue moments, the stranger at the Old Mill and the five lore finds.
+ */
+export const MOMENT_TILDA_TRUTH = 'tilda_truth'
+export const MOMENT_MERCHANT_BREAD = 'merchant_bread'
+export const MOMENT_FOX_KIT_FREED = 'fox_kit_freed'
+export const MOMENT_STRANGER_AT_MILL = 'stranger_at_mill'
+export const MOMENT_LORE_NAMING = 'lore1_naming'
+export const MOMENT_LORE_MARK = 'lore1_mark'
+export const MOMENT_LORE_RUMOUR = 'lore1_rumour'
+export const MOMENT_LORE_GRANDMOTHER = 'lore1_grandmother'
+export const MOMENT_LORE_ROAD = 'lore1_road'
+
 /** The General Store's sound trigger, fired as the shopkeeper takes Patches back and the store reopens. */
 export const TRIGGER_PATCHES_RETURNS = 'patches-returns'
 /** Set when Elior gives Grandmother his mother's locket and she has seen it. */

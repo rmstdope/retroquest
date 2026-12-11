@@ -11,6 +11,8 @@ import {
   FLAG_TILDA_ASKED_ABOUT_WELL,
   FLAG_TILDA_SPRING_LINE_SAID,
   FLAG_VILLAGER_TALKED_TO,
+  MOMENT_LORE_RUMOUR,
+  MOMENT_TILDA_TRUTH,
   VIRTUE_TRUTH,
 } from '../Act1StoryFlags'
 import { AncientAmulet } from '../items/AncientAmulet'
@@ -22,6 +24,9 @@ const MALAKAR = /malakar/i
 
 /** The healer's name, which she answers with gossip. */
 const MIRA = /\bmira\b/i
+
+/** The place of Tilda's moon rumour, a lore find, among her rumours. */
+const MOON_RUMOUR = 6
 
 /**
  * Tilda, the baker's wife: a friendly Willowbrook local who cycles through
@@ -182,6 +187,9 @@ export class Villager extends Character {
       )
     }
     const rumor = this.dialogueOptions[this.dialogueIndex]
+    if (this.dialogueIndex === MOON_RUMOUR) {
+      gameState.recordMoment(MOMENT_LORE_RUMOUR)
+    }
     // Cycle through dialogue
     this.dialogueIndex = (this.dialogueIndex + 1) % this.dialogueOptions.length
     return speech(rumor)
@@ -229,6 +237,7 @@ export class Villager extends Character {
       )
     }
     gameState.addVirtue(VIRTUE_TRUTH)
+    gameState.recordMoment(MOMENT_TILDA_TRUTH)
     return (
       `You tell ${characterName(this.name)} it was you: ` +
       'a spell, and a little help from the healer.' +

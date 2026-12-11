@@ -5,6 +5,7 @@ import { Scenery } from '../items/Scenery'
 import {
   FLAG_FOUND_RUNE_TOKEN,
   FLAG_STRANGER_SEEN_AT_MILL,
+  MOMENT_STRANGER_AT_MILL,
 } from '../Act1StoryFlags'
 
 const DESCRIPTION_START =
@@ -99,6 +100,7 @@ export class OldMill extends Room {
       return ''
     }
     gameState.setStoryFlag(FLAG_STRANGER_SEEN_AT_MILL, true)
+    gameState.recordMoment(MOMENT_STRANGER_AT_MILL)
     return STRANGER_SIGHTING
   }
 }

@@ -17,6 +17,7 @@ import {
   FLAG_JOURNEY_BLESSED,
   FLAG_PRIEST_BLESSED,
   FLAG_PRIEST_TALKED_TO,
+  MOMENT_LORE_NAMING,
 } from '../Act1StoryFlags'
 
 /** The byword for Malakar, said anywhere in the words. */
@@ -122,6 +123,7 @@ export class Priest extends Character {
   private talkAnswer(gameState: GameState): string {
     if (!gameState.getStoryFlag(FLAG_PRIEST_TALKED_TO)) {
       gameState.setStoryFlag(FLAG_PRIEST_TALKED_TO, true)
+      gameState.recordMoment(MOMENT_LORE_NAMING)
       return this.firstTalk()
     }
     return this.progressTalk(gameState)
