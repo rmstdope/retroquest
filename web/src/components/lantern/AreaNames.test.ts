@@ -1536,8 +1536,8 @@ describe('AreaNames', () => {
       .trigger('click', { clientX: 7, clientY: 8 })
     await w.get('[data-area-name="exit-north"]').trigger('click')
     expect(w.emitted('press')).toEqual([
-      [things[1], { x: 5, y: 6 }, true],
-      [things[0], { x: 7, y: 8 }, true],
+      [things[1], { x: 5, y: 6 }, true, expect.any(MouseEvent)],
+      [things[0], { x: 7, y: 8 }, true, expect.any(MouseEvent)],
     ])
   })
 })

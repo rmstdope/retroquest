@@ -38,7 +38,12 @@ const props = defineProps<{
   keepInView?: readonly string[]
 }>()
 const emit = defineEmits<{
-  press: [thing: AreaThing, at: { x: number; y: number }, byName: boolean]
+  press: [
+    thing: AreaThing,
+    at: { x: number; y: number },
+    byName: boolean,
+    event: MouseEvent,
+  ]
 }>()
 
 const root = ref<HTMLElement | null>(null)
@@ -117,7 +122,7 @@ function onClick(entry: PlacedName, event: MouseEvent): void {
       : { x: event.clientX, y: event.clientY }
   const target = byKey || !el ? entry : pressedThing(entry, el, at)
   const { x: _x, y: _y, rect: _rect, ...thing } = target
-  emit('press', thing, at, isFigureless(target.areaId))
+  emit('press', thing, at, isFigureless(target.areaId), event)
 }
 </script>
 
