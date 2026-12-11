@@ -162,4 +162,43 @@ describe('StagePicture movement', () => {
     expect(stagePic.find('canvas').exists()).toBe(true)
     vi.useRealTimers()
   })
+
+  it('hands the scene the picture that is up, so lightning can light it', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    for (const size of ['clientWidth', 'clientHeight'] as const)
+      vi.spyOn(HTMLElement.prototype, size, 'get').mockReturnValue(400)
+    const drawn: unknown[] = []
+    const context = new Proxy(
+      {
+        drawImage: (image: unknown) => drawn.push(image),
+        createRadialGradient: () => ({ addColorStop: () => {} }),
+      } as Record<string, unknown>,
+      { get: (t, k: string) => t[k] ?? (() => {}), set: () => true },
+    )
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      context as unknown as CanvasRenderingContext2D,
+    )
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      frames[0] = cb
+      return 1
+    })
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    const stagePic = await stage({
+      motion: [
+        {
+          kind: 'lightning',
+          box: BOX,
+          polygon: [
+            { x: 0.2, y: 0.2 },
+            { x: 0.6, y: 0.2 },
+            { x: 0.4, y: 0.6 },
+          ],
+        },
+      ],
+    })
+    for (let ms = 16; ms < 10_000 && drawn.length === 0; ms += 16)
+      frames[0]?.(ms)
+    expect(drawn[0]).toBe(stagePic.get('img.lq-pic-in').element)
+  })
 })

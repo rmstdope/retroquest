@@ -2,8 +2,8 @@
  * The gentle movement laid over a room's painting: what floats anywhere over
  * the picture (dust, leaves, embers, fireflies, low mist, rain; each plays
  * inside the shapes drawn for it, else in its default placement) and what lives
- * on a drawn spot only (water, fire, smoke, lightning). The game declares none of it: the
- * navigator tunes each image's effects in Content Studio, and they reach the
+ * on a drawn spot only (water, fire, smoke, lightning). The game declares none
+ * of it: the navigator tunes each image's effects in Content Studio, and they reach the
  * game in the images manifest, under the image's `effects`, exactly as the
  * studio exports them: each with its `kind` (one the renderer has,
  * `motionRenderer.ts`), its `settings` (numbers by setting id; a missing one

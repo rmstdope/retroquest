@@ -1253,33 +1253,149 @@ describe('lightning', () => {
     expect(quiet).toBeGreaterThan(1000)
   })
 
-  it('brightens the painting inside its shape and, less, everything outside it', () => {
+  /** One painting drawn onto the canvas: with what alpha and composite, and whether a clip was set first. */
+  interface Drawn {
+    alpha: number
+    composite: string
+    clipped: boolean
+    image: unknown
+  }
+
+  /** How strongly a frame's paintings add to the canvas: the greatest alpha among the added ones. */
+  const score = (drawn: Drawn[]): number =>
+    Math.max(
+      0,
+      ...drawn.filter((d) => d.composite === 'lighter').map((d) => d.alpha),
+    )
+
+  /** The paintings drawn on the frame of the first flash's strike (strength is about 1 at `glow`), or null if none flashes. */
+  function strikeFrame(
+    glow: number,
+    patches?: () => CanvasImageSource[],
+  ): Drawn[] {
     seedRandom(5)
     const scene = sceneOf(1280, 720)
-    scene.setSource(SOURCE)
-    scene.setEffects(
-      [{ kind: 'lightning', settings: { glow: 2 }, ...SPOT }],
-      true,
-    )
+    scene.setSource({ ...SOURCE, patches })
+    scene.setEffects([{ kind: 'lightning', settings: { glow }, ...SPOT }], true)
+    let best: Drawn[] = []
     for (let ms = 0; ms < 20_000; ms++) {
       scene.step(1)
-      const log: string[] = []
-      const alphas: number[] = []
-      const ctx = fakeContext({
-        clip: () => log.push('clip'),
-        drawImage: () => log.push('image'),
-      })
-      scene.draw(ctx)
-      const seen = log.join(',')
-      if (!seen.includes('image')) continue
-      // The painting is drawn over the whole canvas, then again inside the shape.
-      expect(seen).toContain('clip')
-      expect(log.indexOf('image')).toBeLessThan(log.indexOf('clip'))
-      expect(log.lastIndexOf('image')).toBeGreaterThan(log.indexOf('clip'))
-      expect(alphas).toEqual([])
-      return
+      const drawn: Drawn[] = []
+      const state = { globalAlpha: 1, globalCompositeOperation: 'source-over' }
+      let clipped = false
+      const ctx = new Proxy(
+        {
+          drawImage: (image: unknown) =>
+            drawn.push({
+              alpha: state.globalAlpha,
+              composite: state.globalCompositeOperation,
+              clipped,
+              image,
+            }),
+          clip: () => (clipped = true),
+          createRadialGradient: () => GRADIENT,
+        } as Record<string, unknown>,
+        {
+          get: (t, k: string) =>
+            k in state ? state[k as keyof typeof state] : (t[k] ?? noop),
+          set: (_t, k: string, v: unknown) => {
+            if (k in state) (state as Record<string, unknown>)[k] = v
+            return true
+          },
+        },
+      )
+      scene.draw(ctx as unknown as CanvasRenderingContext2D)
+      if (score(drawn) > score(best)) best = drawn
+      if (ms > 4000 && best.length > 0) break
     }
-    throw new Error('no flash seen')
+    return best
+  }
+
+  it('repaints the painting brighter, a little over all of it and a lot inside its shape', () => {
+    const drawn = strikeFrame(1)
+    expect(drawn.length).toBeGreaterThan(2)
+    // First the painting as it is, opaque, so the overlay holds what lies beneath it.
+    expect(drawn[0]).toMatchObject({
+      alpha: 1,
+      composite: 'source-over',
+      clipped: false,
+    })
+    const outside = drawn.filter((d) => d.composite === 'lighter' && !d.clipped)
+    const inside = drawn.filter((d) => d.composite === 'lighter' && d.clipped)
+    expect(outside.length).toBeGreaterThan(0)
+    expect(inside.length).toBeGreaterThan(0)
+    // Inside is far brighter than outside, and no flat colour is laid on it.
+    expect(Math.max(...outside.map((d) => d.alpha))).toBeLessThan(
+      Math.max(...inside.map((d) => d.alpha)) / 4,
+    )
+    expect(drawn.every((d) => d.image === SOURCE.image)).toBe(true)
+  })
+
+  it('flares more at a higher Glow', () => {
+    const peak = (glow: number): number =>
+      Math.max(
+        ...strikeFrame(glow)
+          .filter((d) => d.clipped && d.composite === 'lighter')
+          .map((d) => d.alpha),
+      )
+    expect(peak(0.5)).toBeLessThan(peak(1))
+  })
+
+  it('keeps the flare to a blurred shape on an offscreen canvas where there is one, at the canvas resolution', () => {
+    const made: { w: number; h: number }[] = []
+    const modes: unknown[] = []
+    const blurs: unknown[] = []
+    class FakeOffscreen {
+      constructor(
+        public width: number,
+        public height: number,
+      ) {
+        made.push({ w: width, h: height })
+      }
+      getContext(): unknown {
+        return new Proxy({ canvas: this } as Record<string, unknown>, {
+          get: (t, k: string) => t[k] ?? noop,
+          set: (_t, k: string, v: unknown) => {
+            if (k === 'globalCompositeOperation') modes.push(v)
+            if (k === 'shadowBlur') blurs.push(v)
+            return true
+          },
+        })
+      }
+    }
+    vi.stubGlobal('OffscreenCanvas', FakeOffscreen)
+    try {
+      seedRandom(5)
+      const scene = sceneOf(1280, 720)
+      scene.setSource(SOURCE)
+      scene.setEffects([{ kind: 'lightning', ...SPOT }], true)
+      const target = {
+        canvas: { width: 2560, height: 1440 },
+        drawImage: vi.fn(),
+        clip: vi.fn(),
+      }
+      for (let ms = 0; ms < 20_000 && made.length === 0; ms += 5) {
+        scene.step(5)
+        scene.draw(
+          new Proxy(target as Record<string, unknown>, {
+            get: (t, k: string) => t[k] ?? noop,
+            set: () => true,
+          }) as unknown as CanvasRenderingContext2D,
+        )
+      }
+      expect(made[0]).toEqual({ w: 2560, h: 1440 })
+      expect(modes).toContain('destination-in')
+      expect(Number(blurs[0])).toBeGreaterThan(0)
+      expect(target.clip).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('repaints the patches laid over the painting too, so a flash never wipes them out', () => {
+    const patch = {} as CanvasImageSource
+    const drawn = strikeFrame(1, () => [patch])
+    expect(drawn.filter((d) => d.image === patch).length).toBeGreaterThan(2)
   })
 
   it('is still while the picture is empty of effects (less motion)', () => {

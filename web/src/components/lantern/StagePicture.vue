@@ -6,6 +6,7 @@ import type { MotionSpec } from '@/lantern/roomMotion'
 import {
   createMotionScene,
   type MotionScene,
+  type PictureSource,
   type PictureSize,
 } from '@/lantern/roomMotionScene'
 import { useSceneStore } from '@/stores/useSceneStore'
@@ -397,6 +398,21 @@ function startFrames(): void {
   frame = requestAnimationFrame(drawFrame)
 }
 
+/** The painting that is up, with the patches laid over it, for the effects that redraw it (lightning); null while it is not on the page. */
+function shownPicture(): PictureSource | null {
+  const image = root.value?.querySelector<HTMLImageElement>('img.lq-pic-in')
+  if (!image) return null
+  return {
+    image,
+    width: image.naturalWidth || 1,
+    height: image.naturalHeight || 1,
+    patches: () =>
+      Array.from(
+        root.value?.querySelectorAll<HTMLImageElement>('img.lq-patch-on') ?? [],
+      ).filter((patch) => patch.complete && patch.naturalWidth > 0),
+  }
+}
+
 /**
  * Bring the scene in step with the room and the story. Only the picture that
  * is up is moved over: the old room keeps its own movement until the dark. A
@@ -411,6 +427,7 @@ function syncMotion(fresh: boolean): void {
     motionScene = createMotionScene()
     sizeCanvas()
   }
+  if (fresh) motionScene.setSource(shownPicture())
   motionScene.setEffects(props.motion, fresh)
   canvasUp.value = props.motion.length > 0 || !motionScene.isEmpty()
   startFrames()
