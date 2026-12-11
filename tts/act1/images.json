@@ -539,15 +539,23 @@
         "area": "rare-flower"
       },
       {
-        "id": "darkness-lifted",
-        "title": "Darkness lifted",
-        "text": "Make the glade sunlit: the unnatural dimness gone, warm daylight falling through the gap in the canopy."
-      },
-      {
         "id": "deer-appears",
         "title": "Deer appears",
         "text": "Add Deer to the picture.",
         "area": "deer"
+      },
+      {
+        "id": "darkness-lifted",
+        "title": "Darkness lifted",
+        "text": "Lying on the glade with the deer: make the glade sunlit, the unnatural dimness gone, warm daylight falling through the gap in the canopy, the deer still there.",
+        "over": "deer-appears"
+      },
+      {
+        "id": "shiny-pebble-lit-taken",
+        "title": "Shiny Pebble taken, lit glade",
+        "text": "Remove the shiny pebble from the sunlit picture.",
+        "area": "shiny-pebble",
+        "over": "darkness-lifted"
       }
     ]
   },

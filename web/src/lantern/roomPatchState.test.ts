@@ -10,6 +10,7 @@ import { FLAG_PATCHES_RETURNED } from '@/act1/Act1StoryFlags'
 import { Key } from '@/act1/items/Key'
 import { HiddenGlade } from '@/act1/rooms/HiddenGlade'
 import { Lantern } from '@/act1/items/Lantern'
+import { ShinyPebble } from '@/act1/items/ShinyPebble'
 import { WitheredCarrot } from '@/act1/items/WitheredCarrot'
 import { Act2 } from '@/act2/Act2'
 import { Act3 } from '@/act3/Act3'
@@ -54,6 +55,29 @@ describe('appliedPatchIds', () => {
     expect(appliedPatchIds(act, 'HiddenGlade', game.state)).toContain(
       'darkness-lifted',
     )
+  })
+
+  it('paints the lit glade over the deer, so the deer stays, and the taken pebble over the lit glade', () => {
+    const act = new Act1()
+    const game = new Game([act])
+    const glade = game.state.allRooms.HiddenGlade
+    if (!(glade instanceof HiddenGlade)) throw new Error('Expected the glade')
+    const patches = act.roomPatches('HiddenGlade')
+    const patch = (id: string): ImagePatch | undefined =>
+      patches.find((p) => p.id === id)
+    expect(patch('darkness-lifted')?.over).toBe('deer-appears')
+    expect(patch('shiny-pebble-lit-taken')?.over).toBe('darkness-lifted')
+    glade.items = glade.items.filter((i) => !(i instanceof ShinyPebble))
+    expect(appliedPatchIds(act, 'HiddenGlade', game.state)).toEqual([
+      'shiny-pebble-taken',
+    ])
+    glade.lightSpellCast = true
+    const lit = appliedPatchIds(act, 'HiddenGlade', game.state)
+    expect(lit).toEqual([
+      'shiny-pebble-taken',
+      'darkness-lifted',
+      'shiny-pebble-lit-taken',
+    ])
   })
 
   it('shows an appears patch only once the thing is in the room', () => {

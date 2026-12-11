@@ -284,11 +284,24 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       when: 'present',
     },
     {
+      id: 'deer-appears',
+      title: 'Deer appears',
+      text: 'Add Deer to the picture.',
+      area: 'deer',
+      when: 'present',
+    },
+    // The light comes only after the deer (the flower it brings buys the
+    // Light spell, and the flower is gone by then), so the lit glade is
+    // painted over the deer and the deer stays in it.
+    {
       id: 'darkness-lifted',
       title: 'Darkness lifted',
       text:
-        'Make the glade sunlit: the unnatural dimness gone, warm daylight ' +
-        'falling through the gap in the canopy.',
+        'Lying on the glade with the deer: make the glade sunlit, the ' +
+        'unnatural dimness gone, warm daylight falling through the gap in ' +
+        'the canopy, the deer still there.',
+      over: 'deer-appears',
+      layer: 1,
       // Once the light spell has lifted the darkness; the room's own flag, so
       // it holds whichever room the player stands in.
       when: (c) => {
@@ -296,12 +309,23 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
         return glade instanceof HiddenGlade && glade.lightSpellCast
       },
     },
+    // The pebble can be taken before or after the light, so it is gone on the
+    // dark picture and again on the lit one.
     {
-      id: 'deer-appears',
-      title: 'Deer appears',
-      text: 'Add Deer to the picture.',
-      area: 'deer',
-      when: 'present',
+      id: 'shiny-pebble-lit-taken',
+      title: 'Shiny Pebble taken, lit glade',
+      text: 'Remove the shiny pebble from the sunlit picture.',
+      area: 'shiny-pebble',
+      over: 'darkness-lifted',
+      layer: 2,
+      when: (c) => {
+        const glade = c.state.allRooms.HiddenGlade
+        return (
+          glade instanceof HiddenGlade &&
+          glade.lightSpellCast &&
+          !c.things.has('shiny-pebble')
+        )
+      },
     },
   ],
   VillageChapel: [
