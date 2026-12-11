@@ -170,3 +170,28 @@ export const FLAG_ACT4_ELENA_MESSAGE_HEARD = 'act4_elena_message_heard'
 export const FLAG_ACT4_KING_ENDING_LINE_SAID = 'act4_king_ending_line_said'
 /** Set once King Alden has said the oath he kept (said once). */
 export const FLAG_ACT4_KING_OATH_SAID = 'act4_king_oath_said'
+
+/**
+ * The optional moments this act records with `recordMoment`, for the Steam
+ * achievements (the desktop game's table holds the same ids).
+ */
+export const MOMENT_CAPTAIN_CHAIN = 'captain_chain'
+export const MOMENT_REFLECTION_TRUTH = 'reflection_truth'
+export const MOMENT_WARRIORS_REST = 'warriors_rest'
+export const MOMENT_BARGAIN = 'bargain'
+export const MOMENT_NYX_GIFTS = 'nyx_gifts'
+export const MOMENT_LORE_GATES = 'lore4_gates'
+export const MOMENT_LORE_KING = 'lore4_king'
+export const MOMENT_LORE_MOOR = 'lore4_moor'
+
+/**
+ * The optional moments a story flag already says happened, as `[flag, moment]`
+ * pairs: a save made before moments were recorded gets them on load.
+ */
+export const MOMENTS_FROM_FLAGS: readonly (readonly [string, string])[] = [
+  [FLAG_ACT4_CHAIN_GIVEN, MOMENT_CAPTAIN_CHAIN],
+  [FLAG_ACT4_TRUTH_TOLD, MOMENT_REFLECTION_TRUTH],
+  [FLAG_ACT4_WARRIORS_AT_PEACE, MOMENT_WARRIORS_REST],
+  [FLAG_ACT4_THRONE_BARGAIN_SEEN, MOMENT_BARGAIN],
+  [FLAG_ACT4_KING_OATH_SAID, MOMENT_LORE_KING],
+]

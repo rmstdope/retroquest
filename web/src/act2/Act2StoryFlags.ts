@@ -123,3 +123,17 @@ export const MOMENT_LORE_GRANT = 'lore2_grant'
 export const MOMENT_LORE_OATH = 'lore2_oath'
 export const MOMENT_LORE_LIBRARIAN = 'lore2_librarian'
 export const MOMENT_LORE_CEDRIC = 'lore2_cedric'
+
+/**
+ * The optional moments a story flag already says happened, as `[flag, moment]`
+ * pairs: a save made before moments were recorded gets them on load.
+ */
+export const MOMENTS_FROM_FLAGS: readonly (readonly [string, string])[] = [
+  [FLAG_WREN_FLOWER_GIVEN, MOMENT_CHILD_FLOWER],
+  [FLAG_MARCUS_TOLD_TRUTH, MOMENT_MARCUS_TRUTH],
+  [FLAG_BRENN_FORGIVEN, MOMENT_BRENN_FORGIVEN],
+  [FLAG_HISTORIANS_OATH_LINE_SAID, MOMENT_LORE_GRANT],
+  [FLAG_COURT_HERALD_OATH_LINE_SAID, MOMENT_LORE_OATH],
+  [FLAG_LIBRARIAN_NAMED_THE_LAND, MOMENT_LORE_LIBRARIAN],
+  [FLAG_CEDRIC_OATH_LINE_SAID, MOMENT_LORE_CEDRIC],
+]

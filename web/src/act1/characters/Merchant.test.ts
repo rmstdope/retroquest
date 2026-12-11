@@ -10,6 +10,7 @@ import {
   FLAG_KEPT_MOTHERS_RING,
   FLAG_MERCHANT_NEWS_HEARD,
   VIRTUE_SELFLESS,
+  MOMENT_MERCHANT_BREAD,
 } from '../Act1StoryFlags'
 import { Horseshoe } from '../items/Horseshoe'
 import { ShinyRing } from '../items/ShinyRing'
@@ -224,6 +225,7 @@ describe('Merchant and the fresh bread', () => {
     )
     expectDialogueSpeaker(answer, 'merchant')
     expect(game.state.hasVirtue(VIRTUE_SELFLESS)).toBe(true)
+    expect(game.state.momentIds()).toContain(MOMENT_MERCHANT_BREAD)
   })
 
   it('drops the hunger line once he is fed, and adds nothing', () => {
@@ -258,6 +260,7 @@ describe('Merchant and the fresh bread', () => {
     )
     expect(game.state.hasItem(name)).toBe(true)
     expect(game.state.hasVirtue(VIRTUE_SELFLESS)).toBe(false)
+    expect(game.state.momentIds()).not.toContain(MOMENT_MERCHANT_BREAD)
     expect(executeCommands(game, ['talk to merchant'])).toContain(HUNGER)
   })
 

@@ -43,6 +43,7 @@ import {
   FLAG_ACT3_MINERS_RESCUE_COMPLETED,
   FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED,
   FLAG_ACT3_POOLS_STILLED,
+  MOMENTS_FROM_FLAGS,
 } from './Act3StoryFlags'
 import { Tobin } from './characters/Tobin'
 import { CEDRIC_NAME } from './CedricLines'
@@ -174,6 +175,7 @@ export class Act3 extends Act {
    * characters, spells and quests themselves (`refreshSavedText`).
    */
   override afterLoad(gameState: GameState): void {
+    this.recordMomentsFromFlags(gameState, MOMENTS_FROM_FLAGS)
     const galleries = gameState.allRooms.CollapsedGalleries
     if (
       galleries &&

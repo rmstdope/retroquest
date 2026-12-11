@@ -1,6 +1,7 @@
 import { Character, type GameState, type Item } from '@/engine'
 import { NyxToken } from '../items/NyxToken'
 import { ForestHeartCrystal } from '../items/ForestHeartCrystal'
+import { MOMENT_NYX_GIFTS } from '../Act4StoryFlags'
 
 /**
  * Nyx, the small light in the hedge of Willowbrook Field. She cannot speak
@@ -30,10 +31,18 @@ export class Nyx extends Character {
     )
   }
 
+  /** Both gifts given back is a secret found: recorded when the second returns. */
+  private noteGifts(gameState: GameState): void {
+    if (this.tokenReturned && this.crystalReturned) {
+      gameState.recordMoment(MOMENT_NYX_GIFTS)
+    }
+  }
+
   /** Her gifts she takes back, each once; anything else the light leaves in your hand. */
   override giveItem(gameState: GameState, item: Item): string {
     if (item instanceof NyxToken) {
       this.tokenReturned = true
+      this.noteGifts(gameState)
       gameState.removeItemFromInventory(item.name, 1)
       return (
         'The light comes down to the pendant, and the two ' +
@@ -43,6 +52,7 @@ export class Nyx extends Character {
     }
     if (item instanceof ForestHeartCrystal) {
       this.crystalReturned = true
+      this.noteGifts(gameState)
       gameState.removeItemFromInventory(item.name, 1)
       return (
         'You set the crystal in the hedge, down among the roots. The tiny ' +

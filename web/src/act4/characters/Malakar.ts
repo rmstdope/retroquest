@@ -23,6 +23,7 @@ import {
   FLAG_ACT4_THRONE_OFFER_HEARD,
   FLAG_ACT4_THRONE_REFRAIN_SAID,
   VIRTUE_MERCY,
+  MOMENT_BARGAIN,
 } from '../Act4StoryFlags'
 import { endingPlayed } from '../endings'
 import { AMULET_DARK } from '../items/AncientAmulet'
@@ -489,6 +490,7 @@ export class Malakar extends Character {
    */
   private playBargain(gameState: GameState): string {
     gameState.setStoryFlag(FLAG_ACT4_THRONE_BARGAIN_SEEN, true)
+    gameState.recordMoment(MOMENT_BARGAIN)
     return [
       "Malakar's hand closes on the amulet, and for a moment neither of " +
         'you lets go. Then you do.',

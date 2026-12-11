@@ -122,6 +122,20 @@ export class Act {
   }
 
   /**
+   * Record, for a save made before moments were recorded, each optional
+   * moment whose story flag is set (`[flag, moment]` pairs). Safe to run on
+   * every load.
+   */
+  protected recordMomentsFromFlags(
+    gameState: GameState,
+    pairs: readonly (readonly [string, string])[],
+  ): void {
+    for (const [flag, moment] of pairs) {
+      if (gameState.getStoryFlag(flag)) gameState.recordMoment(moment)
+    }
+  }
+
+  /**
    * Bring a state loaded from a save up to date, e.g. drop data that older
    * saves still hold or add what they lack. Runs on every load, so it must be
    * idempotent. Saved wording is not refreshed here: each content class does

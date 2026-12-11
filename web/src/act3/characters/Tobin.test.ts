@@ -4,6 +4,7 @@ import { Act3 } from '../Act3'
 import {
   FLAG_ACT3_DRAGONS_MEMORY_RECEIVED,
   VIRTUE_SELFLESS,
+  MOMENT_TOBIN_CHARM,
 } from '../Act3StoryFlags'
 import { QuietCharm } from '../items/QuietCharm'
 import { AncientAmulet } from '../items/AncientAmulet'
@@ -94,6 +95,7 @@ describe('Tobin', () => {
         false,
       )
       expect(game.state.virtueCount(VIRTUE_SELFLESS)).toBe(1)
+      expect(game.state.momentIds()).toContain(MOMENT_TOBIN_CHARM)
     })
 
     it('shows the charm at his throat and speaks the same line every talk', () => {
@@ -124,6 +126,7 @@ describe('Tobin', () => {
       const answer = tobin.giveItem(game.state, new AncientAmulet())
       expect(answer).toContain("doesn't seem interested")
       expect(game.state.virtueCount(VIRTUE_SELFLESS)).toBe(0)
+      expect(game.state.momentIds()).not.toContain(MOMENT_TOBIN_CHARM)
     })
   })
 })

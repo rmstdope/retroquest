@@ -17,6 +17,7 @@ import {
   FLAG_ACT4_KNIGHT_OF_DESPAIR_COMPLETED,
   FLAG_ACT4_SERVANTS_FREED,
   VIRTUE_SELFLESS,
+  MOMENT_CAPTAIN_CHAIN,
 } from '../Act4StoryFlags'
 
 /**
@@ -126,6 +127,7 @@ export class CaptainOfTheGuard extends Character {
     gameState.removeItemFromInventory(item.name)
     gameState.setStoryFlag(FLAG_ACT4_CHAIN_GIVEN, true)
     gameState.addVirtue(VIRTUE_SELFLESS)
+    gameState.recordMoment(MOMENT_CAPTAIN_CHAIN)
     const room = gameState.currentRoom
     room.characters = room.characters.filter((c) => c !== this)
     return [

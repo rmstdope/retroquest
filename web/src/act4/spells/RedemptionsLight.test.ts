@@ -5,6 +5,7 @@ import {
   FLAG_ACT4_BANNERS_SEEN,
   FLAG_ACT4_ECHO_STONE_HEARD,
   FLAG_ACT4_SORCERESS_OF_LIES_COMPLETED,
+  MOMENT_WARRIORS_REST,
 } from '../Act4StoryFlags'
 import { Game, clue, dialogue } from '@/engine'
 import { ACT4_GOLDEN_PATH } from '../Act4GoldenPath'
@@ -70,6 +71,7 @@ describe('RedemptionsLight', () => {
     expect(game.state.hasVirtue('mercy')).toBe(true)
     expect(game.state.virtues.filter((v) => v === 'mercy')).toHaveLength(1)
     expect(game.state.getStoryFlag(FLAG_ACT4_WARRIORS_AT_PEACE)).toBe(true)
+    expect(game.state.momentIds()).toContain(MOMENT_WARRIORS_REST)
     expect(hall.characters.some((c) => c instanceof GhostlyWarriors)).toBe(
       false,
     )

@@ -41,9 +41,10 @@ describe('Act I optional moments (Steam achievements)', () => {
     expect(game.state.momentIds()).toContain(MOMENT_LORE_RUMOUR)
   })
 
-  it('records the moor from the road on arrival', () => {
-    const game = gameIn('VillageChapel')
-    executeCommands(game, ['go east'])
+  it('records the moor when the road is seen', () => {
+    const game = gameIn('RoadToGreendale')
+    expect(game.state.momentIds()).toEqual([])
+    game.state.currentRoom.descriptionFor(game.state)
     expect(game.state.momentIds()).toContain(MOMENT_LORE_ROAD)
   })
 

@@ -2,7 +2,11 @@ import { describe, it, expect } from 'vitest'
 import { Game, findMarkupProblems } from '@/engine'
 import { Act1 } from '../Act1'
 import { Villager } from './Villager'
-import { FLAG_VILLAGER_TALKED_TO, VIRTUE_TRUTH } from '../Act1StoryFlags'
+import {
+  FLAG_VILLAGER_TALKED_TO,
+  VIRTUE_TRUTH,
+  MOMENT_TILDA_TRUTH,
+} from '../Act1StoryFlags'
 import { AncientAmulet } from '../items/AncientAmulet'
 import { Well } from '../items/Well'
 import { expectDialogueSpeaker } from '@/testing/gameHelpers'
@@ -146,6 +150,7 @@ describe('Tilda and the truth about the well', () => {
       answer.indexOf("I'll not tell a soul"),
     )
     expect(game.state.hasVirtue(VIRTUE_TRUTH)).toBe(true)
+    expect(game.state.momentIds()).toContain(MOMENT_TILDA_TRUTH)
     expect(findMarkupProblems(answer)).toEqual([])
     expectDialogueSpeaker(answer, 'Tilda')
   })
@@ -158,6 +163,7 @@ describe('Tilda and the truth about the well', () => {
     expect(answer).toContain("I'll not tell a soul if you'd rather I didn't.")
     expect(answer).toContain(REMEMBERED_TRUTH)
     expect(game.state.hasVirtue(VIRTUE_TRUTH)).toBe(true)
+    expect(game.state.momentIds()).toContain(MOMENT_TILDA_TRUTH)
   })
 
   it('cues the truth when a wrong word answers her, and records nothing', () => {
@@ -168,6 +174,7 @@ describe('Tilda and the truth about the well', () => {
     expect(answer).toContain('Come now, love. Tell me the truth.')
     expect(answer).not.toContain("Go on, love, tell me what that's about")
     expect(game.state.hasVirtue(VIRTUE_TRUTH)).toBe(false)
+    expect(game.state.momentIds()).not.toContain(MOMENT_TILDA_TRUTH)
     expectDialogueSpeaker(answer, 'Tilda')
   })
 
@@ -216,6 +223,7 @@ describe('Tilda and the truth about the well', () => {
 
     expect(answer).toContain("Go on, love, tell me what that's about")
     expect(game.state.hasVirtue(VIRTUE_TRUTH)).toBe(false)
+    expect(game.state.momentIds()).not.toContain(MOMENT_TILDA_TRUTH)
   })
 
   it('says "secret\'s safe" the second time, with no second remembered line', () => {
@@ -238,6 +246,7 @@ describe('Tilda and the truth about the well', () => {
 
     expect(answer).toContain("The truth about what, love? You've lost me.")
     expect(game.state.hasVirtue(VIRTUE_TRUTH)).toBe(false)
+    expect(game.state.momentIds()).not.toContain(MOMENT_TILDA_TRUTH)
   })
 
   it('has lost her too when the well is clean but she has not asked yet', () => {
@@ -251,6 +260,7 @@ describe('Tilda and the truth about the well', () => {
       "You've lost me.",
     )
     expect(game.state.hasVirtue(VIRTUE_TRUTH)).toBe(false)
+    expect(game.state.momentIds()).not.toContain(MOMENT_TILDA_TRUTH)
   })
 
   it('credits the spring once when Elior says nothing, then goes back to rumours', () => {
@@ -275,6 +285,7 @@ describe('Tilda and the truth about the well', () => {
 
     expect(answer).toContain(REMEMBERED_TRUTH)
     expect(game.state.hasVirtue(VIRTUE_TRUTH)).toBe(true)
+    expect(game.state.momentIds()).toContain(MOMENT_TILDA_TRUTH)
   })
 
   it('never says the spring line once the truth is told', () => {

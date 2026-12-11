@@ -138,6 +138,7 @@ describe('CharredInscription mending', () => {
     )
     expect(game.state.getStoryFlag(FLAG_ACT3_INSCRIPTION_MENDED)).toBe(true)
     expect(game.state.virtueCount(VIRTUE_MERCY)).toBe(1)
+    expect(game.state.momentIds()).toContain(MOMENT_NAME_RESTORED)
     expectMarkupWellFormed(answer)
   })
 

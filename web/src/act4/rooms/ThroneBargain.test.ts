@@ -3,7 +3,10 @@ import { Game, dialogue } from '@/engine'
 import { Act4 } from '../Act4'
 import { ACT4_GOLDEN_PATH } from '../Act4GoldenPath'
 import { farewell } from '../endings'
-import { FLAG_ACT4_THRONE_BARGAIN_SEEN } from '../Act4StoryFlags'
+import {
+  FLAG_ACT4_THRONE_BARGAIN_SEEN,
+  MOMENT_BARGAIN,
+} from '../Act4StoryFlags'
 import {
   executeCommands,
   expectItemInInventory,
@@ -111,6 +114,7 @@ describe('the Bargain', () => {
       'Game loaded successfully.',
     )
     expectStoryFlag(loaded.state, FLAG_ACT4_THRONE_BARGAIN_SEEN, true)
+    expect(loaded.state.momentIds()).toContain(MOMENT_BARGAIN)
     expectItemInInventory(loaded.state, 'ancient amulet')
     expect(executeCommands(loaded, ['use amulet with malakar'])).toContain(
       'it burns white',

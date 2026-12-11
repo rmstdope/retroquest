@@ -121,3 +121,14 @@ export const TRIGGER_PATCHES_RETURNS = 'patches-returns'
 export const FLAG_GRANDMOTHER_SAW_LOCKET = 'grandmother_saw_locket'
 /** Set once Grandmother has told of her daughter and the two moons (she says it once). */
 export const FLAG_GRANDMOTHER_MOOR_LINE_SAID = 'grandmother_moor_line_said'
+
+/**
+ * The optional moments a story flag already says happened, as `[flag, moment]`
+ * pairs: a save made before moments were recorded gets them on load.
+ */
+export const MOMENTS_FROM_FLAGS: readonly (readonly [string, string])[] = [
+  [FLAG_FOX_KIT_FREED, MOMENT_FOX_KIT_FREED],
+  [FLAG_STRANGER_SEEN_AT_MILL, MOMENT_STRANGER_AT_MILL],
+  [FLAG_GRANDMOTHER_MOOR_LINE_SAID, MOMENT_LORE_GRANDMOTHER],
+  [FLAG_PRIEST_TALKED_TO, MOMENT_LORE_NAMING],
+]

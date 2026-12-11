@@ -24,13 +24,12 @@ export class RoadToGreendale extends Room {
     })
   }
 
-  /** The moor seen from the road is a lore find, counted on arrival. */
-  override onEnter(gameState: GameState): void {
+  /**
+   * The road's look: always the current wording, even for an older save.
+   * Seeing it shows the moor, a lore find.
+   */
+  override descriptionFor(gameState: GameState): string {
     gameState.recordMoment(MOMENT_LORE_ROAD)
-  }
-
-  /** The road's look: always the current wording, even for an older save. */
-  override descriptionFor(_gameState: GameState): string {
     return ROAD_DESCRIPTION
   }
 }
