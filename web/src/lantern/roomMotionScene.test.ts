@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { boxRect, createMotionScene, pointPosition } from './roomMotionScene'
 import type { AreaBox, MotionKind } from './roomMotion'
 import { seedRandom } from '@/testing/seededRandom'
+import { BUBBLE_HIGHLIGHT } from './bubbles'
 
 const PICTURE = { width: 1920, height: 1080 }
 const BOX: AreaBox = { x: 0.25, y: 0.25, width: 0.5, height: 0.5 }
@@ -1833,6 +1834,192 @@ describe('light shafts', () => {
     scene.setEffects([], false)
     for (let i = 0; i < 90; i++) scene.step(16)
     expect(strips(scene)).toEqual([])
+    expect(scene.isEmpty()).toBe(true)
+  })
+})
+
+describe('bubbles', () => {
+  /** A pond over the middle of the picture, 960 × 540 of a 1920 × 1080 picture. */
+  const POND = {
+    box: { x: 0.25, y: 0.25, width: 0.5, height: 0.5 },
+    polygon: [
+      { x: 0.25, y: 0.25 },
+      { x: 0.75, y: 0.25 },
+      { x: 0.75, y: 0.75 },
+      { x: 0.25, y: 0.75 },
+    ],
+  }
+  const SOURCE = { image: {} as CanvasImageSource, width: 1920, height: 1080 }
+
+  /** What one frame draws: the bubbles (arcs) and the rings (ellipses), as circles and ellipses of the canvas. */
+  interface Drawn {
+    arcs: { x: number; y: number; r: number }[]
+    highlights: { x: number; y: number; r: number }[]
+    rings: { x: number; y: number; rx: number; ry: number }[]
+    fills: string[]
+    strokes: string[]
+  }
+
+  function frame(scene: ReturnType<typeof sceneOf>): Drawn {
+    const out: Drawn = {
+      arcs: [],
+      highlights: [],
+      rings: [],
+      fills: [],
+      strokes: [],
+    }
+    let fill = ''
+    let stroke = ''
+    const target = {
+      arc: (x: number, y: number, r: number) =>
+        (fill === BUBBLE_HIGHLIGHT ? out.highlights : out.arcs).push({
+          x,
+          y,
+          r,
+        }),
+      ellipse: (x: number, y: number, rx: number, ry: number) =>
+        out.rings.push({ x, y, rx, ry }),
+      fill: () => out.fills.push(fill),
+      stroke: () => out.strokes.push(stroke),
+      createRadialGradient: () => GRADIENT,
+    } as Record<string, unknown>
+    const ctx = new Proxy(target, {
+      get: (t, key: string) => t[key] ?? noop,
+      set: (_t, key: string, value: string) => {
+        if (key === 'fillStyle') fill = value
+        if (key === 'strokeStyle') stroke = value
+        return true
+      },
+    }) as unknown as CanvasRenderingContext2D
+    scene.draw(ctx)
+    return out
+  }
+
+  function pondScene(settings?: Record<string, number>, spot = POND) {
+    seedRandom(5)
+    const scene = sceneOf(1280, 720)
+    scene.setSource(SOURCE)
+    scene.setEffects([{ kind: 'bubbles', settings, ...spot }], true)
+    return scene
+  }
+
+  /** The most bubbles and rings a frame holds, over `seconds` of play, and where each was seen. */
+  function watch(scene: ReturnType<typeof sceneOf>, seconds: number) {
+    const seen: Drawn[] = []
+    for (let i = 0; i < seconds * 60; i++) {
+      scene.step(1000 / 60)
+      seen.push(frame(scene))
+    }
+    return seen
+  }
+
+  it('draws nothing at amount 0, with no shape drawn, or when it is not placed', () => {
+    expect(watch(pondScene({ amount: 0 }), 10).flatMap((f) => f.arcs)).toEqual(
+      [],
+    )
+    const bare = sceneOf(1280, 720)
+    bare.setEffects([{ kind: 'bubbles', box: POND.box }], true)
+    expect(watch(bare, 10).flatMap((f) => f.arcs)).toEqual([])
+    const none = sceneOf(1280, 720)
+    none.setEffects([], true)
+    expect(frame(none).arcs).toEqual([])
+  })
+
+  it('brings bubbles up inside the shape, clear of its edge, in small runs', () => {
+    const seen = watch(pondScene(), 30)
+    // The pond runs from x 320 to 960 and y 180 to 540 on this canvas.
+    const all = seen.flatMap((f) => f.arcs)
+    expect(all.length).toBeGreaterThan(50)
+    for (const a of all) {
+      expect(a.x).toBeGreaterThan(320 + 10)
+      expect(a.x).toBeLessThan(960 - 10)
+      expect(a.y).toBeGreaterThan(180 + 10)
+      expect(a.y).toBeLessThan(540 - 10)
+    }
+    // Rarely more than a few bubbles on the water at once.
+    const most = Math.max(...seen.map((f) => f.arcs.length))
+    expect(most).toBeLessThanOrEqual(16)
+    expect(most).toBeGreaterThanOrEqual(2)
+  })
+
+  it('draws a bubble about 2 to 4 pixels of a 960 wide picture, in pale green', () => {
+    const seen = watch(pondScene(), 20)
+    const radii = seen.flatMap((f) => f.arcs.map((a) => a.r))
+    // 1280 wide canvas: a 960 pixel picture's pixel is 1.33 canvas pixels.
+    expect(Math.max(...radii)).toBeLessThanOrEqual(4 * (1280 / 960) * 1.1)
+    expect(Math.max(...radii)).toBeGreaterThan(2 * (1280 / 960) * 0.9)
+    const colours = new Set(seen.flatMap((f) => [...f.fills, ...f.strokes]))
+    for (const colour of colours) {
+      const [r, g, b] = colour
+        .replace(/rgba\(|\)/g, '')
+        .split(',')
+        .map(Number)
+      expect(g).toBeGreaterThan(r)
+      expect(g).toBeGreaterThan(b)
+    }
+  })
+
+  it('pops into a flattened ring: twice as wide as it is tall, up to five times the bubble', () => {
+    const seen = watch(pondScene(), 20)
+    const rings = seen.flatMap((f) => f.rings)
+    expect(rings.length).toBeGreaterThan(10)
+    for (const r of rings) expect(r.rx).toBeCloseTo(2 * r.ry, 5)
+    const widest = Math.max(...rings.map((r) => r.rx))
+    expect(widest).toBeGreaterThan(3 * (1280 / 960))
+    expect(widest).toBeLessThanOrEqual(5 * 4 * (1280 / 960) * 1.1)
+  })
+
+  it('brings up more with more amount', () => {
+    const count = (s: Record<string, number>) =>
+      watch(pondScene(s), 30).reduce((n, f) => n + f.arcs.length, 0)
+    expect(count({ amount: 3 })).toBeGreaterThan(count({ amount: 1 }) * 1.5)
+  })
+
+  it('has a bubble surface, sit and pop in half the time at speed 2', () => {
+    /** The frames from the first bubble seen to the first ring after it, from the one spot of a small amount, with no run-ahead. */
+    const frames = (speed: number): number => {
+      seedRandom(5)
+      const scene = sceneOf(1280, 720)
+      scene.setSource(SOURCE)
+      scene.setEffects(
+        [{ kind: 'bubbles', settings: { amount: 0.2, speed }, ...POND }],
+        false,
+      )
+      const seen = watch(scene, 90)
+      const first = seen.findIndex((f) => f.arcs.length > 0)
+      const ring = seen.findIndex((f, i) => i > first && f.rings.length > 0)
+      expect(first).toBeGreaterThanOrEqual(0)
+      return ring - first
+    }
+    const ratio = frames(1) / frames(2)
+    expect(ratio).toBeGreaterThan(1.7)
+    expect(ratio).toBeLessThan(2.3)
+  })
+
+  it('is held to its shape, and plays together with pond ripples', () => {
+    const scene = pondScene()
+    scene.setEffects(
+      [
+        { kind: 'ripples', ...POND },
+        { kind: 'bubbles', ...POND },
+      ],
+      true,
+    )
+    const clip = vi.fn()
+    const drawImage = vi.fn()
+    for (let i = 0; i < 600; i++) scene.step(16)
+    scene.draw(fakeContext({ clip, drawImage }))
+    expect(clip).toHaveBeenCalled()
+    expect(drawImage).toHaveBeenCalled()
+  })
+
+  it('stops with its patch: nothing is drawn once it has faded out', () => {
+    const scene = pondScene()
+    watch(scene, 5)
+    scene.setEffects([], false)
+    for (let i = 0; i < 90; i++) scene.step(16)
+    expect(frame(scene).arcs).toEqual([])
+    expect(frame(scene).rings).toEqual([])
     expect(scene.isEmpty()).toBe(true)
   })
 })

@@ -312,6 +312,7 @@ describe("the title picture's kinds", () => {
     const kinds = [
       'ripples',
       'heathaze',
+      'bubbles',
       'glints',
       'clouds',
       'stars',

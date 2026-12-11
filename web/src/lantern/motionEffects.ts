@@ -167,6 +167,12 @@ export const EFFECT_TYPES: readonly EffectType[] = [
     settings: [AMOUNT, SPEED],
   },
   {
+    type: 'bubbles',
+    title: 'Bubbles',
+    spot: true,
+    settings: [AMOUNT, SPEED],
+  },
+  {
     type: 'glints',
     title: 'Moon glints',
     spot: true,
