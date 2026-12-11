@@ -206,6 +206,9 @@ async function stubDesktopShell(page: Page): Promise<void> {
       setAskBeforeClose: () => undefined,
       onCloseRequest: () => () => undefined,
       quit: () => undefined,
+      // The save files, kept in the page's own storage for the test. Every
+      // shell must carry them: the page reads them as it starts.
+      saves: localStorage,
     }
   })
 }

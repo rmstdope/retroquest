@@ -6,4 +6,7 @@ export const CHANNELS = {
   isFullscreen: 'is-fullscreen',
   toggleFullscreen: 'toggle-fullscreen',
   fullscreen: 'fullscreen',
+  saveRead: 'save-read',
+  saveWrite: 'save-write',
+  saveRemove: 'save-remove',
 } as const

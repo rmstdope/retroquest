@@ -17,6 +17,7 @@ import {
 import { aboutPanel } from './aboutPanel'
 import { APP_SCHEME, APP_URL, appFileResponse } from './appFiles'
 import { editingShortcut, isExternalLink, isOwnPage, macMenu } from './chrome'
+import { saveFolder, serveSaveFiles } from './saveFiles'
 import { controlWindow } from './windowControl'
 import { readWindowState, writeWindowState } from './windowState'
 import { APP_NAME, windowOptions } from './windowOptions'
@@ -101,6 +102,8 @@ if (!app.requestSingleInstanceLock()) {
   // Closing the window ends the game, on a Mac too.
   app.on('window-all-closed', () => app.quit())
   void app.whenReady().then(() => {
+    // The saves live in a folder of their own, for Steam Cloud to carry.
+    serveSaveFiles(ipcMain, saveFolder(app.getPath('appData')))
     const root = join(import.meta.dirname, '../dist')
     protocol.handle(APP_SCHEME, (request) => appFileResponse(root, request))
     // The packaged app's version is the game's; `npm run desktop` has no

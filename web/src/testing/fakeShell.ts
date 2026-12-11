@@ -1,6 +1,7 @@
 /** A stand-in for the desktop game's shell, put on the window for a test. */
 import { vi } from 'vitest'
 import type { DesktopShell, DesktopSystem } from '@/desktop/shell'
+import { createMemoryStorage } from '@/storage/appStorage'
 
 /** The fake shell, and what a test asks of it. Delete `window.desktopShell` afterwards. */
 export function fakeShell({
@@ -31,6 +32,7 @@ export function fakeShell({
       }
     },
     quit: vi.fn(),
+    saves: createMemoryStorage(),
   } satisfies DesktopShell
   window.desktopShell = shell
   return {
