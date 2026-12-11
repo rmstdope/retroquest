@@ -444,6 +444,11 @@ export class GameController {
     return this.game.state.knownSpells.map((spell) => spell.id)
   }
 
+  /** The optional moments found so far, in any act of this game (Steam achievements). */
+  getMoments(): string[] {
+    return this.game.state.momentIds()
+  }
+
   saveGame(name?: string): string {
     return this.game.save(name)
   }

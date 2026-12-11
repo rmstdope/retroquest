@@ -67,6 +67,7 @@ function createMockBridge() {
     getInventoryIdentities: vi.fn(() => [{ id: 1, name: 'Sword' }]),
     getSpells: vi.fn(() => [{ name: 'Heal', description: 'Restores HP' }]),
     getSpellIds: vi.fn(() => ['heal']),
+    getMoments: vi.fn(() => [] as string[]),
     finishedActs: vi.fn(() => 0),
     getActiveQuests: vi.fn((): QuestSummary[] => [
       {
@@ -584,14 +585,17 @@ describe('useGameStore', () => {
 
     it('tells the desktop game which spells are known, for Steam to count', () => {
       const noteSpells = vi.fn()
-      vi.stubGlobal('window', { desktopShell: { noteSpells } })
+      const noteMoments = vi.fn()
+      vi.stubGlobal('window', { desktopShell: { noteSpells, noteMoments } })
       bridge.controller.getSpellIds.mockReturnValue(['light', 'grow'])
+      bridge.controller.getMoments.mockReturnValue(['bargain'])
       try {
         store.refreshPanels()
       } finally {
         vi.unstubAllGlobals()
       }
       expect(noteSpells).toHaveBeenLastCalledWith(['light', 'grow'])
+      expect(noteMoments).toHaveBeenLastCalledWith(['bargain'])
     })
 
     it('asks for no spell ids in a browser', () => {
@@ -617,7 +621,11 @@ describe('useGameStore', () => {
     it('tells the desktop game what a loaded save has finished and learned', () => {
       const noteSaveLoaded = vi.fn()
       vi.stubGlobal('window', {
-        desktopShell: { noteSaveLoaded, noteSpells: vi.fn() },
+        desktopShell: {
+          noteSaveLoaded,
+          noteSpells: vi.fn(),
+          noteMoments: vi.fn(),
+        },
       })
       bridge.controller.getSpellIds.mockReturnValue(['light', 'grow'])
       bridge.controller.finishedActs.mockReturnValue(2)
@@ -635,7 +643,11 @@ describe('useGameStore', () => {
     it('tells the desktop game nothing when the load fails', () => {
       const noteSaveLoaded = vi.fn()
       vi.stubGlobal('window', {
-        desktopShell: { noteSaveLoaded, noteSpells: vi.fn() },
+        desktopShell: {
+          noteSaveLoaded,
+          noteSpells: vi.fn(),
+          noteMoments: vi.fn(),
+        },
       })
       bridge.loadFromSlot.mockReturnValue('[failure] No save.')
       try {
@@ -1643,7 +1655,11 @@ describe('useGameStore', () => {
       await startPlaying()
       const noteActFinished = vi.fn()
       vi.stubGlobal('window', {
-        desktopShell: { noteActFinished, noteSpells: vi.fn() },
+        desktopShell: {
+          noteActFinished,
+          noteSpells: vi.fn(),
+          noteMoments: vi.fn(),
+        },
       })
       try {
         bridge.controller.isActRunning.mockReturnValue(false)
@@ -1672,7 +1688,11 @@ describe('useGameStore', () => {
       await startPlaying()
       const noteActFinished = vi.fn()
       vi.stubGlobal('window', {
-        desktopShell: { noteActFinished, noteSpells: vi.fn() },
+        desktopShell: {
+          noteActFinished,
+          noteSpells: vi.fn(),
+          noteMoments: vi.fn(),
+        },
       })
       try {
         bridge.controller.getQuestProgress.mockReturnValue({

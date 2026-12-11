@@ -41,6 +41,7 @@ export function fakeShell({
     },
     saves: createMemoryStorage(),
     noteSpells: vi.fn(),
+    noteMoments: vi.fn(),
     noteActFinished: vi.fn(),
     noteSaveLoaded: vi.fn(),
   } satisfies DesktopShell

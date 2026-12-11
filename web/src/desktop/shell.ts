@@ -48,6 +48,12 @@ export interface DesktopShell {
    */
   noteSpells(spellIds: readonly string[]): void
   /**
+   * Tell the game's shell which optional moments (virtue moments, secrets and
+   * lore finds, by id) have been found in the game being played; the Steam
+   * copy counts them toward its achievements, any other copy ignores them.
+   */
+  noteMoments(ids: readonly string[]): void
+  /**
    * Tell the game's shell that act `act` (1 to 4) has just ended; the Steam
    * copy earns that act's achievements (the last act's also the game's), any
    * other copy ignores it.

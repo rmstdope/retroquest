@@ -49,6 +49,7 @@ const shell: DesktopShell = {
   saves,
   noteSpells: (spellIds) =>
     ipcRenderer.send(CHANNELS.spellsKnown, [...spellIds]),
+  noteMoments: (ids) => ipcRenderer.send(CHANNELS.momentsFound, [...ids]),
   noteActFinished: (act) => ipcRenderer.send(CHANNELS.actFinished, act),
   noteSaveLoaded: (spellIds, finishedActs) =>
     ipcRenderer.send(CHANNELS.saveLoaded, [...spellIds], finishedActs),
