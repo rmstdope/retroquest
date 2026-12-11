@@ -14,6 +14,13 @@ import {
 } from '@/lantern/pictureState'
 import { appliedPatchIds } from '@/lantern/roomPatchState'
 import { appStorage } from '@/storage/appStorage'
+import {
+  NAMED_KEY,
+  QUICK_KEY,
+  QUICK_META_KEY,
+  QUICK_STORY_KEY,
+  SLOTS_KEY,
+} from '@/storage/saveKeys'
 
 /**
  * What every kind of save keeps, whichever way it is filed: the engine's save
@@ -42,13 +49,6 @@ type StoredNamedSave = StoredSave & { name: string }
 /** A save in a numbered slot: a stored save and the slot it is filed under. */
 type StoredSaveSlot = StoredSave & { slot: number }
 
-/** The quick save's data and its details. */
-const QUICK_KEY = 'retroquest_save'
-const QUICK_META_KEY = 'retroquest_save_meta'
-/** The quick save's story so far (JSON), written with it. */
-const QUICK_STORY_KEY = 'retroquest_save_story'
-const SLOTS_KEY = 'retroquest_save_slots'
-const NAMED_KEY = 'retroquest_named_saves'
 const SLOT_COUNT = 8
 /** The `slot` of a card for a save made under a name. */
 const NAMED_SLOT = -1

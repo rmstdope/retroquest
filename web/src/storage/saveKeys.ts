@@ -1,0 +1,30 @@
+/**
+ * The keys the game's saves are kept under in `appStorage`. The desktop game
+ * keeps these, and only these, in files of their own that Steam Cloud can
+ * carry between computers; every other key stays on the device.
+ */
+
+/** The quick save's data. */
+export const QUICK_KEY = 'retroquest_save'
+/** The quick save's details (when, where, quests). */
+export const QUICK_META_KEY = 'retroquest_save_meta'
+/** The quick save's story so far (JSON), written with it. */
+export const QUICK_STORY_KEY = 'retroquest_save_story'
+/** The numbered save slots. */
+export const SLOTS_KEY = 'retroquest_save_slots'
+/** The saves made under a name. */
+export const NAMED_KEY = 'retroquest_named_saves'
+
+/** Every key a save is kept under. */
+export const SAVE_KEYS: readonly string[] = [
+  QUICK_KEY,
+  QUICK_META_KEY,
+  QUICK_STORY_KEY,
+  SLOTS_KEY,
+  NAMED_KEY,
+]
+
+/** Whether `key` is one a save is kept under. */
+export function isSaveKey(key: string): boolean {
+  return SAVE_KEYS.includes(key)
+}
