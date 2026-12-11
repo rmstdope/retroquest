@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The states — the three spell achievements · Learning spells earns Steam achievements</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.nm{font:12px system-ui,sans-serif;background:#1b2838;color:#c7d5e0;border-radius:6px;padding:10px 12px;max-width:560px}
+.nm .row{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #2a3f55}
+.nm .row:first-child{border-top:0}
+.nm .ic{width:32px;height:32px;background:#4c6b22;border-radius:2px;flex:0 0 32px}
+.nm .ic.off{background:#2a3f55}
+.nm .tx{flex:1}
+.nm b{color:#fff;font-size:13px}
+.nm .bar{width:120px;height:6px;background:#2a3f55;border-radius:3px;margin-top:4px}
+.nm .bar i{display:block;height:6px;background:#66c0f4;border-radius:3px}
+.nm .n{font-size:11px;color:#8f98a0;width:44px;text-align:right}
+.st{font:13px system-ui,sans-serif;color:#27272a;margin:0 0 10px;max-width:620px;line-height:1.5}
+.st li{margin:2px 0}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">Learning spells earns Steam achievements</div>
+<h1 class="ux-heading">The states — the three spell achievements</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="1" id="ux-tab-1" aria-controls="ux-panel-1" aria-selected="true" tabindex="0">Nothing learned yet</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="2" id="ux-tab-2" aria-controls="ux-panel-2" aria-selected="false" tabindex="-1">Six spells in</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="3" id="ux-tab-3" aria-controls="ux-panel-3" aria-selected="false" tabindex="-1">Ninth spell learned</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="4" id="ux-tab-4" aria-controls="ux-panel-4" aria-selected="false" tabindex="-1">All 17</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="5" id="ux-tab-5" aria-controls="ux-panel-5" aria-selected="false" tabindex="-1">Two earned at once</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="6" id="ux-tab-6" aria-controls="ux-panel-6" aria-selected="false" tabindex="-1">Steam not reachable</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-1" aria-labelledby="ux-tab-1">
+<div class="ux-intro">
+<h2 class="ux-name">Nothing learned yet</h2>
+<p class="ux-cost">A new player before the first spell. The game shows nothing of its own.</p>
+</div>
+<div class="ux-draw">
+<div class="nm"><div class="row"><div class="ic off"></div><div class="tx"><b>The First Word</b><br>Learn a spell.</div><div class="n"></div></div><div class="row"><div class="ic off"></div><div class="tx"><b>Nine Words</b><br>Learn 9 spells.<div class="bar"><i style="width:0%"></i></div></div><div class="n">0 / 9</div></div><div class="row"><div class="ic off"></div><div class="tx"><b>Every Word Remembered</b><br>Learn every spell.<div class="bar"><i style="width:0%"></i></div></div><div class="n">0 / 17</div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-2" aria-labelledby="ux-tab-2" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Six spells in</h2>
+<p class="ux-cost">Near the end of Act I. Nothing pops up on the sixth spell; the bars are in Steam&#39;s list and the overlay.</p>
+</div>
+<div class="ux-draw">
+<div class="nm"><div class="row"><div class="ic"></div><div class="tx"><b>The First Word</b><br>Learn a spell.</div><div class="n"></div></div><div class="row"><div class="ic off"></div><div class="tx"><b>Nine Words</b><br>Learn 9 spells.<div class="bar"><i style="width:66%"></i></div></div><div class="n">6 / 9</div></div><div class="row"><div class="ic off"></div><div class="tx"><b>Every Word Remembered</b><br>Learn every spell.<div class="bar"><i style="width:35%"></i></div></div><div class="n">6 / 17</div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-3" aria-labelledby="ux-tab-3" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Ninth spell learned</h2>
+<p class="ux-cost">Steam&#39;s own pop-up, bottom right, for a few seconds: &quot;Nine Words&quot;. The story text does not change.</p>
+</div>
+<div class="ux-draw">
+<div class="nm"><div class="row"><div class="ic"></div><div class="tx"><b>The First Word</b><br>Learn a spell.</div><div class="n"></div></div><div class="row"><div class="ic"></div><div class="tx"><b>Nine Words</b><br>Learn 9 spells.</div><div class="n"></div></div><div class="row"><div class="ic off"></div><div class="tx"><b>Every Word Remembered</b><br>Learn every spell.<div class="bar"><i style="width:52%"></i></div></div><div class="n">9 / 17</div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-4" aria-labelledby="ux-tab-4" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">All 17</h2>
+<p class="ux-cost">The last spell earns &quot;Every Word Remembered&quot; with Steam&#39;s pop-up. Learning any spell again, in any game, shows nothing.</p>
+</div>
+<div class="ux-draw">
+<div class="nm"><div class="row"><div class="ic"></div><div class="tx"><b>The First Word</b><br>Learn a spell.</div><div class="n"></div></div><div class="row"><div class="ic"></div><div class="tx"><b>Nine Words</b><br>Learn 9 spells.</div><div class="n"></div></div><div class="row"><div class="ic"></div><div class="tx"><b>Every Word Remembered</b><br>Learn every spell.</div><div class="n"></div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-5" aria-labelledby="ux-tab-5" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Two earned at once</h2>
+<p class="ux-cost">When a loaded save earns more than one at once, Steam shows each pop-up in turn, one after another.</p>
+</div>
+<div class="ux-draw">
+<div class="nm"><div class="row"><div class="ic"></div><div class="tx"><b>The First Word</b><br>Learn a spell.</div><div class="n"></div></div><div class="row"><div class="ic"></div><div class="tx"><b>Nine Words</b><br>Learn 9 spells.</div><div class="n"></div></div><div class="row"><div class="ic off"></div><div class="tx"><b>Every Word Remembered</b><br>Learn every spell.<div class="bar"><i style="width:52%"></i></div></div><div class="n">9 / 17</div></div></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-6" aria-labelledby="ux-tab-6" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">Steam not reachable</h2>
+<p class="ux-cost">The game says nothing and plays on. Steam unlocks what was earned once it is back.</p>
+</div>
+<div class="ux-draw">
+<div class="nm"><div class="row"><div class="ic"></div><div class="tx"><b>The First Word</b><br>Learn a spell.</div><div class="n"></div></div><div class="row"><div class="ic off"></div><div class="tx"><b>Nine Words</b><br>Learn 9 spells.<div class="bar"><i style="width:66%"></i></div></div><div class="n">6 / 9</div></div><div class="row"><div class="ic off"></div><div class="tx"><b>Every Word Remembered</b><br>Learn every spell.<div class="bar"><i style="width:35%"></i></div></div><div class="n">6 / 17</div></div></div>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>

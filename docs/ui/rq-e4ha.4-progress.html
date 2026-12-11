@@ -1,0 +1,143 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When does Steam&#39;s progress pop-up appear? · Learning spells earns Steam achievements</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.gm{position:relative;background:#14110d;border-radius:6px;height:250px;max-width:620px;font:12px system-ui,sans-serif;color:#d9cfb8;overflow:hidden}
+.gm .story{padding:14px 16px;font-family:Georgia,serif;font-size:13px;line-height:1.5;max-width:380px}
+.gm .toast{position:absolute;right:10px;bottom:10px;width:220px;background:#1b2838;color:#c7d5e0;border-radius:4px;padding:8px;display:flex;gap:8px;box-shadow:0 2px 8px #000}
+.gm .toast .ic{width:30px;height:30px;background:#2a3f55;flex:0 0 30px}
+.gm .toast b{color:#fff}
+.gm .toast .bar{height:5px;background:#2a3f55;border-radius:3px;margin-top:4px}
+.gm .toast .bar i{display:block;height:5px;background:#66c0f4;border-radius:3px}
+.tl{font:12px system-ui,sans-serif;color:#3f3f46;margin:10px 0 0;line-height:1.6}
+.tl span{display:inline-block;min-width:22px;text-align:center;border-radius:4px;margin:1px;padding:0 3px;background:#f4f4f5}
+.tl span.e{background:#dcfce7;color:#166534;font-weight:600}
+.tl span.p{background:#dbeafe;color:#1e40af;font-weight:600}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">Learning spells earns Steam achievements</div>
+<h1 class="ux-heading">When does Steam&#39;s progress pop-up appear?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — Only when earned<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — Every spell</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="C" id="ux-tab-C" aria-controls="ux-panel-C" aria-selected="false" tabindex="-1">C — Halfway to each</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — Only when earned<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">between the milestones a player sees how far along they are only by opening Steam&#39;s list</p>
+<p class="ux-why">Recommended: three pop-ups in the whole game keep the story undisturbed, and the bar is always there in the overlay and the Steam library</p>
+</div>
+<div class="ux-draw">
+<div class="gm"><div class="story">The inscriptions glow into view. Studying them, Elior learns the grow spell.</div></div>
+<p class="tl">Spells learned, and what Steam shows (green: earned pop-up, blue: progress pop-up):<br>
+<span class="e">1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span class="e">9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span class="e">17</span><br>
+Learning a spell shows nothing unless it earns an achievement.</p>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — Every spell</h2>
+<p class="ux-cost">14 extra pop-ups; one comes with almost every spell</p>
+</div>
+<div class="ux-draw">
+<div class="gm"><div class="story">The inscriptions glow into view. Studying them, Elior learns the grow spell.</div>
+<div class="toast"><div class="ic"></div><div style="flex:1"><b>Nine Words</b><br>7 / 9<div class="bar"><i style="width:78%"></i></div></div></div></div>
+<p class="tl">Spells learned, and what Steam shows (green: earned pop-up, blue: progress pop-up):<br>
+<span class="e">1</span><span class="p">2</span><span class="p">3</span><span class="p">4</span><span class="p">5</span><span class="p">6</span><span class="p">7</span><span class="p">8</span><span class="e">9</span><span class="p">10</span><span class="p">11</span><span class="p">12</span><span class="p">13</span><span class="p">14</span><span class="p">15</span><span class="p">16</span><span class="e">17</span><br>
+The progress pop-up shows the next achievement not yet earned.</p>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-C" aria-labelledby="ux-tab-C" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">C — Halfway to each</h2>
+<p class="ux-cost">two extra pop-ups; a player may wonder why these spells and not others</p>
+</div>
+<div class="ux-draw">
+<div class="gm"><div class="story">The inscriptions glow into view. Studying them, Elior learns the grow spell.</div>
+<div class="toast"><div class="ic"></div><div style="flex:1"><b>Nine Words</b><br>5 / 9<div class="bar"><i style="width:55%"></i></div></div></div></div>
+<p class="tl">Spells learned, and what Steam shows (green: earned pop-up, blue: progress pop-up):<br>
+<span class="e">1</span><span>2</span><span>3</span><span>4</span><span class="p">5</span><span>6</span><span>7</span><span>8</span><span class="e">9</span><span>10</span><span>11</span><span>12</span><span class="p">13</span><span>14</span><span>15</span><span>16</span><span class="e">17</span><br>
+The progress pop-up shows the next achievement not yet earned.</p>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
