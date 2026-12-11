@@ -1563,8 +1563,15 @@ export const useGameStore = defineStore('game', () => {
     }
   }
 
-  /** An act has ended: the last one closes the game, any other leads on. */
+  /**
+   * An act has ended: the desktop game is told (the Steam copy earns the
+   * act's achievements as its closing page opens), then the last act closes
+   * the game and any other leads on.
+   */
   function afterActEnds(): void {
+    desktopShell()?.noteActFinished(
+      requireBridge().controller.getQuestProgress().actNumber,
+    )
     if (requireBridge().controller.isGameOver()) queueGameOver()
     else triggerActTransitionModals()
   }

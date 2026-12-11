@@ -49,6 +49,7 @@ const shell: DesktopShell = {
   saves,
   noteSpells: (spellIds) =>
     ipcRenderer.send(CHANNELS.spellsKnown, [...spellIds]),
+  noteActFinished: (act) => ipcRenderer.send(CHANNELS.actFinished, act),
 }
 
 contextBridge.exposeInMainWorld('desktopShell', shell)

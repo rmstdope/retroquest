@@ -47,6 +47,12 @@ export interface DesktopShell {
    * copy ignores them.
    */
   noteSpells(spellIds: readonly string[]): void
+  /**
+   * Tell the game's shell that act `act` (1 to 4) has just ended; the Steam
+   * copy earns that act's achievements (the last act's also the game's), any
+   * other copy ignores it.
+   */
+  noteActFinished(act: number): void
 }
 
 declare global {
