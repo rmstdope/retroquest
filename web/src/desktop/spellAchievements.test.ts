@@ -163,6 +163,17 @@ describe('SpellRecord', () => {
     expect(steam.unlocked).toEqual([])
   })
 
+  it('tries again when Steam refuses to store the count', () => {
+    const steam = fakeSteam()
+    const record = new SpellRecord()
+    steam.stats.store = (): boolean => false
+    record.note(steam, first(1))
+    const getInt = vi.spyOn(steam.stats, 'getInt')
+    steam.stats.store = (): boolean => true
+    record.note(steam, first(1))
+    expect(getInt).toHaveBeenCalled()
+  })
+
   it('changes nothing while Steam has no stats, and counts once it has', () => {
     const steam = fakeSteam({ [SPELLS_COUNTED]: null })
     const record = new SpellRecord()

@@ -98,8 +98,8 @@ export class SpellRecord {
    * Count `spellIds`, the spells known in the game being played: add those
    * not counted before to Steam's stats and unlock, in order, each milestone
    * reached and not yet unlocked. Spells already counted make no Steam call.
-   * While Steam has no stats to give nothing changes, and the next call tries
-   * again.
+   * While Steam has no stats to give, or refuses to store them, nothing is
+   * unlocked, and the next call tries again.
    */
   note(steam: SteamAchievements, spellIds: readonly string[]): void {
     const known = maskOf(spellIds)
@@ -111,7 +111,8 @@ export class SpellRecord {
     if (after !== before) {
       steam.stats.setInt(SPELLS_COUNTED, after)
       steam.stats.setInt(SPELLS_LEARNED, count)
-      steam.stats.store()
+      // Refused (the stats not yet published, say): the next call tries again.
+      if (!steam.stats.store()) return
     }
     this.counted = after
     for (const { name, spells } of SPELL_ACHIEVEMENTS) {
