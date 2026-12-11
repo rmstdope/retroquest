@@ -12,7 +12,10 @@
  * pale streaks slanting from the top right to the bottom left, and splashes in
  * small rings in the lower third of where it plays. Lightning flashes now and
  * then in its drawn shape: the painting added to itself, so the bolts flare
- * and the dark sky stays deep, and a little everywhere else. A layer that
+ * and the dark sky stays deep, and a little everywhere else. Light shafts lay
+ * a beam in each drawn shape, from its top edge to its bottom edge: coloured
+ * pane by pane from the picture along the top edge, slowly breathing, with
+ * three fainter streaks drifting sideways across it. A layer that
  * stops applying fades out over about a second and a new one fades in; a room
  * entered fresh is run ahead first, so it is already under way.
  */
@@ -20,6 +23,13 @@ import { isSpotKind } from './roomMotion'
 import type { AreaBox, MotionKind, MotionSpec } from './roomMotion'
 import { settingValue } from './motionEffects'
 import { FLASH_MS, flashGapMs, lightningEnvelope } from './lightning'
+import {
+  breathLevel,
+  liftTowardsLight,
+  streakBoost,
+  streakCentres,
+} from './lightShafts'
+import type { Rgb } from './lightShafts'
 
 /** The size the amounts of the drawing are for. */
 const BASE_WIDTH = 1280
@@ -30,6 +40,20 @@ const TICK_MS = 1000 / 60
 const WARM_TICKS = 600
 /** How long a layer takes to fade in or out. */
 const FADE_MS = 1000
+
+/** How many vertical strips a light beam is laid in across its width. */
+const BEAM_STRIPS = 48
+/** How bright a beam is at its brightest at Amount 1 (its opacity at the top). */
+const BEAM_PEAK = 0.5
+/** How much a streak lifts the beam's brightness where it passes, as a share of it. */
+const STREAK_LIFT = 0.4
+/** How much of a beam's width, at each side, it fades out over. */
+const BEAM_SIDE = 0.2
+/** The size of the small copy of the picture a beam reads its colours from. */
+const SAMPLE_WIDTH = 96
+const SAMPLE_HEIGHT = 54
+/** The colour of light where the picture cannot be read. */
+const PLAIN_LIGHT: Rgb = [255, 236, 190]
 
 /** How strongly a lightning flash brightens the picture outside its shape, against inside it. */
 const OUTSIDE_FLASH = 0.12
@@ -275,6 +299,50 @@ export function createMotionScene(): MotionScene {
   let layers: Layer[] = []
   let source: PictureSource | null = null
   let scratch: OffscreenCanvas | null = null
+  /** A small copy of the painting and its patches as RGBA, for the beams' colours; null when it cannot be read, undefined when not yet made. */
+  let colours: Uint8ClampedArray | null | undefined
+
+  /** The small copy of the picture as shown (patches laid); null where it cannot be read, and not kept while the picture is not decoded yet. */
+  function pictureColours(): Uint8ClampedArray | null {
+    if (colours !== undefined) return colours
+    if (!source || typeof OffscreenCanvas === 'undefined') return null
+    try {
+      const sampler = new OffscreenCanvas(SAMPLE_WIDTH, SAMPLE_HEIGHT)
+      const c = sampler.getContext('2d')
+      if (!c) return null
+      c.drawImage(source.image, 0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
+      for (const patch of source.patches?.() ?? [])
+        c.drawImage(patch, 0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
+      const { data } = c.getImageData(0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
+      const middle = (SAMPLE_HEIGHT / 2) * SAMPLE_WIDTH + SAMPLE_WIDTH / 2
+      if (data[middle * 4 + 3] === 0) return null
+      colours = data
+      return data
+    } catch {
+      colours = null
+      return null
+    }
+  }
+
+  /** The lifted colour of the picture at the fractions (`fx`, `fy`) of it, or plain light where it cannot be read. */
+  function beamColour(
+    data: Uint8ClampedArray | null,
+    fx: number,
+    fy: number,
+  ): Rgb {
+    if (!data) return PLAIN_LIGHT
+    const x = Math.min(
+      SAMPLE_WIDTH - 1,
+      Math.max(0, Math.floor(fx * SAMPLE_WIDTH)),
+    )
+    const y = Math.min(
+      SAMPLE_HEIGHT - 1,
+      Math.max(0, Math.floor(fy * SAMPLE_HEIGHT)),
+    )
+    const at = (y * SAMPLE_WIDTH + x) * 4
+    if (data[at + 3] === 0) return PLAIN_LIGHT
+    return liftTowardsLight([data[at], data[at + 1], data[at + 2]])
+  }
 
   /** A cleared offscreen 2D context of `w` × `h` pixels, kept between frames; null where the browser has no offscreen canvas. */
   function scratchContext(
@@ -546,6 +614,20 @@ export function createMotionScene(): MotionScene {
             ph: 0,
           })
         break
+      case 'lightshafts':
+        // One speck holds the beam's phase, so two beams breathe out of step.
+        if (amount > 0)
+          layer.parts.push({
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            r: 0,
+            l: 0,
+            m: 0,
+            ph: rnd() * 2 * Math.PI,
+          })
+        break
       case 'glints':
         for (let i = 0; i < floatCount(70, area, amount); i++)
           layer.parts.push({
@@ -805,6 +887,7 @@ export function createMotionScene(): MotionScene {
       case 'ripples':
       case 'glints':
       case 'stars':
+      case 'lightshafts':
         break
       case 'smoke':
         if (due(n - 1, 22, amount))
@@ -1047,6 +1130,73 @@ export function createMotionScene(): MotionScene {
     addPicture(c, source, Math.min(1, OUTSIDE_FLASH * strength), 1)
     c.globalAlpha = 1
     flareInside(c, layer, rect, source, Math.min(1, strength))
+  }
+
+  /**
+   * One light beam: vertical strips across the shape, each from the shape's
+   * top edge at that column to its bottom, brightest at the top and clear at
+   * the bottom, coloured by the picture under the top edge, fading at the
+   * sides, breathing, with streaks drifting across. Held to the shape by the
+   * clip drawLayer set.
+   */
+  function drawLightShafts(
+    c: CanvasRenderingContext2D,
+    layer: Layer,
+    rect: Rect,
+  ): void {
+    const beam = layer.parts[0]
+    if (!beam) return
+    const amount = settingValue('lightshafts', layer.spec.settings, 'amount')
+    const speed = settingValue('lightshafts', layer.spec.settings, 'speed')
+    const shape: Pt[] = layer.spec.polygon
+      ? layer.spec.polygon.map((p) =>
+          pointPosition(p, { width, height }, picture),
+        )
+      : [
+          { x: rect.x, y: rect.y },
+          { x: rect.x + rect.w, y: rect.y },
+          { x: rect.x + rect.w, y: rect.y + rect.h },
+          { x: rect.x, y: rect.y + rect.h },
+        ]
+    const data = pictureColours()
+    const level = Math.min(
+      1,
+      BEAM_PEAK * amount * breathLevel(clock, speed, beam.ph),
+    )
+    const centres = streakCentres(clock, speed, beam.ph)
+    const drawnW = picture.width * cover()
+    const drawnH = picture.height * cover()
+    const left = (width - drawnW) / 2
+    const top = (height - drawnH) / 2
+    const stripW = rect.w / BEAM_STRIPS
+    for (let i = 0; i < BEAM_STRIPS; i++) {
+      const cx = rect.x + (i + 0.5) * stripW
+      const column = spanAcross(shape, 'column', cx)
+      if (!column || column.max - column.min < 1) continue
+      const row = spanAcross(shape, 'row', (column.min + column.max) / 2)
+      const wide = row ? row.max - row.min : rect.w
+      const side = row
+        ? Math.min(1, Math.min(cx - row.min, row.max - cx) / (BEAM_SIDE * wide))
+        : 1
+      if (side <= 0) continue
+      const boost = streakBoost((i + 0.5) / BEAM_STRIPS, centres)
+      const alpha = Math.min(1, level * (1 + STREAK_LIFT * boost)) * side
+      const [r, g, b] = beamColour(
+        data,
+        (cx - left) / drawnW,
+        (column.min - top) / drawnH + 0.01,
+      )
+      const g2 = c.createLinearGradient(0, column.min, 0, column.max)
+      g2.addColorStop(0, `rgba(${r},${g},${b},${alpha})`)
+      g2.addColorStop(1, `rgba(${r},${g},${b},0)`)
+      c.fillStyle = g2
+      c.fillRect(
+        cx - stripW / 2 - 0.5,
+        column.min,
+        stripW + 1,
+        column.max - column.min,
+      )
+    }
   }
 
   function drawLayer(c: CanvasRenderingContext2D, layer: Layer): void {
@@ -1311,6 +1461,9 @@ export function createMotionScene(): MotionScene {
         c.fillRect(rect.x, rect.y, rect.w, rect.h)
         break
       }
+      case 'lightshafts':
+        drawLightShafts(c, layer, rect)
+        break
       case 'ripples': {
         if (!source) break
         const amount = settingValue('ripples', layer.spec.settings, 'amount')
@@ -1355,6 +1508,7 @@ export function createMotionScene(): MotionScene {
   return {
     setSource(next) {
       source = next
+      colours = undefined
     },
     resize(w, h, pic) {
       if (
@@ -1374,6 +1528,8 @@ export function createMotionScene(): MotionScene {
       }
     },
     setEffects(specs, instant) {
+      // A patch may have been laid or lifted, so the beams read the picture anew.
+      colours = undefined
       const wanted = new Map(specs.map((s) => [keyOf(s), s]))
       for (const layer of layers) {
         layer.target = wanted.has(layer.key) ? 1 : 0

@@ -190,6 +190,12 @@ export const EFFECT_TYPES: readonly EffectType[] = [
     spot: true,
     settings: [AMOUNT, GLOW],
   },
+  {
+    type: 'lightshafts',
+    title: 'Light shafts',
+    spot: true,
+    settings: [AMOUNT, SPEED],
+  },
 ]
 
 /** The effect type `type`, or undefined when the renderer has none of that name. */

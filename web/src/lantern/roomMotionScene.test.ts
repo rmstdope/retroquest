@@ -1410,3 +1410,288 @@ describe('lightning', () => {
     expect(scene.isEmpty()).toBe(true)
   })
 })
+
+describe('light shafts', () => {
+  /** A beam from a narrow top edge to a wide bottom, over the middle of the picture. */
+  const BEAM = {
+    box: { x: 0.3, y: 0.2, width: 0.4, height: 0.6 },
+    polygon: [
+      { x: 0.4, y: 0.2 },
+      { x: 0.6, y: 0.2 },
+      { x: 0.7, y: 0.8 },
+      { x: 0.3, y: 0.8 },
+    ],
+  }
+  const SOURCE = { image: {} as CanvasImageSource, width: 1920, height: 1080 }
+  const SAMPLE_W = 96
+  const SAMPLE_H = 54
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  /** One strip as drawn: where, and the colour and alpha of the gradient's start. */
+  interface Strip {
+    x: number
+    y: number
+    w: number
+    h: number
+    from: string
+    to: string
+  }
+
+  /** Paint with an offscreen canvas that "sees" a picture whose left half is `left` and right half `right` (rgb), or none at all. */
+  function stubPicture(
+    left: [number, number, number] | null,
+    right: [number, number, number] | null = left,
+  ): void {
+    if (!left || !right) {
+      vi.stubGlobal('OffscreenCanvas', undefined)
+      return
+    }
+    const [leftColour, rightColour] = [left, right]
+    class FakeOffscreen {
+      constructor(
+        public width: number,
+        public height: number,
+      ) {}
+      getContext(): unknown {
+        return {
+          drawImage: noop,
+          getImageData: () => {
+            const data = new Uint8ClampedArray(SAMPLE_W * SAMPLE_H * 4)
+            for (let y = 0; y < SAMPLE_H; y++)
+              for (let x = 0; x < SAMPLE_W; x++) {
+                const [r, g, b] = x < SAMPLE_W / 2 ? leftColour : rightColour
+                data.set([r, g, b, 255], (y * SAMPLE_W + x) * 4)
+              }
+            return { data }
+          },
+        }
+      }
+    }
+    vi.stubGlobal('OffscreenCanvas', FakeOffscreen)
+  }
+
+  /** The strips one frame draws. */
+  function strips(scene: ReturnType<typeof sceneOf>): Strip[] {
+    const out: Strip[] = []
+    let stops: string[] = []
+    const ctx = fakeContext({
+      createLinearGradient: () => {
+        stops = []
+        return { addColorStop: (_o: number, c: string) => stops.push(c) }
+      },
+      fillRect: (x: number, y: number, w: number, h: number) =>
+        out.push({ x, y, w, h, from: stops[0], to: stops[1] }),
+    })
+    scene.draw(ctx)
+    return out
+  }
+
+  /** The numbers of an `rgba(r,g,b,a)` string. */
+  function rgba(colour: string): number[] {
+    return colour
+      .replace(/rgba\(|\)/g, '')
+      .split(',')
+      .map(Number)
+  }
+
+  /** A scene with a beam already laid, at full strength. */
+  function beamScene(
+    settings?: Record<string, number>,
+    spot: typeof BEAM = BEAM,
+  ) {
+    seedRandom(2)
+    const scene = sceneOf(1280, 720)
+    scene.setSource(SOURCE)
+    scene.setEffects([{ kind: 'lightshafts', settings, ...spot }], true)
+    return scene
+  }
+
+  it('draws nothing at amount 0, and nothing for a beam that is not placed', () => {
+    stubPicture([200, 30, 30])
+    expect(strips(beamScene({ amount: 0 }))).toEqual([])
+    const scene = sceneOf(1280, 720)
+    scene.setEffects([], true)
+    expect(strips(scene)).toEqual([])
+  })
+
+  it('lays a beam from the shape top edge to its bottom edge, inside the shape', () => {
+    stubPicture([200, 30, 30])
+    const scene = beamScene()
+    scene.step(16)
+    const drawn = strips(scene)
+    expect(drawn.length).toBeGreaterThan(10)
+    // Picture 1280 × 720: the shape runs from y 144 to 576.
+    for (const s of drawn) {
+      expect(s.y).toBeGreaterThanOrEqual(144 - 0.01)
+      expect(s.y + s.h).toBeLessThanOrEqual(576 + 0.01)
+    }
+    // The beam is wider at its bottom: the widest strip row is not the narrowest, and every strip is clear at its bottom.
+    expect(Math.min(...drawn.map((s) => s.x))).toBeLessThan(
+      Math.min(...drawn.filter((s) => s.y === 144).map((s) => s.x)) + 1,
+    )
+    for (const s of drawn) {
+      expect(rgba(s.from)[3]).toBeGreaterThan(0)
+      expect(rgba(s.to)[3]).toBe(0)
+    }
+  })
+
+  it('takes the colour of the picture under each part of its top edge, lifted towards light', () => {
+    stubPicture([200, 30, 30], [30, 30, 200])
+    const scene = beamScene()
+    scene.step(16)
+    const drawn = strips(scene)
+    const left = drawn.filter((s) => s.x + s.w / 2 < 600)
+    const right = drawn.filter((s) => s.x + s.w / 2 > 680)
+    expect(left.length).toBeGreaterThan(3)
+    expect(right.length).toBeGreaterThan(3)
+    for (const s of left) {
+      const [r, , b] = rgba(s.from)
+      expect(r).toBeGreaterThan(b)
+      expect(r).toBeGreaterThan(200)
+    }
+    for (const s of right) {
+      const [r, , b] = rgba(s.from)
+      expect(b).toBeGreaterThan(r)
+      expect(b).toBeGreaterThan(200)
+    }
+  })
+
+  it('is the colour of plain light where the picture cannot be read', () => {
+    stubPicture(null)
+    const scene = beamScene()
+    scene.step(16)
+    const drawn = strips(scene)
+    expect(drawn.length).toBeGreaterThan(10)
+    const [r, g, b] = rgba(drawn[0].from)
+    expect(r).toBeGreaterThan(g)
+    expect(g).toBeGreaterThan(b)
+  })
+
+  it('is brightest in the middle and clear at its sides', () => {
+    stubPicture([200, 200, 200])
+    const scene = beamScene()
+    scene.step(16)
+    const drawn = [...strips(scene)].sort((a, b) => a.x - b.x)
+    const alphas = drawn.map((s) => rgba(s.from)[3])
+    expect(Math.min(alphas[0], alphas[alphas.length - 1])).toBeLessThan(
+      Math.max(...alphas) / 2,
+    )
+  })
+
+  /** The brightest strip alpha of the scene at each of `times` (ms). */
+  function brightness(scene: ReturnType<typeof sceneOf>, times: number[]) {
+    const out: number[] = []
+    let now = 0
+    for (const t of times) {
+      scene.step(t - now)
+      now = t
+      out.push(Math.max(...strips(scene).map((s) => rgba(s.from)[3])))
+    }
+    return out
+  }
+
+  it('breathes: brighter and dimmer, once every six seconds', () => {
+    stubPicture([200, 200, 200])
+    const times = Array.from({ length: 61 }, (_, i) => 1000 + i * 100)
+    const seen = brightness(beamScene(), times)
+    expect(Math.max(...seen)).toBeGreaterThan(Math.min(...seen) * 1.5)
+    const best = seen.indexOf(Math.max(...seen))
+    // A breath later it is as bright again.
+    const later = brightness(beamScene(), [1000 + best * 100 + 6000])
+    expect(later[0]).toBeCloseTo(seen[best], 1)
+  })
+
+  it('breathes faster at a higher Speed', () => {
+    stubPicture([200, 200, 200])
+    const slow = brightness(beamScene(), [2000])
+    const fast = brightness(beamScene({ speed: 2 }), [1000])
+    expect(fast[0]).toBeCloseTo(slow[0], 3)
+  })
+
+  it('gets brighter at a higher Amount', () => {
+    stubPicture([200, 200, 200])
+    const one = brightness(beamScene(), [1500])[0]
+    const two = brightness(beamScene({ amount: 1.5 }), [1500])[0]
+    expect(two).toBeGreaterThan(one)
+  })
+
+  it('breathes two beams on one picture out of step', () => {
+    stubPicture([200, 200, 200])
+    seedRandom(8)
+    const scene = sceneOf(1280, 720)
+    const other = {
+      box: { x: 0.0, y: 0.2, width: 0.2, height: 0.6 },
+      polygon: [
+        { x: 0.05, y: 0.2 },
+        { x: 0.15, y: 0.2 },
+        { x: 0.2, y: 0.8 },
+        { x: 0.0, y: 0.8 },
+      ],
+    }
+    scene.setSource(SOURCE)
+    scene.setEffects(
+      [
+        { kind: 'lightshafts', ...BEAM },
+        { kind: 'lightshafts', ...other },
+      ],
+      true,
+    )
+    scene.step(1500)
+    const drawn = strips(scene)
+    const first = Math.max(
+      ...drawn.filter((s) => s.x > 300).map((s) => rgba(s.from)[3]),
+    )
+    const second = Math.max(
+      ...drawn.filter((s) => s.x < 300).map((s) => rgba(s.from)[3]),
+    )
+    expect(first).not.toBeCloseTo(second, 2)
+  })
+
+  it('has fainter streaks that drift sideways across the beam', () => {
+    stubPicture([200, 200, 200])
+    /** The strip x where the beam is brightest along its top, a streak being on it. */
+    const peakX = (ms: number): number => {
+      const scene = beamScene()
+      scene.step(ms)
+      const top = strips(scene).filter((s) => s.y === 144)
+      return top.reduce((a, b) => (rgba(a.from)[3] >= rgba(b.from)[3] ? a : b))
+        .x
+    }
+    const xs = [3000, 3600, 4200, 4800].map(peakX)
+    expect(new Set(xs).size).toBeGreaterThan(1)
+  })
+
+  it('reads the picture once a frame, even while it is not decoded yet', () => {
+    const made: number[] = []
+    class Blank {
+      constructor() {
+        made.push(1)
+      }
+      getContext(): unknown {
+        return {
+          drawImage: noop,
+          getImageData: () => ({
+            data: new Uint8ClampedArray(SAMPLE_W * SAMPLE_H * 4),
+          }),
+        }
+      }
+    }
+    vi.stubGlobal('OffscreenCanvas', Blank)
+    const scene = beamScene()
+    scene.step(16)
+    made.length = 0
+    expect(strips(scene).length).toBeGreaterThan(10)
+    expect(made.length).toBe(1)
+  })
+
+  it('stops with its patch and with less motion: nothing is drawn once it is gone', () => {
+    stubPicture([200, 30, 30])
+    const scene = beamScene()
+    scene.step(16)
+    scene.setEffects([], false)
+    for (let i = 0; i < 90; i++) scene.step(16)
+    expect(strips(scene)).toEqual([])
+    expect(scene.isEmpty()).toBe(true)
+  })
+})

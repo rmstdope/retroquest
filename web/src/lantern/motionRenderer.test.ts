@@ -41,6 +41,7 @@ describe('the motion renderer the studio loads', () => {
         'clouds',
         'rain',
         'lightning',
+        'lightshafts',
       ].sort(),
     )
     const spots = EFFECT_TYPES.filter((t) => t.spot).map((t) => t.type)
@@ -50,6 +51,7 @@ describe('the motion renderer the studio loads', () => {
         'fire',
         'glints',
         'lightning',
+        'lightshafts',
         'moonglow',
         'ripples',
         'smoke',
@@ -99,6 +101,13 @@ describe('the motion renderer the studio loads', () => {
     expect(lightning?.title).toBe('Lightning')
     expect(lightning?.spot).toBe(true)
     expect(lightning?.settings.map((s) => s.title)).toEqual(['Amount', 'Glow'])
+  })
+
+  it('offers Light shafts as a spot type with only Amount and Speed', () => {
+    const shafts = effectType('lightshafts')
+    expect(shafts?.title).toBe('Light shafts')
+    expect(shafts?.spot).toBe(true)
+    expect(shafts?.settings.map((s) => s.title)).toEqual(['Amount', 'Speed'])
   })
 
   it('finds a type, and reads a setting with its default and clamped range', () => {
