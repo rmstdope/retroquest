@@ -222,7 +222,9 @@ async function looping(page: Page, among: string[]): Promise<string[]> {
  * recordings have arrived), and talk to the voice, whose answer is read too.
  */
 async function startPlaying(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  // A visit after playing is offered New game in place of Start: the walk
+  // out of the dream was autosaved.
+  await page.getByRole('button', { name: /^(Start|New game)$/ }).click()
   await expect(page.locator('.lq-chapter-title.lq-speaking')).toHaveCount(1)
   await page.locator('.lq-chapter-button').click()
   await enterCommand(page, 'talk to voice')
