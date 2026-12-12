@@ -59,8 +59,7 @@ export const ACT2_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       area: 'city-map',
       when: 'present',
       // The map turns up only after the captain has gone.
-      over: 'gate-captain-gone',
-      layer: 1,
+      on: 'gate-captain-gone',
     },
   ],
   MainSquare: [
@@ -110,8 +109,7 @@ export const ACT2_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       area: 'exit-east',
       when: 'present',
       // The key is bought before it opens the door, so the way lies over the key's patch.
-      over: 'room-key-gone',
-      layer: 1,
+      on: 'room-key-gone',
     },
   ],
   InnRooms: [
@@ -220,8 +218,7 @@ export const ACT2_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       when: 'present',
       // The way opens only once the spirit is awake, and its picture reaches
       // the spirit's trunk, so it is painted on the spirit's result.
-      over: 'ancient-tree-spirit-appears',
-      layer: 1,
+      on: 'ancient-tree-spirit-appears',
     },
     {
       id: 'ancient-tree-spirit-appears',
@@ -239,8 +236,8 @@ export const ACT2_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       // The spirit gives the leaves, so they lie over its patch. They lie on
       // the ground, the opened path included, and show while the way is shut
       // too, so they lie above the way but not over it.
-      over: 'ancient-tree-spirit-appears',
-      layer: 2,
+      on: 'ancient-tree-spirit-appears',
+      above: ['exit-south-open'],
     },
   ],
   WhisperingGlade: [
@@ -258,8 +255,7 @@ export const ACT2_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       area: 'crystal-clear-water',
       when: 'present',
       // The nymphs bring it, so it lies over their patch.
-      over: 'water-nymphs-appears',
-      layer: 1,
+      on: 'water-nymphs-appears',
     },
     {
       id: 'moonflowers-appears',
@@ -268,8 +264,7 @@ export const ACT2_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       area: 'moonflowers',
       when: 'present',
       // The nymphs bring it, so it lies over their patch.
-      over: 'water-nymphs-appears',
-      layer: 1,
+      on: 'water-nymphs-appears',
     },
   ],
   HeartOfTheForest: [

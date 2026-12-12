@@ -115,8 +115,11 @@ export class Act3 extends Act {
   }
 
   /** Return the introductory text for Act III. */
-  /** The act's own room patches: Act 3 declares them in `roomPatches.ts`. */
-  override roomPatches(roomKey: string, variant = ''): readonly ImagePatch[] {
+  /** The act's own declared patches: Act 3 keeps them in `roomPatches.ts`. */
+  override declaredPatches(
+    roomKey: string,
+    variant = '',
+  ): readonly ImagePatch[] {
     return variant ? [] : (ACT3_ROOM_PATCHES[roomKey] ?? [])
   }
 

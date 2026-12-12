@@ -110,8 +110,11 @@ export class Act2 extends Act {
   }
 
   /** The Act II opening page: arrival at Greendale, quoting only Mira's and Grandmother's Act I words. */
-  /** The act's own room patches: Act 2 declares them in `roomPatches.ts`. */
-  override roomPatches(roomKey: string, variant = ''): readonly ImagePatch[] {
+  /** The act's own declared patches: Act 2 keeps them in `roomPatches.ts`. */
+  override declaredPatches(
+    roomKey: string,
+    variant = '',
+  ): readonly ImagePatch[] {
     return variant ? [] : (ACT2_ROOM_PATCHES[roomKey] ?? [])
   }
 

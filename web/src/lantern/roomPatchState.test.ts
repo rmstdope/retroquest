@@ -22,7 +22,7 @@ import { Act3 } from '@/act3/Act3'
 import { Act4 } from '@/act4/Act4'
 import { Game, type Act } from '@/engine'
 import { executeCommands } from '@/testing/gameHelpers'
-import type { ImagePatch } from '@/engine'
+import type { StackedPatch } from '@/engine'
 import { appliedPatchIds, layeredIds } from './roomPatchState'
 import { listedPatch } from './roomPatches'
 
@@ -68,10 +68,12 @@ describe('appliedPatchIds', () => {
     const glade = game.state.allRooms.HiddenGlade
     if (!(glade instanceof HiddenGlade)) throw new Error('Expected the glade')
     const patches = act.roomPatches('HiddenGlade')
-    const patch = (id: string): ImagePatch | undefined =>
+    const patch = (id: string): StackedPatch | undefined =>
       patches.find((p) => p.id === id)
-    expect(patch('darkness-lifted')?.over).toBe('deer-appears')
-    expect(patch('shiny-pebble-lit-taken')?.over).toBe('darkness-lifted')
+    expect(patch('darkness-lifted')?.on).toBe('deer-appears')
+    expect(patch('darkness-lifted-shiny-pebble-taken')?.on).toBe(
+      'darkness-lifted',
+    )
     // The real order: the deer comes on rest, its flower is picked, then the light.
     glade.items = glade.items.filter((i) => !(i instanceof ShinyPebble))
     game.state.setStoryFlag(FLAG_DEER_CAN_BE_OBSERVED, true)
@@ -85,8 +87,22 @@ describe('appliedPatchIds', () => {
       'deer-appears',
       'shiny-pebble-taken',
       'darkness-lifted',
-      'shiny-pebble-lit-taken',
+      'darkness-lifted-shiny-pebble-taken',
     ])
+  })
+
+  it('takes the pebble off the lit glade only once it is both lit and taken', () => {
+    const act = new Act1()
+    const game = new Game([act])
+    const glade = game.state.allRooms.HiddenGlade
+    if (!(glade instanceof HiddenGlade)) throw new Error('Expected the glade')
+    const twin = 'darkness-lifted-shiny-pebble-taken'
+    glade.lightSpellCast = true
+    expect(appliedPatchIds(act, 'HiddenGlade', game.state)).not.toContain(twin)
+    glade.items = glade.items.filter((i) => !(i instanceof ShinyPebble))
+    expect(appliedPatchIds(act, 'HiddenGlade', game.state)).toContain(twin)
+    glade.lightSpellCast = false
+    expect(appliedPatchIds(act, 'HiddenGlade', game.state)).not.toContain(twin)
   })
 
   it('shows an appears patch only once the thing is in the room', () => {
@@ -292,12 +308,12 @@ describe('appliedPatchIds', () => {
   )
 
   it('lays patches by layer then id, whatever the order of declaration', () => {
-    const patch = (id: string, layer?: number): ImagePatch => ({
+    const patch = (id: string, layer: number): StackedPatch => ({
       id,
       title: id,
       text: id,
       when: 'present',
-      ...(layer !== undefined ? { layer } : {}),
+      layer,
     })
     // The id order (a, b) and the layer order (b, a) disagree.
     const declared = [patch('a', 1), patch('b', 0), patch('c', 0)]
@@ -305,19 +321,42 @@ describe('appliedPatchIds', () => {
     expect(layeredIds([...declared].reverse())).toEqual(['b', 'c', 'a'])
   })
 
-  it('lays the chapel locket over the candle light', () => {
+  it('paints the chapel locket on the candle light, and lays it over', () => {
     const patches = new Act1().roomPatches('VillageChapel')
     expect(layeredIds([...patches].reverse())).toEqual([
       'candle-lit',
       'locket-appears',
     ])
-    expect(patches.find((p) => p.id === 'locket-appears')?.layer).toBe(1)
+    const locket = patches.find((p) => p.id === 'locket-appears')
+    expect(locket && listedPatch(locket).over).toBe('candle-lit')
+  })
+
+  it('lays the mounted prism lantern over the bracket it is mounted in', () => {
+    const patches = new Act3().roomPatches('SubmergedAntechamber')
+    expect(layeredIds(patches)).toEqual([
+      'exit-east-open',
+      'lantern-bracket-appears',
+      'lantern-bracket-mounted',
+    ])
+  })
+
+  it('keeps the order of the throne chamber states', () => {
+    const patches = new Act4().roomPatches('ThroneChamber')
+    const order = layeredIds(patches)
+    const below = (under: string, over: string): void =>
+      expect(order.indexOf(under), `${under} under ${over}`).toBeLessThan(
+        order.indexOf(over),
+      )
+    below('wound-closed', 'crystal-prison-shattered')
+    below('crystal-prison-shattered', 'malakar-healed')
+    below('crystal-prison-shattered', 'wound-sealed')
+    below('crystal-prison-shattered', 'malakar-kneeling')
   })
 
   it('lists the forest path stick and snare as lying over the cut vines, the cut snare over the snare', () => {
     const patches = new Act1().roomPatches('ForestPath')
     const overOf = (id: string): string | undefined =>
-      patches.find((p) => p.id === id)?.over
+      patches.find((p) => p.id === id)?.on
     expect(overOf('vines-cut')).toBeUndefined()
     expect(overOf('stick-appears')).toBe('vines-cut')
     expect(overOf('snare-appears')).toBe('vines-cut')
@@ -330,7 +369,7 @@ describe('appliedPatchIds', () => {
     const patches = new Act2().roomPatches('AncientGrove')
     const way = patches.find((p) => p.id === 'exit-south-open')
     expect(way && listedPatch(way).over).toBe('ancient-tree-spirit-appears')
-    expect(patches.find((p) => p.id === 'silver-leaves-appears')?.over).toBe(
+    expect(patches.find((p) => p.id === 'silver-leaves-appears')?.on).toBe(
       'ancient-tree-spirit-appears',
     )
     expect(layeredIds(patches)).toEqual([
@@ -345,7 +384,7 @@ describe('appliedPatchIds', () => {
     const ids = (room: string): string[] =>
       act.roomPatches(room).map((p) => p.id)
     const overOf = (room: string, id: string): string | undefined =>
-      act.roomPatches(room).find((p) => p.id === id)?.over
+      act.roomPatches(room).find((p) => p.id === id)?.on
     // One patch for what changes in the same turn.
     expect(ids('GreendaleGates')).not.toContain('exit-north-open')
     expect(ids('ForestEntrance')).not.toContain('exit-south-open')
@@ -368,27 +407,6 @@ describe('appliedPatchIds', () => {
       'water-nymphs-appears',
     )
   })
-
-  it.each(ACTS.map((make) => [make().name, make] as const))(
-    'of %s lays every patch that lies over another on a higher layer',
-    (_name, make) => {
-      const act = make()
-      for (const room of Object.keys(act.rooms)) {
-        const patches = act.roomPatches(room)
-        for (const patch of patches) {
-          if (patch.over === undefined) continue
-          const under = patches.find((p) => p.id === patch.over)
-          expect(
-            under,
-            `${room}/${patch.id} lies over a patch of the room`,
-          ).toBeDefined()
-          expect(patch.layer ?? 0, `${room}/${patch.id}`).toBeGreaterThan(
-            under?.layer ?? 0,
-          )
-        }
-      }
-    },
-  )
 
   it.each(ACTS.map((make) => [make().name, make] as const))(
     'of %s changes during the golden path and only names declared patches',

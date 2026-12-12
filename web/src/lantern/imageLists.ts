@@ -10,7 +10,7 @@
  * named areas (`roomAreas.ts`) and its patches (`roomPatches.ts`). The tts script
  * `extract-act.ts` writes the lists.
  */
-import { Character, Item, Spell, type Act, type ImagePatch } from '@/engine'
+import { Character, Item, Spell, type Act, type StackedPatch } from '@/engine'
 import { displayName } from './displayName'
 import { narrationText } from './narrationKey'
 import {
@@ -97,7 +97,7 @@ export function roomImages(act: Act): GameImage[] {
     title: string,
     text: string,
     areas: readonly ImageArea[],
-    patches: readonly ImagePatch[],
+    patches: readonly StackedPatch[],
   ): GameImage => ({
     id,
     title,

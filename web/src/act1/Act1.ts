@@ -97,8 +97,11 @@ export class Act1 extends Act {
     })
   }
 
-  /** The act's own room patches: Act 1 declares them in `roomPatches.ts`. */
-  override roomPatches(roomKey: string, variant = ''): readonly ImagePatch[] {
+  /** The act's own declared patches: Act 1 keeps them in `roomPatches.ts`. */
+  override declaredPatches(
+    roomKey: string,
+    variant = '',
+  ): readonly ImagePatch[] {
     if (variant) return ACT1_VARIANT_PATCHES[roomKey]?.[variant] ?? []
     return ACT1_ROOM_PATCHES[roomKey] ?? []
   }

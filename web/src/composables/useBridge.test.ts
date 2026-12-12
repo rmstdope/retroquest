@@ -120,7 +120,7 @@ class OrchardAct extends Act {
   }
 
   /** The orchard's patches. */
-  override roomPatches(): readonly ImagePatch[] {
+  override declaredPatches(): readonly ImagePatch[] {
     return ORCHARD_PATCHES
   }
 }

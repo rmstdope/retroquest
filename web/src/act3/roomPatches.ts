@@ -118,6 +118,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       title: 'Lantern mounted',
       text: 'Show a lit lantern mounted in the bracket on the wall.',
       area: 'lantern-bracket',
+      on: 'lantern-bracket-appears',
       when: (c) => {
         const bracket = c.things.get('lantern-bracket')
         return bracket instanceof LanternBracket && bracket.hasLantern
@@ -129,7 +130,6 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the lantern bracket to the picture.',
       area: 'lantern-bracket',
       when: 'present',
-      layer: 1,
     },
   ],
   SanctumOfTheTide: [

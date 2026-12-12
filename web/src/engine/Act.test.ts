@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { Act } from './Act'
 import { GameState } from './GameState'
+import type { ImagePatch } from './ImagePatch'
 import { Room } from './Room'
 
 describe('Act', () => {
@@ -30,5 +31,27 @@ describe('Act', () => {
     expect(act.getActIntro()).toBe('')
     expect(act.setupGameState(gs)).toBeUndefined()
     expect(act.isCompleted(gs)).toBe(false)
+  })
+
+  it('answers the declared patches of a picture as a stack', () => {
+    class PatchedAct extends Act {
+      /** One patch painted on another. */
+      override declaredPatches(): readonly ImagePatch[] {
+        const words = { title: 't', text: 't', when: 'present' } as const
+        return [
+          { ...words, id: 'under' },
+          { ...words, id: 'upper', on: 'under' },
+        ]
+      }
+    }
+    const room = new Room({ name: 'Start', description: '' })
+    const act = new PatchedAct({
+      name: 'A',
+      rooms: { Start: room },
+      quests: [],
+      musicFile: '',
+      musicInfo: '',
+    })
+    expect(act.roomPatches('Start').map((p) => p.layer)).toEqual([0, 1])
   })
 })

@@ -924,7 +924,8 @@
         "id": "lantern-bracket-mounted",
         "title": "Lantern mounted",
         "text": "Show a lit lantern mounted in the bracket on the wall.",
-        "area": "lantern-bracket"
+        "area": "lantern-bracket",
+        "over": "lantern-bracket-appears"
       },
       {
         "id": "lantern-bracket-appears",
