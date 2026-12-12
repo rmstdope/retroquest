@@ -100,6 +100,7 @@ import {
   type HandVerb,
   type RingSubject,
 } from '@/lantern/pressRing'
+import AutosaveMark from './AutosaveMark.vue'
 import BeltOfPictures from './BeltOfPictures.vue'
 import HandStrip from './HandStrip.vue'
 import DragGhost from './DragGhost.vue'
@@ -2995,7 +2996,7 @@ watch(
 const titlePage = ref<InstanceType<typeof TitlePage> | null>(null)
 /** The Load game window is open over the title page. */
 const titleLoad = ref(false)
-/** The saves the title page offers (quick save, slots, named saves), read each time it opens. */
+/** The saves the title page offers (autosave, quick save, slots, named saves), read each time it opens. */
 const titleSaves = ref<SaveSlot[]>([])
 watch(
   () => game.showTitle,
@@ -3003,9 +3004,14 @@ watch(
     titleLoad.value = false
     if (!shown) return
     try {
-      const quick = game.getQuickSave()
-      const slots = [...game.getSaveSlots(), ...game.getNamedSaves()]
-      titleSaves.value = quick ? [quick, ...slots] : slots
+      const own = [game.getAutosave(), game.getQuickSave()].filter(
+        (save) => save !== null,
+      )
+      titleSaves.value = [
+        ...own,
+        ...game.getSaveSlots(),
+        ...game.getNamedSaves(),
+      ]
     } catch {
       // Saves that cannot be read count as none: the title page offers Start.
       titleSaves.value = []
@@ -3516,6 +3522,7 @@ watch(namesBlocked, (blocked) => {
         <AcquiredFlight v-if="staged" />
 
         <SaveToast />
+        <AutosaveMark />
 
         <StoryNameMenu
           v-if="nameMenu"

@@ -50,6 +50,7 @@ describe('the narration paper', () => {
     setActivePinia(createPinia())
     game = useGameStore()
     // The game menu reads the quick save; these tests run with no game.
+    vi.spyOn(game, 'getAutosave').mockReturnValue(null)
     vi.spyOn(game, 'getQuickSave').mockReturnValue(null)
     stubScreen(true)
   })

@@ -28,6 +28,7 @@ describe('LanternLayout: F1 and the typing box', () => {
     setActivePinia(createPinia())
     // The note belongs to a game without the tutorial, which tells of typing itself.
     appStorage.setItem('retroquest_tutorial', 'off')
+    vi.spyOn(useGameStore(), 'getAutosave').mockReturnValue(null)
     vi.spyOn(useGameStore(), 'getQuickSave').mockReturnValue(null)
     vi.spyOn(useGameStore(), 'getNamedSaves').mockReturnValue([])
     vi.spyOn(useGameStore(), 'getSaveSlots').mockReturnValue([])

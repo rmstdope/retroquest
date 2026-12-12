@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest'
 import type { SaveSlot } from '@/types/bridge'
 import {
   actLabel,
+  AUTOSAVE_SLOT,
   cardKey,
   continuePictureUrls,
   continueCard,
@@ -107,6 +108,21 @@ describe('continueCard', () => {
     expect(continueCard(card(0, { room: null }), now)).toEqual({
       title: 'Quick save',
       line: 'Act II · Yesterday · 21:14',
+    })
+  })
+})
+
+describe('the autosave', () => {
+  const now = new Date(2026, 10, 4, 12, 0)
+
+  it('is a save, even with no place kept', () => {
+    expect(filled(card(AUTOSAVE_SLOT, { room: null }))).toBe(true)
+  })
+
+  it('says on the Continue card that it is the game’s own save', () => {
+    expect(continueCard(card(AUTOSAVE_SLOT), now)).toEqual({
+      title: 'The Old Mill',
+      line: 'Autosave · Act II · Yesterday · 21:14',
     })
   })
 })

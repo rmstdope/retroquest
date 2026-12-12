@@ -17,6 +17,7 @@ describe('LanternLayout in the desktop game', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     desktop = fakeShell()
+    vi.spyOn(useGameStore(), 'getAutosave').mockReturnValue(null)
     vi.spyOn(useGameStore(), 'getQuickSave').mockReturnValue(null)
   })
   afterEach(() => {
