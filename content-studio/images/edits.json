@@ -6550,85 +6550,1059 @@
     },
     "act4-chamber-of-whispers": {
       "patches": {
+        "exit-north-open": {
+          "text": "Remove the back wall of the tall arched alcove on the right: the arch now opens onto a dim passage of grey stone leading away, a way through. The crystals and the pillars beside it stay as they are.",
+          "gameWas": "Show the way north open and passable."
+        },
         "sorceress-of-lies-unmasked": {
-          "text": "the woman in the picture should be masked",
+          "text": "The same hooded woman, but her lovely face is gone: under the hood her face is plain, grey and tired, older, with hollow cheeks and sad, ordinary eyes. Her hood, robe, hands and staff stay as they are; her head is the same size.",
           "gameWas": "Show the sorceress unmasked, her false face gone."
         }
       },
       "takeAreas": {
         "7": {
           "crystal-whispers": {
-            "x": 106,
-            "y": 71,
-            "width": 1534,
-            "height": 301,
-            "point": {
-              "x": 383,
-              "y": 181
-            }
+            "x": 1556,
+            "y": 225,
+            "width": 364,
+            "height": 769
+          },
+          "exit-down": {
+            "x": 281,
+            "y": 947,
+            "width": 1350,
+            "height": 133
+          },
+          "exit-north": {
+            "x": 1453,
+            "y": 281,
+            "width": 225,
+            "height": 422
+          },
+          "sorceress-of-lies": {
+            "x": 881,
+            "y": 328,
+            "width": 366,
+            "height": 638
           },
           "sorceress-staff": {
-            "x": 790,
-            "y": 351,
-            "width": 135,
-            "height": 688,
-            "point": {
-              "x": 841,
-              "y": 429
-            }
+            "x": 797,
+            "y": 356,
+            "width": 107,
+            "height": 638
+          }
+        },
+        "12": {
+          "crystal-whispers": {
+            "x": 1556,
+            "y": 225,
+            "width": 364,
+            "height": 769
+          },
+          "exit-down": {
+            "x": 281,
+            "y": 947,
+            "width": 1350,
+            "height": 133
+          },
+          "exit-north": {
+            "x": 1453,
+            "y": 281,
+            "width": 225,
+            "height": 422
+          },
+          "sorceress-of-lies": {
+            "x": 881,
+            "y": 328,
+            "width": 366,
+            "height": 638
+          },
+          "sorceress-staff": {
+            "x": 797,
+            "y": 356,
+            "width": 107,
+            "height": 638
           }
         }
       },
       "effects": {
-        "dust": {
-          "title": "Dust",
+        "glints": {
           "on": true,
           "settings": {
-            "amount": 4.05,
-            "speed": 2.8
-          }
-        },
-        "fireflies": {
-          "title": "Fireflies",
-          "on": true,
-          "settings": {
-            "amount": 1,
-            "speed": 1
+            "amount": 0.7,
+            "speed": 0.5
           },
           "spot": [
             [
               [
-                0.3859,
-                0.6251
+                0,
+                0.45
               ],
               [
-                0.645,
-                0.5948
+                0.15,
+                0.45
               ],
               [
-                0.6483,
-                0.9364
+                0.15,
+                0.95
               ],
               [
-                0.3893,
-                0.9302
+                0,
+                0.95
+              ]
+            ],
+            [
+              [
+                0.8,
+                0.2
+              ],
+              [
+                1,
+                0.2
+              ],
+              [
+                1,
+                0.95
+              ],
+              [
+                0.8,
+                0.95
               ]
             ]
           ]
         },
-        "leaves": {
-          "title": "Leaves",
+        "lampglow": {
           "on": true,
           "settings": {
-            "amount": 3.9,
-            "speed": 1
-          }
+            "amount": 1,
+            "glow": 0.8,
+            "speed": 0.6
+          },
+          "spot": [
+            [
+              [
+                0.45,
+                0
+              ],
+              [
+                0.57,
+                0
+              ],
+              [
+                0.57,
+                0.2
+              ],
+              [
+                0.45,
+                0.2
+              ]
+            ]
+          ]
         }
       },
       "zoom": {
         "on": true,
         "seconds": 10,
         "percent": 10
+      }
+    },
+    "act4-fortress-gates": {
+      "patches": {
+        "exit-east-open": {
+          "text": "Remove the dark shadow figure flying on the right and the violet glow beside it: only open sky, hills and moor there. The gatepost and the standing stones stay as they are.",
+          "gameWas": "Show the way east open and passable."
+        },
+        "exit-north-open": {
+          "text": "Remove the violet light and the iron bars from the doorway on the left: only a dark, empty stone doorway leading into shadow. The standing stone in front and the wall stay as they are.",
+          "gameWas": "Show the way north open and passable."
+        },
+        "guardians-chain-appears": {
+          "text": "A thin silver chain set with small pale crystals lies coiled on the grass in the foreground, small, about the length of a forearm. The grass and stones stay as they are.",
+          "gameWas": "Add the guardian's chain to the picture."
+        },
+        "guardians-essence-appears": {
+          "text": "A faint will-o-the-wisp: a small fuzzy mote of warm golden light with soft blurred edges floats low over the flagstones, painted as a soft dab of glowing colour with a gentle haze around it. It has no shape and no stem; it is not a fruit, not a candle, not a lamp. The path stays as it is.",
+          "gameWas": "Add the guardian's essence to the picture."
+        },
+        "ward-stone-fragment-appears": {
+          "text": "A jagged broken piece of grey standing stone, carved with half a rune, lies in the grass at the foot of the standing stone on the right, about the size of a loaf of bread. The standing stone stays as it is.",
+          "gameWas": "Add the ward stone fragment to the picture."
+        },
+        "ward-stones-dark": {
+          "text": "Only the purple glow around the three standing stones goes: the stones are plain grey with no violet light on or around them. Everything else stays exactly the same, the same colours, the same light and the same brushwork: the woman, the man, the gateposts, the grass and the flagstones do not change at all.",
+          "gameWas": "Darken the three ward stones: no violet glow."
+        }
+      },
+      "takeAreas": {
+        "5": {
+          "barriers": {
+            "x": 75,
+            "y": 75,
+            "width": 416,
+            "height": 844
+          },
+          "exit-east": {
+            "x": 1631,
+            "y": 469,
+            "width": 289,
+            "height": 611
+          },
+          "exit-north": {
+            "x": 112,
+            "y": 300,
+            "width": 356,
+            "height": 619
+          },
+          "guardians": {
+            "x": 525,
+            "y": 412,
+            "width": 1238,
+            "height": 281
+          },
+          "guardians-chain": {
+            "x": 244,
+            "y": 900,
+            "width": 300,
+            "height": 169
+          },
+          "guardians-essence": {
+            "x": 1106,
+            "y": 825,
+            "width": 206,
+            "height": 206
+          },
+          "mira-at-the-gate": {
+            "x": 810,
+            "y": 531,
+            "width": 133,
+            "height": 392
+          },
+          "sir-cedric-at-the-gate": {
+            "x": 966,
+            "y": 491,
+            "width": 150,
+            "height": 431
+          },
+          "ward-stone-fragment": {
+            "x": 1500,
+            "y": 825,
+            "width": 244,
+            "height": 188
+          },
+          "ward-stone-left": {
+            "x": 491,
+            "y": 647,
+            "width": 180,
+            "height": 300
+          },
+          "ward-stone-middle": {
+            "x": 1284,
+            "y": 656,
+            "width": 174,
+            "height": 300
+          },
+          "ward-stone-right": {
+            "x": 1494,
+            "y": 679,
+            "width": 122,
+            "height": 236
+          },
+          "ward-stones": {
+            "x": 478,
+            "y": 638,
+            "width": 1153,
+            "height": 328
+          }
+        }
+      },
+      "effects": {
+        "clouds": {
+          "on": true,
+          "settings": {
+            "amount": 0.7,
+            "speed": 0.4
+          },
+          "spot": [
+            [
+              [
+                0.77,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                0.36
+              ],
+              [
+                0.77,
+                0.36
+              ]
+            ]
+          ]
+        },
+        "mist": {
+          "on": true,
+          "settings": {
+            "amount": 0.6,
+            "speed": 0.5
+          }
+        }
+      }
+    },
+    "act4-hall-of-echoes": {
+      "patches": {
+        "echo-stone-taken": {
+          "text": "Remove the small grey pebble from the floor: only bare flagstones there. The floor stays as it is.",
+          "gameWas": "Remove the echo stone from the picture."
+        },
+        "exit-east-open": {
+          "text": "Remove the wooden door from the arched doorway in the right-hand wall: the arch stands empty, a dark open way through the wall. The wall, the framed sign and the banners stay as they are.",
+          "gameWas": "Show the way east open and passable."
+        },
+        "ghostly-warriors-appears": {
+          "text": "Three pale, translucent ghostly soldiers in old battered helms drift high in the air of the hall among the banners, swords raised against one another, faint as mist, the stonework seen through them. Each is small, no taller than a banner. The banners and walls stay as they are.",
+          "gameWas": "Add Ghostly Warriors to the picture."
+        },
+        "knight-of-despair-redeemed": {
+          "text": "The same knight in tarnished armour now kneels on one knee at the foot of the stair, his head bare and bowed, his helm set on the floor beside him and a folded grey cloak on the bottom step. He is no taller kneeling than the third step of the stair. The stair and the floor stay as they are.",
+          "gameWas": "Show the knight redeemed, his dark bearing lifted."
+        }
+      },
+      "takeAreas": {
+        "11": {
+          "banners": {
+            "x": 225,
+            "y": 0,
+            "width": 1594,
+            "height": 638
+          },
+          "echo-stone": {
+            "x": 1106,
+            "y": 900,
+            "width": 169,
+            "height": 122
+          },
+          "echoes": {
+            "x": 525,
+            "y": 75,
+            "width": 862,
+            "height": 525
+          },
+          "exit-east": {
+            "x": 1388,
+            "y": 544,
+            "width": 154,
+            "height": 441
+          },
+          "exit-south": {
+            "x": 562,
+            "y": 975,
+            "width": 862,
+            "height": 105
+          },
+          "ghostly-warriors": {
+            "x": 675,
+            "y": 206,
+            "width": 562,
+            "height": 375
+          },
+          "knight-of-despair": {
+            "x": 896,
+            "y": 596,
+            "width": 158,
+            "height": 332
+          },
+          "sir-cedric-in-the-hall": {
+            "x": 56,
+            "y": 356,
+            "width": 347,
+            "height": 724
+          }
+        }
+      },
+      "effects": {
+        "dust": {
+          "on": true,
+          "settings": {
+            "amount": 0.6,
+            "speed": 0.4
+          }
+        },
+        "lightshafts": {
+          "on": true,
+          "settings": {
+            "amount": 0.6,
+            "speed": 0.3
+          },
+          "spot": [
+            [
+              [
+                0.36,
+                0.45
+              ],
+              [
+                0.64,
+                0.45
+              ],
+              [
+                0.7,
+                0.95
+              ],
+              [
+                0.3,
+                0.95
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "act4-memory-vault": {
+      "patches": {
+        "exit-east-open": {
+          "text": "Remove the round pale stone door disc from its round stone frame: the round opening stands empty, a dark round way through the wall into shadow. The round stone frame, the hanging glass orbs and the man stay as they are.",
+          "gameWas": "Show the way east open and passable."
+        },
+        "memory-orbs-whole": {
+          "text": "Remove every crack from every hanging glass orb: each orb is whole, smooth and clear, the small scene inside it still and calm. The orbs keep their size and place; the walls, the door and the man stay as they are.",
+          "gameWas": "Show the glass orbs whole and still, not cracked."
+        },
+        "shadow-of-the-past-revealed": {
+          "text": "The same dark figure is now almost solid, a man made of shadow turned a little towards you, his face visible in profile: kind and very tired. Same size and place; the round door and the orbs stay as they are.",
+          "gameWas": "Show the shadow of the past in its full shape."
+        }
+      },
+      "takeAreas": {
+        "9": {
+          "exit-east": {
+            "x": 1125,
+            "y": 375,
+            "width": 338,
+            "height": 469
+          },
+          "exit-south": {
+            "x": 375,
+            "y": 956,
+            "width": 1312,
+            "height": 124
+          },
+          "memory-orbs": {
+            "x": 112,
+            "y": 0,
+            "width": 1725,
+            "height": 844
+          },
+          "shadow-of-the-past": {
+            "x": 878,
+            "y": 394,
+            "width": 219,
+            "height": 604
+          },
+          "vault-door": {
+            "x": 1050,
+            "y": 272,
+            "width": 478,
+            "height": 628
+          }
+        }
+      },
+      "effects": {
+        "dust": {
+          "on": true,
+          "settings": {
+            "amount": 0.5,
+            "speed": 0.3
+          }
+        },
+        "glints": {
+          "on": true,
+          "settings": {
+            "amount": 0.6,
+            "speed": 0.4
+          },
+          "spot": [
+            [
+              [
+                0.06,
+                0
+              ],
+              [
+                0.95,
+                0
+              ],
+              [
+                0.95,
+                0.78
+              ],
+              [
+                0.06,
+                0.78
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "act4-mirror-labyrinth": {
+      "patches": {
+        "exit-east-closed": {
+          "text": "The glass of the large mirror on the near right turns black and blank: a dark sheet of glass with no reflection and no figure in it. The mirror frame and the wall stay as they are.",
+          "gameWas": "Show the way east closed off."
+        },
+        "exit-north-closed": {
+          "text": "The bright archway at the far end of the corridor is gone: a flat dark wall of black glass closes the end of the corridor, with no light coming through. The side walls and the ceiling stay as they are.",
+          "gameWas": "Show the way north closed off."
+        },
+        "exit-west-closed": {
+          "text": "The glass of the large mirror on the near left turns black and blank: a dark sheet of glass with no reflection and no figure in it. The mirror frame and the wall stay as they are.",
+          "gameWas": "Show the way west closed off."
+        },
+        "true-self-appears": {
+          "text": "In place of the figure walking away, a plain tall mirror without ornament stands in the middle of the corridor, and in it a farm boy of about nineteen, sun-browned and freckled, with untidy brown hair and a homespun shirt, faces you calmly, watching. The mirror is no taller than the figure was. The floor and the corridor stay as they are.",
+          "gameWas": "Add True Self to the picture."
+        }
+      },
+      "takeAreas": {
+        "1": {
+          "exit-east": {
+            "x": 1472,
+            "y": 56,
+            "width": 338,
+            "height": 994
+          },
+          "exit-north": {
+            "x": 825,
+            "y": 281,
+            "width": 300,
+            "height": 469
+          },
+          "exit-south": {
+            "x": 469,
+            "y": 975,
+            "width": 994,
+            "height": 105
+          },
+          "exit-west": {
+            "x": 159,
+            "y": 56,
+            "width": 328,
+            "height": 956
+          },
+          "mirrors": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          },
+          "true-self": {
+            "x": 872,
+            "y": 441,
+            "width": 188,
+            "height": 525
+          }
+        }
+      },
+      "effects": {
+        "glints": {
+          "on": true,
+          "settings": {
+            "amount": 0.6,
+            "speed": 0.5
+          },
+          "spot": [
+            [
+              [
+                0.08,
+                0.05
+              ],
+              [
+                0.25,
+                0.05
+              ],
+              [
+                0.25,
+                0.93
+              ],
+              [
+                0.08,
+                0.93
+              ]
+            ],
+            [
+              [
+                0.77,
+                0.05
+              ],
+              [
+                0.94,
+                0.05
+              ],
+              [
+                0.94,
+                0.97
+              ],
+              [
+                0.77,
+                0.97
+              ]
+            ]
+          ]
+        },
+        "mist": {
+          "on": true,
+          "settings": {
+            "amount": 0.4,
+            "speed": 0.3
+          }
+        }
+      }
+    },
+    "act4-outer-courtyard": {
+      "patches": {
+        "exit-north-open": {
+          "text": "Remove the two grey figures standing inside the stone archway in the back wall: the archway is empty, only dark shadow and paving inside it. The arch, the wall and the trees stay as they are.",
+          "gameWas": "Show the way north open and passable."
+        },
+        "servants-pendant-appears": {
+          "text": "A small pale blue crystal on a fine silver chain lies on the stone rim of the fountain, small, no bigger than a thumb. The fountain stays as it is.",
+          "gameWas": "Add the servant's pendant to the picture."
+        },
+        "trapped-servants-freed": {
+          "text": "Remove every dark chain from the ground and from the ankles of the grey figures: the paving is clean and the figures stand free, each exactly where it is. The figures, the fountains, the soldier and the trees stay as they are.",
+          "gameWas": "Show the servants freed from their trap and standing free."
+        }
+      },
+      "takeAreas": {
+        "1": {
+          "captain-of-the-guard": {
+            "x": 1125,
+            "y": 420,
+            "width": 210,
+            "height": 540
+          },
+          "exit-north": {
+            "x": 1365,
+            "y": 450,
+            "width": 195,
+            "height": 255
+          },
+          "exit-west": {
+            "x": 0,
+            "y": 825,
+            "width": 562,
+            "height": 255
+          },
+          "servants-pendant": {
+            "x": 469,
+            "y": 712,
+            "width": 225,
+            "height": 150
+          },
+          "trapped-servants": {
+            "x": 165,
+            "y": 480,
+            "width": 1665,
+            "height": 510
+          }
+        }
+      },
+      "effects": {
+        "clouds": {
+          "on": true,
+          "settings": {
+            "amount": 0.6,
+            "speed": 0.3
+          },
+          "spot": [
+            [
+              [
+                0.2,
+                0
+              ],
+              [
+                0.85,
+                0
+              ],
+              [
+                0.85,
+                0.22
+              ],
+              [
+                0.2,
+                0.22
+              ]
+            ]
+          ]
+        },
+        "mist": {
+          "on": true,
+          "settings": {
+            "amount": 0.7,
+            "speed": 0.4
+          }
+        }
+      }
+    },
+    "act4-parents-vault": {
+      "patches": {
+        "exit-north-open": {
+          "text": "Remove the wooden door from its arched doorway in the back wall: the arch stands open, a dark way through the wall. The lantern, the wall and the basket stay as they are.",
+          "gameWas": "Show the way north open and passable."
+        },
+        "memories-dimmed": {
+          "text": "Only the hanging lanterns change: the flame in each is small and low, the glass dim, the lantern giving only a faint glow. The stone walls, the beams and the door keep exactly their same colours, light and brushwork.",
+          "gameWas": "Dim the memory lanterns hanging in the air."
+        }
+      },
+      "takeAreas": {
+        "10": {
+          "exit-north": {
+            "x": 825,
+            "y": 338,
+            "width": 197,
+            "height": 450
+          },
+          "exit-west": {
+            "x": 0,
+            "y": 938,
+            "width": 788,
+            "height": 142
+          },
+          "memories": {
+            "x": 319,
+            "y": 0,
+            "width": 1125,
+            "height": 488
+          },
+          "memory-echoes": {
+            "x": 938,
+            "y": 75,
+            "width": 488,
+            "height": 356
+          }
+        }
+      },
+      "effects": {
+        "dust": {
+          "on": true,
+          "settings": {
+            "amount": 0.4,
+            "speed": 0.3
+          }
+        },
+        "lampglow": {
+          "on": true,
+          "unlessPatch": "memories-dimmed",
+          "settings": {
+            "amount": 0.8,
+            "glow": 0.7,
+            "speed": 0.5
+          },
+          "spot": [
+            [
+              [
+                0.17,
+                0.05
+              ],
+              [
+                0.75,
+                0.05
+              ],
+              [
+                0.75,
+                0.42
+              ],
+              [
+                0.17,
+                0.42
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "act4-throne-chamber": {
+      "patches": {
+        "crystal-prison-shattered": {
+          "text": "The tall crystal cylinder around the king is broken: jagged shards of clear crystal hang and fall around him in the air and lie on the floor below, the king in red with his crown free among them. The king stays the same size and in the same place.",
+          "gameWas": "Show the crystal prison broken into shards around King Alden."
+        },
+        "exit-north-open": {
+          "text": "The dark archway on the right is lit from beyond by a soft pale daylight, the way through it clear and open. The pillars and the small stone table stay as they are.",
+          "gameWas": "Show the way north open and passable."
+        },
+        "malakar-healed": {
+          "text": "The bald bearded man now sits on the floor with his back against nothing, knees drawn up, tired; the grey is gone from his face and skin, which have a living warm colour again. He is no bigger than before.",
+          "gameWas": "Show Malakar sitting, the grey gone from his face."
+        },
+        "malakar-kneeling": {
+          "text": "The bald bearded man kneels on the floor facing the hanging king, head bowed, grey and powerless, his cloak spread on the stones behind him. He is no bigger than before, kneeling.",
+          "gameWas": "Show Malakar kneeling before the king, grey and powerless."
+        },
+        "wound-closed": {
+          "text": "Remove the jagged glowing tear from the air and the beam of light running into it: only the plain dim air and the stone vault behind. The cage and the grey man stay as they are.",
+          "gameWas": "Close the wound in the air: only clear air where it was."
+        },
+        "wound-sealed": {
+          "text": "In place of the jagged tear, a round seal of gold and pale light hangs in the air, like a disc of glowing golden runes, with the small dim shape of a man held inside it. It is no wider than the tear was tall.",
+          "gameWas": "Replace the wound with a seal of gold and pale light hanging in the air, Malakar held inside it."
+        }
+      },
+      "takeAreas": {
+        "9": {
+          "crystal-prison": {
+            "x": 844,
+            "y": 150,
+            "width": 281,
+            "height": 656
+          },
+          "exit-north": {
+            "x": 1538,
+            "y": 319,
+            "width": 244,
+            "height": 562
+          },
+          "exit-south": {
+            "x": 281,
+            "y": 975,
+            "width": 1406,
+            "height": 105
+          },
+          "king-alden": {
+            "x": 904,
+            "y": 394,
+            "width": 146,
+            "height": 319
+          },
+          "malakar": {
+            "x": 1200,
+            "y": 506,
+            "width": 338,
+            "height": 478
+          },
+          "throne": {
+            "x": 244,
+            "y": 356,
+            "width": 638,
+            "height": 656
+          },
+          "wound": {
+            "x": 1172,
+            "y": 0,
+            "width": 169,
+            "height": 562
+          }
+        }
+      },
+      "effects": {
+        "dust": {
+          "on": true,
+          "settings": {
+            "amount": 0.5,
+            "speed": 0.3
+          }
+        },
+        "lightning": {
+          "on": true,
+          "unlessPatch": "wound-closed",
+          "settings": {
+            "amount": 0.4,
+            "glow": 0.6
+          },
+          "spot": [
+            [
+              [
+                0.3,
+                0
+              ],
+              [
+                0.7,
+                0
+              ],
+              [
+                0.7,
+                0.35
+              ],
+              [
+                0.3,
+                0.35
+              ]
+            ]
+          ]
+        },
+        "lightshafts": {
+          "on": true,
+          "settings": {
+            "amount": 0.6,
+            "speed": 0.3
+          },
+          "spot": [
+            [
+              [
+                0.42,
+                0
+              ],
+              [
+                0.6,
+                0
+              ],
+              [
+                0.62,
+                0.6
+              ],
+              [
+                0.4,
+                0.6
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "act4-tower-of-shadows": {
+      "patches": {
+        "exit-up-open": {
+          "text": "Remove the dark wisps of shadow from the top of the stair: the steps climb clear and empty into the dark above. The walls and the handrail stay as they are.",
+          "gameWas": "Show the way up open and passable."
+        },
+        "whispers-gone": {
+          "text": "Remove every dark wisp of shadow and every faint face from the stair and the walls: only bare cold stone steps and plain stone walls. The steps, the handrail and the walls stay as they are.",
+          "gameWas": "Remove Whispers from the picture."
+        }
+      },
+      "takeAreas": {
+        "9": {
+          "exit-up": {
+            "x": 788,
+            "y": 112,
+            "width": 338,
+            "height": 356
+          },
+          "exit-west": {
+            "x": 0,
+            "y": 975,
+            "width": 1920,
+            "height": 105
+          },
+          "whispers": {
+            "x": 712,
+            "y": 75,
+            "width": 975,
+            "height": 1005
+          }
+        }
+      },
+      "effects": {
+        "dust": {
+          "on": true,
+          "settings": {
+            "amount": 0.4,
+            "speed": 0.3
+          }
+        },
+        "smoke": {
+          "on": true,
+          "unlessPatch": "whispers-gone",
+          "settings": {
+            "amount": 0.5,
+            "speed": 0.3
+          },
+          "spot": [
+            [
+              [
+                0.4,
+                0.1
+              ],
+              [
+                0.62,
+                0.1
+              ],
+              [
+                0.66,
+                0.9
+              ],
+              [
+                0.36,
+                0.9
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "act4-willowbrook-field": {
+      "takeAreas": {
+        "10": {
+          "field": {
+            "x": 0,
+            "y": 225,
+            "width": 694,
+            "height": 855
+          },
+          "grandmother": {
+            "x": 866,
+            "y": 422,
+            "width": 174,
+            "height": 452
+          },
+          "mira": {
+            "x": 698,
+            "y": 416,
+            "width": 169,
+            "height": 461
+          },
+          "nyx": {
+            "x": 1462,
+            "y": 488,
+            "width": 131,
+            "height": 131
+          },
+          "sir-cedric": {
+            "x": 1050,
+            "y": 328,
+            "width": 244,
+            "height": 562
+          }
+        }
+      },
+      "effects": {
+        "clouds": {
+          "on": true,
+          "settings": {
+            "amount": 0.6,
+            "speed": 0.3
+          },
+          "spot": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0.75,
+                0
+              ],
+              [
+                0.75,
+                0.3
+              ],
+              [
+                0,
+                0.3
+              ]
+            ]
+          ]
+        },
+        "fireflies": {
+          "on": true,
+          "settings": {
+            "amount": 0.3,
+            "speed": 0.5
+          }
+        }
       }
     },
     "item-broken-shovel": {

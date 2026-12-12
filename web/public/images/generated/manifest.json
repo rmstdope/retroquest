@@ -6156,6 +6156,11 @@
     "width": 1920,
     "height": 1080,
     "patches": {
+      "exit-north-open": {
+        "file": "act4-chamber-of-whispers.exit-north-open.png",
+        "width": 1920,
+        "height": 1080
+      },
       "sorceress-of-lies-unmasked": {
         "file": "act4-chamber-of-whispers.sorceress-of-lies-unmasked.png",
         "width": 1920,
@@ -6164,73 +6169,806 @@
     },
     "areas": {
       "sorceress-staff": {
-        "x": 0.411458,
-        "y": 0.325,
-        "width": 0.070313,
-        "height": 0.637037,
-        "mark": {
-          "x": 0.438021,
-          "y": 0.397222
-        }
+        "x": 0.415104,
+        "y": 0.32963,
+        "width": 0.055729,
+        "height": 0.590741
       },
       "crystal-whispers": {
-        "x": 0.055208,
-        "y": 0.065741,
-        "width": 0.798958,
-        "height": 0.278704,
-        "mark": {
-          "x": 0.199479,
-          "y": 0.167593
-        }
+        "x": 0.810417,
+        "y": 0.208333,
+        "width": 0.189583,
+        "height": 0.712037
+      },
+      "sorceress-of-lies": {
+        "x": 0.458854,
+        "y": 0.303704,
+        "width": 0.190625,
+        "height": 0.590741
+      },
+      "exit-down": {
+        "x": 0.146354,
+        "y": 0.876852,
+        "width": 0.703125,
+        "height": 0.123148
+      },
+      "exit-north": {
+        "x": 0.756771,
+        "y": 0.260185,
+        "width": 0.117188,
+        "height": 0.390741
       }
     },
     "effects": [
       {
-        "kind": "dust",
+        "kind": "glints",
         "settings": {
-          "amount": 4.05,
-          "speed": 2.8
-        }
-      },
-      {
-        "kind": "fireflies",
-        "settings": {
-          "amount": 1,
-          "speed": 1
+          "amount": 0.7,
+          "speed": 0.5
         },
         "spot": [
           [
             [
-              0.3859,
-              0.6251
+              0,
+              0.45
             ],
             [
-              0.645,
-              0.5948
+              0.15,
+              0.45
             ],
             [
-              0.6483,
-              0.9364
+              0.15,
+              0.95
             ],
             [
-              0.3893,
-              0.9302
+              0,
+              0.95
+            ]
+          ],
+          [
+            [
+              0.8,
+              0.2
+            ],
+            [
+              1,
+              0.2
+            ],
+            [
+              1,
+              0.95
+            ],
+            [
+              0.8,
+              0.95
             ]
           ]
         ]
       },
       {
-        "kind": "leaves",
+        "kind": "lampglow",
         "settings": {
-          "amount": 3.9,
-          "speed": 1
-        }
+          "amount": 1,
+          "glow": 0.8,
+          "speed": 0.6
+        },
+        "spot": [
+          [
+            [
+              0.45,
+              0
+            ],
+            [
+              0.57,
+              0
+            ],
+            [
+              0.57,
+              0.2
+            ],
+            [
+              0.45,
+              0.2
+            ]
+          ]
+        ]
       }
     ],
     "zoom": {
       "seconds": 10,
       "percent": 10
     }
+  },
+  "act4-fortress-gates": {
+    "file": "act4-fortress-gates.png",
+    "width": 1920,
+    "height": 1080,
+    "patches": {
+      "exit-east-open": {
+        "file": "act4-fortress-gates.exit-east-open.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "exit-north-open": {
+        "file": "act4-fortress-gates.exit-north-open.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "guardians-chain-appears": {
+        "file": "act4-fortress-gates.guardians-chain-appears.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "guardians-essence-appears": {
+        "file": "act4-fortress-gates.guardians-essence-appears.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "ward-stone-fragment-appears": {
+        "file": "act4-fortress-gates.ward-stone-fragment-appears.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "ward-stones-dark": {
+        "file": "act4-fortress-gates.ward-stones-dark.png",
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "areas": {
+      "ward-stone-left": {
+        "x": 0.255729,
+        "y": 0.599074,
+        "width": 0.09375,
+        "height": 0.277778
+      },
+      "ward-stone-middle": {
+        "x": 0.66875,
+        "y": 0.607407,
+        "width": 0.090625,
+        "height": 0.277778
+      },
+      "ward-stone-right": {
+        "x": 0.778125,
+        "y": 0.628704,
+        "width": 0.063542,
+        "height": 0.218519
+      },
+      "ward-stones": {
+        "x": 0.248958,
+        "y": 0.590741,
+        "width": 0.600521,
+        "height": 0.303704
+      },
+      "barriers": {
+        "x": 0.039063,
+        "y": 0.069444,
+        "width": 0.216667,
+        "height": 0.781481
+      },
+      "guardians": {
+        "x": 0.273438,
+        "y": 0.381481,
+        "width": 0.644792,
+        "height": 0.260185
+      },
+      "mira-at-the-gate": {
+        "x": 0.421875,
+        "y": 0.491667,
+        "width": 0.069271,
+        "height": 0.362963
+      },
+      "sir-cedric-at-the-gate": {
+        "x": 0.503125,
+        "y": 0.45463,
+        "width": 0.078125,
+        "height": 0.399074
+      },
+      "ward-stone-fragment": {
+        "x": 0.78125,
+        "y": 0.763889,
+        "width": 0.127083,
+        "height": 0.174074
+      },
+      "guardians-chain": {
+        "x": 0.127083,
+        "y": 0.833333,
+        "width": 0.15625,
+        "height": 0.156481
+      },
+      "guardians-essence": {
+        "x": 0.576042,
+        "y": 0.763889,
+        "width": 0.107292,
+        "height": 0.190741
+      },
+      "exit-north": {
+        "x": 0.058333,
+        "y": 0.277778,
+        "width": 0.185417,
+        "height": 0.573148
+      },
+      "exit-east": {
+        "x": 0.849479,
+        "y": 0.434259,
+        "width": 0.150521,
+        "height": 0.565741
+      }
+    },
+    "effects": [
+      {
+        "kind": "clouds",
+        "settings": {
+          "amount": 0.7,
+          "speed": 0.4
+        },
+        "spot": [
+          [
+            [
+              0.77,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0.36
+            ],
+            [
+              0.77,
+              0.36
+            ]
+          ]
+        ]
+      },
+      {
+        "kind": "mist",
+        "settings": {
+          "amount": 0.6,
+          "speed": 0.5
+        }
+      }
+    ]
+  },
+  "act4-hall-of-echoes": {
+    "file": "act4-hall-of-echoes.png",
+    "width": 1920,
+    "height": 1080,
+    "areas": {
+      "echoes": {
+        "x": 0.273438,
+        "y": 0.069444,
+        "width": 0.448958,
+        "height": 0.486111
+      },
+      "echo-stone": {
+        "x": 0.576042,
+        "y": 0.833333,
+        "width": 0.088021,
+        "height": 0.112963
+      },
+      "banners": {
+        "x": 0.117188,
+        "y": 0,
+        "width": 0.830208,
+        "height": 0.590741
+      },
+      "knight-of-despair": {
+        "x": 0.466667,
+        "y": 0.551852,
+        "width": 0.082292,
+        "height": 0.307407
+      },
+      "sir-cedric-in-the-hall": {
+        "x": 0.029167,
+        "y": 0.32963,
+        "width": 0.180729,
+        "height": 0.67037
+      },
+      "exit-south": {
+        "x": 0.292708,
+        "y": 0.902778,
+        "width": 0.448958,
+        "height": 0.097222
+      },
+      "ghostly-warriors": {
+        "x": 0.351563,
+        "y": 0.190741,
+        "width": 0.292708,
+        "height": 0.347222
+      },
+      "exit-east": {
+        "x": 0.722917,
+        "y": 0.503704,
+        "width": 0.080208,
+        "height": 0.408333
+      }
+    },
+    "effects": [
+      {
+        "kind": "dust",
+        "settings": {
+          "amount": 0.6,
+          "speed": 0.4
+        }
+      },
+      {
+        "kind": "lightshafts",
+        "settings": {
+          "amount": 0.6,
+          "speed": 0.3
+        },
+        "spot": [
+          [
+            [
+              0.36,
+              0.45
+            ],
+            [
+              0.64,
+              0.45
+            ],
+            [
+              0.7,
+              0.95
+            ],
+            [
+              0.3,
+              0.95
+            ]
+          ]
+        ]
+      }
+    ],
+    "patches": {
+      "echo-stone-taken": {
+        "file": "act4-hall-of-echoes.echo-stone-taken.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "exit-east-open": {
+        "file": "act4-hall-of-echoes.exit-east-open.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "ghostly-warriors-appears": {
+        "file": "act4-hall-of-echoes.ghostly-warriors-appears.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "knight-of-despair-redeemed": {
+        "file": "act4-hall-of-echoes.knight-of-despair-redeemed.png",
+        "width": 1920,
+        "height": 1080
+      }
+    }
+  },
+  "act4-memory-vault": {
+    "file": "act4-memory-vault.png",
+    "width": 1920,
+    "height": 1080,
+    "areas": {
+      "memory-orbs": {
+        "x": 0.058333,
+        "y": 0,
+        "width": 0.898438,
+        "height": 0.781481
+      },
+      "vault-door": {
+        "x": 0.546875,
+        "y": 0.251852,
+        "width": 0.248958,
+        "height": 0.581481
+      },
+      "shadow-of-the-past": {
+        "x": 0.457292,
+        "y": 0.364815,
+        "width": 0.114063,
+        "height": 0.559259
+      },
+      "exit-south": {
+        "x": 0.195313,
+        "y": 0.885185,
+        "width": 0.683333,
+        "height": 0.114815
+      },
+      "exit-east": {
+        "x": 0.585938,
+        "y": 0.347222,
+        "width": 0.176042,
+        "height": 0.434259
+      }
+    },
+    "effects": [
+      {
+        "kind": "dust",
+        "settings": {
+          "amount": 0.5,
+          "speed": 0.3
+        }
+      },
+      {
+        "kind": "glints",
+        "settings": {
+          "amount": 0.6,
+          "speed": 0.4
+        },
+        "spot": [
+          [
+            [
+              0.06,
+              0
+            ],
+            [
+              0.95,
+              0
+            ],
+            [
+              0.95,
+              0.78
+            ],
+            [
+              0.06,
+              0.78
+            ]
+          ]
+        ]
+      }
+    ],
+    "patches": {
+      "exit-east-open": {
+        "file": "act4-memory-vault.exit-east-open.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "memory-orbs-whole": {
+        "file": "act4-memory-vault.memory-orbs-whole.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "shadow-of-the-past-revealed": {
+        "file": "act4-memory-vault.shadow-of-the-past-revealed.png",
+        "width": 1920,
+        "height": 1080
+      }
+    }
+  },
+  "act4-mirror-labyrinth": {
+    "file": "act4-mirror-labyrinth.png",
+    "width": 1920,
+    "height": 1080,
+    "patches": {
+      "exit-east-closed": {
+        "file": "act4-mirror-labyrinth.exit-east-closed.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "exit-north-closed": {
+        "file": "act4-mirror-labyrinth.exit-north-closed.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "exit-west-closed": {
+        "file": "act4-mirror-labyrinth.exit-west-closed.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "true-self-appears": {
+        "file": "act4-mirror-labyrinth.true-self-appears.png",
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "areas": {
+      "mirrors": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "exit-north": {
+        "x": 0.429688,
+        "y": 0.260185,
+        "width": 0.15625,
+        "height": 0.434259
+      },
+      "exit-east": {
+        "x": 0.766667,
+        "y": 0.051852,
+        "width": 0.176042,
+        "height": 0.92037
+      },
+      "exit-west": {
+        "x": 0.082813,
+        "y": 0.051852,
+        "width": 0.170833,
+        "height": 0.885185
+      },
+      "exit-south": {
+        "x": 0.244271,
+        "y": 0.902778,
+        "width": 0.517708,
+        "height": 0.097222
+      },
+      "true-self": {
+        "x": 0.454167,
+        "y": 0.408333,
+        "width": 0.097917,
+        "height": 0.486111
+      }
+    },
+    "effects": [
+      {
+        "kind": "glints",
+        "settings": {
+          "amount": 0.6,
+          "speed": 0.5
+        },
+        "spot": [
+          [
+            [
+              0.08,
+              0.05
+            ],
+            [
+              0.25,
+              0.05
+            ],
+            [
+              0.25,
+              0.93
+            ],
+            [
+              0.08,
+              0.93
+            ]
+          ],
+          [
+            [
+              0.77,
+              0.05
+            ],
+            [
+              0.94,
+              0.05
+            ],
+            [
+              0.94,
+              0.97
+            ],
+            [
+              0.77,
+              0.97
+            ]
+          ]
+        ]
+      },
+      {
+        "kind": "mist",
+        "settings": {
+          "amount": 0.4,
+          "speed": 0.3
+        }
+      }
+    ]
+  },
+  "act4-outer-courtyard": {
+    "file": "act4-outer-courtyard.png",
+    "width": 1920,
+    "height": 1080,
+    "patches": {
+      "exit-north-open": {
+        "file": "act4-outer-courtyard.exit-north-open.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "servants-pendant-appears": {
+        "file": "act4-outer-courtyard.servants-pendant-appears.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "trapped-servants-freed": {
+        "file": "act4-outer-courtyard.trapped-servants-freed.png",
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "areas": {
+      "trapped-servants": {
+        "x": 0.085938,
+        "y": 0.444444,
+        "width": 0.867188,
+        "height": 0.472222
+      },
+      "captain-of-the-guard": {
+        "x": 0.585938,
+        "y": 0.388889,
+        "width": 0.109375,
+        "height": 0.5
+      },
+      "exit-west": {
+        "x": 0,
+        "y": 0.763889,
+        "width": 0.292708,
+        "height": 0.236111
+      },
+      "servants-pendant": {
+        "x": 0.244271,
+        "y": 0.659259,
+        "width": 0.117188,
+        "height": 0.138889
+      },
+      "exit-north": {
+        "x": 0.710938,
+        "y": 0.416667,
+        "width": 0.101563,
+        "height": 0.236111
+      }
+    },
+    "effects": [
+      {
+        "kind": "clouds",
+        "settings": {
+          "amount": 0.6,
+          "speed": 0.3
+        },
+        "spot": [
+          [
+            [
+              0.2,
+              0
+            ],
+            [
+              0.85,
+              0
+            ],
+            [
+              0.85,
+              0.22
+            ],
+            [
+              0.2,
+              0.22
+            ]
+          ]
+        ]
+      },
+      {
+        "kind": "mist",
+        "settings": {
+          "amount": 0.7,
+          "speed": 0.4
+        }
+      }
+    ]
+  },
+  "act4-parents-vault": {
+    "file": "act4-parents-vault.png",
+    "width": 1920,
+    "height": 1080,
+    "areas": {
+      "memories": {
+        "x": 0.166146,
+        "y": 0,
+        "width": 0.585938,
+        "height": 0.451852
+      },
+      "memory-echoes": {
+        "x": 0.488542,
+        "y": 0.069444,
+        "width": 0.254167,
+        "height": 0.32963
+      },
+      "exit-west": {
+        "x": 0,
+        "y": 0.868519,
+        "width": 0.410417,
+        "height": 0.131481
+      },
+      "exit-north": {
+        "x": 0.429688,
+        "y": 0.312963,
+        "width": 0.102604,
+        "height": 0.416667
+      }
+    },
+    "effects": [
+      {
+        "kind": "dust",
+        "settings": {
+          "amount": 0.4,
+          "speed": 0.3
+        }
+      },
+      {
+        "kind": "lampglow",
+        "settings": {
+          "amount": 0.8,
+          "glow": 0.7,
+          "speed": 0.5
+        },
+        "unlessPatch": "memories-dimmed",
+        "spot": [
+          [
+            [
+              0.17,
+              0.05
+            ],
+            [
+              0.75,
+              0.05
+            ],
+            [
+              0.75,
+              0.42
+            ],
+            [
+              0.17,
+              0.42
+            ]
+          ]
+        ]
+      }
+    ],
+    "patches": {
+      "exit-north-open": {
+        "file": "act4-parents-vault.exit-north-open.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "memories-dimmed": {
+        "file": "act4-parents-vault.memories-dimmed.png",
+        "width": 1920,
+        "height": 1080
+      }
+    }
+  },
+  "act4-portrait-captain-of-the-guard": {
+    "file": "act4-portrait-captain-of-the-guard.png",
+    "width": 480,
+    "height": 640
+  },
+  "act4-portrait-ghostly-warriors": {
+    "file": "act4-portrait-ghostly-warriors.png",
+    "width": 480,
+    "height": 640
+  },
+  "act4-portrait-king-alden": {
+    "file": "act4-portrait-king-alden.png",
+    "width": 480,
+    "height": 640
+  },
+  "act4-portrait-knight-of-despair": {
+    "file": "act4-portrait-knight-of-despair.png",
+    "width": 480,
+    "height": 640
+  },
+  "act4-portrait-malakar": {
+    "file": "act4-portrait-malakar.png",
+    "width": 480,
+    "height": 640
+  },
+  "act4-portrait-memory-echoes": {
+    "file": "act4-portrait-memory-echoes.png",
+    "width": 480,
+    "height": 640
+  },
+  "act4-portrait-shadow-of-the-past": {
+    "file": "act4-portrait-shadow-of-the-past.png",
+    "width": 480,
+    "height": 640
+  },
+  "act4-portrait-sorceress-of-lies": {
+    "file": "act4-portrait-sorceress-of-lies.png",
+    "width": 480,
+    "height": 640
+  },
+  "act4-portrait-trapped-servants": {
+    "file": "act4-portrait-trapped-servants.png",
+    "width": 480,
+    "height": 640
   },
   "act4-portrait-true-self": {
     "file": "act4-portrait-true-self.png",
@@ -6241,6 +6979,298 @@
     "file": "act4-portrait-whispers.png",
     "width": 480,
     "height": 640
+  },
+  "act4-throne-chamber": {
+    "file": "act4-throne-chamber.png",
+    "width": 1920,
+    "height": 1080,
+    "areas": {
+      "crystal-prison": {
+        "x": 0.439583,
+        "y": 0.138889,
+        "width": 0.146354,
+        "height": 0.607407
+      },
+      "wound": {
+        "x": 0.610417,
+        "y": 0,
+        "width": 0.088021,
+        "height": 0.52037
+      },
+      "throne": {
+        "x": 0.127083,
+        "y": 0.32963,
+        "width": 0.332292,
+        "height": 0.607407
+      },
+      "malakar": {
+        "x": 0.625,
+        "y": 0.468519,
+        "width": 0.176042,
+        "height": 0.442593
+      },
+      "king-alden": {
+        "x": 0.470833,
+        "y": 0.364815,
+        "width": 0.076042,
+        "height": 0.29537
+      },
+      "exit-south": {
+        "x": 0.146354,
+        "y": 0.902778,
+        "width": 0.732292,
+        "height": 0.097222
+      },
+      "exit-north": {
+        "x": 0.801042,
+        "y": 0.29537,
+        "width": 0.127083,
+        "height": 0.52037
+      }
+    },
+    "effects": [
+      {
+        "kind": "dust",
+        "settings": {
+          "amount": 0.5,
+          "speed": 0.3
+        }
+      },
+      {
+        "kind": "lightning",
+        "settings": {
+          "amount": 0.4,
+          "glow": 0.6
+        },
+        "unlessPatch": "wound-closed",
+        "spot": [
+          [
+            [
+              0.3,
+              0
+            ],
+            [
+              0.7,
+              0
+            ],
+            [
+              0.7,
+              0.35
+            ],
+            [
+              0.3,
+              0.35
+            ]
+          ]
+        ]
+      },
+      {
+        "kind": "lightshafts",
+        "settings": {
+          "amount": 0.6,
+          "speed": 0.3
+        },
+        "spot": [
+          [
+            [
+              0.42,
+              0
+            ],
+            [
+              0.6,
+              0
+            ],
+            [
+              0.62,
+              0.6
+            ],
+            [
+              0.4,
+              0.6
+            ]
+          ]
+        ]
+      }
+    ],
+    "patches": {
+      "crystal-prison-shattered": {
+        "file": "act4-throne-chamber.crystal-prison-shattered.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "exit-north-open": {
+        "file": "act4-throne-chamber.exit-north-open.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "malakar-healed": {
+        "file": "act4-throne-chamber.malakar-healed.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "malakar-kneeling": {
+        "file": "act4-throne-chamber.malakar-kneeling.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "wound-closed": {
+        "file": "act4-throne-chamber.wound-closed.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "wound-sealed": {
+        "file": "act4-throne-chamber.wound-sealed.png",
+        "width": 1920,
+        "height": 1080
+      }
+    }
+  },
+  "act4-tower-of-shadows": {
+    "file": "act4-tower-of-shadows.png",
+    "width": 1920,
+    "height": 1080,
+    "patches": {
+      "exit-up-open": {
+        "file": "act4-tower-of-shadows.exit-up-open.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "whispers-gone": {
+        "file": "act4-tower-of-shadows.whispers-gone.png",
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "areas": {
+      "whispers": {
+        "x": 0.370833,
+        "y": 0.069444,
+        "width": 0.507813,
+        "height": 0.930556
+      },
+      "exit-west": {
+        "x": 0,
+        "y": 0.902778,
+        "width": 1,
+        "height": 0.097222
+      },
+      "exit-up": {
+        "x": 0.410417,
+        "y": 0.103704,
+        "width": 0.176042,
+        "height": 0.32963
+      }
+    },
+    "effects": [
+      {
+        "kind": "dust",
+        "settings": {
+          "amount": 0.4,
+          "speed": 0.3
+        }
+      },
+      {
+        "kind": "smoke",
+        "settings": {
+          "amount": 0.5,
+          "speed": 0.3
+        },
+        "unlessPatch": "whispers-gone",
+        "spot": [
+          [
+            [
+              0.4,
+              0.1
+            ],
+            [
+              0.62,
+              0.1
+            ],
+            [
+              0.66,
+              0.9
+            ],
+            [
+              0.36,
+              0.9
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "act4-willowbrook-field": {
+    "file": "act4-willowbrook-field.png",
+    "width": 1920,
+    "height": 1080,
+    "areas": {
+      "field": {
+        "x": 0,
+        "y": 0.208333,
+        "width": 0.361458,
+        "height": 0.791667
+      },
+      "grandmother": {
+        "x": 0.451042,
+        "y": 0.390741,
+        "width": 0.090625,
+        "height": 0.418519
+      },
+      "mira": {
+        "x": 0.363542,
+        "y": 0.385185,
+        "width": 0.088021,
+        "height": 0.426852
+      },
+      "sir-cedric": {
+        "x": 0.546875,
+        "y": 0.303704,
+        "width": 0.127083,
+        "height": 0.52037
+      },
+      "nyx": {
+        "x": 0.761458,
+        "y": 0.451852,
+        "width": 0.068229,
+        "height": 0.121296
+      }
+    },
+    "effects": [
+      {
+        "kind": "clouds",
+        "settings": {
+          "amount": 0.6,
+          "speed": 0.3
+        },
+        "spot": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0.75,
+              0
+            ],
+            [
+              0.75,
+              0.3
+            ],
+            [
+              0,
+              0.3
+            ]
+          ]
+        ]
+      },
+      {
+        "kind": "fireflies",
+        "settings": {
+          "amount": 0.3,
+          "speed": 0.5
+        }
+      }
+    ]
   },
   "item-ancient-amulet": {
     "file": "item-ancient-amulet.png",
@@ -6344,6 +7374,11 @@
   },
   "item-dull-knife": {
     "file": "item-dull-knife.png",
+    "width": 256,
+    "height": 256
+  },
+  "item-echo-stone": {
+    "file": "item-echo-stone.png",
     "width": 256,
     "height": 256
   },
