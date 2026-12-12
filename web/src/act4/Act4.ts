@@ -91,8 +91,11 @@ export class Act4 extends Act {
   }
 
   /** Return the introductory text for Act IV: the companions' goodbye at the gate. */
-  /** The act's own room patches: Act 4 declares them in `roomPatches.ts`. */
-  override roomPatches(roomKey: string, variant = ''): readonly ImagePatch[] {
+  /** The act's own declared patches: Act 4 keeps them in `roomPatches.ts`. */
+  override declaredPatches(
+    roomKey: string,
+    variant = '',
+  ): readonly ImagePatch[] {
     return variant ? [] : (ACT4_ROOM_PATCHES[roomKey] ?? [])
   }
 

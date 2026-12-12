@@ -1,7 +1,11 @@
 /**
- * The shape of a room picture's patches, which each act declares for its own
- * rooms (`Act.roomPatches`) and the lantern reads to decide what a picture
- * shows (`lantern/roomPatchState.ts`).
+ * A room picture's patches and the stack they make. Each act declares them for
+ * its own rooms (`Act.declaredPatches`), each patch's place said once: what it
+ * is painted on (`on`), what else it lies above (`above`) and, for one that
+ * changes under either picture, the covering patch it is painted on too
+ * (`alsoOn`). `stackPatches` turns that into what `Act.roomPatches` answers,
+ * for the lantern (`lantern/roomPatchState.ts`) and Content Studio's list
+ * alike, and `stackProblems` says what of it is not placed.
  */
 import type { Character } from './Character'
 import type { GameState } from './GameState'
@@ -35,12 +39,161 @@ export interface ImagePatch {
   /** When the patch applies; every patch says, so none exists without its rule. */
   when: PatchWhen
   /**
-   * The id of another patch of the same image that this one is painted on top
-   * of, so Content Studio paints it on that patch's result. It is listed to the
-   * studio; give it a higher `layer` than that patch so the game lays them in
-   * the same order. Absent for a patch painted straight on the image.
+   * The id of another patch of the same image that this one is painted on:
+   * Content Studio paints it on that patch's result (the list's `over`) and
+   * the game lays it above. Absent for a patch painted straight on the image.
    */
-  over?: string
-  /** Where the patch lies when several apply: a higher layer over a lower, equal layers in no order. Default 0. */
-  layer?: number
+  on?: string
+  /**
+   * The ids of patches of the same image this one lies above in the game
+   * without being painted on them: one that also shows without them, or, for a
+   * patch that covers the picture, those it hides.
+   */
+  above?: readonly string[]
+  /**
+   * The id of a covering patch this change can happen under as well: the
+   * same words are painted on the image and again on that patch (a twin,
+   * derived by `stackPatches`).
+   */
+  alsoOn?: string
+  /**
+   * Whether the patch repaints most of the picture. Every other patch of the
+   * image must then be placed against it: painted on it, under it (its own
+   * `on` or `above`) or `alsoOn` it.
+   */
+  coversPicture?: boolean
+}
+
+/** A patch with its place in the picture's stack worked out. */
+export interface StackedPatch extends Omit<ImagePatch, 'alsoOn'> {
+  /** Where the patch lies when several apply: a higher layer over a lower, equal layers in no order. */
+  layer: number
+  /** A twin's cover: the twin applies only while this patch does too. */
+  alsoNeeds?: StackedPatch
+}
+
+/** The ids each patch lies directly above, by patch id; ids no patch has are left out. */
+function directlyBelow(
+  declared: readonly ImagePatch[],
+): ReadonlyMap<string, readonly string[]> {
+  const ids = new Set(declared.map((patch) => patch.id))
+  const below = new Map<string, string[]>(
+    declared.map((patch) => [
+      patch.id,
+      [patch.on, ...(patch.above ?? [])].filter(
+        (id): id is string => id !== undefined && ids.has(id),
+      ),
+    ]),
+  )
+  // A cover also lies above the patches it has a twin of.
+  for (const patch of declared)
+    if (patch.alsoOn !== undefined) below.get(patch.alsoOn)?.push(patch.id)
+  return below
+}
+
+/** The ids reachable from `id` going down `below`, `id` itself only if it lies on itself. */
+function allBelow(
+  id: string,
+  below: ReadonlyMap<string, readonly string[]>,
+): ReadonlySet<string> {
+  const found = new Set<string>()
+  const next = [...(below.get(id) ?? [])]
+  for (let at = next.pop(); at !== undefined; at = next.pop()) {
+    if (found.has(at)) continue
+    found.add(at)
+    next.push(...(below.get(at) ?? []))
+  }
+  return found
+}
+
+/**
+ * The declared patches of a picture, each with its layer (one more than the
+ * highest of what it lies above, else 0), in the order declared, then the
+ * twins of those that are `alsoOn` a cover (`<cover>-<id>`, so the id still
+ * ends in the change).
+ */
+export function stackPatches(
+  declared: readonly ImagePatch[],
+): readonly StackedPatch[] {
+  const below = directlyBelow(declared)
+  const layers = new Map<string, number>()
+  const layerOf = (id: string): number => {
+    const known = layers.get(id)
+    if (known !== undefined) return known
+    // Held at 0 while worked out, so a loop (see `stackProblems`) ends.
+    layers.set(id, 0)
+    const layer = Math.max(-1, ...(below.get(id) ?? []).map(layerOf)) + 1
+    layers.set(id, layer)
+    return layer
+  }
+  const stacked = declared.map(
+    ({ alsoOn: _alsoOn, ...patch }): StackedPatch => ({
+      ...patch,
+      layer: layerOf(patch.id),
+    }),
+  )
+  const byId = new Map(stacked.map((patch) => [patch.id, patch]))
+  const twins = declared.flatMap((patch): StackedPatch[] => {
+    const cover = byId.get(patch.alsoOn ?? '')
+    const own = byId.get(patch.id)
+    if (!cover || !own) return []
+    return [
+      {
+        ...own,
+        id: `${cover.id}-${own.id}`,
+        title: `${own.title}, on ${cover.title}`,
+        on: cover.id,
+        above: [],
+        layer: cover.layer + 1,
+        alsoNeeds: cover,
+      },
+    ]
+  })
+  return [...stacked, ...twins]
+}
+
+/**
+ * What is wrong with a picture's declared stack, one sentence each, none when
+ * all is placed: an id that is no patch, patches lying on each other, a twin
+ * asked for on a patch that covers nothing, and a patch that is not placed
+ * against one that covers the picture.
+ */
+export function stackProblems(declared: readonly ImagePatch[]): string[] {
+  const byId = new Map(declared.map((patch) => [patch.id, patch]))
+  const below = directlyBelow(declared)
+  const problems: string[] = []
+  for (const patch of declared) {
+    for (const id of [patch.on, ...(patch.above ?? []), patch.alsoOn])
+      if (id !== undefined && !byId.has(id))
+        problems.push(`${patch.id} names ${id}, which is no patch here`)
+    const cover = byId.get(patch.alsoOn ?? '')
+    if (cover && !cover.coversPicture)
+      problems.push(
+        `${patch.id} is also on ${cover.id}, which does not cover the picture`,
+      )
+    if (allBelow(patch.id, below).has(patch.id))
+      problems.push(`${patch.id} lies above itself`)
+  }
+  /** The ids of what `patch` is painted on, all the way down. */
+  const paintedOn = (patch: ImagePatch): ReadonlySet<string> => {
+    const found = new Set<string>()
+    for (
+      let at = patch.on;
+      at !== undefined && !found.has(at);
+      at = byId.get(at)?.on
+    )
+      found.add(at)
+    return found
+  }
+  for (const cover of declared.filter((patch) => patch.coversPicture)) {
+    const under = allBelow(cover.id, below)
+    for (const patch of declared) {
+      if (patch === cover || under.has(patch.id)) continue
+      if (paintedOn(patch).has(cover.id)) continue
+      problems.push(
+        `${patch.id} is not placed against ${cover.id}, which covers the picture`,
+      )
+    }
+  }
+  return problems
 }

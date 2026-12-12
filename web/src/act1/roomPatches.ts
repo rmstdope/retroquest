@@ -56,8 +56,7 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
         'Lying on the lit corner: take the lantern off the table, as if ' +
         'Elior had it in her hand; nothing else changes.',
       area: 'lantern',
-      over: 'lantern-lit',
-      layer: 1,
+      on: 'lantern-lit',
       // While Elior is in the cottage carrying the lit lantern.
       when: carriesLitLanternInCottage,
     },
@@ -233,8 +232,7 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       title: 'Stick appears',
       text: 'Add the stick to the picture.',
       area: 'stick',
-      over: 'vines-cut',
-      layer: 1,
+      on: 'vines-cut',
       when: 'present',
     },
     {
@@ -242,8 +240,7 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       title: 'Snare appears',
       text: 'Add the snare in the alcove, with a fox kit caught in it.',
       area: 'snare',
-      over: 'vines-cut',
-      layer: 1,
+      on: 'vines-cut',
       when: 'present',
     },
     {
@@ -251,8 +248,7 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       title: 'Snare cut',
       text: 'Show the snare cut and empty, the fox kit gone.',
       area: 'snare',
-      over: 'snare-appears',
-      layer: 2,
+      on: 'snare-appears',
       when: (c) => {
         const snare = c.things.get('snare')
         return snare instanceof Snare && snare.freed
@@ -273,6 +269,8 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Remove the shiny pebble from the picture.',
       area: 'shiny-pebble',
       when: 'absent',
+      // The pebble can be taken before or after the light.
+      alsoOn: 'darkness-lifted',
     },
     {
       id: 'rare-flower-appears',
@@ -300,8 +298,10 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
         'Lying on the glade with the deer: make the glade sunlit, the ' +
         'unnatural dimness gone, warm daylight falling through the gap in ' +
         'the canopy, the deer still there.',
-      over: 'deer-appears',
-      layer: 1,
+      on: 'deer-appears',
+      // The flower is gone by the time of the light.
+      above: ['rare-flower-appears'],
+      coversPicture: true,
       // Once the light spell has lifted the darkness; the room's own flag, so
       // it holds whichever room the player stands in.
       when: (c) => {
@@ -309,32 +309,15 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
         return glade instanceof HiddenGlade && glade.lightSpellCast
       },
     },
-    // The pebble can be taken before or after the light, so it is gone on the
-    // dark picture and again on the lit one.
-    {
-      id: 'shiny-pebble-lit-taken',
-      title: 'Shiny Pebble taken, lit glade',
-      text: 'Remove the shiny pebble from the sunlit picture.',
-      area: 'shiny-pebble',
-      over: 'darkness-lifted',
-      layer: 2,
-      when: (c) => {
-        const glade = c.state.allRooms.HiddenGlade
-        return (
-          glade instanceof HiddenGlade &&
-          glade.lightSpellCast &&
-          !c.things.has('shiny-pebble')
-        )
-      },
-    },
   ],
   VillageChapel: [
-    // The candle's light covers almost the whole picture: the locket (layer 1) lies on it.
+    // The candle's light covers almost the whole picture: the locket, found by it, is painted on it.
     {
       id: 'candle-lit',
       title: 'Candle lit',
       text: 'Light the candle on the altar: a small steady flame, and the dark corner beside it lit.',
       area: 'candle',
+      coversPicture: true,
       when: (c) => {
         const candle = c.things.get('candle')
         return candle instanceof Candle && candle.isLit
@@ -346,7 +329,7 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the locket to the picture.',
       area: 'locket',
       when: 'present',
-      layer: 1,
+      on: 'candle-lit',
     },
   ],
   RoadToGreendale: [

@@ -546,13 +546,15 @@
         "id": "wound-sealed",
         "title": "Wound sealed",
         "text": "Replace the wound with a seal of gold and pale light hanging in the air, Malakar held inside it.",
-        "area": "wound"
+        "area": "wound",
+        "over": "crystal-prison-shattered"
       },
       {
         "id": "malakar-kneeling",
         "title": "Malakar kneeling",
         "text": "Show Malakar kneeling before the king, grey and powerless.",
-        "area": "malakar"
+        "area": "malakar",
+        "over": "crystal-prison-shattered"
       }
     ]
   },

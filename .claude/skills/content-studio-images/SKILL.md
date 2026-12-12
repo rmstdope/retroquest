@@ -77,10 +77,13 @@ before the rest.
 ## Checking patches together
 
 Patches that can show together must be checked **laid together in the game's order**:
-`layer`, then id (declaration order means nothing). Overlaps show only in that order.
+what they lie on (`on` and `above` in the act's list), then id (declaration order means
+nothing). Overlaps show only in that order.
 
-- A patch whose picture reaches another's area lies `over` it (`over` and a higher
-  `layer`, in the act's patch list: a bead and a PR).
+- A patch whose picture reaches another's area lies `on` it (painted on it, the studio's
+  `over`) or `above` it (laid over only), in the act's patch list: a bead and a PR. A patch
+  that repaints most of the picture says `coversPicture`, and the tests fail until every
+  other patch of the room is placed against it.
 - A thing the picture cannot show is marked `unpatched` with a reason on its named area.
 - Fetch `/api/images/:id/patches/:patch/takes/:n/game` (the take as the game shows it) for
   each patch and composite them over the base with ffmpeg, then look at a crop.

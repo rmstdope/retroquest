@@ -551,9 +551,9 @@
         "over": "deer-appears"
       },
       {
-        "id": "shiny-pebble-lit-taken",
-        "title": "Shiny Pebble taken, lit glade",
-        "text": "Remove the shiny pebble from the sunlit picture.",
+        "id": "darkness-lifted-shiny-pebble-taken",
+        "title": "Shiny Pebble taken, on Darkness lifted",
+        "text": "Remove the shiny pebble from the picture.",
         "area": "shiny-pebble",
         "over": "darkness-lifted"
       }
@@ -967,7 +967,8 @@
         "id": "locket-appears",
         "title": "Locket appears",
         "text": "Add the locket to the picture.",
-        "area": "locket"
+        "area": "locket",
+        "over": "candle-lit"
       }
     ]
   },

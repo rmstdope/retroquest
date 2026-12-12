@@ -8,7 +8,7 @@ import { Key } from '@/act1/items/Key'
 import { Act2 } from '@/act2/Act2'
 import { Act3 } from '@/act3/Act3'
 import { Act4 } from '@/act4/Act4'
-import { Game, Item, type Act } from '@/engine'
+import { Game, Item, stackProblems, type Act } from '@/engine'
 import { allImages, characterImages } from './imageLists'
 import {
   declaredAreas,
@@ -107,6 +107,34 @@ describe('room image patches', () => {
     expect(ids.indexOf('candle-lit')).toBeLessThan(
       ids.indexOf('locket-appears'),
     )
+  })
+
+  it.each(ACTS.map((make) => [make().name, make] as const))(
+    'of %s have every patch placed against those that cover the picture',
+    (_name, make) => {
+      const act = make()
+      const problems = Object.entries(act.rooms).flatMap(([key, room]) =>
+        ['', ...room.pictureVariants()].flatMap((variant) =>
+          stackProblems(act.declaredPatches(key, variant)).map(
+            (problem) => `${key} ${variant}: ${problem}`,
+          ),
+        ),
+      )
+      expect(problems).toEqual([])
+    },
+  )
+
+  it("declare the glade's taken pebble once, though it is painted on the dark picture and the lit one", () => {
+    const about = (patches: readonly ImagePatch[]): string[] =>
+      patches.filter((p) => p.area === 'shiny-pebble').map((p) => p.id)
+    const act = new Act1()
+    expect(about(act.declaredPatches('HiddenGlade'))).toEqual([
+      'shiny-pebble-taken',
+    ])
+    expect(about(act.roomPatches('HiddenGlade'))).toEqual([
+      'shiny-pebble-taken',
+      'darkness-lifted-shiny-pebble-taken',
+    ])
   })
 
   it('leave out the patches of a room that has none', () => {

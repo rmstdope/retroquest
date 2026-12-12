@@ -15,11 +15,12 @@ import type {
   ImagePatch,
   Item,
   PatchContext,
+  StackedPatch,
 } from '@/engine'
 import { exitAreaId, thingAreaId } from './roomAreas'
 
-/** Whether `patch` applies in `context`, given the area ids `present` in the room. */
-function applies(
+/** Whether the rule of `patch` holds in `context`, given the area ids `present` in the room. */
+function holds(
   patch: ImagePatch,
   context: PatchContext,
   present: ReadonlySet<string>,
@@ -29,6 +30,18 @@ function applies(
   return patch.when === 'present'
     ? present.has(patch.area)
     : !present.has(patch.area)
+}
+
+/** Whether `patch` applies: its own rule holds, and for a twin its cover's too. */
+function applies(
+  patch: StackedPatch,
+  context: PatchContext,
+  present: ReadonlySet<string>,
+): boolean {
+  return (
+    holds(patch, context, present) &&
+    (patch.alsoNeeds === undefined || holds(patch.alsoNeeds, context, present))
+  )
 }
 
 /**
@@ -58,12 +71,10 @@ export function appliedPatchIds(
 }
 
 /** The ids of `patches` lowest layer first and equal layers by id, so the order they were declared in changes nothing. */
-export function layeredIds(patches: readonly ImagePatch[]): string[] {
+export function layeredIds(patches: readonly StackedPatch[]): string[] {
   return [...patches]
     .sort(
-      (a, b) =>
-        (a.layer ?? 0) - (b.layer ?? 0) ||
-        (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+      (a, b) => a.layer - b.layer || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
     )
     .map((patch) => patch.id)
 }
