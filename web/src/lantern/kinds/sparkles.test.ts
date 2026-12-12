@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { seedRandom } from '@/testing/seededRandom'
 import { sparkles } from './sparkles'
 import { fakeSceneEnv, spotLayer } from '@/testing/fakeSceneEnv'
+
+beforeEach(() => seedRandom())
+afterEach(() => vi.restoreAllMocks())
 
 describe('magic sparkles', () => {
   it('rise as they twinkle and go when their life is spent', () => {

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { seedRandom } from '@/testing/seededRandom'
 import { drips } from './drips'
 import { fakeSceneEnv, spotLayer } from '@/testing/fakeSceneEnv'
 
@@ -21,6 +22,9 @@ function run(
     each(layer)
   }
 }
+
+beforeEach(() => seedRandom())
+afterEach(() => vi.restoreAllMocks())
 
 describe('drips', () => {
   it('forms drops at the top of the shape and lets them fall to its foot', () => {
@@ -51,5 +55,26 @@ describe('drips', () => {
     run(3000, (layer) => (most = Math.max(most, layer.parts.length)))
     expect(most).toBeGreaterThan(1)
     expect(most).toBeLessThan(40)
+  })
+})
+
+describe('drips at speed nought', () => {
+  it('stand still: no new drops form, so none pile up', () => {
+    const layer = spotLayer('drips', [
+      [0.4, 0.2],
+      [0.45, 0.2],
+      [0.45, 0.6],
+      [0.4, 0.6],
+    ])
+    const env = fakeSceneEnv()
+    for (let i = 0; i < 3000; i++) {
+      drips.tick?.(layer, layer.rect!, env, i * 16.7, {
+        u: 1,
+        amount: 1,
+        speed: 0,
+      })
+      layer.ticks++
+    }
+    expect(layer.parts.length).toBe(0)
   })
 })

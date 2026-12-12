@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { seedRandom } from '@/testing/seededRandom'
 import { current } from './current'
 import { fakeSceneEnv, spotLayer } from '@/testing/fakeSceneEnv'
+
+beforeEach(() => seedRandom())
+afterEach(() => vi.restoreAllMocks())
 
 describe('flowing water', () => {
   it('carries its crests away from the first side drawn, downstream', () => {

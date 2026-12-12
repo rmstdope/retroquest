@@ -89,6 +89,7 @@ export const sway = defineKind({
           f.anchor.y + v * f.into.y + u * f.along.y,
           margin,
         )
+        if (fade <= 0) continue
         c.drawImage(
           copy,
           x * pixels,

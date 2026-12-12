@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { seedRandom } from '@/testing/seededRandom'
 import { birds } from './birds'
 import { fakeSceneEnv, spotLayer } from '@/testing/fakeSceneEnv'
+
+beforeEach(() => seedRandom())
+afterEach(() => vi.restoreAllMocks())
 
 describe('distant birds', () => {
   it('sends a small flock across the sky now and then, which leaves again', () => {
@@ -32,5 +36,27 @@ describe('distant birds', () => {
     }
     expect(flocks).toBeGreaterThanOrEqual(3)
     expect(biggest).toBeLessThanOrEqual(4)
+  })
+})
+
+describe('distant birds at speed nought', () => {
+  it('send no flocks, so none pile up in the sky', () => {
+    const layer = spotLayer('birds', [
+      [0.2, 0.05],
+      [0.8, 0.05],
+      [0.8, 0.25],
+      [0.2, 0.25],
+    ])
+    const runWith = { u: 1, amount: 1, speed: 0 }
+    birds.seed?.(layer, layer.rect!, fakeSceneEnv(), runWith)
+    for (let i = 0; i < 60 * 120; i++)
+      birds.tick?.(
+        layer,
+        layer.rect!,
+        fakeSceneEnv(i * 16.7),
+        i * 16.7,
+        runWith,
+      )
+    expect(layer.parts.length).toBe(1)
   })
 })

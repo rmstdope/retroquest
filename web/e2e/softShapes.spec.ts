@@ -6,7 +6,8 @@ import { test, expect } from './fixtures'
  * offscreen canvas and then cut to a blurred copy of their shape; a blurred
  * shadow drawn under `destination-in` wipes the whole canvas in Chromium, so
  * neither showed in the desktop app. Both are drawn here in the browser, on a
- * plain red picture, and the red that reaches the canvas is counted.
+ * plain red picture, and the canvas inside the shape is counted where it is
+ * brighter than the picture itself.
  */
 test('the lightning’s flare inside its shape shows', async ({
   page,
@@ -76,7 +77,8 @@ test('the lightning’s flare inside its shape shows', async ({
     )
     const data = c.getImageData(100, 50, 200, 100).data
     let red = 0
-    for (let i = 0; i < data.length; i += 4) if (data[i] > 150) red++
+    // The picture's red is 204; the flare lifts it.
+    for (let i = 0; i < data.length; i += 4) if (data[i] > 235) red++
     return red / (200 * 100)
   })
   expect(share).toBeGreaterThan(0.6)
@@ -120,7 +122,9 @@ test('the glow pulse shows over its shape', async ({ page }): Promise<void> => {
     scene.draw(c)
     const data = c.getImageData(100, 50, 200, 100).data
     let drawn = 0
-    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 100) drawn++
+    // The picture's red is 238; the glow lifts it.
+    for (let i = 0; i < data.length; i += 4)
+      if (data[i + 3] > 200 && data[i] > 245) drawn++
     return drawn / (200 * 100)
   })
   expect(share).toBeGreaterThan(0.6)

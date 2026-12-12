@@ -10,7 +10,7 @@ import { AMOUNT, SPEED } from '../motionSettings'
 import { due, rnd, spanAcross } from '../motionGeometry'
 import { pictureColour, spotPoints, towardsWhite } from '../spotFrame'
 
-/** How many ticks apart drops form at amount 1, for a shape about 60 pixels wide (a wider one drips more often). */
+/** How many ticks apart drops form at amount and speed 1 (both make them come more often; at speed nought none form), for a shape about 60 pixels wide (a wider one drips more often). */
 const DRIP_TICKS = 16
 /** How long a splash lasts, in milliseconds. */
 const SPLASH_MS = 380
@@ -31,7 +31,7 @@ export const drips = defineKind({
     const share = Math.max(0.25, Math.min(1.5, rect.w / (60 * k)))
     if (
       amount > 0 &&
-      due(layer.ticks, Math.round(DRIP_TICKS / share), amount)
+      due(layer.ticks, Math.round(DRIP_TICKS / share), amount * speed)
     ) {
       const x = rect.x + rnd() * rect.w
       const column = spanAcross(points, 'column', x)

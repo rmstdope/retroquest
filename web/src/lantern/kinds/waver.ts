@@ -1,11 +1,11 @@
 /**
- * Ghostly waver: the painting inside a drawn shape wavers from side to side in
+ * Ghostly waver: the painting inside a drawn shape (patches laid) wavers from side to side in
  * slow ripples, with a faint pale breath of light over it, for something not
  * quite there (a spectre, a phantom, a reflection, a face in a wall).
  */
 import { defineKind } from '../motionKind'
 import { AMOUNT, SPEED } from '../motionSettings'
-import { insideFade, spotPoints } from '../spotFrame'
+import { insideFade, shownPicture, spotPoints } from '../spotFrame'
 
 /** The height of the rows the shape is redrawn in, and the width of their pieces. */
 const ROW = 3
@@ -32,28 +32,25 @@ export const waver = defineKind({
   settings: [AMOUNT, SPEED],
   pass: 'redraw',
   draw(c, layer, rect, env, { amount, speed }) {
-    const source = env.source
-    if (!source || amount <= 0) return
+    if (amount <= 0) return
+    const pixels = c.canvas ? c.canvas.width / env.width : 1
+    const shown = shownPicture(env, pixels)
+    if (!shown) return
     const points = spotPoints(layer, env)
     const k = env.k()
     const t = env.clock * speed
-    const drawnW = env.picture.width * env.cover()
-    const drawnH = env.picture.height * env.cover()
-    const left = (env.width - drawnW) / 2
-    const top = (env.height - drawnH) / 2
     const margin = Math.min(36 * env.unit(), 0.3 * Math.min(rect.w, rect.h))
     for (let y = rect.y; y < rect.y + rect.h; y += ROW) {
       const push = waverPush(y - rect.y, t, amount, k)
-      const sy = ((y - top) / drawnH) * source.height
       for (let x = rect.x; x < rect.x + rect.w; x += PIECE) {
         const fade = insideFade(points, x + PIECE / 2, y, margin)
         if (fade <= 0) continue
         c.drawImage(
-          source.image,
-          ((x - left) / drawnW) * source.width,
-          sy,
-          (PIECE / drawnW) * source.width,
-          (ROW / drawnH) * source.height,
+          shown,
+          x * pixels,
+          y * pixels,
+          PIECE * pixels,
+          ROW * pixels,
           x + push * fade,
           y,
           PIECE + 0.6,

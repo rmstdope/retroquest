@@ -8,7 +8,7 @@ import { AMOUNT, SPEED } from '../motionSettings'
 import { rnd } from '../motionGeometry'
 import { insideFade, spotPoints } from '../spotFrame'
 
-/** The shortest and longest wait between flocks at amount 1, in milliseconds. */
+/** The shortest wait between flocks at amount and speed 1, and how much longer it may be, in milliseconds; at speed nought none come. */
 const WAIT_MS = 7000
 const WAIT_SPREAD_MS = 14000
 
@@ -25,8 +25,8 @@ export const birds = defineKind({
     const parts = layer.parts
     const timer = parts[0]
     if (!timer) return
-    timer.m -= 16.7
-    if (timer.m <= 0 && amount > 0) {
+    timer.m -= 16.7 * speed
+    if (timer.m <= 0 && amount > 0 && speed > 0) {
       timer.m = (WAIT_MS + rnd() * WAIT_SPREAD_MS) / amount
       const fromLeft = rnd() < 0.5
       const count = 1 + Math.floor(rnd() * 4)

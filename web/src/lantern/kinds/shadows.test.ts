@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { seedRandom } from '@/testing/seededRandom'
 import { shadows } from './shadows'
 import { fakeSceneEnv, spotLayer } from '@/testing/fakeSceneEnv'
+
+beforeEach(() => seedRandom())
+afterEach(() => vi.restoreAllMocks())
 
 describe('shadow wisps', () => {
   it('curl: each turns as it drifts rather than going straight', () => {

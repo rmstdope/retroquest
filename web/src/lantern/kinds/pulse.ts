@@ -5,9 +5,10 @@
  * bright paint lights up, so a generous shape is fine; its edge is soft.
  */
 import { defineKind } from '../motionKind'
-import type { SceneEnv } from '../motionKind'
+import type { PictureSource, SceneEnv } from '../motionKind'
 import { AMOUNT, FLOW, SPEED } from '../motionSettings'
 import { keepSoftlyInside, paintPicture } from '../motionDrawing'
+import { pictureKey, shownPicture } from '../spotFrame'
 
 /** How long one breath takes, as the period of its sine, in milliseconds at speed 1. */
 const BREATH_MS = 1100
@@ -33,28 +34,27 @@ export function flowBand(phase: number, t: number, flow: number): number {
   return 1 - Math.min(1, flow) * 0.85 * (1 - wave)
 }
 
-const hotCopies = new Map<string, OffscreenCanvas>()
+const hotCopies = new WeakMap<
+  PictureSource,
+  { key: string; canvas: OffscreenCanvas }
+>()
 
-/** The painting as shown multiplied by itself twice, so its bright paint stays bright and the rest falls away; made once a size. */
+/** The painting as shown multiplied by itself twice, so its bright paint stays bright and the rest falls away; made once a picture, its patches and size. */
 function hotPicture(env: SceneEnv, pixels: number): OffscreenCanvas | null {
   const source = env.source
-  if (!source || typeof OffscreenCanvas === 'undefined') return null
-  const key = `${env.width}x${env.height}x${pixels}`
-  const kept = hotCopies.get(key)
-  if (kept) return kept
-  const hot = new OffscreenCanvas(
-    Math.max(1, Math.round(env.width * pixels)),
-    Math.max(1, Math.round(env.height * pixels)),
-  )
+  const shown = shownPicture(env, pixels)
+  if (!source || !shown) return null
+  const key = `${pictureKey(source)}@${shown.width}x${shown.height}`
+  const kept = hotCopies.get(source)
+  if (kept && kept.key === key) return kept.canvas
+  const hot = new OffscreenCanvas(shown.width, shown.height)
   const h = hot.getContext('2d')
   if (!h) return null
-  h.setTransform(pixels, 0, 0, pixels, 0, 0)
-  paintPicture(h, source, env)
+  h.drawImage(shown, 0, 0)
   h.globalCompositeOperation = 'multiply'
-  paintPicture(h, source, env)
-  paintPicture(h, source, env)
-  hotCopies.clear()
-  hotCopies.set(key, hot)
+  h.drawImage(shown, 0, 0)
+  h.drawImage(shown, 0, 0)
+  hotCopies.set(source, { key, canvas: hot })
   return hot
 }
 

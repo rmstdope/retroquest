@@ -2,12 +2,14 @@
  * What the kinds that follow a drawn shape share: the shape's corners on the
  * canvas, the frame its first side gives (the side that holds still for sway,
  * the upstream side for flowing water), how much a speck shows near its
- * line, the picture's colour under a point, and a copy of the painting turned
- * into a shape's frame, so it can be redrawn in strips along that side.
+ * line, the picture's colour under a point, and the copies of the painting
+ * they redraw from (as shown, and turned into a shape's frame), each made once
+ * for a picture and the patches over it, and never before the picture has
+ * decoded.
  */
 import { distanceToLine, insideShape, pointPosition } from './motionGeometry'
 import { SAMPLE_HEIGHT, SAMPLE_WIDTH, paintPicture } from './motionDrawing'
-import type { Layer, Pt, SceneEnv } from './motionKind'
+import type { Layer, PictureSource, Pt, SceneEnv } from './motionKind'
 
 /** A colour as red, green and blue, 0 to 255. */
 export type Rgb = [number, number, number]
@@ -108,6 +110,69 @@ export function towardsWhite(rgb: Rgb, share: number): string {
   return `${lift(rgb[0])},${lift(rgb[1])},${lift(rgb[2])}`
 }
 
+const imageIds = new WeakMap<object, number>()
+let nextImageId = 1
+
+/** A number for the image `image`, the same each time it is asked for. */
+function imageId(image: CanvasImageSource): number {
+  let id = imageIds.get(image)
+  if (id === undefined) {
+    id = nextImageId++
+    imageIds.set(image, id)
+  }
+  return id
+}
+
+/** What the picture as shown is: its image and the patches over it now, so a copy of it is made again when either changes. */
+export function pictureKey(source: PictureSource): string {
+  const patches = source.patches?.() ?? []
+  return [source.image, ...patches].map(imageId).join('+')
+}
+
+/** Whether the picture can be copied: not while an image of it (or a patch over it) has not decoded. */
+export function pictureReady(source: PictureSource): boolean {
+  return [source.image, ...(source.patches?.() ?? [])].every(
+    (image) => !('naturalWidth' in image) || image.naturalWidth > 0,
+  )
+}
+
+const shownCopies = new WeakMap<
+  PictureSource,
+  { key: string; canvas: OffscreenCanvas }
+>()
+
+/**
+ * The painting as shown (patches laid) on a canvas the scene's size, at
+ * `pixels` canvas pixels a scene pixel; made once a picture, its patches and
+ * size. Null where the browser has no offscreen canvas or the picture is not
+ * there or not decoded yet.
+ */
+export function shownPicture(
+  env: SceneEnv,
+  pixels: number,
+): OffscreenCanvas | null {
+  const source = env.source
+  if (
+    !source ||
+    typeof OffscreenCanvas === 'undefined' ||
+    !pictureReady(source)
+  )
+    return null
+  const key = `${pictureKey(source)}@${env.width}x${env.height}x${pixels}`
+  const kept = shownCopies.get(source)
+  if (kept && kept.key === key) return kept.canvas
+  const canvas = new OffscreenCanvas(
+    Math.max(1, Math.round(env.width * pixels)),
+    Math.max(1, Math.round(env.height * pixels)),
+  )
+  const o = canvas.getContext('2d')
+  if (!o) return null
+  o.setTransform(pixels, 0, 0, pixels, 0, 0)
+  paintPicture(o, source, env)
+  shownCopies.set(source, { key, canvas })
+  return canvas
+}
+
 /** Where a framed copy of the painting starts and how big it is, in the frame (x into the shape, y along its first side). */
 export interface FramedBox {
   x: number
@@ -130,8 +195,9 @@ const framedCopies = new WeakMap<
 
 /**
  * The painting as shown, turned into the frame of the layer's shape and cut to
- * `box`, at `pixels` canvas pixels a scene pixel; made once a layer and size.
- * Null where the browser has no offscreen canvas or the picture is not there.
+ * `box`, at `pixels` canvas pixels a scene pixel; made once a layer, picture,
+ * patches and size. Null where the browser has no offscreen canvas or the
+ * picture is not there or not decoded yet.
  */
 export function framedPicture(
   layer: Layer,
@@ -141,8 +207,13 @@ export function framedPicture(
   pixels: number,
 ): OffscreenCanvas | null {
   const source = env.source
-  if (!source || typeof OffscreenCanvas === 'undefined') return null
-  const key = `${env.width}x${env.height}x${pixels}x${box.w}x${box.h}`
+  if (
+    !source ||
+    typeof OffscreenCanvas === 'undefined' ||
+    !pictureReady(source)
+  )
+    return null
+  const key = `${pictureKey(source)}@${env.width}x${env.height}x${pixels}x${box.w}x${box.h}`
   const kept = framedCopies.get(layer)
   if (kept && kept.key === key) return kept.canvas
   const canvas = new OffscreenCanvas(
