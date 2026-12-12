@@ -8,7 +8,12 @@ import { FOLLOW_EVENT } from '@/composables/useStoryFollow'
 import { useReadAlong } from '@/composables/useReadAlong'
 import { columnPieces, type ColumnPiece } from '@/lantern/columnPieces'
 import { parseTurn } from '@/lantern/parseTurn'
-import { columnLineId, createFadeLedger, FADE_LEDGER } from '@/lantern/lineFade'
+import {
+  columnLineId,
+  columnLineKey,
+  createFadeLedger,
+  FADE_LEDGER,
+} from '@/lantern/lineFade'
 import {
   readingPauseMs,
   runHeads,
@@ -114,7 +119,7 @@ watch(
 /** A stable key for a piece, so a row is never reused for another line (its fade marks are its own). */
 function pieceKey(piece: ColumnPiece, index: number): string {
   return piece.kind === 'line'
-    ? `line-${piece.line.unit}-${piece.line.firstWord}`
+    ? columnLineKey(piece.line.unit, piece.line.firstWord)
     : piece.blocks.length
       ? `card-${piece.blocks.join('-')}`
       : `card-empty-${index}`

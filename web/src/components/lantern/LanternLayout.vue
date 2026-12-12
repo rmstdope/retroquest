@@ -77,6 +77,8 @@ import {
   useFadeOnceRead,
 } from '@/composables/useFadeOnceRead'
 import { FADE_LEDGER } from '@/lantern/lineFade'
+import { useStageFigure } from '@/composables/useStageFigure'
+import { figureRoom, figureWidth } from '@/lantern/stageFigure'
 import { useNarrationPaper } from '@/composables/useNarrationPaper'
 import {
   SHORT_QUERY,
@@ -145,6 +147,7 @@ import SectionNav, { type Section } from './SectionNav.vue'
 import StageButtons from './StageButtons.vue'
 import StagePicture from './StagePicture.vue'
 import StageSpeech from './StageSpeech.vue'
+import StageFigure from './StageFigure.vue'
 import ColumnTurn from './ColumnTurn.vue'
 import StoryAnnouncer from './StoryAnnouncer.vue'
 import QuestsDialog from './QuestsDialog.vue'
@@ -182,6 +185,11 @@ import type { SaveSlot } from '@/types/bridge'
  * chat-style lines share one column over the picture, in the order they
  * happened (`ColumnTurn`), about 620px wide in the middle on a laptop window
  * and across the picture on a phone, down to the same Hide and Show.
+ * Whoever said the newest line stands at the lower right of the picture as
+ * their upright painting (`StageFigure`, `useStageFigure`), sized from the
+ * picture and above the belt; the speech, or the one column, keeps to their
+ * left (`--lq-figure-room`). Never on a phone, and the text page has no
+ * picture to stand on.
  * The first time the player walks into a room its arrival is told on the
  * middle of the picture instead (`ArrivalOnPicture`, `useArrivalStore`): the
  * words are clear (no Hide or Show) and the bubbles come back when the
@@ -1673,6 +1681,43 @@ const ring = ref<{
 } | null>(null)
 const stageEl = ref<HTMLElement | null>(null)
 
+// Whoever talks stands at the lower right of the picture (never on a phone), and the words keep beside them.
+const speaker = useStageFigure(fading.ledger)
+/** Whether this screen stands the speaker on its picture. */
+const figureShown = computed(() => staged.value && !phone.value)
+/** The stage's size in px, for the figure (0 until it is laid out). */
+const stageSize = ref({ width: 0, height: 0 })
+/** Measure the stage, while it is on screen. */
+function measureStage(): void {
+  const el = stageEl.value
+  if (el?.clientWidth)
+    stageSize.value = { width: el.clientWidth, height: el.clientHeight }
+}
+const stageResize = useSizeWatch(measureStage)
+watch(
+  stageEl,
+  (el) => {
+    stageResize.retarget(...(el ? [el] : []))
+    measureStage()
+  },
+  { flush: 'post' },
+)
+/** The figure's size, and how high it stands: above the belt, as the words do. */
+const figureStyle = computed(() => {
+  const { width, height } = stageSize.value
+  const size = figureWidth(width, height)
+  return {
+    ...(size ? { width: `${size}px` } : {}),
+    bottom: `${beltBottom.value + beltHeight.value + 8}px`,
+  }
+})
+/** How far from the picture's right edge the words end to stay clear of the figure (0 for no figure). */
+const speakerRoom = computed(() =>
+  figureShown.value && speaker.room.value
+    ? figureRoom(stageSize.value.width, stageSize.value.height)
+    : 0,
+)
+
 /**
  * Something holds the marks and names away: no placed thing, a change of
  * scene, the ending, or a dialog, menu or ring that is open.
@@ -3121,11 +3166,13 @@ watch(namesBlocked, (blocked) => {
             'lq-staged': staged,
             'lq-phone': phoneStage,
             'lq-sideways': sideways,
+            'lq-with-figure': speakerRoom > 0,
           }"
           :style="{
             ...(phoneStage ? { '--lq-plate-h': `${plateHeight}px` } : {}),
             '--lq-belt-h': `${beltHeight}px`,
             '--lq-actions-h': `${boxRoom}px`,
+            ...(speakerRoom ? { '--lq-figure-room': `${speakerRoom}px` } : {}),
           }"
           @click.capture="onPanelPress"
         >
@@ -3325,6 +3372,15 @@ watch(namesBlocked, (blocked) => {
             :bare="!pictured"
             :away="plateAway"
             @story="openJournalFromPlate"
+          />
+          <StageFigure
+            v-if="figureShown && section === 'story'"
+            :figure="speaker.figure.value"
+            :loaded="speaker.loaded.value"
+            :away="paper.hidden.value || arrival.active"
+            :box="figureStyle"
+            @load="speaker.onLoad"
+            @error="speaker.onError"
           />
           <StageSpeech
             v-if="twoSides"
@@ -3871,6 +3927,11 @@ watch(namesBlocked, (blocked) => {
 .lq-staged .lq-story-wrap.lq-cards.lq-one-column {
   left: max(16px, calc(50% - 310px));
   width: min(620px, calc(100% - 32px));
+}
+/* While someone stands at the right, the one column moves to the left of them. */
+.lq-staged.lq-with-figure .lq-story-wrap.lq-cards.lq-one-column {
+  left: 16px;
+  width: min(620px, calc(100% - var(--lq-figure-room) - 16px));
 }
 /* The phone: the plate across the top, then the one column across the width
    (8px margins) down to the Hide line above the folded bar; the sheet is over the picture. */

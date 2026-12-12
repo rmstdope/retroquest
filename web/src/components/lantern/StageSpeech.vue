@@ -239,13 +239,18 @@ function hurry(): void {
    never more than 44% of the stage, so a narrow window shares its width with
    the narrator's cards. It starts below the row of buttons and the ✕. It
    scrolls (without a bar) and fades at both ends, so a line that does not fit
-   is never cut by a hard edge. */
+   is never cut by a hard edge. While someone stands at the right
+   (`--lq-figure-room`), it keeps to their left, and clear of the cards. */
 .lq-thread {
   position: absolute;
   top: 110px;
   bottom: 12px;
-  right: 16px;
-  width: min(600px, 44%);
+  right: var(--lq-figure-room, 16px);
+  width: min(
+    600px,
+    44%,
+    calc(100% - var(--lq-figure-room, 16px) - min(520px, 40%) - 32px)
+  );
   display: flex;
   flex-direction: column;
   gap: 8px;
