@@ -53,7 +53,8 @@ export interface ImagePatch {
   /**
    * The id of a covering patch this change can happen under as well: the
    * same words are painted on the image and again on that patch (a twin,
-   * derived by `stackPatches`).
+   * derived by `stackPatches`). Only this patch gets a twin: one painted on
+   * it gets none, and nothing flags that.
    */
   alsoOn?: string
   /**

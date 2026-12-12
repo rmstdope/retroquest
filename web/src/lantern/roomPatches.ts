@@ -4,8 +4,9 @@
  * id, a title and the words for the edit. A patch about one thing links to that
  * thing's named area (`roomAreas.ts`), so the navigator need not mark the spot
  * twice. A change that alters the whole view is another picture, not a patch;
- * the Village Chapel's candle-lit and the Hidden Glade's darkness-lifted, whose
- * light covers almost the whole picture, are the agreed exceptions. The declared
+ * the Village Chapel's candle-lit, whose light covers almost the whole picture,
+ * is the agreed exception, and the Hidden Glade's darkness-lifted is a second
+ * such patch. The declared
  * lists live in `act<N>/roomPatches.ts`, and each patch's place in the stack is
  * said there once (`ImagePatch` in the engine): `on` the patch it is painted
  * on, `above` those it only lies over, `coversPicture` on a patch that repaints
