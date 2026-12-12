@@ -121,6 +121,17 @@ export function spanAcross(
   return max >= min ? { min, max } : null
 }
 
+/** How far (`x`, `y`) is from the straight stretch from `a` to `b`. */
+export function distanceToSegment(a: Pt, b: Pt, x: number, y: number): number {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const len = dx * dx + dy * dy
+  const t = len
+    ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len))
+    : 0
+  return Math.hypot(x - a.x - t * dx, y - a.y - t * dy)
+}
+
 /** How far (`x`, `y`) is from the nearest side of the shape. */
 export function distanceToLine(
   points: readonly Pt[],
@@ -130,13 +141,7 @@ export function distanceToLine(
   let best = Infinity
   points.forEach((a, i) => {
     const b = points[(i + 1) % points.length]
-    const dx = b.x - a.x
-    const dy = b.y - a.y
-    const len = dx * dx + dy * dy
-    const t = len
-      ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len))
-      : 0
-    best = Math.min(best, Math.hypot(x - a.x - t * dx, y - a.y - t * dy))
+    best = Math.min(best, distanceToSegment(a, b, x, y))
   })
   return best
 }

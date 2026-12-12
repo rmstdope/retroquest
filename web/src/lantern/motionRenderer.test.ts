@@ -56,7 +56,7 @@ describe('the motion renderer the studio loads', () => {
     }
   })
 
-  it("gives fire and the moon's glow a glow setting, and ripples a strength", () => {
+  it("gives fire and the moon's glow a glow setting, and ripples and clouds a strength", () => {
     expect(
       EFFECT_TYPES.filter((t) => t.settings.some((s) => s.id === 'glow')).map(
         (t) => t.type,
@@ -66,7 +66,7 @@ describe('the motion renderer the studio loads', () => {
       EFFECT_TYPES.filter((t) =>
         t.settings.some((s) => s.id === 'strength'),
       ).map((t) => t.type),
-    ).toEqual(['ripples'])
+    ).toEqual(['ripples', 'clouds'])
   })
 
   it('offers Rain as a floating type with only Amount and Speed', () => {
