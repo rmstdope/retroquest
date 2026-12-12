@@ -53,7 +53,7 @@ for (const width of [1440]) {
   })
 }
 
-test('at 1060px the cards and the lines share one column in the middle, under the plate', async ({
+test('at 1060px the cards and the lines share one column beside the speaker, under the plate', async ({
   page,
 }): Promise<void> => {
   await page.setViewportSize({ width: 1060, height: 800 })
@@ -69,11 +69,20 @@ test('at 1060px the cards and the lines share one column in the middle, under th
   const lines = column.getByTestId('speech-line')
   await expect(lines.first()).toBeVisible()
 
+  // The column makes room once the painting has loaded.
+  await expect(
+    page.locator('[data-testid="stage-figure"]:not(.lq-figure-leave-active)'),
+  ).toHaveClass(/lq-figure-loaded/)
   const wrap = (await column.boundingBox())!
   const plate = (await page.locator('.lq-stage-plate').boundingBox())!
   expect(wrap.y).toBeGreaterThanOrEqual(plate.y + plate.height)
   expect(wrap.width).toBeLessThanOrEqual(620)
-  expect(Math.abs(wrap.x + wrap.width / 2 - 530)).toBeLessThan(2)
+  // The speaker stands at the right, so the column is at the left of them.
+  expect(Math.round(wrap.x)).toBe(16)
+  const figure = (await page
+    .locator('[data-testid="stage-figure"]:not(.lq-figure-leave-active)')
+    .boundingBox())!
+  expect(wrap.x + wrap.width).toBeLessThanOrEqual(figure.x)
   // The speech is in the column, none beside it.
   await expect(page.locator('.lq-speech-zone')).toHaveCount(0)
   for (let i = 0; i < (await lines.count()); i++) {

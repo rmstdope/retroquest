@@ -1,0 +1,129 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import LanternLayout from './LanternLayout.vue'
+import { useGameStore, type Turn } from '@/stores/useGameStore'
+import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
+import { startedHoldStore } from '@/testing/holdGame'
+import {
+  PHONE_QUERY,
+  SHORT_QUERY,
+  SIDES_QUERY,
+} from '@/composables/useMediaQuery'
+
+/** Where the speaker's figure stands in the layout: which screens show it, and the room the words make for it. */
+describe('LanternLayout: the speaker on the stage', () => {
+  let w: VueWrapper
+
+  /** Mount the game on a picture 1280 × 720, on a screen where `matches` says which queries hold. */
+  async function mountOn(matches: (query: string) => boolean): Promise<void> {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: matches(query),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    )
+    await startedHoldStore()
+    useGameStore().showTitle = false
+    w = mount(LanternLayout, { attachTo: document.body })
+    await flushPromises()
+  }
+
+  const laptop = (query: string): boolean => query.includes('min-width')
+  const narrow = (query: string): boolean =>
+    query.includes('min-width') && query !== SIDES_QUERY
+
+  /** Elior says something, and his painting loads. */
+  async function talk(): Promise<void> {
+    const speech = useStageSpeechStore()
+    const turn: Turn = {
+      id: 9001,
+      command: 'talk to elior',
+      text: '[character_name]Elior[/character_name]\n[dialogue]Hello.[/dialogue]',
+      room: 'Cottage',
+      description: null,
+      gained: [],
+      lost: [],
+      arrival: null,
+      addressed: 'Elior',
+    }
+    speech.observe(turn)
+    speech.revealAll()
+    await flushPromises()
+    const img = w.find('[data-testid="stage-figure"] img')
+    if (img.exists()) await img.trigger('load')
+    await flushPromises()
+  }
+
+  const figure = () => w.find('[data-testid="stage-figure"]')
+  const madeRoom = () => w.find('.lq-with-figure')
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(1280)
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(720)
+  })
+  afterEach(() => {
+    w.unmount()
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it.each([
+    ['a laptop screen', laptop],
+    ['a window too narrow for two sides', narrow],
+  ])('stands the speaker on %s, sized from the picture', async (_, screen) => {
+    await mountOn(screen)
+    await talk()
+    expect(figure().exists()).toBe(true)
+    expect(figure().attributes('style')).toContain('width: 324px')
+    expect(figure().element.closest('.lq-stage')).toBeNull()
+    expect(madeRoom().attributes('style')).toContain('--lq-figure-room: 356px')
+  })
+
+  it('leaves the words where they are while nobody talks', async () => {
+    await mountOn(laptop)
+    expect(figure().exists()).toBe(false)
+    expect(madeRoom().exists()).toBe(false)
+  })
+
+  it('stands nobody on a phone', async () => {
+    await mountOn((query) => query === PHONE_QUERY)
+    await talk()
+    expect(figure().exists()).toBe(false)
+    expect(madeRoom().exists()).toBe(false)
+  })
+
+  it('stands nobody on the text page of a short window, which has no picture', async () => {
+    await mountOn((query) => query === SHORT_QUERY)
+    await talk()
+    expect(figure().exists()).toBe(false)
+    expect(madeRoom().exists()).toBe(false)
+  })
+
+  it('stands nobody before the picture is measured', async () => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(0)
+    await mountOn(laptop)
+    await talk()
+    expect(figure().exists()).toBe(false)
+  })
+
+  it('stands nobody on a picture narrower than 600px', async () => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(390)
+    await mountOn(narrow)
+    await talk()
+    expect(figure().exists()).toBe(false)
+    expect(madeRoom().exists()).toBe(false)
+  })
+
+  it('hides the figure with the words', async () => {
+    await mountOn(laptop)
+    await talk()
+    expect(figure().classes()).not.toContain('lq-figure-away')
+    await w.get('.lq-words-hide').trigger('click')
+    expect(figure().classes()).toContain('lq-figure-away')
+  })
+})

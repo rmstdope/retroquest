@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import StageFigure from './StageFigure.vue'
+import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
+import { useNarrationStore } from '@/stores/useNarrationStore'
+
+const smith = { name: 'Blacksmith', src: '/blacksmith.png' }
+
+function figure(
+  props: Partial<{ loaded: boolean; away: boolean; nobody: boolean }> = {},
+) {
+  return mount(StageFigure, {
+    props: {
+      figure: props.nobody ? null : smith,
+      loaded: props.loaded ?? true,
+      away: props.away ?? false,
+    },
+  })
+}
+
+const at = (w: ReturnType<typeof figure>) =>
+  w.find('[data-testid="stage-figure"]')
+
+describe('StageFigure', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it('stands the painting with the speaker’s name on its plate', () => {
+    const w = figure()
+    expect(w.get('img').attributes('src')).toBe('/blacksmith.png')
+    expect(w.get('b').text()).toBe('Blacksmith')
+  })
+
+  it('stands nothing when nobody is speaking', () => {
+    expect(at(figure({ nobody: true })).exists()).toBe(false)
+  })
+
+  it('is not shown until the painting has loaded', async () => {
+    const w = figure({ loaded: false })
+    expect(at(w).classes()).not.toContain('lq-figure-loaded')
+    await w.setProps({ loaded: true })
+    expect(at(w).classes()).toContain('lq-figure-loaded')
+  })
+
+  it('says when the painting loads, or fails to', async () => {
+    const w = figure({ loaded: false })
+    await w.get('img').trigger('load')
+    await w.get('img').trigger('error')
+    expect(w.emitted('load')).toEqual([['/blacksmith.png']])
+    expect(w.emitted('error')).toEqual([['/blacksmith.png']])
+  })
+
+  it('is away while the words are hidden', () => {
+    expect(at(figure({ away: true })).classes()).toContain('lq-figure-away')
+    expect(at(figure()).classes()).not.toContain('lq-figure-away')
+  })
+
+  it('is decoration: not read out, and takes no focus', () => {
+    const el = at(figure())
+    expect(el.attributes('aria-hidden')).toBe('true')
+    expect(el.find('button, a, [tabindex]').exists()).toBe(false)
+  })
+
+  it('hurries the words and taps the narration on a press, as the talk does', async () => {
+    const w = figure()
+    const reveal = vi.spyOn(useStageSpeechStore(), 'revealAll')
+    const tap = vi.spyOn(useNarrationStore(), 'tap')
+    await at(w).trigger('click')
+    expect(reveal).toHaveBeenCalledOnce()
+    expect(tap).toHaveBeenCalledOnce()
+  })
+})

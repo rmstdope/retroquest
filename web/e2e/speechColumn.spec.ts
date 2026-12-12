@@ -145,7 +145,7 @@ test('a name too long for the room wraps between words and stays inside the colu
   expect(result.inside).toBe(true)
 })
 
-test('at 1060px the lines are in the one column, in the middle, with 46px portraits', async ({
+test('at 1060px the lines are in the one column, beside the speaker, with 46px portraits', async ({
   page,
 }): Promise<void> => {
   await page.setViewportSize({ width: 1060, height: 800 })
@@ -164,9 +164,14 @@ test('at 1060px the lines are in the one column, in the middle, with 46px portra
     els.map((el) => el.getBoundingClientRect().width),
   ))
     expect(Math.round(box)).toBe(46)
+  // The column makes room once the painting has loaded.
+  await expect(
+    page.locator('[data-testid="stage-figure"]:not(.lq-figure-leave-active)'),
+  ).toHaveClass(/lq-figure-loaded/)
   const box = (await column.boundingBox())!
   expect(box.width).toBeLessThanOrEqual(620)
-  expect(Math.abs(box.x + box.width / 2 - 530)).toBeLessThan(2)
+  // The speaker stands at the right, so the column is at the left of them.
+  expect(Math.round(box.x)).toBe(16)
   await expect(column.locator('.lq-cl-left .lq-line-name')).toHaveText('Elior')
   // A line takes up to three quarters of the column, not of its own width.
   const widest = await column

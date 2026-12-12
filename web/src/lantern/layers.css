@@ -36,6 +36,8 @@
   --lq-z-stage-drag: 95;
 
   /* page: beside the stage, lowest first. */
+  /* The speaker's painting, under the talk (which keeps beside it). */
+  --lq-z-page-figure: 9;
   --lq-z-page-speech: 10;
   --lq-z-page-phone-plate: 15;
   --lq-z-page-words: 20;

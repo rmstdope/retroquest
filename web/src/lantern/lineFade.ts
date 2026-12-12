@@ -154,6 +154,11 @@ export function speechLineId(key: number): string {
   return `speech-${key}`
 }
 
+/** The piece key of a spoken line in the one column, by its block and the words before it. */
+export function columnLineKey(unit: number, firstWord: number): string {
+  return `line-${unit}-${firstWord}`
+}
+
 /** The id of a spoken line in the one column, by its turn and its piece key. */
 export function columnLineId(turnId: number, pieceKey: string): string {
   return `column-${turnId}-${pieceKey}`
