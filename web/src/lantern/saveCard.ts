@@ -1,6 +1,9 @@
 import type { SaveSlot } from '@/types/bridge'
 import { roomPatchUrl, roomPictureUrl } from './roomPicture'
 
+/** The `slot` of the autosave's card (0 is the quick save, -1 a named save). */
+export const AUTOSAVE_SLOT = -2
+
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI']
 const MONTHS = [
   'Jan',
