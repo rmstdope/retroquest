@@ -1,0 +1,146 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How does the autosave card read in Load game? · The game saves itself each time you walk into a room</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.ld{background:#161d24;color:#ece6d6;border-radius:18px;padding:18px 20px;font:14px/1.4 system-ui,sans-serif;max-width:560px;border:1px solid #26313b}
+.ld .ey{font-size:11px;font-weight:700;letter-spacing:.1em;color:#ffb836}
+.ld h3{margin:2px 0 10px;font:600 24px Georgia,serif}
+.ld .in{color:#a39d8e;margin:0 0 10px}
+.ld ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ld li{border:1px dashed #34404b;border-radius:12px;padding:10px 12px;display:flex;gap:12px;align-items:center;min-height:64px}
+.ld li.f{border-style:solid;background:#1c242c}
+.ld li.on{border:2px solid #ece6d6}
+.ld .th{position:relative;flex:none;width:84px;aspect-ratio:16/9;border-radius:9px;background:linear-gradient(135deg,#4b3d2a,#1f2a24)}
+.ld .th.b{background:linear-gradient(135deg,#2f4a3a,#1d2630)}
+.ld .bd{position:absolute;left:-6px;bottom:-6px;width:24px;height:24px;border-radius:12px;background:#ffa914;color:#1b1205;font:700 12px Georgia,serif;display:flex;align-items:center;justify-content:center}
+.ld .bd.ring{background:#161d24;color:#ffb836;border:1px solid #a8740f}
+.ld .nb{flex:none;width:34px;height:34px;border-radius:17px;border:1px solid #34404b;color:#a39d8e;display:flex;align-items:center;justify-content:center;font:16px Georgia,serif}
+.ld .act{font-size:11px;font-weight:700;letter-spacing:.1em;color:#ffb836;text-transform:uppercase}
+.ld .rm{font:17px Georgia,serif}
+.ld .mt{font-size:12px;color:#a39d8e;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ld .tr{width:48px;height:4px;border-radius:2px;background:#26313b;overflow:hidden}.ld .tr i{display:block;height:4px;background:#ffa914}
+.ld .em{color:#a39d8e;font-size:13px}
+.ld .ft{margin:12px 0 0;font-size:12px;color:#a39d8e}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The game saves itself each time you walk into a room</div>
+<h1 class="ux-heading">How does the autosave card read in Load game?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — The word Autosave on the card<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — A mark only</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — The word Autosave on the card<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">one more word on the card; its corner letter is A</p>
+<p class="ux-why">Recommended: the card says what it is in words, the way the quick save&#39;s Q does in a letter</p>
+</div>
+<div class="ux-draw">
+<div class="ld"><div class="ey">GAME</div><h3>Load game</h3><p class="in">Pick a save to go back to.</p>
+<ul>
+<li class="f on"><span class="th b"><span class="bd">A</span></span><span><div class="act">Autosave · Act I</div><div class="rm">Village Chapel</div><div class="mt"><span class="tr"><i style="width:9%"></i></span>1 of 11 quests</div><div class="mt">Today · 14:51</div></span></li>
+<li class="f"><span class="th"><span class="bd">Q</span></span><span><div class="act">Act I</div><div class="rm">Village Square</div><div class="mt"><span class="tr"><i style="width:9%"></i></span>1 of 11 quests</div><div class="mt">Today · 14:20</div></span></li>
+<li><span class="nb">1</span><span class="em">Empty slot</span></li>
+<li><span class="nb">2</span><span class="em">Empty slot</span></li>
+<li><span class="nb">3</span><span class="em">Empty slot</span></li>
+<li><span class="nb">…</span><span class="em">slots 4 – 8</span></li>
+</ul><p class="ft">Saves are kept in this browser only.</p></div>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — A mark only</h2>
+<p class="ux-cost">nothing says &quot;autosave&quot; in words; the mark has to be learnt</p>
+</div>
+<div class="ux-draw">
+<div class="ld"><div class="ey">GAME</div><h3>Load game</h3><p class="in">Pick a save to go back to.</p>
+<ul>
+<li class="f on"><span class="th b"><span class="bd ring">↻</span></span><span><div class="act">Act I</div><div class="rm">Village Chapel</div><div class="mt"><span class="tr"><i style="width:9%"></i></span>1 of 11 quests</div><div class="mt">Today · 14:51</div></span></li>
+<li class="f"><span class="th"><span class="bd">Q</span></span><span><div class="act">Act I</div><div class="rm">Village Square</div><div class="mt"><span class="tr"><i style="width:9%"></i></span>1 of 11 quests</div><div class="mt">Today · 14:20</div></span></li>
+<li><span class="nb">1</span><span class="em">Empty slot</span></li>
+<li><span class="nb">2</span><span class="em">Empty slot</span></li>
+<li><span class="nb">3</span><span class="em">Empty slot</span></li>
+<li><span class="nb">…</span><span class="em">slots 4 – 8</span></li>
+</ul><p class="ft">Saves are kept in this browser only.</p></div>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
