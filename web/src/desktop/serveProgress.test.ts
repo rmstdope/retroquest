@@ -61,11 +61,11 @@ describe('serveProgress', () => {
   it('counts a loaded save and the spells known in one record', () => {
     const steam = fakeSteam()
     const send = serve(steam)
-    send({ kind: 'spellsKnown', spellIds: ['light'] })
+    send({ kind: 'saveLoaded', spellIds: ['light'], finishedActs: 0 })
     steam.stats.getInt = vi.fn(() => 1)
+    // Counted by the save already, so Steam is not asked again.
     send({ kind: 'spellsKnown', spellIds: ['light'] })
     expect(steam.stats.getInt).not.toHaveBeenCalled()
-    send({ kind: 'saveLoaded', spellIds: ['light'], finishedActs: 0 })
     expect(steam.unlocked).toEqual(['FIRST_WORD'])
   })
 

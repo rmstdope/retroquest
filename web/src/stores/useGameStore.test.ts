@@ -635,11 +635,9 @@ describe('useGameStore', () => {
       } finally {
         vi.unstubAllGlobals()
       }
-      expect(note).toHaveBeenCalledWith({
-        kind: 'saveLoaded',
-        spellIds: ['light', 'grow'],
-        finishedActs: 2,
-      })
+      expect(note.mock.calls.filter(([p]) => p.kind === 'saveLoaded')).toEqual([
+        [{ kind: 'saveLoaded', spellIds: ['light', 'grow'], finishedActs: 2 }],
+      ])
     })
 
     it('tells the desktop game nothing when the load fails', () => {
