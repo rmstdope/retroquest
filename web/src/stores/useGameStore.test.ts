@@ -584,9 +584,8 @@ describe('useGameStore', () => {
     })
 
     it('tells the desktop game which spells are known, for Steam to count', () => {
-      const noteSpells = vi.fn()
-      const noteMoments = vi.fn()
-      vi.stubGlobal('window', { desktopShell: { noteSpells, noteMoments } })
+      const note = vi.fn()
+      vi.stubGlobal('window', { desktopShell: { note } })
       bridge.controller.getSpellIds.mockReturnValue(['light', 'grow'])
       bridge.controller.getMoments.mockReturnValue(['bargain'])
       try {
@@ -594,8 +593,14 @@ describe('useGameStore', () => {
       } finally {
         vi.unstubAllGlobals()
       }
-      expect(noteSpells).toHaveBeenLastCalledWith(['light', 'grow'])
-      expect(noteMoments).toHaveBeenLastCalledWith(['bargain'])
+      expect(note).toHaveBeenCalledWith({
+        kind: 'spellsKnown',
+        spellIds: ['light', 'grow'],
+      })
+      expect(note).toHaveBeenLastCalledWith({
+        kind: 'momentsFound',
+        ids: ['bargain'],
+      })
     })
 
     it('asks for no spell ids in a browser', () => {
@@ -619,13 +624,9 @@ describe('useGameStore', () => {
     })
 
     it('tells the desktop game what a loaded save has finished and learned', () => {
-      const noteSaveLoaded = vi.fn()
+      const note = vi.fn()
       vi.stubGlobal('window', {
-        desktopShell: {
-          noteSaveLoaded,
-          noteSpells: vi.fn(),
-          noteMoments: vi.fn(),
-        },
+        desktopShell: { note },
       })
       bridge.controller.getSpellIds.mockReturnValue(['light', 'grow'])
       bridge.controller.finishedActs.mockReturnValue(2)
@@ -634,20 +635,15 @@ describe('useGameStore', () => {
       } finally {
         vi.unstubAllGlobals()
       }
-      expect(noteSaveLoaded).toHaveBeenCalledExactlyOnceWith(
-        ['light', 'grow'],
-        2,
-      )
+      expect(note.mock.calls.filter(([p]) => p.kind === 'saveLoaded')).toEqual([
+        [{ kind: 'saveLoaded', spellIds: ['light', 'grow'], finishedActs: 2 }],
+      ])
     })
 
     it('tells the desktop game nothing when the load fails', () => {
-      const noteSaveLoaded = vi.fn()
+      const note = vi.fn()
       vi.stubGlobal('window', {
-        desktopShell: {
-          noteSaveLoaded,
-          noteSpells: vi.fn(),
-          noteMoments: vi.fn(),
-        },
+        desktopShell: { note },
       })
       bridge.loadFromSlot.mockReturnValue('[failure] No save.')
       try {
@@ -655,7 +651,7 @@ describe('useGameStore', () => {
       } finally {
         vi.unstubAllGlobals()
       }
-      expect(noteSaveLoaded).not.toHaveBeenCalled()
+      expect(note).not.toHaveBeenCalled()
     })
 
     it('loads a slot and leaves the title page and the opening chapter page', () => {
@@ -1653,13 +1649,9 @@ describe('useGameStore', () => {
 
     it('tells the desktop game which act ended as its closing page opens', async () => {
       await startPlaying()
-      const noteActFinished = vi.fn()
+      const note = vi.fn()
       vi.stubGlobal('window', {
-        desktopShell: {
-          noteActFinished,
-          noteSpells: vi.fn(),
-          noteMoments: vi.fn(),
-        },
+        desktopShell: { note },
       })
       try {
         bridge.controller.isActRunning.mockReturnValue(false)
@@ -1667,7 +1659,9 @@ describe('useGameStore', () => {
         bridge.controller.getActCompleteText.mockReturnValue('Act 1 done!')
         bridge.controller.getNextActIntro.mockReturnValue('Act 2 begins.')
         store.submitCommand('use map')
-        expect(noteActFinished).toHaveBeenCalledExactlyOnceWith(1)
+        expect(
+          note.mock.calls.filter(([p]) => p.kind === 'actFinished'),
+        ).toEqual([[{ kind: 'actFinished', act: 1 }]])
         expect(store.modalChapter).toMatchObject({ kind: 'complete' })
       } finally {
         vi.unstubAllGlobals()
@@ -1686,13 +1680,9 @@ describe('useGameStore', () => {
 
     it('tells the desktop game the last act ended as the final page opens', async () => {
       await startPlaying()
-      const noteActFinished = vi.fn()
+      const note = vi.fn()
       vi.stubGlobal('window', {
-        desktopShell: {
-          noteActFinished,
-          noteSpells: vi.fn(),
-          noteMoments: vi.fn(),
-        },
+        desktopShell: { note },
       })
       try {
         bridge.controller.getQuestProgress.mockReturnValue({
@@ -1705,7 +1695,9 @@ describe('useGameStore', () => {
         bridge.controller.isAcceptingInput.mockReturnValue(false)
         bridge.controller.isGameOver.mockReturnValue(true)
         store.submitCommand('use crown')
-        expect(noteActFinished).toHaveBeenCalledExactlyOnceWith(4)
+        expect(
+          note.mock.calls.filter(([p]) => p.kind === 'actFinished'),
+        ).toEqual([[{ kind: 'actFinished', act: 4 }]])
       } finally {
         vi.unstubAllGlobals()
       }

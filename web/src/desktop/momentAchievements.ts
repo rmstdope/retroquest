@@ -15,7 +15,6 @@
  *
  * Nothing here imports Electron, so the rules are tested in plain node.
  */
-import { CHANNELS } from './channels'
 import type { SteamAchievements } from './spellAchievements'
 
 /**
@@ -162,36 +161,4 @@ export class MomentRecord {
     }
     return true
   }
-}
-
-/** Something that tells of its events, as Electron's `ipcMain` does. */
-interface Emitter {
-  on(
-    channel: string,
-    listener: (event: unknown, ...args: unknown[]) => void,
-  ): unknown
-}
-
-/**
- * Handle the moments the page names on `CHANNELS.momentsFound` while `client`
- * gives a connected Steam. A failing Steam goes to the main process's log; the
- * game says nothing and plays on.
- */
-export function serveMomentAchievements(
-  ipc: Emitter,
-  client: () => SteamAchievements | null,
-  record: MomentRecord = new MomentRecord(),
-): void {
-  ipc.on(CHANNELS.momentsFound, (_event, ids) => {
-    const steam = client()
-    if (steam === null) return
-    if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string')) {
-      return
-    }
-    try {
-      record.note(steam, ids)
-    } catch (error) {
-      console.error('Steam could not count the moments:', error)
-    }
-  })
 }

@@ -1,12 +1,10 @@
-import { describe, expect, it, vi } from 'vitest'
-import { CHANNELS } from './channels'
+import { describe, expect, it } from 'vitest'
 import {
   HIDDEN_MOMENTS,
   LORE_FINDS,
   MomentRecord,
   loreCountedStat,
   loreFoundStat,
-  serveMomentAchievements,
 } from './momentAchievements'
 import type { SteamAchievements } from './spellAchievements'
 
@@ -107,47 +105,5 @@ describe('MomentRecord', () => {
       [...HIDDEN_MOMENTS].reverse().map((m) => m.id),
     )
     expect(steam.unlocked).toEqual(HIDDEN_MOMENTS.map((m) => m.name))
-  })
-})
-
-describe('serveMomentAchievements', () => {
-  /** Serve with a Steam client and return what the page would send. */
-  function serve(steam: SteamAchievements | null): (ids: unknown) => void {
-    let listener: (event: unknown, ...args: unknown[]) => void = () => {}
-    serveMomentAchievements(
-      {
-        on: (channel, fn) => {
-          expect(channel).toBe(CHANNELS.momentsFound)
-          listener = fn
-        },
-      },
-      () => steam,
-    )
-    return (ids) => listener({}, ids)
-  }
-
-  it('unlocks what the page names while connected', () => {
-    const steam = fakeSteam()
-    serve(steam)(['bargain'])
-    expect(steam.unlocked).toEqual(['BARGAIN'])
-  })
-
-  it('does nothing without Steam or with a malformed payload', () => {
-    const steam = fakeSteam()
-    serve(null)(['bargain'])
-    serve(steam)('bargain')
-    serve(steam)([1])
-    expect(steam.unlocked).toEqual([])
-  })
-
-  it('logs a failing Steam and plays on', () => {
-    const steam = fakeSteam()
-    steam.achievement.isActivated = (): boolean => {
-      throw new Error('boom')
-    }
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    serve(steam)(['bargain'])
-    expect(log).toHaveBeenCalled()
-    log.mockRestore()
   })
 })
