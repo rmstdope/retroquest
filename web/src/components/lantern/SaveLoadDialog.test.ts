@@ -505,6 +505,14 @@ describe('SaveLoadDialog', () => {
       )
     })
 
+    it('is never called the quick save, even with no room kept', () => {
+      vi.mocked(useGameStore().getAutosave).mockReturnValue(
+        auto({ room: null }),
+      )
+      const first = card(mountDialog('load'), 'A')
+      expect(first.get('.lq-slot-room').text()).toBe('Autosave')
+    })
+
     it('has the ring when it is the newest save', () => {
       const w = mountDialog('load')
       expect(

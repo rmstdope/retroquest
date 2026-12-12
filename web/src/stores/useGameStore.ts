@@ -1970,6 +1970,7 @@ export const useGameStore = defineStore('game', () => {
     return requireBridge().getAutosave()
   }
 
+  /** Load the autosave, as `loadGame` loads the quick save. */
   function loadAutosave(): void {
     loadWith((b) => b.loadAutosave(), 'Game loaded', null)
   }

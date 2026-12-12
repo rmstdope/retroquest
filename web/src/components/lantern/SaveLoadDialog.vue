@@ -164,6 +164,11 @@ function whereLine(card: SaveSlot): string {
   return [actLabel(card.act), card.room].filter(Boolean).join(' · ')
 }
 
+/** The headline of an unnamed card that kept no room. */
+function roomFallback(card: SaveSlot): string {
+  return card.slot === AUTOSAVE_SLOT ? 'Autosave' : 'Quick save'
+}
+
 function percent(card: SaveSlot): number {
   const q = card.quests
   return q && q.total > 0 ? Math.round((q.completed / q.total) * 100) : 0
@@ -367,7 +372,7 @@ const words = saveWords()
                 <template v-else-if="filled(card)">
                   <span class="lq-slot-act">{{ topLine(card) }}</span>
                   <span class="lq-slot-room">{{
-                    card.room ?? 'Quick save'
+                    card.room ?? roomFallback(card)
                   }}</span>
                   <span class="lq-slot-meta">
                     <template v-if="card.quests">

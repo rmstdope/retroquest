@@ -405,6 +405,7 @@ export function useBridge(loader: () => Promise<ActClass[]> = loadActs) {
     return stored ? cardOf(stored, AUTOSAVE_SLOT) : null
   }
 
+  /** Load the autosave; the no-save line when there is none. */
   function loadAutosave(): string {
     const stored = readAutosave()
     return stored ? loadWithStory(stored.data, stored.story) : NO_SAVE
