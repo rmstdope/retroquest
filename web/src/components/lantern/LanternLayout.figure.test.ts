@@ -93,6 +93,14 @@ describe('LanternLayout: the speaker on the stage', () => {
     expect(madeRoom().exists()).toBe(false)
   })
 
+  it('stands nobody on a picture narrower than 600px', async () => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(390)
+    await mountOn(narrow)
+    await talk()
+    expect(figure().exists()).toBe(false)
+    expect(madeRoom().exists()).toBe(false)
+  })
+
   it('hides the figure with the words', async () => {
     await mountOn(laptop)
     await talk()

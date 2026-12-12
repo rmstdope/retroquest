@@ -13,6 +13,11 @@ describe('figureWidth', () => {
   it('is nothing before the picture is measured', () => {
     expect(figureWidth(0, 0)).toBe(0)
   })
+
+  it('is nothing on a picture as narrow as a phone, where the words could not make room', () => {
+    expect(figureWidth(599, 800)).toBe(0)
+    expect(figureWidth(600, 800)).toBe(156)
+  })
 })
 
 describe('figureRoom', () => {

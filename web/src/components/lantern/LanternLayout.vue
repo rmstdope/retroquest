@@ -78,7 +78,11 @@ import {
 } from '@/composables/useFadeOnceRead'
 import { FADE_LEDGER } from '@/lantern/lineFade'
 import { useStageFigure } from '@/composables/useStageFigure'
-import { figureRoom, figureWidth } from '@/lantern/stageFigure'
+import {
+  FIGURE_MIN_STAGE,
+  figureRoom,
+  figureWidth,
+} from '@/lantern/stageFigure'
 import { useNarrationPaper } from '@/composables/useNarrationPaper'
 import {
   SHORT_QUERY,
@@ -1683,10 +1687,15 @@ const stageEl = ref<HTMLElement | null>(null)
 
 // Whoever talks stands at the lower right of the picture (never on a phone), and the words keep beside them.
 const speaker = useStageFigure(fading.ledger)
-/** Whether this screen stands the speaker on its picture. */
-const figureShown = computed(() => staged.value && !phone.value)
 /** The stage's size in px, for the figure (0 until it is laid out). */
 const stageSize = ref({ width: 0, height: 0 })
+/** Whether this screen stands the speaker on its picture: not a phone, nor a picture as narrow as one. */
+const figureShown = computed(
+  () =>
+    staged.value &&
+    !phone.value &&
+    (stageSize.value.width === 0 || stageSize.value.width >= FIGURE_MIN_STAGE),
+)
 /** Measure the stage, while it is on screen. */
 function measureStage(): void {
   const el = stageEl.value
