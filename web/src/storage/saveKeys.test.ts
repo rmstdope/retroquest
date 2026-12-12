@@ -4,6 +4,7 @@ import { isSaveKey, SAVE_KEYS } from './saveKeys'
 describe('saveKeys', () => {
   it('names every key a save is kept under', () => {
     expect([...SAVE_KEYS].sort()).toEqual([
+      'retroquest_autosave',
       'retroquest_named_saves',
       'retroquest_save',
       'retroquest_save_meta',

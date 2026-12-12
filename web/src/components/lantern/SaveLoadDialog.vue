@@ -4,6 +4,7 @@ import { computed, nextTick, ref } from 'vue'
 import { useGameStore } from '@/stores/useGameStore'
 import {
   actLabel,
+  AUTOSAVE_SLOT,
   cardKey,
   filled,
   newestLoadable,
@@ -19,8 +20,9 @@ import SaveThumb from './SaveThumb.vue'
 import { saveWords } from '@/desktop/saveWords'
 
 /**
- * Save or load a game: the 8 slots (and, when loading, the quick save
- * first) as cards with the act, room, quests and time. A save that kept the
+ * Save or load a game: the 8 slots (and, when loading, the autosave and then
+ * the quick save first) as cards with the act, room, quests and time. The
+ * autosave's card says so above its room, and is never listed when saving. A save that kept the
  * picture of its room shows it first on its card, as the title page's
  * Continue card does (`SaveThumb`), with the slot's number on its corner; a
  * card without one shows the number alone. An empty slot saves
@@ -69,8 +71,11 @@ const ring = useMenuRing(
 const cards = computed<SaveSlot[]>(() => {
   void version.value
   const slots = game.getSaveSlots()
-  const quick = saving.value ? null : game.getQuickSave()
-  return quick ? [quick, ...slots] : slots
+  if (saving.value) return slots
+  const own = [game.getAutosave(), game.getQuickSave()].filter(
+    (card) => card !== null,
+  )
+  return [...own, ...slots]
 })
 
 /** The named saves, newest first; none when saving (a name is typed). */
@@ -144,12 +149,24 @@ function onKeydown(event: KeyboardEvent): void {
 
 function badge(card: SaveSlot): string {
   if (card.name !== undefined) return '✎'
+  if (card.slot === AUTOSAVE_SLOT) return 'A'
   return card.slot === QUICK ? 'Q' : String(card.slot)
+}
+
+/** The top line of an unnamed card: its act, after "Autosave" on the autosave's. */
+function topLine(card: SaveSlot): string {
+  const auto = card.slot === AUTOSAVE_SLOT ? 'Autosave' : ''
+  return [auto, actLabel(card.act)].filter(Boolean).join(' · ')
 }
 
 /** "Act III · Mount Ember" for a named card, or '' when it has neither. */
 function whereLine(card: SaveSlot): string {
   return [actLabel(card.act), card.room].filter(Boolean).join(' · ')
+}
+
+/** The headline of an unnamed card that kept no room. */
+function roomFallback(card: SaveSlot): string {
+  return card.slot === AUTOSAVE_SLOT ? 'Autosave' : 'Quick save'
 }
 
 function percent(card: SaveSlot): number {
@@ -188,6 +205,7 @@ function cancel(card: SaveSlot): void {
 
 function load(card: SaveSlot): void {
   if (card.name !== undefined) game.loadNamedGame(card.name)
+  else if (card.slot === AUTOSAVE_SLOT) game.loadAutosave()
   else if (card.slot === QUICK) game.loadGame()
   else game.loadFromSlot(card.slot)
   emit('done')
@@ -220,8 +238,11 @@ function confirm(card: SaveSlot): void {
   else load(card)
 }
 
-const slotName = (card: SaveSlot) =>
-  card.name ?? (card.slot === QUICK ? 'the quick save' : `slot ${card.slot}`)
+const slotName = (card: SaveSlot) => {
+  if (card.name !== undefined) return card.name
+  if (card.slot === AUTOSAVE_SLOT) return 'the autosave'
+  return card.slot === QUICK ? 'the quick save' : `slot ${card.slot}`
+}
 
 /** The card's name: what it does, then what the card shows (if known). */
 function cardLabel(card: SaveSlot): string {
@@ -313,7 +334,10 @@ const words = saveWords()
                 />
                 <span
                   class="lq-slot-badge"
-                  :class="{ 'lq-slot-quick': card.slot === QUICK }"
+                  :class="{
+                    'lq-slot-quick':
+                      card.slot === QUICK || card.slot === AUTOSAVE_SLOT,
+                  }"
                   aria-hidden="true"
                   >{{ badge(card) }}</span
                 >
@@ -346,9 +370,9 @@ const words = saveWords()
                   }}</span>
                 </template>
                 <template v-else-if="filled(card)">
-                  <span class="lq-slot-act">{{ actLabel(card.act) }}</span>
+                  <span class="lq-slot-act">{{ topLine(card) }}</span>
                   <span class="lq-slot-room">{{
-                    card.room ?? 'Quick save'
+                    card.room ?? roomFallback(card)
                   }}</span>
                   <span class="lq-slot-meta">
                     <template v-if="card.quests">
@@ -525,7 +549,7 @@ const words = saveWords()
   background: var(--lq-surface);
   font-size: 12px;
 }
-/* The quick save keeps its amber on the corner, dimmed with an older save. */
+/* The quick save and the autosave keep their amber on the corner, dimmed with an older save. */
 .lq-slot-pictured .lq-slot-quick {
   background: var(--lq-accent);
   color: var(--lq-on-accent);

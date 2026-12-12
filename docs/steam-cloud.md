@@ -12,7 +12,7 @@ both computers changed saves while offline, Steam's own prompt asks which to kee
 | Windows | `%APPDATA%\Tales of Twinmoor\saves\` (the Roaming application data) |
 | Mac | `~/Library/Application Support/Tales of Twinmoor/saves/` |
 
-The folder holds at most five files, one per kind of save, each written whole and then renamed
+The folder holds at most six files, one per kind of save, each written whole and then renamed
 into place:
 
 | File | Holds |
@@ -22,6 +22,7 @@ into place:
 | `retroquest_save_story.json` | the quick save's story so far |
 | `retroquest_save_slots.json` | the eight numbered slots |
 | `retroquest_named_saves.json` | the saves made under a name |
+| `retroquest_autosave.json` | the autosave, written each time the player walks into a room |
 
 Only the saves are there. The settings, the belt and the window's size stay on each computer.
 The first start of a build with this folder moves any saves an older build kept into it.
@@ -37,7 +38,7 @@ The web game is not part of this: its saves stay in its browser.
 In the Steamworks partner site, open the app, then **Application → Steam Cloud**:
 
 1. **Byte quota per user**: `104857600` (100 MB). **Number of files allowed per user**: `10`.
-   Five files are used, and each named save carries its story, so the quota leaves ample room.
+   Six files are used, and each named save carries its story, so the quota leaves ample room.
 2. Turn **Enable Auto-Cloud** on.
 3. Under **Root Paths**, add one root:
 

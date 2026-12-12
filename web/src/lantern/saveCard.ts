@@ -1,6 +1,9 @@
 import type { SaveSlot } from '@/types/bridge'
 import { roomPatchUrl, roomPictureUrl } from './roomPicture'
 
+/** The `slot` of the autosave's card (0 is the quick save, -1 a named save). */
+export const AUTOSAVE_SLOT = -2
+
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI']
 const MONTHS = [
   'Jan',
@@ -45,9 +48,14 @@ export function savedWhen(timestamp: string | null, now = new Date()): string {
   return `${time.getDate()} ${MONTHS[time.getMonth()]} · ${clock}`
 }
 
-/** A card that holds a save (the quick save and the named saves are only listed when there is one). */
+/** A card that holds a save (the autosave, the quick save and the named saves are only listed when there is one). */
 export function filled(card: SaveSlot): boolean {
-  return card.slot === 0 || card.name !== undefined || card.room !== null
+  return (
+    card.slot === 0 ||
+    card.slot === AUTOSAVE_SLOT ||
+    card.name !== undefined ||
+    card.room !== null
+  )
 }
 
 /** What identifies a card in the list: its name for a named save, else its slot number. */
@@ -57,7 +65,7 @@ export function cardKey(card: SaveSlot): string | number {
 
 /**
  * The newest save that can be loaded (not empty, not from an older version),
- * the quick save, a slot or a named save. The first listed wins a tie; null when none.
+ * the autosave, the quick save, a slot or a named save. The first listed wins a tie; null when none.
  */
 export function newestLoadable(saves: SaveSlot[]): SaveSlot | null {
   let best: SaveSlot | null = null
@@ -104,12 +112,13 @@ export interface ContinueCard {
  * The Continue card for a save: the place it was made ("The Old Mill") over
  * "Act II · Yesterday · 21:14". A named save starts the line with its name, or
  * is titled by it when it has no place; a quick save with no place is "Quick
- * save".
+ * save". The autosave starts the line with "Autosave".
  */
 export function continueCard(card: SaveSlot, now = new Date()): ContinueCard {
-  const title = card.room ?? card.name ?? 'Quick save'
+  const auto = card.slot === AUTOSAVE_SLOT
+  const title = card.room ?? card.name ?? (auto ? 'Autosave' : 'Quick save')
   const line = [
-    card.room === null ? null : card.name,
+    auto ? 'Autosave' : card.room === null ? null : card.name,
     actLabel(card.act),
     savedWhen(card.timestamp, now),
   ]

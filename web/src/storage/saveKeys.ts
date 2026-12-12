@@ -14,6 +14,8 @@ export const QUICK_STORY_KEY = 'retroquest_save_story'
 export const SLOTS_KEY = 'retroquest_save_slots'
 /** The saves made under a name. */
 export const NAMED_KEY = 'retroquest_named_saves'
+/** The autosave: its data, details and story in one, so it is written whole or not at all. */
+export const AUTOSAVE_KEY = 'retroquest_autosave'
 
 /**
  * The save keys, in the groups that hold one save between them: the quick
@@ -24,6 +26,7 @@ export const SAVE_GROUPS: readonly (readonly string[])[] = [
   [QUICK_KEY, QUICK_META_KEY, QUICK_STORY_KEY],
   [SLOTS_KEY],
   [NAMED_KEY],
+  [AUTOSAVE_KEY],
 ]
 
 /** Every key a save is kept under. */

@@ -37,6 +37,7 @@ describe("LanternLayout: the title page's movement", () => {
   async function title(manifest: unknown): Promise<VueWrapper> {
     const game = await startedHoldStore()
     useSettingsStore().reduceMotion = 'off'
+    vi.spyOn(game, 'getAutosave').mockReturnValue(null)
     vi.spyOn(game, 'getQuickSave').mockReturnValue({
       slot: 0,
       act: 'Act 1',

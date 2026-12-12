@@ -38,6 +38,8 @@ describe('SaveLoadDialog', () => {
       ...slot(0, true),
       room: 'Village Square',
     })
+    vi.spyOn(game, 'getAutosave').mockReturnValue(null)
+    vi.spyOn(game, 'loadAutosave').mockImplementation(() => {})
     vi.spyOn(game, 'saveToSlot').mockImplementation((n: number) => {
       slots[n - 1] = slot(n, true)
       return true
@@ -473,6 +475,87 @@ describe('SaveLoadDialog', () => {
       expect(w.get('[role="alert"]').text()).toBe('No save file found.')
     })
   })
+  describe('the autosave', () => {
+    const auto = (more: Partial<SaveSlot> = {}): SaveSlot => ({
+      slot: -2,
+      act: 'Act 1',
+      room: 'Village Chapel',
+      timestamp: new Date().toISOString(),
+      quests: { completed: 1, total: 11 },
+      ...more,
+    })
+
+    beforeEach(() => {
+      vi.mocked(useGameStore().getAutosave).mockReturnValue(auto())
+    })
+
+    it('is the first card when loading, ahead of the quick save and the slots', () => {
+      const w = mountDialog('load')
+
+      const badges = w.findAll('.lq-slot-badge').map((b) => b.text())
+      expect(badges.slice(0, 2)).toEqual(['A', 'Q'])
+      expect(badges).toHaveLength(10)
+      const first = card(w, 'A')
+      expect(first.get('.lq-slot-badge').classes()).toContain('lq-slot-quick')
+      expect(first.get('.lq-slot-act').text()).toBe('Autosave · Act I')
+      expect(first.get('.lq-slot-room').text()).toBe('Village Chapel')
+      expect(first.text()).toContain('1 of 11 quests')
+      expect(first.get('button').attributes('aria-label')).toMatch(
+        /^Load the autosave: Act I, Village Chapel, 1 of 11 quests, Today · \d\d:\d\d$/,
+      )
+    })
+
+    it('is never called the quick save, even with no room kept', () => {
+      vi.mocked(useGameStore().getAutosave).mockReturnValue(
+        auto({ room: null }),
+      )
+      const first = card(mountDialog('load'), 'A')
+      expect(first.get('.lq-slot-room').text()).toBe('Autosave')
+    })
+
+    it('has the ring when it is the newest save', () => {
+      const w = mountDialog('load')
+      expect(
+        card(w, 'A').get('button').attributes('data-autofocus'),
+      ).toBeDefined()
+    })
+
+    it('is not listed when saving', () => {
+      const w = mountDialog('save')
+      expect(w.findAll('.lq-slot-badge').map((b) => b.text())).not.toContain(
+        'A',
+      )
+      expect(w.findAll('.lq-slot')).toHaveLength(8)
+    })
+
+    it('asks before loading, as the quick save does', async () => {
+      const w = mountDialog('load')
+      const first = card(w, 'A')
+      await first.get('button').trigger('click')
+      expect(first.get('[role="group"]').text()).toContain(
+        'Load this save? Anything since your last save is lost.',
+      )
+      await first
+        .findAll('[role="group"] button')
+        .find((b) => b.text() === 'Load')!
+        .trigger('click')
+
+      expect(useGameStore().loadAutosave).toHaveBeenCalledOnce()
+      expect(useGameStore().loadFromSlot).not.toHaveBeenCalled()
+    })
+
+    it('cannot be picked when an older version made it', () => {
+      vi.mocked(useGameStore().getAutosave).mockReturnValue(
+        auto({ outdated: true }),
+      )
+      const first = card(mountDialog('load'), 'A')
+      expect(first.get('button').attributes()).toHaveProperty('disabled')
+      expect(first.text()).toContain(
+        "Made by an older version · can't be loaded",
+      )
+    })
+  })
+
   describe('saves you named', () => {
     const mirrors: SaveSlot = {
       slot: -1,

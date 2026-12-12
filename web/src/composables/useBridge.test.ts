@@ -1,4 +1,5 @@
 import { emptyPicture } from '@/lantern/pictureState'
+import { AUTOSAVE_SLOT } from '@/lantern/saveCard'
 import { setAppStorage } from '@/storage/appStorage'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useBridge, type ActClass } from '@/composables/useBridge'
@@ -744,6 +745,69 @@ describe('useBridge', () => {
       bridge.quickSaveGame()
       expect(bridge.getSaveSlots()[1].outdated).toBe(false)
       expect(bridge.getQuickSave()!.outdated).toBe(false)
+    })
+  })
+
+  describe('the autosave', () => {
+    it('is not listed until the game has written one', async () => {
+      const bridge = await runningBridge()
+      expect(bridge.getAutosave()).toBeNull()
+      expect(bridge.loadAutosave()).toMatch(/No save file found/)
+    })
+
+    it('is a card of its own, with where and when it was made', async () => {
+      const bridge = await runningBridge()
+      expect(bridge.autosaveGame()).toBe('Game saved.')
+      expect(bridge.getAutosave()).toMatchObject({
+        slot: AUTOSAVE_SLOT,
+        act: 'Act 1',
+        room: 'Orchard',
+        quests: { completed: 0, total: 2 },
+        outdated: false,
+      })
+      expect(typeof bridge.getAutosave()?.timestamp).toBe('string')
+      expect(bridge.getQuickSave()).toBeNull()
+      expect(bridge.getSaveSlots().every((s) => s.room === null)).toBe(true)
+    })
+
+    it('replaces the last one and loads back with its story', async () => {
+      const bridge = await runningBridge()
+      bridge.autosaveGame(['first'])
+      bridge.controller.handleCommand('take pear')
+      bridge.autosaveGame(['second'])
+      bridge.newGame()
+      expect(bridge.loadAutosave()).not.toMatch(/failure/)
+      expect(bridge.controller.getInventory()).toHaveLength(1)
+      expect(bridge.takeLoadedStory()).toEqual(['second'])
+    })
+
+    it('keeps the game without its story when the story does not fit', async () => {
+      const bridge = await runningBridge()
+      storageFull()
+      expect(bridge.autosaveGame(['long'])).toBe('Game saved.')
+      expect(bridge.loadAutosave()).not.toMatch(/failure/)
+      expect(bridge.takeLoadedStory()).toBeNull()
+    })
+
+    it('leaves the previous one as it was when it cannot be written', async () => {
+      const bridge = await runningBridge()
+      bridge.autosaveGame()
+      const before = localStorageMock._peek('retroquest_autosave')
+      storageFull()
+      storageFull()
+      expect(bridge.autosaveGame(['story'])).toMatch(/^\[failure\]/)
+      expect(localStorageMock._peek('retroquest_autosave')).toBe(before)
+    })
+
+    it('is marked outdated when an older version made it, and none when unreadable', async () => {
+      const bridge = await runningBridge()
+      localStorageMock._setRaw(
+        'retroquest_autosave',
+        JSON.stringify({ data: '{"version":1}', room: 'Square' }),
+      )
+      expect(bridge.getAutosave()?.outdated).toBe(true)
+      localStorageMock._setRaw('retroquest_autosave', 'garbage')
+      expect(bridge.getAutosave()).toBeNull()
     })
   })
 

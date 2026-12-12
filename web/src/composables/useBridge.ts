@@ -5,6 +5,7 @@
 import { saveWords } from '@/desktop/saveWords'
 import { Game, GameController, isOutdatedSave, type Act } from '@/engine'
 import type { SaveSlot } from '@/types/bridge'
+import { AUTOSAVE_SLOT } from '@/lantern/saveCard'
 import { areaThingsOf } from '@/lantern/areaThings'
 import {
   emptyPicture,
@@ -15,6 +16,7 @@ import {
 import { appliedPatchIds } from '@/lantern/roomPatchState'
 import { appStorage } from '@/storage/appStorage'
 import {
+  AUTOSAVE_KEY,
   NAMED_KEY,
   QUICK_KEY,
   QUICK_META_KEY,
@@ -373,6 +375,42 @@ export function useBridge(loader: () => Promise<ActClass[]> = loadActs) {
     return stored ? cardOf(stored, 0) : null
   }
 
+  /**
+   * Write the game into the one autosave, over the last one, with `story` beside
+   * it when there is room. A failed write leaves the last one as it was.
+   */
+  function autosaveGame(story: unknown = null): string {
+    const { game } = requireGame()
+    return withStoryIfRoom(story, (told) => {
+      appStorage.setItem(
+        AUTOSAVE_KEY,
+        JSON.stringify(buildStoredSave(game.toSaveData(), saveDetails(), told)),
+      )
+    })
+  }
+
+  /** The autosave as stored, or null when there is none this engine can read. */
+  function readAutosave(): StoredSave | null {
+    try {
+      const raw = appStorage.getItem(AUTOSAVE_KEY)
+      return raw ? readStoredSave<StoredSave>(JSON.parse(raw)) : null
+    } catch {
+      return null
+    }
+  }
+
+  /** The autosave as a card (`AUTOSAVE_SLOT`), or null when there is none this engine can read. */
+  function getAutosave(): SaveSlot | null {
+    const stored = readAutosave()
+    return stored ? cardOf(stored, AUTOSAVE_SLOT) : null
+  }
+
+  /** Load the autosave; the no-save line when there is none. */
+  function loadAutosave(): string {
+    const stored = readAutosave()
+    return stored ? loadWithStory(stored.data, stored.story) : NO_SAVE
+  }
+
   /** The 8 slots as cards; a save from an older version is marked `outdated`. */
   function getSaveSlots(): SaveSlot[] {
     const stored = readStoredSaveSlots()
@@ -491,6 +529,9 @@ export function useBridge(loader: () => Promise<ActClass[]> = loadActs) {
     saveData,
     quickSaveGame,
     quickLoadGame,
+    autosaveGame,
+    loadAutosave,
+    getAutosave,
     saveNamedGame,
     loadNamedGame,
     getSaveSlots,

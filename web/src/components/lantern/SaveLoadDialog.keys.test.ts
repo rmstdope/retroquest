@@ -47,6 +47,7 @@ describe('SaveLoadDialog from the keyboard', () => {
     slots = Array.from({ length: 8 }, (_, i) => slot(i + 1))
     vi.spyOn(game, 'getSaveSlots').mockImplementation(() => slots)
     vi.spyOn(game, 'getNamedSaves').mockImplementation(() => named)
+    vi.spyOn(game, 'getAutosave').mockReturnValue(null)
     vi.spyOn(game, 'getQuickSave').mockImplementation(() => quick)
     vi.spyOn(game, 'saveToSlot').mockImplementation((n: number) => {
       slots[n - 1] = made(n, 28)

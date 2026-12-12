@@ -51,6 +51,7 @@ describe('LanternLayout', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     // The game menu reads the quick save; these tests run with no game.
+    vi.spyOn(useGameStore(), 'getAutosave').mockReturnValue(null)
     vi.spyOn(useGameStore(), 'getQuickSave').mockReturnValue(null)
     vi.spyOn(useGameStore(), 'getNamedSaves').mockReturnValue([])
     vi.stubGlobal(
@@ -626,6 +627,7 @@ describe('LanternLayout', () => {
   it('Continue on the title page loads the newest save and shows no chapter page', async () => {
     wrapper = mount(LanternLayout, { attachTo: document.body })
     const game = useGameStore()
+    vi.spyOn(game, 'getAutosave').mockReturnValue(null)
     vi.spyOn(game, 'getQuickSave').mockReturnValue(null)
     vi.spyOn(game, 'getNamedSaves').mockReturnValue([])
     vi.spyOn(game, 'getSaveSlots').mockReturnValue([
@@ -671,9 +673,40 @@ describe('LanternLayout', () => {
     expect(wrapper.find('.lq-chapter-button').exists()).toBe(false)
   })
 
+  it('Continue offers the autosave when it is the newest, and says it is the autosave', async () => {
+    wrapper = mount(LanternLayout, { attachTo: document.body })
+    const game = useGameStore()
+    vi.spyOn(game, 'getAutosave').mockReturnValue({
+      slot: -2,
+      act: 'Act 1',
+      room: 'Village Chapel',
+      timestamp: '2026-11-03T21:14:00',
+      quests: null,
+    })
+    vi.spyOn(game, 'getQuickSave').mockReturnValue({
+      slot: 0,
+      act: 'Act 1',
+      room: 'Old Room',
+      timestamp: '2026-11-01T10:00:00',
+      quests: null,
+    })
+    vi.spyOn(game, 'getNamedSaves').mockReturnValue([])
+    vi.spyOn(game, 'getSaveSlots').mockReturnValue([])
+    const load = vi.spyOn(game, 'loadFromTitle').mockReturnValue(true)
+    game.showTitle = true
+    await flushPromises()
+
+    const cont = wrapper.get('.lq-title-continue')
+    expect(cont.get('.lq-continue-title').text()).toBe('Village Chapel')
+    expect(cont.get('.lq-continue-line').text()).toMatch(/^Autosave · Act I · /)
+    await cont.trigger('click')
+    expect(load).toHaveBeenCalledWith(-2)
+  })
+
   it('Continue loads the newest save by name when that is a named one', async () => {
     wrapper = mount(LanternLayout, { attachTo: document.body })
     const game = useGameStore()
+    vi.spyOn(game, 'getAutosave').mockReturnValue(null)
     vi.spyOn(game, 'getQuickSave').mockReturnValue(null)
     vi.spyOn(game, 'getSaveSlots').mockReturnValue(
       Array.from({ length: 8 }, (_, i) => ({
@@ -1588,6 +1621,7 @@ describe('LanternLayout', () => {
       phone()
       const game = useGameStore()
       vi.spyOn(game, 'getSaveSlots').mockReturnValue([])
+      vi.spyOn(game, 'getAutosave').mockReturnValue(null)
       vi.spyOn(game, 'getQuickSave').mockReturnValue(null)
       vi.spyOn(game, 'getNamedSaves').mockReturnValue([])
       const w = mountLayout()
@@ -1835,6 +1869,7 @@ describe('LanternLayout', () => {
         // No storage in this environment.
       }
       setActivePinia(createPinia())
+      vi.spyOn(useGameStore(), 'getAutosave').mockReturnValue(null)
       vi.spyOn(useGameStore(), 'getQuickSave').mockReturnValue(null)
       vi.spyOn(useGameStore(), 'getNamedSaves').mockReturnValue([])
     })

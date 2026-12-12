@@ -160,6 +160,7 @@ describe('LanternLayout: the stage on a phone', () => {
     })
 
     it('opens the same centred menu from ☰', async () => {
+      vi.spyOn(useGameStore(), 'getAutosave').mockReturnValue(null)
       vi.spyOn(useGameStore(), 'getQuickSave').mockReturnValue(null)
       await w.get('.lq-stage-buttons [data-button="menu"]').trigger('click')
       await flushPromises()
