@@ -5,7 +5,7 @@
  * `kinds/clouds.ts`.
  */
 import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from './motionDrawing'
-import { insideShape, rnd } from './motionGeometry'
+import { distanceToSegment, insideShape, rnd } from './motionGeometry'
 import type { Rgb } from './lightShafts'
 import type { Pt } from './motionKind'
 
@@ -145,15 +145,8 @@ export function fadeAlpha(
 ): number {
   if (!insideShape(points, x, y)) return 0
   let near = Infinity
-  for (const [a, b] of edges) {
-    const dx = b.x - a.x
-    const dy = b.y - a.y
-    const len = dx * dx + dy * dy
-    const t = len
-      ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len))
-      : 0
-    near = Math.min(near, Math.hypot(x - a.x - t * dx, y - a.y - t * dy))
-  }
+  for (const [a, b] of edges)
+    near = Math.min(near, distanceToSegment(a, b, x, y))
   if (near >= band) return 1
   const s = near / band
   return s * s * (3 - 2 * s)

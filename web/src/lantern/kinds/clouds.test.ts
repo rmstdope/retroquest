@@ -170,6 +170,15 @@ describe('how the clouds move', () => {
   })
 })
 
+describe('without an offscreen canvas', () => {
+  it('draws them straight onto the frame', () => {
+    vi.stubGlobal('OffscreenCanvas', undefined)
+    const calls = frame(sceneWith())
+    expect(calls.some((c) => c[0] === 'createRadialGradient')).toBe(true)
+    expect(calls.some((c) => c[0] === 'drawImage')).toBe(false)
+  })
+})
+
 describe('how the clouds are drawn', () => {
   beforeEach(() => vi.stubGlobal('OffscreenCanvas', FakeOffscreen))
 
