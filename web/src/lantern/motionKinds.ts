@@ -25,6 +25,14 @@ import { moonglow } from './kinds/moonglow'
 import { lightning } from './kinds/lightning'
 import { lightshafts } from './kinds/lightshafts'
 import { lampglow } from './kinds/lampglow'
+import { sway } from './kinds/sway'
+import { pulse } from './kinds/pulse'
+import { current } from './kinds/current'
+import { drips } from './kinds/drips'
+import { waver } from './kinds/waver'
+import { shadows } from './kinds/shadows'
+import { birds } from './kinds/birds'
+import { sparkles } from './kinds/sparkles'
 
 /** Every kind of movement, floating kinds first. */
 export const MOTION_KINDS = [
@@ -47,6 +55,14 @@ export const MOTION_KINDS = [
   lightning,
   lightshafts,
   lampglow,
+  sway,
+  pulse,
+  current,
+  drips,
+  waver,
+  shadows,
+  birds,
+  sparkles,
 ] as const
 
 /** One entry of the table. */

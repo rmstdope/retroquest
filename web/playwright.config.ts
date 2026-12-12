@@ -13,7 +13,8 @@ const PREVIEW_URL = `http://localhost:${PREVIEW_PORT}`
 
 /**
  * The specs that drive the dev-only `debug <script>` command, which a
- * production build does not carry. They run against the dev server; every
+ * production build does not carry, or import the game's modules by their
+ * source path (`softShapes.spec.ts`). They run against the dev server; every
  * other spec runs against the production build.
  */
 const DEV_ONLY_SPECS = [
@@ -21,6 +22,7 @@ const DEV_ONLY_SPECS = [
   'redLine.spec.ts',
   'roomTitle.spec.ts',
   'biggerMap.spec.ts',
+  'softShapes.spec.ts',
 ]
 
 /** Reads `E2E_PORT`, defaulting to 5173 and rejecting a value that is not a usable port. */

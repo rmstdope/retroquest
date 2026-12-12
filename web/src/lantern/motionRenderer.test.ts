@@ -12,12 +12,14 @@ import { MOTION_KINDS } from './motionKinds'
 import { seedRandom } from '@/testing/seededRandom'
 
 describe('the motion renderer the studio loads', () => {
-  it('ranges Amount and Speed to 5 and Glow and Strength to 4', () => {
+  it('ranges Amount and Speed to 5, Glow, Strength and Waves to 4 and Flow to 2', () => {
     const maxima: Record<string, number> = {
       amount: 5,
       speed: 5,
       glow: 4,
       strength: 4,
+      waves: 4,
+      flow: 2,
     }
     for (const t of EFFECT_TYPES)
       for (const s of t.settings)
@@ -39,7 +41,7 @@ describe('the motion renderer the studio loads', () => {
       expect(t.defaultSpot !== undefined, t.type).toBe(!t.spot)
   })
 
-  it('gives every type amount and (but lightning) speed, each inside its range and defaulting to 1', () => {
+  it('gives every type amount and (but lightning) speed, each inside its range and defaulting to 1 (Flow to 0, a glow that breathes)', () => {
     for (const t of EFFECT_TYPES) {
       const ids = t.settings.map((s) => s.id)
       expect(ids).toContain('amount')
@@ -49,7 +51,7 @@ describe('the motion renderer the studio loads', () => {
         expect(s.min).toBeLessThan(s.max)
         expect(s.default).toBeGreaterThanOrEqual(s.min)
         expect(s.default).toBeLessThanOrEqual(s.max)
-        expect(s.default).toBe(1)
+        expect(s.default).toBe(s.id === 'flow' ? 0 : 1)
       }
     }
   })

@@ -107,6 +107,8 @@ export interface SceneEnv {
   pictureColours(): Uint8ClampedArray | null
   /** A cleared offscreen 2D context of `w` × `h` pixels, kept between frames; null where the browser has none. */
   scratchContext(w: number, h: number): OffscreenCanvasRenderingContext2D | null
+  /** A second offscreen 2D context of `w` × `h` pixels, kept between frames, for the soft-edged shape a scratch drawing is cut to; null where the browser has none. */
+  maskContext(w: number, h: number): OffscreenCanvasRenderingContext2D | null
 }
 
 /** What a layer runs with at its tick or frame: the unit, and its kind's amount and speed. */
