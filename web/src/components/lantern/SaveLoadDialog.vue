@@ -74,6 +74,7 @@ const loadable = computed<SaveSlot[]>(() => {
   return saving.value ? [] : loadableSaves(game)
 })
 
+/** The cards above the named saves: the slots, after the game's own saves when loading. */
 const cards = computed<SaveSlot[]>(() => {
   void version.value
   return saving.value
@@ -319,7 +320,7 @@ const words = saveWords()
                 >
               </span>
               <span class="lq-slot-main" aria-hidden="true">
-                <template v-if="card.name !== undefined">
+                <template v-if="saveKind(card) === 'named'">
                   <span class="lq-slot-room">{{ card.name }}</span>
                   <span class="lq-slot-meta">
                     <span>{{

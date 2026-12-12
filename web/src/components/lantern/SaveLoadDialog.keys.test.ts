@@ -54,7 +54,6 @@ describe('SaveLoadDialog from the keyboard', () => {
       return true
     })
     vi.spyOn(game, 'loadSave').mockImplementation(() => {})
-    vi.spyOn(game, 'loadGame').mockImplementation(() => {})
     sounds.move.mockClear()
     sounds.choose.mockClear()
     // jsdom draws nothing: lay the cards out as a grid of `columns`.

@@ -1,6 +1,6 @@
 import type { SaveSlot } from '@/types/bridge'
 import { roomPatchUrl, roomPictureUrl } from './roomPicture'
-import { saveFacts } from './saveKind'
+import { saveFacts, saveKind } from './saveKind'
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI']
 const MONTHS = [
@@ -72,7 +72,7 @@ export function loadableSaves(source: SaveSource): SaveSlot[] {
 
 /** What identifies a card in the list: its name for a named save, else its slot number. */
 export function cardKey(card: SaveSlot): string | number {
-  return card.name === undefined ? card.slot : `name:${card.name}`
+  return saveKind(card) === 'named' ? `name:${card.name}` : card.slot
 }
 
 /**
