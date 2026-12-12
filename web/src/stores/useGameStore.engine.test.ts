@@ -735,7 +735,11 @@ describe('useGameStore over the real engine: the story so far in a save', () => 
 
   it.each([
     ['the quick save', (s: Store) => s.saveGame(), (s: Store) => s.loadGame()],
-    ['a slot', (s: Store) => s.saveToSlot(2), (s: Store) => s.loadFromSlot(2)],
+    [
+      'a slot',
+      (s: Store) => s.saveToSlot(2),
+      (s: Store) => s.loadSave({ slot: 2 }),
+    ],
     [
       'a named save',
       (s: Store) => s.saveNamedGame('hall'),
@@ -789,7 +793,11 @@ describe('useGameStore over the real engine: the story so far in a save', () => 
 
   it.each([
     ['the quick save', (s: Store) => s.saveGame(), (s: Store) => s.loadGame()],
-    ['a slot', (s: Store) => s.saveToSlot(2), (s: Store) => s.loadFromSlot(2)],
+    [
+      'a slot',
+      (s: Store) => s.saveToSlot(2),
+      (s: Store) => s.loadSave({ slot: 2 }),
+    ],
     [
       'a named save',
       (s: Store) => s.saveNamedGame('hall'),
@@ -819,7 +827,7 @@ describe('useGameStore over the real engine: the story so far in a save', () => 
     expect(store.saveToSlot(1)).toBe(true)
 
     const reloaded = await reloadedStore()
-    reloaded.loadFromSlot(1)
+    reloaded.loadSave({ slot: 1 })
     reloaded.submitCommand('look')
 
     expect(reloaded.turns.at(-1)?.gained).toEqual([])

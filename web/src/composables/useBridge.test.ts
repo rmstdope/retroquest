@@ -1,5 +1,5 @@
 import { emptyPicture } from '@/lantern/pictureState'
-import { AUTOSAVE_SLOT } from '@/lantern/saveCard'
+import { AUTOSAVE_SLOT } from '@/lantern/saveKind'
 import { setAppStorage } from '@/storage/appStorage'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useBridge, type ActClass } from '@/composables/useBridge'

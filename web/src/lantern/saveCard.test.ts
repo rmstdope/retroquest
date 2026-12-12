@@ -8,7 +8,6 @@ import { describe, it, expect } from 'vitest'
 import type { SaveSlot } from '@/types/bridge'
 import {
   actLabel,
-  AUTOSAVE_SLOT,
   cardKey,
   continuePictureUrls,
   continueCard,
@@ -16,7 +15,9 @@ import {
   newestLoadable,
   oldestFilled,
   savedWhen,
+  loadableSaves,
 } from './saveCard'
+import { AUTOSAVE_SLOT } from './saveKind'
 
 describe('actLabel', () => {
   it('writes the act number as a Roman numeral', () => {
@@ -250,5 +251,27 @@ describe('continuePictureUrls', () => {
     })
     expect(urls?.base).toHaveLength(1)
     expect(urls?.patches).toEqual([])
+  })
+})
+
+describe('loadableSaves', () => {
+  it('lists the autosave, the quick save, the slots, then the named saves', () => {
+    const saves = loadableSaves({
+      getAutosave: () => card(-2),
+      getQuickSave: () => card(0),
+      getSaveSlots: () => [card(1), card(2)],
+      getNamedSaves: () => [card(-1, { name: 'n' })],
+    })
+    expect(saves.map((s) => s.slot)).toEqual([-2, 0, 1, 2, -1])
+  })
+
+  it('leaves out an autosave and a quick save that are not there', () => {
+    const saves = loadableSaves({
+      getAutosave: () => null,
+      getQuickSave: () => null,
+      getSaveSlots: () => [card(1)],
+      getNamedSaves: () => [],
+    })
+    expect(saves.map((s) => s.slot)).toEqual([1])
   })
 })

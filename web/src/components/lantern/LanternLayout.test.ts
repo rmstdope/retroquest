@@ -668,7 +668,7 @@ describe('LanternLayout', () => {
     await cont.trigger('click')
     await flushPromises()
 
-    expect(load).toHaveBeenCalledWith(2)
+    expect(load).toHaveBeenCalledWith(expect.objectContaining({ slot: 2 }))
     expect(wrapper.find('.lq-title-page').exists()).toBe(false)
     expect(wrapper.find('.lq-chapter-button').exists()).toBe(false)
   })
@@ -700,7 +700,7 @@ describe('LanternLayout', () => {
     expect(cont.get('.lq-continue-title').text()).toBe('Village Chapel')
     expect(cont.get('.lq-continue-line').text()).toMatch(/^Autosave · Act I · /)
     await cont.trigger('click')
-    expect(load).toHaveBeenCalledWith(-2)
+    expect(load).toHaveBeenCalledWith(expect.objectContaining({ slot: -2 }))
   })
 
   it('Continue loads the newest save by name when that is a named one', async () => {
@@ -743,7 +743,9 @@ describe('LanternLayout', () => {
     ).toEqual(['New game', 'Load game'])
     await cont.trigger('click')
 
-    expect(load).toHaveBeenCalledWith(-1, 'before-the-mirrors')
+    expect(load).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'before-the-mirrors' }),
+    )
   })
 
   it('shows the title page over the first chapter, then the chapter', async () => {

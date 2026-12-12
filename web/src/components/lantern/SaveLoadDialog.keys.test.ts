@@ -53,7 +53,7 @@ describe('SaveLoadDialog from the keyboard', () => {
       slots[n - 1] = made(n, 28)
       return true
     })
-    vi.spyOn(game, 'loadFromSlot').mockImplementation(() => {})
+    vi.spyOn(game, 'loadSave').mockImplementation(() => {})
     vi.spyOn(game, 'loadGame').mockImplementation(() => {})
     sounds.move.mockClear()
     sounds.choose.mockClear()

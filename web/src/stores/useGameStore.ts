@@ -45,7 +45,12 @@ import { parseActIntro, type ActIntro } from '@/lantern/parseActIntro'
 import { failureReason } from '@/lantern/failure'
 import { actFolder } from '@/lantern/narrationManifest'
 import { roomTrackId } from '@/lantern/musicLists'
-import { AUTOSAVE_SLOT } from '@/lantern/saveCard'
+import {
+  NAMED_SLOT,
+  QUICK_SLOT,
+  saveFacts,
+  type SaveRef,
+} from '@/lantern/saveKind'
 import {
   eliorPortraitUrl,
   portraitUrl,
@@ -1254,25 +1259,18 @@ export const useGameStore = defineStore('game', () => {
   }
 
   /**
-   * Load a save from the title page (`0` is the quick save, `AUTOSAVE_SLOT` the autosave). No game is in
+   * Load a save of any kind from the title page. No game is in
    * play, so the title page and the opening chapter page give way at once and
-   * the player lands in the saved room. A save made under a name is loaded by
-   * its `name`. A failed load changes nothing but
+   * the player lands in the saved room. A failed load changes nothing but
    * `titleLoadError`; true when the game was loaded.
    */
-  function loadFromTitle(slot: number, name?: string): boolean {
+  function loadFromTitle(save: SaveRef): boolean {
     const b = requireBridge()
+    const facts = saveFacts(save)
     titleLoadError.value = ''
     let result: string
     try {
-      result =
-        name !== undefined
-          ? b.loadNamedGame(name)
-          : slot === 0
-            ? b.quickLoadGame()
-            : slot === AUTOSAVE_SLOT
-              ? b.loadAutosave()
-              : b.loadFromSlot(slot)
+      result = facts.load(b, save)
     } catch {
       titleLoadError.value = saveWords().readFailed
       return false
@@ -1281,12 +1279,7 @@ export const useGameStore = defineStore('game', () => {
       titleLoadError.value = result.replace(/\[[^\]]*\]/g, '').trim()
       return false
     }
-    const text =
-      name !== undefined
-        ? `Game loaded · ${name}`
-        : slot === 0 || slot === AUTOSAVE_SLOT
-          ? 'Game loaded'
-          : `Game loaded · Slot ${slot}`
+    const text = facts.loadedNote(save)
     passInto(
       () => {
         modalQueue.value = []
@@ -1835,8 +1828,18 @@ export const useGameStore = defineStore('game', () => {
     return !result.includes('[failure]')
   }
 
+  /**
+   * Load a save of any kind into the game in play; `command` is what was
+   * typed to ask for it, if anything.
+   */
+  function loadSave(save: SaveRef, command: string | null = null): void {
+    const facts = saveFacts(save)
+    loadWith((b) => facts.load(b, save), facts.loadedNote(save), command)
+  }
+
+  /** Load the quick save. */
   function loadGame(command: string | null = null): void {
-    loadWith((b) => b.quickLoadGame(), 'Game loaded', command)
+    loadSave({ slot: QUICK_SLOT }, command)
   }
 
   function saveNamedGame(name: string, command: string | null = null): boolean {
@@ -1848,8 +1851,9 @@ export const useGameStore = defineStore('game', () => {
     )
   }
 
+  /** Load the save made under `name`. */
   function loadNamedGame(name: string, command: string | null = null): void {
-    loadWith((b) => b.loadNamedGame(name), `Game loaded · ${name}`, command)
+    loadSave({ slot: NAMED_SLOT, name }, command)
   }
 
   /**
@@ -1968,15 +1972,6 @@ export const useGameStore = defineStore('game', () => {
   /** The autosave as a card, or null when there is none. */
   function getAutosave(): SaveSlot | null {
     return requireBridge().getAutosave()
-  }
-
-  /** Load the autosave, as `loadGame` loads the quick save. */
-  function loadAutosave(): void {
-    loadWith((b) => b.loadAutosave(), 'Game loaded', null)
-  }
-
-  function loadFromSlot(slot: number): void {
-    loadWith((b) => b.loadFromSlot(slot), `Game loaded · Slot ${slot}`, null)
   }
 
   /**
@@ -2325,7 +2320,6 @@ export const useGameStore = defineStore('game', () => {
     actEndPending,
     getQuickSave,
     getAutosave,
-    loadAutosave,
     autosaved,
     notice,
     announce,
@@ -2403,7 +2397,7 @@ export const useGameStore = defineStore('game', () => {
     getSaveSlots,
     getNamedSaves,
     saveToSlot,
-    loadFromSlot,
+    loadSave,
     pollQuestEvents,
     dismissModal,
     markSeen,
