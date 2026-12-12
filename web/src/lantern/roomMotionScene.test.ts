@@ -1038,6 +1038,49 @@ describe('a floating kind drawn inside a shape', () => {
     }
   })
 
+  it('paints no mist across the straight top of its shape', () => {
+    // The title picture's mist: the foot of the picture, under a level line.
+    const scene = sceneOf(W, H)
+    scene.setEffects(
+      [drawnIn('mist', rectangle(0, 0.57, 1, 1), { amount: 5, speed: 4 })],
+      true,
+    )
+    // Follow the canvas's vertical transform, to see where a puff lands.
+    let scale = 1
+    let shift = 0
+    let alpha = 1
+    const saved: [number, number][] = []
+    const painted: { top: number; bottom: number }[] = []
+    const ctx = fakeContext({
+      save: () => saved.push([scale, shift]),
+      restore: () => {
+        ;[scale, shift] = saved.pop() ?? [1, 0]
+      },
+      translate: (_x: number, y: number) => (shift += scale * y),
+      scale: (_x: number, y: number) => (scale *= y),
+      arc: (_x: number, y: number, r: number) => {
+        const middle = scale * y + shift
+        if (alpha > 0)
+          painted.push({
+            top: middle - scale * r,
+            bottom: middle + scale * r,
+          })
+      },
+    })
+    const spy = new Proxy(ctx, {
+      set: (_t, key: string, value: unknown) => {
+        if (key === 'globalAlpha') alpha = Number(value)
+        return true
+      },
+    })
+    scene.draw(spy)
+    expect(painted.length).toBeGreaterThan(0)
+    expect(Math.min(...painted.map((p) => p.top))).toBeGreaterThanOrEqual(
+      0.57 * H,
+    )
+    expect(Math.max(...painted.map((p) => p.bottom))).toBeLessThanOrEqual(H)
+  })
+
   it('brings a leaf or an ember now and then to a small shape, as it does to a small picture', () => {
     const small = rectangle(0.5, 0.5, 0.6, 0.6)
     for (const kind of ['leaves', 'embers'] as const) {
