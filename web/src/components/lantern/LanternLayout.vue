@@ -152,7 +152,7 @@ import StoryNameMenu from './StoryNameMenu.vue'
 import StoryTurn from './StoryTurn.vue'
 import TitlePage from './TitlePage.vue'
 import TurnPage from './TurnPage.vue'
-import { newestLoadable } from '@/lantern/saveCard'
+import { loadableSaves, newestLoadable } from '@/lantern/saveCard'
 import type { SaveSlot } from '@/types/bridge'
 
 /**
@@ -3004,14 +3004,7 @@ watch(
     titleLoad.value = false
     if (!shown) return
     try {
-      const own = [game.getAutosave(), game.getQuickSave()].filter(
-        (save) => save !== null,
-      )
-      titleSaves.value = [
-        ...own,
-        ...game.getSaveSlots(),
-        ...game.getNamedSaves(),
-      ]
+      titleSaves.value = loadableSaves(game)
     } catch {
       // Saves that cannot be read count as none: the title page offers Start.
       titleSaves.value = []
@@ -3020,11 +3013,10 @@ watch(
   { immediate: true, flush: 'sync' },
 )
 
-/** Continue: load the newest save that can be loaded, a named one by its name. */
+/** Continue: load the newest save that can be loaded. */
 function continueFromTitle(): void {
   const newest = newestLoadable(titleSaves.value)
-  if (newest?.name !== undefined) game.loadFromTitle(newest.slot, newest.name)
-  else if (newest) game.loadFromTitle(newest.slot)
+  if (newest) game.loadFromTitle(newest)
 }
 
 /** Open the Load game window over the title page, with no old failure showing. */

@@ -634,7 +634,7 @@ describe('useGameStore', () => {
       bridge.controller.getSpellIds.mockReturnValue(['light', 'grow'])
       bridge.controller.finishedActs.mockReturnValue(2)
       try {
-        expect(store.loadFromTitle(3)).toBe(true)
+        expect(store.loadFromTitle({ slot: 3 })).toBe(true)
       } finally {
         vi.unstubAllGlobals()
       }
@@ -650,7 +650,7 @@ describe('useGameStore', () => {
       })
       bridge.loadFromSlot.mockReturnValue('[failure] No save.')
       try {
-        store.loadFromTitle(3)
+        store.loadFromTitle({ slot: 3 })
       } finally {
         vi.unstubAllGlobals()
       }
@@ -662,7 +662,7 @@ describe('useGameStore', () => {
       expect(store.showModal).toBe(true)
       bridge.controller.getRoomName.mockReturnValue('Saved Room')
 
-      expect(store.loadFromTitle(3)).toBe(true)
+      expect(store.loadFromTitle({ slot: 3 })).toBe(true)
 
       expect(bridge.loadFromSlot).toHaveBeenCalledWith(3)
       expect(store.showTitle).toBe(false)
@@ -673,7 +673,7 @@ describe('useGameStore', () => {
     })
 
     it('loads the quick save for slot 0', () => {
-      expect(store.loadFromTitle(0)).toBe(true)
+      expect(store.loadFromTitle({ slot: 0 })).toBe(true)
       expect(bridge.quickLoadGame).toHaveBeenCalledOnce()
       expect(store.showTitle).toBe(false)
     })
@@ -683,7 +683,7 @@ describe('useGameStore', () => {
         '[failure]No save file found.[/failure]',
       )
 
-      expect(store.loadFromTitle(2)).toBe(false)
+      expect(store.loadFromTitle({ slot: 2 })).toBe(false)
 
       expect(store.showTitle).toBe(true)
       expect(store.showModal).toBe(true)
@@ -694,7 +694,7 @@ describe('useGameStore', () => {
       bridge.loadFromSlot.mockImplementation(() => {
         throw new Error('blocked')
       })
-      expect(store.loadFromTitle(2)).toBe(false)
+      expect(store.loadFromTitle({ slot: 2 })).toBe(false)
       expect(store.titleLoadError).toContain('could not be read')
       expect(store.showTitle).toBe(true)
     })
@@ -705,7 +705,7 @@ describe('useGameStore', () => {
       })
       vi.stubGlobal('window', { desktopShell: {} })
       try {
-        store.loadFromTitle(2)
+        store.loadFromTitle({ slot: 2 })
       } finally {
         vi.unstubAllGlobals()
       }
@@ -715,7 +715,7 @@ describe('useGameStore', () => {
     })
 
     it('loads a named save by its name', () => {
-      expect(store.loadFromTitle(-1, 'before-boss')).toBe(true)
+      expect(store.loadFromTitle({ slot: -1, name: 'before-boss' })).toBe(true)
       expect(bridge.loadNamedGame).toHaveBeenCalledWith('before-boss')
       expect(store.showTitle).toBe(false)
       expect(store.notice?.text).toBe('Game loaded · before-boss')
@@ -725,15 +725,15 @@ describe('useGameStore', () => {
       bridge.loadNamedGame.mockReturnValue(
         '[failure]No save file found.[/failure]',
       )
-      expect(store.loadFromTitle(-1, 'gone')).toBe(false)
+      expect(store.loadFromTitle({ slot: -1, name: 'gone' })).toBe(false)
       expect(store.showTitle).toBe(true)
       expect(store.titleLoadError).toBe('No save file found.')
     })
 
     it('forgets an earlier failure on the next attempt', () => {
       bridge.loadFromSlot.mockReturnValueOnce('[failure]No save.[/failure]')
-      store.loadFromTitle(2)
-      store.loadFromTitle(2)
+      store.loadFromTitle({ slot: 2 })
+      store.loadFromTitle({ slot: 2 })
       expect(store.titleLoadError).toBe('')
     })
   })
@@ -751,7 +751,7 @@ describe('useGameStore', () => {
     afterEach(() => vi.useRealTimers())
 
     it('keeps the title page while it fades out, swaps in the saved game in the dark, and gives the notice once it is up', () => {
-      expect(store.loadFromTitle(3)).toBe(true)
+      expect(store.loadFromTitle({ slot: 3 })).toBe(true)
       expect(passage.phase).toBe('out')
       expect(store.showTitle).toBe(true)
       vi.advanceTimersByTime(PASSAGE_HALF_MS)
@@ -768,7 +768,7 @@ describe('useGameStore', () => {
       bridge.loadFromSlot.mockReturnValue(
         '[failure]No save file found.[/failure]',
       )
-      expect(store.loadFromTitle(2)).toBe(false)
+      expect(store.loadFromTitle({ slot: 2 })).toBe(false)
       expect(passage.phase).toBe('idle')
       expect(store.showTitle).toBe(true)
       expect(store.titleLoadError).toBe('No save file found.')
@@ -894,7 +894,7 @@ describe('useGameStore', () => {
     })
 
     it('a press that skips brings the loaded game up at once', () => {
-      store.loadFromTitle(3)
+      store.loadFromTitle({ slot: 3 })
       passage.skip()
       expect(store.showTitle).toBe(false)
       expect(store.notice?.text).toBe('Game loaded · Slot 3')
@@ -902,7 +902,7 @@ describe('useGameStore', () => {
 
     it('loads at once when motion is reduced', () => {
       useSettingsStore().reduceMotion = 'on'
-      store.loadFromTitle(3)
+      store.loadFromTitle({ slot: 3 })
       expect(passage.phase).toBe('idle')
       expect(store.showTitle).toBe(false)
       expect(store.notice?.text).toBe('Game loaded · Slot 3')
@@ -1427,7 +1427,7 @@ describe('useGameStore', () => {
     })
   })
 
-  // --- saveToSlot / loadFromSlot ---
+  // --- saveToSlot / loadSave ---
 
   describe('saving and loading through the bridge', () => {
     beforeEach(async () => {
@@ -1463,7 +1463,7 @@ describe('useGameStore', () => {
     it('loads through the bridge, names the save in a notice and refreshes the panels', () => {
       const loads: Array<[string, () => unknown, string]> = [
         ['Game loaded', () => store.loadGame(), 'Saved Room'],
-        ['Game loaded · Slot 2', () => store.loadFromSlot(2), 'Dungeon'],
+        ['Game loaded · Slot 2', () => store.loadSave({ slot: 2 }), 'Dungeon'],
         [
           'Game loaded · before-boss',
           () => store.loadNamedGame('before-boss'),
@@ -1601,7 +1601,7 @@ describe('useGameStore', () => {
       await startPlaying()
       bridge.controller.getRoomName.mockReturnValue('Ancient Grove')
 
-      store.loadFromSlot(3)
+      store.loadSave({ slot: 3 })
       usePassageStore().skip()
 
       expect(store.turns.at(-1)).toMatchObject({
@@ -1631,7 +1631,7 @@ describe('useGameStore', () => {
         },
       ])
 
-      store.loadFromSlot(3)
+      store.loadSave({ slot: 3 })
       usePassageStore().skip()
 
       expect(store.turns).toHaveLength(2)
@@ -2029,7 +2029,7 @@ describe('useGameStore', () => {
         named('Rope'),
       ])
 
-      store.loadFromSlot(1)
+      store.loadSave({ slot: 1 })
       expect(store.turns.at(-1)?.gained).toEqual([])
       expect(store.bagHasNew).toBe(false)
 
@@ -2043,7 +2043,7 @@ describe('useGameStore', () => {
     it.each([
       ['a quick save', () => store.loadGame()],
       ['a named save', () => store.loadNamedGame('Before boss')],
-      ['a save slot', () => store.loadFromSlot(2)],
+      ['a save slot', () => store.loadSave({ slot: 2 })],
     ])('clears the tab dots when %s is loaded', async (_, load) => {
       await startPlaying()
       bridge.controller.getInventory.mockReturnValue([
@@ -2148,7 +2148,7 @@ describe('useGameStore', () => {
     })
 
     it('leaves the command off a load made from the Load window', () => {
-      store.loadFromSlot(2)
+      store.loadSave({ slot: 2 })
       expect(store.turns.at(-1)).toMatchObject({ command: null, text: '' })
     })
 
@@ -2584,7 +2584,7 @@ describe('useGameStore', () => {
     it.each([
       ['a quick load', (s: typeof store) => s.loadGame()],
       ['a named load', (s: typeof store) => s.loadNamedGame('act2')],
-      ['a slot load', (s: typeof store) => s.loadFromSlot(1)],
+      ['a slot load', (s: typeof store) => s.loadSave({ slot: 1 })],
     ])('closes the act of %s with its own title', async (_, load) => {
       await store.initGame()
       store.dismissModal()
@@ -2639,7 +2639,7 @@ describe('useGameStore', () => {
     })
 
     it('shows a load as a notice and the room in the story', () => {
-      store.loadFromSlot(3)
+      store.loadSave({ slot: 3 })
 
       expect(store.notice?.text).toBe('Game loaded · Slot 3')
       const turn = store.turns.at(-1)!
@@ -2677,7 +2677,7 @@ describe('useGameStore', () => {
         bridge.controller.getActIntro.mockClear()
 
         if (command) store.submitCommand(command)
-        else store.loadFromSlot(2)
+        else store.loadSave({ slot: 2 })
 
         expect(store.loadNumber).toBe(loads)
         expect(store.questsHaveNew).toBe(true)

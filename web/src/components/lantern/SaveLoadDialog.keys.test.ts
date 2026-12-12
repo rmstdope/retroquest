@@ -53,8 +53,7 @@ describe('SaveLoadDialog from the keyboard', () => {
       slots[n - 1] = made(n, 28)
       return true
     })
-    vi.spyOn(game, 'loadFromSlot').mockImplementation(() => {})
-    vi.spyOn(game, 'loadGame').mockImplementation(() => {})
+    vi.spyOn(game, 'loadSave').mockImplementation(() => {})
     sounds.move.mockClear()
     sounds.choose.mockClear()
     // jsdom draws nothing: lay the cards out as a grid of `columns`.

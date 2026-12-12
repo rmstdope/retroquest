@@ -5,7 +5,7 @@
 import { saveWords } from '@/desktop/saveWords'
 import { Game, GameController, isOutdatedSave, type Act } from '@/engine'
 import type { SaveSlot } from '@/types/bridge'
-import { AUTOSAVE_SLOT } from '@/lantern/saveCard'
+import { AUTOSAVE_SLOT, NAMED_SLOT, QUICK_SLOT } from '@/lantern/saveKind'
 import { areaThingsOf } from '@/lantern/areaThings'
 import {
   emptyPicture,
@@ -52,8 +52,6 @@ type StoredNamedSave = StoredSave & { name: string }
 type StoredSaveSlot = StoredSave & { slot: number }
 
 const SLOT_COUNT = 8
-/** The `slot` of a card for a save made under a name. */
-const NAMED_SLOT = -1
 
 /** The story's line for a save that could not be kept (storage full or blocked). */
 function saveFailedLine(): string {
@@ -367,12 +365,12 @@ export function useBridge(loader: () => Promise<ActClass[]> = loadActs) {
   }
 
   /**
-   * The quick save as a card (slot 0), or null when there is none this engine
+   * The quick save as a card (`QUICK_SLOT`), or null when there is none this engine
    * can read. A save from an older version is a card marked `outdated`.
    */
   function getQuickSave(): SaveSlot | null {
     const stored = readQuickSave()
-    return stored ? cardOf(stored, 0) : null
+    return stored ? cardOf(stored, QUICK_SLOT) : null
   }
 
   /**
@@ -429,7 +427,7 @@ export function useBridge(loader: () => Promise<ActClass[]> = loadActs) {
   }
 
   /**
-   * The named saves as cards (slot -1), newest first; one from an older
+   * The named saves as cards (`NAMED_SLOT`), newest first; one from an older
    * version is marked `outdated`, and one made before the details were kept
    * has only its name and time.
    */

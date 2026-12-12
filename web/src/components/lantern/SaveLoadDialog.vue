@@ -4,13 +4,14 @@ import { computed, nextTick, ref } from 'vue'
 import { useGameStore } from '@/stores/useGameStore'
 import {
   actLabel,
-  AUTOSAVE_SLOT,
   cardKey,
   filled,
+  loadableSaves,
   newestLoadable,
   oldestFilled,
   savedWhen,
 } from '@/lantern/saveCard'
+import { saveFacts, saveKind } from '@/lantern/saveKind'
 import { isGridKey, ringTarget } from '@/lantern/ringGrid'
 import { useMenuRing } from '@/composables/useMenuRing'
 import type { SaveSlot } from '@/types/bridge'
@@ -52,7 +53,6 @@ const props = defineProps<{ mode: 'save' | 'load'; fromTitle?: boolean }>()
 const emit = defineEmits<{ close: []; done: [] }>()
 const game = useGameStore()
 
-const QUICK = 0
 const NAMED_HEADING = 'Saves you named'
 const OUTDATED = "Made by an older version · can't be loaded"
 const saving = computed(() => props.mode === 'save')
@@ -68,21 +68,24 @@ const ring = useMenuRing(
   (stop) => asking.value === null || !stop.classList.contains('lq-slot-btn'),
 )
 
+/** The saves offered for loading; none when saving. */
+const loadable = computed<SaveSlot[]>(() => {
+  void version.value
+  return saving.value ? [] : loadableSaves(game)
+})
+
+/** The cards above the named saves: the slots, after the game's own saves when loading. */
 const cards = computed<SaveSlot[]>(() => {
   void version.value
-  const slots = game.getSaveSlots()
-  if (saving.value) return slots
-  const own = [game.getAutosave(), game.getQuickSave()].filter(
-    (card) => card !== null,
-  )
-  return [...own, ...slots]
+  return saving.value
+    ? game.getSaveSlots()
+    : loadable.value.filter((card) => saveKind(card) !== 'named')
 })
 
 /** The named saves, newest first; none when saving (a name is typed). */
-const namedCards = computed<SaveSlot[]>(() => {
-  void version.value
-  return saving.value ? [] : game.getNamedSaves()
-})
+const namedCards = computed<SaveSlot[]>(() =>
+  loadable.value.filter((card) => saveKind(card) === 'named'),
+)
 
 const groups = computed(() => [
   { id: 'slots', heading: '', cards: cards.value },
@@ -147,26 +150,14 @@ function onKeydown(event: KeyboardEvent): void {
   if (to) ring.ringTo(to)
 }
 
-function badge(card: SaveSlot): string {
-  if (card.name !== undefined) return '✎'
-  if (card.slot === AUTOSAVE_SLOT) return 'A'
-  return card.slot === QUICK ? 'Q' : String(card.slot)
-}
-
-/** The top line of an unnamed card: its act, after "Autosave" on the autosave's. */
+/** The top line of an unnamed card: its act, after its kind's tag if it has one. */
 function topLine(card: SaveSlot): string {
-  const auto = card.slot === AUTOSAVE_SLOT ? 'Autosave' : ''
-  return [auto, actLabel(card.act)].filter(Boolean).join(' · ')
+  return [saveFacts(card).tag, actLabel(card.act)].filter(Boolean).join(' · ')
 }
 
 /** "Act III · Mount Ember" for a named card, or '' when it has neither. */
 function whereLine(card: SaveSlot): string {
   return [actLabel(card.act), card.room].filter(Boolean).join(' · ')
-}
-
-/** The headline of an unnamed card that kept no room. */
-function roomFallback(card: SaveSlot): string {
-  return card.slot === AUTOSAVE_SLOT ? 'Autosave' : 'Quick save'
 }
 
 function percent(card: SaveSlot): number {
@@ -204,10 +195,7 @@ function cancel(card: SaveSlot): void {
 }
 
 function load(card: SaveSlot): void {
-  if (card.name !== undefined) game.loadNamedGame(card.name)
-  else if (card.slot === AUTOSAVE_SLOT) game.loadAutosave()
-  else if (card.slot === QUICK) game.loadGame()
-  else game.loadFromSlot(card.slot)
+  game.loadSave(card)
   emit('done')
 }
 
@@ -222,11 +210,7 @@ function pick(card: SaveSlot): void {
   ring.choose()
   justSaved.value = null
   if (props.fromTitle) {
-    const loaded =
-      card.name === undefined
-        ? game.loadFromTitle(card.slot)
-        : game.loadFromTitle(card.slot, card.name)
-    if (loaded) emit('close')
+    if (game.loadFromTitle(card)) emit('close')
     return
   }
   if (saving.value && !filled(card)) void save(card.slot)
@@ -238,11 +222,7 @@ function confirm(card: SaveSlot): void {
   else load(card)
 }
 
-const slotName = (card: SaveSlot) => {
-  if (card.name !== undefined) return card.name
-  if (card.slot === AUTOSAVE_SLOT) return 'the autosave'
-  return card.slot === QUICK ? 'the quick save' : `slot ${card.slot}`
-}
+const slotName = (card: SaveSlot) => saveFacts(card).name(card)
 
 /** The card's name: what it does, then what the card shows (if known). */
 function cardLabel(card: SaveSlot): string {
@@ -334,16 +314,13 @@ const words = saveWords()
                 />
                 <span
                   class="lq-slot-badge"
-                  :class="{
-                    'lq-slot-quick':
-                      card.slot === QUICK || card.slot === AUTOSAVE_SLOT,
-                  }"
+                  :class="{ 'lq-slot-quick': saveFacts(card).plainBadge }"
                   aria-hidden="true"
-                  >{{ badge(card) }}</span
+                  >{{ saveFacts(card).badge(card) }}</span
                 >
               </span>
               <span class="lq-slot-main" aria-hidden="true">
-                <template v-if="card.name !== undefined">
+                <template v-if="saveKind(card) === 'named'">
                   <span class="lq-slot-room">{{ card.name }}</span>
                   <span class="lq-slot-meta">
                     <span>{{
@@ -372,7 +349,7 @@ const words = saveWords()
                 <template v-else-if="filled(card)">
                   <span class="lq-slot-act">{{ topLine(card) }}</span>
                   <span class="lq-slot-room">{{
-                    card.room ?? roomFallback(card)
+                    card.room ?? saveFacts(card).headline
                   }}</span>
                   <span class="lq-slot-meta">
                     <template v-if="card.quests">

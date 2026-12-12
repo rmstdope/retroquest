@@ -33,19 +33,16 @@ describe('SaveLoadDialog', () => {
     vi.spyOn(game, 'getSaveSlots').mockImplementation(() => slots)
     named = []
     vi.spyOn(game, 'getNamedSaves').mockImplementation(() => named)
-    vi.spyOn(game, 'loadNamedGame').mockImplementation(() => {})
     vi.spyOn(game, 'getQuickSave').mockReturnValue({
       ...slot(0, true),
       room: 'Village Square',
     })
     vi.spyOn(game, 'getAutosave').mockReturnValue(null)
-    vi.spyOn(game, 'loadAutosave').mockImplementation(() => {})
     vi.spyOn(game, 'saveToSlot').mockImplementation((n: number) => {
       slots[n - 1] = slot(n, true)
       return true
     })
-    vi.spyOn(game, 'loadFromSlot').mockImplementation(() => {})
-    vi.spyOn(game, 'loadGame').mockImplementation(() => {})
+    vi.spyOn(game, 'loadSave').mockImplementation(() => {})
   })
 
   afterEach(() => {
@@ -281,7 +278,9 @@ describe('SaveLoadDialog', () => {
       .find((b) => b.text() === 'Load')!
       .trigger('click')
 
-    expect(useGameStore().loadGame).toHaveBeenCalledOnce()
+    expect(useGameStore().loadSave).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ slot: 0 }),
+    )
     expect(w.emitted('done')).toHaveLength(1)
   })
 
@@ -295,7 +294,9 @@ describe('SaveLoadDialog', () => {
       .find((b) => b.text() === 'Load')!
       .trigger('click')
 
-    expect(useGameStore().loadFromSlot).toHaveBeenCalledWith(2)
+    expect(useGameStore().loadSave).toHaveBeenCalledWith(
+      expect.objectContaining({ slot: 2 }),
+    )
   })
 
   it('loads an older quick save that has no details', async () => {
@@ -313,7 +314,9 @@ describe('SaveLoadDialog', () => {
       .find((b) => b.text() === 'Load')!
       .trigger('click')
 
-    expect(useGameStore().loadGame).toHaveBeenCalledOnce()
+    expect(useGameStore().loadSave).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ slot: 0 }),
+    )
   })
 
   it('names a card with its quests and time', () => {
@@ -395,7 +398,7 @@ describe('SaveLoadDialog', () => {
 
       await old.get('button').trigger('click')
       expect(old.find('[role="group"]').exists()).toBe(false)
-      expect(useGameStore().loadFromSlot).not.toHaveBeenCalled()
+      expect(useGameStore().loadSave).not.toHaveBeenCalled()
     })
 
     it('leaves loadable saves and the top line as they are', () => {
@@ -441,7 +444,7 @@ describe('SaveLoadDialog', () => {
       wrapper = w
       await w.get('[data-slot="2"] .lq-slot-btn').trigger('click')
 
-      expect(load).toHaveBeenCalledWith(2)
+      expect(load).toHaveBeenCalledWith(expect.objectContaining({ slot: 2 }))
       expect(w.find('.lq-ask').exists()).toBe(false)
       expect(w.emitted('close')).toHaveLength(1)
     })
@@ -455,7 +458,7 @@ describe('SaveLoadDialog', () => {
       })
       wrapper = w
       await w.get('[data-slot="0"] .lq-slot-btn').trigger('click')
-      expect(load).toHaveBeenCalledWith(0)
+      expect(load).toHaveBeenCalledWith(expect.objectContaining({ slot: 0 }))
     })
 
     it('stays open and says why when the load fails', async () => {
@@ -540,8 +543,9 @@ describe('SaveLoadDialog', () => {
         .find((b) => b.text() === 'Load')!
         .trigger('click')
 
-      expect(useGameStore().loadAutosave).toHaveBeenCalledOnce()
-      expect(useGameStore().loadFromSlot).not.toHaveBeenCalled()
+      expect(useGameStore().loadSave).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ slot: -2 }),
+      )
     })
 
     it('cannot be picked when an older version made it', () => {
@@ -658,8 +662,8 @@ describe('SaveLoadDialog', () => {
         .findAll('[role="group"] button')
         .find((b) => b.text() === 'Load')!
         .trigger('click')
-      expect(useGameStore().loadNamedGame).toHaveBeenCalledWith(
-        'before-the-mirrors',
+      expect(useGameStore().loadSave).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'before-the-mirrors' }),
       )
       expect(w.emitted('done')).toHaveLength(1)
     })
@@ -684,7 +688,9 @@ describe('SaveLoadDialog', () => {
       })
       wrapper = w
       await namedCard(w, 'before-the-mirrors').get('button').trigger('click')
-      expect(load).toHaveBeenCalledWith(-1, 'before-the-mirrors')
+      expect(load).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'before-the-mirrors' }),
+      )
       expect(w.find('.lq-ask').exists()).toBe(false)
       expect(w.emitted('close')).toHaveLength(1)
     })

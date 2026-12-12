@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { Act, Item, Quest, Room, type GameState } from '@/engine'
 import { useBridge, type ActClass } from '@/composables/useBridge'
-import { AUTOSAVE_SLOT } from '@/lantern/saveCard'
+import { AUTOSAVE_SLOT } from '@/lantern/saveKind'
 import { createMemoryStorage, setAppStorage } from '@/storage/appStorage'
 import { AUTOSAVE_KEY } from '@/storage/saveKeys'
 import { useGameStore } from './useGameStore'
@@ -141,7 +141,7 @@ describe('useGameStore: the autosave', () => {
     expect(store.autosaved).toStrictEqual(walked)
     expect(store.getAutosave()?.room).toBe('Yard')
 
-    store.loadAutosave()
+    store.loadSave({ slot: AUTOSAVE_SLOT })
     expect(store.roomName).toBe('Yard')
     expect(store.autosaved).toStrictEqual(walked)
     expect(store.turns.some((turn) => turn.command === 'go north')).toBe(true)
@@ -154,7 +154,7 @@ describe('useGameStore: the autosave', () => {
     store.dismissModal()
     expect(store.getAutosave()?.room).toBe('Yard')
 
-    expect(store.loadFromTitle(AUTOSAVE_SLOT)).toBe(true)
+    expect(store.loadFromTitle({ slot: AUTOSAVE_SLOT })).toBe(true)
     expect(store.roomName).toBe('Yard')
     expect(store.notice?.text).toBe('Game loaded')
   })
