@@ -59,7 +59,7 @@ export const GLOW: EffectSetting = {
   step: 0.05,
   default: 1,
 }
-/** How strongly the reflection of a pond wavers. */
+/** How strongly the reflection of a pond wavers, or how solid drifting clouds are. */
 export const STRENGTH: EffectSetting = {
   id: 'strength',
   title: 'Strength',
