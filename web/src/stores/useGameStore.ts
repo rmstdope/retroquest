@@ -45,6 +45,7 @@ import { parseActIntro, type ActIntro } from '@/lantern/parseActIntro'
 import { failureReason } from '@/lantern/failure'
 import { actFolder } from '@/lantern/narrationManifest'
 import { roomTrackId } from '@/lantern/musicLists'
+import { AUTOSAVE_SLOT } from '@/lantern/saveCard'
 import {
   eliorPortraitUrl,
   portraitUrl,
@@ -478,7 +479,21 @@ export const useGameStore = defineStore('game', () => {
     announce(text)
     return true
   }
-  let pendingLookOnDismiss = false
+  /**
+   * The act intro that waits to be dismissed, which then opens the act's first
+   * room: a new game's, or the next act's (only that one is autosaved).
+   */
+  let pendingLookOnDismiss: 'newGame' | 'nextAct' | null = null
+
+  /** The latest autosave, for the corner mark: whether it was written; a new id shows the mark again. */
+  const autosaved = ref<{ id: number; ok: boolean } | null>(null)
+  let nextAutosaveId = 1
+
+  /** The player has walked into a room: write the autosave. It adds nothing to the story. */
+  function autosave(): void {
+    const result = requireBridge().autosaveGame(turns.value)
+    autosaved.value = { id: nextAutosaveId++, ok: saved(result) }
+  }
 
   // --- Music (exposed for useMusic composable) ---
   const musicFile = ref('')
@@ -1239,7 +1254,7 @@ export const useGameStore = defineStore('game', () => {
   }
 
   /**
-   * Load a save from the title page (`0` is the quick save). No game is in
+   * Load a save from the title page (`0` is the quick save, `AUTOSAVE_SLOT` the autosave). No game is in
    * play, so the title page and the opening chapter page give way at once and
    * the player lands in the saved room. A save made under a name is loaded by
    * its `name`. A failed load changes nothing but
@@ -1255,7 +1270,9 @@ export const useGameStore = defineStore('game', () => {
           ? b.loadNamedGame(name)
           : slot === 0
             ? b.quickLoadGame()
-            : b.loadFromSlot(slot)
+            : slot === AUTOSAVE_SLOT
+              ? b.loadAutosave()
+              : b.loadFromSlot(slot)
     } catch {
       titleLoadError.value = saveWords().readFailed
       return false
@@ -1267,7 +1284,7 @@ export const useGameStore = defineStore('game', () => {
     const text =
       name !== undefined
         ? `Game loaded · ${name}`
-        : slot === 0
+        : slot === 0 || slot === AUTOSAVE_SLOT
           ? 'Game loaded'
           : `Game loaded · Slot ${slot}`
     passInto(
@@ -1275,7 +1292,7 @@ export const useGameStore = defineStore('game', () => {
         modalQueue.value = []
         showModal.value = false
         modalChapter.value = null
-        pendingLookOnDismiss = false
+        pendingLookOnDismiss = null
         applyLoad(b, null)
         acceptInput.value = b.controller.isAcceptingInput()
         dismissTitle()
@@ -1306,7 +1323,7 @@ export const useGameStore = defineStore('game', () => {
 
     // Block input until the player dismisses the act intro modal
     acceptInput.value = false
-    pendingLookOnDismiss = true
+    pendingLookOnDismiss = 'newGame'
     queueActIntro(actIntroRaw)
     if (!showModal.value) {
       showNextModal()
@@ -1526,6 +1543,13 @@ export const useGameStore = defineStore('game', () => {
     refreshPanels()
     pollQuestEvents()
     refreshPanels()
+    // Walking into a room (never a look or a refused way) autosaves; a move
+    // that ends the act is left to the next act's first room.
+    if (
+      b.controller.lastTurnRoomDescription()?.moved &&
+      b.controller.isActRunning()
+    )
+      autosave()
     if (
       !acceptInput.value &&
       !showModal.value &&
@@ -1634,7 +1658,7 @@ export const useGameStore = defineStore('game', () => {
       nextAct: parseActIntro(introText).act || undefined,
     })
     modalQueue.value.push({ kind: 'intro', ...parseActIntro(introText) })
-    pendingLookOnDismiss = true
+    pendingLookOnDismiss = 'nextAct'
     if (!showModal.value) {
       showNextModal()
     }
@@ -1941,6 +1965,15 @@ export const useGameStore = defineStore('game', () => {
     )
   }
 
+  /** The autosave as a card, or null when there is none. */
+  function getAutosave(): SaveSlot | null {
+    return requireBridge().getAutosave()
+  }
+
+  function loadAutosave(): void {
+    loadWith((b) => b.loadAutosave(), 'Game loaded', null)
+  }
+
   function loadFromSlot(slot: number): void {
     loadWith((b) => b.loadFromSlot(slot), `Game loaded · Slot ${slot}`, null)
   }
@@ -2021,7 +2054,8 @@ export const useGameStore = defineStore('game', () => {
       acceptInput.value = b.controller.isAcceptingInput()
       // If this was the act intro modal, fire a look to trigger quest start
       if (pendingLookOnDismiss) {
-        pendingLookOnDismiss = false
+        const opening = pendingLookOnDismiss
+        pendingLookOnDismiss = null
         // The act's first room is read aloud like any first visit.
         showOutput(null, b.controller.openRoom(), {
           narrate: true,
@@ -2031,6 +2065,8 @@ export const useGameStore = defineStore('game', () => {
         pollQuestEvents()
         // The look may start quests: list them (as submitCommand does).
         refreshPanels()
+        // The first room of a new act is walked into; a new game's is not.
+        if (opening === 'nextAct') autosave()
       }
     }
   }
@@ -2287,6 +2323,9 @@ export const useGameStore = defineStore('game', () => {
     resumeActEnd,
     actEndPending,
     getQuickSave,
+    getAutosave,
+    loadAutosave,
+    autosaved,
     notice,
     announce,
     lookRequest,
