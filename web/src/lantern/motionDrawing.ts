@@ -250,20 +250,53 @@ export function flareInside(
   o.clearRect(0, 0, width, height)
   paintPicture(o, from, env)
   addPicture(o, from, env, alpha, 2)
-  // Only the blurred shadow of the shape, thrown from far off the canvas, is kept.
-  const far = 4 * Math.max(width, height)
+  keepSoftlyInside(o, layer, rect, env, pixels, 24 * env.unit())
+  c.drawImage(o.canvas, 0, 0, width, height)
+}
+
+/**
+ * Keep of the scratch drawing `o` (whole-canvas, `pixels` canvas pixels a
+ * scene pixel) only what lies inside the layer's shape, its edge softened by
+ * `blur` scene pixels. The soft shape is drawn on a canvas of its own, as the
+ * blurred shadow of the shape thrown from far off it, and laid into `o` with
+ * `destination-in`: drawing the shadow under `destination-in` straight onto `o`
+ * wipes the whole of `o` in Chromium. Where there is no second canvas the
+ * edge is hard.
+ */
+export function keepSoftlyInside(
+  o: OffscreenCanvasRenderingContext2D,
+  layer: Layer,
+  rect: Rect,
+  env: SceneEnv,
+  pixels: number,
+  blur: number,
+): void {
+  const mask = env.maskContext(o.canvas.width, o.canvas.height)
   o.globalAlpha = 1
   o.globalCompositeOperation = 'destination-in'
-  o.shadowColor = '#000'
-  o.shadowBlur = 24 * env.unit() * pixels
-  o.shadowOffsetX = far * pixels
-  o.translate(-far, 0)
-  shapePath(o, layer, rect, env)
-  o.fillStyle = '#000'
-  o.fill()
-  o.shadowColor = 'transparent'
+  if (!mask) {
+    o.setTransform(pixels, 0, 0, pixels, 0, 0)
+    shapePath(o, layer, rect, env)
+    o.fillStyle = '#000'
+    o.fill()
+    o.globalCompositeOperation = 'source-over'
+    return
+  }
+  const far = 4 * Math.max(env.width, env.height)
+  mask.setTransform(1, 0, 0, 1, 0, 0)
+  mask.clearRect(0, 0, mask.canvas.width, mask.canvas.height)
+  mask.setTransform(pixels, 0, 0, pixels, -far * pixels, 0)
+  mask.shadowColor = '#000'
+  mask.shadowBlur = blur * pixels
+  mask.shadowOffsetX = far * pixels
+  shapePath(mask, layer, rect, env)
+  mask.fillStyle = '#000'
+  mask.fill()
+  mask.shadowColor = 'transparent'
+  o.setTransform(1, 0, 0, 1, 0, 0)
+  o.drawImage(mask.canvas, 0, 0)
   o.globalCompositeOperation = 'source-over'
-  c.drawImage(o.canvas, 0, 0, width, height)
+  o.setTransform(pixels, 0, 0, pixels, 0, 0)
 }
 
 /** A dust speck or mist puff that has left the shape's line comes back in on its far side: across the row, or from the bottom of the column. */

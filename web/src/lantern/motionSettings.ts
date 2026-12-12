@@ -68,3 +68,21 @@ export const STRENGTH: EffectSetting = {
   step: 0.05,
   default: 1,
 }
+/** How many ripples run along what sways: about 1.5 for a flag, 0.5 for grass or a tree. */
+export const WAVES: EffectSetting = {
+  id: 'waves',
+  title: 'Waves',
+  min: 0.1,
+  max: 4,
+  step: 0.05,
+  default: 1,
+}
+/** How much a glow travels in bands along its shape rather than breathing as one: 0 breathes, 1 or more flows (lava, runes). */
+export const FLOW: EffectSetting = {
+  id: 'flow',
+  title: 'Flow',
+  min: 0,
+  max: 2,
+  step: 0.05,
+  default: 0,
+}

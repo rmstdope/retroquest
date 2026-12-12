@@ -90,6 +90,7 @@ export function createMotionScene(): MotionScene {
   let layers: Layer[] = []
   let source: PictureSource | null = null
   let scratch: OffscreenCanvas | null = null
+  let mask: OffscreenCanvas | null = null
   /** A small copy of the painting and its patches as RGBA, for the beams' colours; null when it cannot be read, undefined when not yet made. */
   let colours: Uint8ClampedArray | null | undefined
   let clock = 0
@@ -159,6 +160,15 @@ export function createMotionScene(): MotionScene {
       if (!scratch || scratch.width !== w || scratch.height !== h)
         scratch = new OffscreenCanvas(w, h)
       return scratch.getContext('2d')
+    },
+    maskContext(
+      w: number,
+      h: number,
+    ): OffscreenCanvasRenderingContext2D | null {
+      if (typeof OffscreenCanvas === 'undefined') return null
+      if (!mask || mask.width !== w || mask.height !== h)
+        mask = new OffscreenCanvas(w, h)
+      return mask.getContext('2d')
     },
   }
 
