@@ -77,9 +77,14 @@ export const mist = defineKind({
       g.addColorStop(0, 'rgba(240,244,240,.22)')
       g.addColorStop(1, 'rgba(240,244,240,0)')
       c.save()
-      c.translate(0, p.y * 0.8)
+      // The height the puff is flattened about. In a drawn shape it is the
+      // puff's own, so it lands where `fadeOfPuff` looked and the shape's line
+      // never cuts it; with no shape there is no line, and the puff rides
+      // higher than `p.y`.
+      const pivot = layer.points ? p.y : p.y * 0.8
+      c.translate(0, pivot)
       c.scale(1, 0.2)
-      c.translate(0, -p.y * 0.8)
+      c.translate(0, -pivot)
       c.fillStyle = g
       c.beginPath()
       c.arc(p.x, p.y, p.r, 0, 7)
