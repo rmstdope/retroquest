@@ -1027,6 +1027,16 @@
     "width": 1920,
     "height": 1080,
     "patches": {
+      "darkness-lifted": {
+        "file": "act1-hidden-glade.darkness-lifted.png",
+        "width": 1920,
+        "height": 1080
+      },
+      "darkness-lifted-shiny-pebble-taken": {
+        "file": "act1-hidden-glade.darkness-lifted-shiny-pebble-taken.png",
+        "width": 1920,
+        "height": 1080
+      },
       "deer-appears": {
         "file": "act1-hidden-glade.deer-appears.png",
         "width": 1920,
@@ -1908,9 +1918,9 @@
       },
       "locket": {
         "x": 0.332813,
-        "y": 0.683333,
+        "y": 0.650926,
         "width": 0.043229,
-        "height": 0.072222
+        "height": 0.069444
       }
     },
     "effects": [
