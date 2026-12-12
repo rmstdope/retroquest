@@ -6,7 +6,11 @@ import LanternLayout from './LanternLayout.vue'
 import { useGameStore, type Turn } from '@/stores/useGameStore'
 import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
 import { startedHoldStore } from '@/testing/holdGame'
-import { PHONE_QUERY, SIDES_QUERY } from '@/composables/useMediaQuery'
+import {
+  PHONE_QUERY,
+  SHORT_QUERY,
+  SIDES_QUERY,
+} from '@/composables/useMediaQuery'
 
 /** Where the speaker's figure stands in the layout: which screens show it, and the room the words make for it. */
 describe('LanternLayout: the speaker on the stage', () => {
@@ -91,6 +95,20 @@ describe('LanternLayout: the speaker on the stage', () => {
     await talk()
     expect(figure().exists()).toBe(false)
     expect(madeRoom().exists()).toBe(false)
+  })
+
+  it('stands nobody on the text page of a short window, which has no picture', async () => {
+    await mountOn((query) => query === SHORT_QUERY)
+    await talk()
+    expect(figure().exists()).toBe(false)
+    expect(madeRoom().exists()).toBe(false)
+  })
+
+  it('stands nobody before the picture is measured', async () => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(0)
+    await mountOn(laptop)
+    await talk()
+    expect(figure().exists()).toBe(false)
   })
 
   it('stands nobody on a picture narrower than 600px', async () => {

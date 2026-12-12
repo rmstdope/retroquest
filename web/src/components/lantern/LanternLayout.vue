@@ -1689,12 +1689,10 @@ const stageEl = ref<HTMLElement | null>(null)
 const speaker = useStageFigure(fading.ledger)
 /** The stage's size in px, for the figure (0 until it is laid out). */
 const stageSize = ref({ width: 0, height: 0 })
-/** Whether this screen stands the speaker on its picture: not a phone, nor a picture as narrow as one. */
+/** Whether this screen stands the speaker on its picture, once measured: not a phone, nor a picture as narrow as one. */
 const figureShown = computed(
   () =>
-    staged.value &&
-    !phone.value &&
-    (stageSize.value.width === 0 || stageSize.value.width >= FIGURE_MIN_STAGE),
+    staged.value && !phone.value && stageSize.value.width >= FIGURE_MIN_STAGE,
 )
 /** Measure the stage, while it is on screen. */
 function measureStage(): void {
@@ -3938,9 +3936,14 @@ watch(namesBlocked, (blocked) => {
   width: min(620px, calc(100% - 32px));
 }
 /* While someone stands at the right, the one column moves to the left of them. */
-.lq-staged.lq-with-figure .lq-story-wrap.lq-cards.lq-one-column {
+.lq-staged.lq-with-figure:not(.lq-phone) .lq-story-wrap.lq-cards.lq-one-column {
   left: 16px;
   width: min(620px, calc(100% - var(--lq-figure-room) - 16px));
+}
+/* In the narrow window's tall arrangement the column is in the flow: it ends before them. */
+.lq-phone.lq-with-figure .lq-story-wrap.lq-cards.lq-one-column {
+  margin-right: var(--lq-figure-room);
+  max-width: 620px;
 }
 /* The phone: the plate across the top, then the one column across the width
    (8px margins) down to the Hide line above the folded bar; the sheet is over the picture. */

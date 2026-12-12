@@ -49,7 +49,12 @@ for (const [what, width, height] of [
           ]
             .map((el) => el.getBoundingClientRect())
             .filter((r) => r.width > 0)
+          // With a side each, the speech also keeps clear of the narrator's cards.
+          const thread = document.querySelector('.lq-thread')
           return {
+            cardsClear:
+              !thread ||
+              box('.lq-cards').right <= thread.getBoundingClientRect().left,
             upright: Math.abs(fig.width / fig.height - 3 / 4) < 0.01,
             tall: fig.height / stage.height > 0.4,
             notTooTall: fig.height / stage.height <= 0.601,
@@ -60,6 +65,7 @@ for (const [what, width, height] of [
         }),
       )
       .toEqual({
+        cardsClear: true,
         upright: true,
         tall: true,
         notTooTall: true,
