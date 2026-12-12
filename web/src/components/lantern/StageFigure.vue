@@ -95,6 +95,10 @@ function hurry(): void {
 .lq-figure-leave-active {
   transition: opacity calc(0.2s * var(--lq-motion)) ease;
 }
+/* The one stepping down takes no presses as it fades: they go to what lies under it. */
+.lq-figure.lq-figure-leave-active {
+  pointer-events: none;
+}
 .lq-figure.lq-figure-enter-from,
 .lq-figure.lq-figure-leave-to {
   opacity: 0;

@@ -164,6 +164,10 @@ test('at 1060px the lines are in the one column, beside the speaker, with 46px p
     els.map((el) => el.getBoundingClientRect().width),
   ))
     expect(Math.round(box)).toBe(46)
+  // The column makes room once the painting has loaded.
+  await expect(
+    page.locator('[data-testid="stage-figure"]:not(.lq-figure-leave-active)'),
+  ).toHaveClass(/lq-figure-loaded/)
   const box = (await column.boundingBox())!
   expect(box.width).toBeLessThanOrEqual(620)
   // The speaker stands at the right, so the column is at the left of them.

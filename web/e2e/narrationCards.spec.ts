@@ -69,13 +69,19 @@ test('at 1060px the cards and the lines share one column beside the speaker, und
   const lines = column.getByTestId('speech-line')
   await expect(lines.first()).toBeVisible()
 
+  // The column makes room once the painting has loaded.
+  await expect(
+    page.locator('[data-testid="stage-figure"]:not(.lq-figure-leave-active)'),
+  ).toHaveClass(/lq-figure-loaded/)
   const wrap = (await column.boundingBox())!
   const plate = (await page.locator('.lq-stage-plate').boundingBox())!
   expect(wrap.y).toBeGreaterThanOrEqual(plate.y + plate.height)
   expect(wrap.width).toBeLessThanOrEqual(620)
   // The speaker stands at the right, so the column is at the left of them.
   expect(Math.round(wrap.x)).toBe(16)
-  const figure = (await page.getByTestId('stage-figure').boundingBox())!
+  const figure = (await page
+    .locator('[data-testid="stage-figure"]:not(.lq-figure-leave-active)')
+    .boundingBox())!
   expect(wrap.x + wrap.width).toBeLessThanOrEqual(figure.x)
   // The speech is in the column, none beside it.
   await expect(page.locator('.lq-speech-zone')).toHaveCount(0)
