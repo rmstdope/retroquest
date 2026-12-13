@@ -129,7 +129,8 @@ describe('the act rule for typed quest, character and room names', () => {
   const probe = (body: string): string =>
     'export const a = (g: { getQuest(n: string): unknown; ' +
     'isQuestCompleted(n: string): boolean; isQuestActivated(n: string): boolean; ' +
-    'getCharacterByName(n: string): unknown }, roomKey: string, ' +
+    'getCharacterByName(n: string): unknown; getRoom(n: string): unknown; ' +
+    'visitedRooms: string[] }, visitedRooms: string[], roomKey: string, ' +
     `destinationKey: string, key: string): unknown => { ${body} }`
 
   it.each([
@@ -137,6 +138,10 @@ describe('the act rule for typed quest, character and room names', () => {
     "return g.isQuestCompleted('Some Quest')",
     'return g.isQuestActivated(`Some Quest`)',
     "return g.getCharacterByName('tobin')",
+    "return g.getRoom('Village Well')",
+    'return g.getRoom(`Village Well`)',
+    "return g.visitedRooms.includes('Tower of Shadows')",
+    'return visitedRooms.includes(`Tower of Shadows`)',
     "return roomKey === 'FortressEntrance'",
     "return 'FortressEntrance' !== destinationKey",
     "return key === 'FortressEntrance'",
@@ -150,6 +155,9 @@ describe('the act rule for typed quest, character and room names', () => {
   it.each([
     'const q = "Some Quest"; return g.getQuest(q)',
     'return g.getCharacterByName(roomKey)',
+    'return g.getRoom(roomKey)',
+    'return g.visitedRooms.includes(roomKey)',
+    "return roomKey.includes('Tower')",
   ])('lets %s through', async (body) => {
     expect(await lint(probe(body), CONTENT)).not.toContain(MESSAGE)
   })

@@ -6,7 +6,7 @@
  * refresh them. The table is code, not saved state: a saved `Scenery` keeps
  * its key and chip label, and takes the rest from here.
  */
-import { clue, writing, type GameState, type Item, type Room } from '@/engine'
+import { clue, writing, type GameState, type Item } from '@/engine'
 import {
   FLAG_COOP_KEY_FELL,
   FLAG_PATCHES_FOUND,
@@ -24,6 +24,8 @@ import { Locket } from './Locket'
 import { Matches } from './Matches'
 import { Mechanism } from './Mechanism'
 import { Shopkeeper } from '../characters/Shopkeeper'
+import { AbandonedShed } from '../rooms/AbandonedShed'
+import { GeneralStore } from '../rooms/GeneralStore'
 import { RustyTrowel } from './RustyTrowel'
 import { RustySaw } from './RustySaw'
 import { SharpKnife } from './SharpKnife'
@@ -77,17 +79,17 @@ function staged(
   return { key, name, aliases, line, useFrom }
 }
 
-/** Whether the shed's door has been unlocked, read without importing the room. */
+/** Whether the shed's door has been unlocked. */
 function shedOpen(gameState: GameState): boolean {
-  const shed: Room | null = gameState.getRoom('Abandoned Shed')
-  return shed !== null && 'locked' in shed && shed.locked === false
+  const shed = gameState.allRooms.AbandonedShed
+  return shed instanceof AbandonedShed && !shed.locked
 }
 
-/** Whether Hemlock still has his one rope, read without importing the room. */
+/** Whether Hemlock still has his one rope. */
 function ropeOnShelf(gameState: GameState): boolean {
-  const store: Room | null = gameState.getRoom('General Store')
+  const store = gameState.allRooms.GeneralStore
   return (
-    store !== null &&
+    store instanceof GeneralStore &&
     store.characters.some(
       (character) => character instanceof Shopkeeper && !character.ropeGone(),
     )

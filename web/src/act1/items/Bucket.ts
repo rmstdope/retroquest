@@ -1,6 +1,7 @@
 import { Item, type GameState, clue } from '@/engine'
 import { FLAG_VEGETABLE_FIELD_WATERED } from '../Act1StoryFlags'
 import { VegetableField } from '../rooms/VegetableField'
+import { VillageWell } from '../rooms/VillageWell'
 import { Scenery } from './Scenery'
 import { Well } from './Well'
 import { WitheredCarrot } from './WitheredCarrot'
@@ -12,6 +13,13 @@ const FIELD_SCENERY_KEYS: readonly string[] = [
   'VegetableField.crops',
   'VegetableField.earth',
 ]
+
+/** The well in the Village Well, or null where there is none. */
+function villageWell(gameState: GameState): Well | null {
+  const room = gameState.allRooms.VillageWell
+  if (!(room instanceof VillageWell)) return null
+  return room.items.find((item) => item instanceof Well) ?? null
+}
 
 /**
  * A bucket for drawing water from the well: murky, sour water before the
@@ -59,10 +67,8 @@ export class Bucket extends Item {
    */
   private hasPurifiedWater(gameState: GameState): boolean {
     if (this.holdsPurifiedWater !== undefined) return this.holdsPurifiedWater
-    const well = gameState.getRoom('Village Well')?.getItemByName('well')
     return (
-      well instanceof Well &&
-      well.isPurified &&
+      villageWell(gameState)?.isPurified === true &&
       this.description.includes('clear water')
     )
   }
@@ -189,8 +195,7 @@ export class Bucket extends Item {
         'already clear.[/failure]'
       )
     }
-    const well = gameState.getRoom('Village Well')?.getItemByName('well')
-    if (well instanceof Well && well.isPurified) {
+    if (villageWell(gameState)?.isPurified) {
       return clue(
         'The water in the bucket clears for a breath, then clouds again. ' +
           'It was drawn before the well ran clean, and the well has better ' +

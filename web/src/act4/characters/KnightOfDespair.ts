@@ -27,14 +27,12 @@ import { EchoStone } from '../items/EchoStone'
 import { GuardiansChain } from '../items/GuardiansChain'
 import { KnightsRedemption } from '../items/KnightsRedemption'
 import { LoyaltyToken } from '../items/LoyaltyToken'
+import { TowerOfShadows } from '../rooms/TowerOfShadows'
 import { RedemptionsLight } from '../spells/RedemptionsLight'
 import { GhostlyWarriors } from './GhostlyWarriors'
 
 /** What the knight is called once he is redeemed. */
 const REDEEMED_NAME = 'Redeemed Knight'
-
-/** The room at the top of the stair he guards; Elior having seen it means he went up. */
-const ROOM_UP_THE_STAIR = 'Tower of Shadows'
 
 /** The sights (the knight, the banners, the Echo Stone) needed before the word works. */
 const SIGHTS_NEEDED = 3
@@ -181,7 +179,12 @@ export class KnightOfDespair extends Character {
             'what a man like me does now. I will stay here a while, I think.',
         )
       }
-      if (gameState.visitedRooms.includes(ROOM_UP_THE_STAIR)) {
+      // Elior having seen the room at the top of the stair means he went up.
+      const tower = gameState.allRooms.TowerOfShadows
+      if (
+        tower instanceof TowerOfShadows &&
+        gameState.visitedRooms.includes(tower.name)
+      ) {
         return dialogue(
           this.name,
           'You came back down those stairs. Then there is still hope. I had ' +
