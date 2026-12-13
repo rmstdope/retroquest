@@ -496,7 +496,7 @@ export const useGameStore = defineStore('game', () => {
 
   /** The player has walked into a room: write the autosave. It adds nothing to the story. */
   function autosave(): void {
-    const result = requireBridge().autosaveGame(turns.value)
+    const result = writeSave((b, story) => b.autosaveGame(story))
     autosaved.value = { id: nextAutosaveId++, ok: saved(result) }
   }
 
@@ -1624,7 +1624,8 @@ export const useGameStore = defineStore('game', () => {
    * end screen says it). A failed save changes nothing and returns false.
    */
   function finishGame(save: boolean): boolean {
-    if (save && !saved(requireBridge().quickSaveGame())) return false
+    if (save && !saved(writeSave((b, story) => b.quickSaveGame(story))))
+      return false
     finishAsked.value = false
     modalQueue.value = []
     showModal.value = false
@@ -1782,18 +1783,26 @@ export const useGameStore = defineStore('game', () => {
   }
 
   /**
-   * The one save path: `write` files the save (and answers as the bridge
-   * does), the notice or the failure goes in the story, and the answer says
-   * whether the game was saved. Nothing is saved while an act's end is held.
+   * The one save path: every save is written here, so `write` is handed the
+   * story to keep with it, and answers as the bridge does.
+   */
+  function writeSave(write: (b: GameBridge, story: Turn[]) => string): string {
+    return write(requireBridge(), turns.value)
+  }
+
+  /**
+   * A save the player asks for: the notice or the failure goes in the story,
+   * and the answer says whether the game was saved. Nothing is saved while an
+   * act's end is held.
    */
   function saveWith(
-    write: (b: GameBridge) => string,
+    write: (b: GameBridge, story: Turn[]) => string,
     notice: string,
     command: string | null,
     options?: { chips: false },
   ): boolean {
     if (openHeldActEnd()) return false
-    const result = write(requireBridge())
+    const result = writeSave(write)
     if (!showNotice(result, notice)) showOutput(command, result, options)
     return saved(result)
   }
@@ -1816,7 +1825,7 @@ export const useGameStore = defineStore('game', () => {
   /** Quick save; true when the game was saved (a failure goes in the story). */
   function saveGame(command: string | null = null): boolean {
     return saveWith(
-      (b) => b.quickSaveGame(turns.value),
+      (b, story) => b.quickSaveGame(story),
       'Game saved',
       command,
       { chips: false },
@@ -1844,7 +1853,7 @@ export const useGameStore = defineStore('game', () => {
 
   function saveNamedGame(name: string, command: string | null = null): boolean {
     return saveWith(
-      (b) => b.saveNamedGame(name, turns.value),
+      (b, story) => b.saveNamedGame(name, story),
       `Game saved · ${name}`,
       command,
       { chips: false },
@@ -1963,7 +1972,7 @@ export const useGameStore = defineStore('game', () => {
 
   function saveToSlot(slot: number): boolean {
     return saveWith(
-      (b) => b.saveToSlot(slot, turns.value),
+      (b, story) => b.saveToSlot(slot, story),
       `Game saved · Slot ${slot}`,
       null,
     )
