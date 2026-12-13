@@ -2833,6 +2833,7 @@ describe('useGameStore', () => {
       bridge.quickSaveGame.mockClear()
       expect(store.finishGame(true)).toBe(true)
       expect(bridge.quickSaveGame).toHaveBeenCalledOnce()
+      expect(bridge.quickSaveGame).toHaveBeenCalledWith(store.turns)
       expect(store.ending).toEqual({
         text: 'The realm breathes again.',
         saved: true,

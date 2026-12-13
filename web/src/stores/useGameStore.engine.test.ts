@@ -178,6 +178,23 @@ describe('useGameStore over the real engine: game over', () => {
     expect(store.getQuickSave()).toBe(null)
   })
 
+  it('keeps the story in the save made on finishing', async () => {
+    const store = await startedStore()
+    store.submitCommand(`take ${CROWN}`)
+    store.continueChapter()
+    expect(store.finishGame(true)).toBe(true)
+
+    store.loadGame()
+
+    expect(store.turns).toContainEqual(
+      expect.objectContaining({
+        command: `take ${CROWN}`,
+        text: 'This might come in handy, so you decide to pick it up.',
+        restored: true,
+      }),
+    )
+  })
+
   it('records the last quest in the story and shows the final page', async () => {
     const store = await startedStore()
     store.submitCommand(`take ${CROWN}`)
