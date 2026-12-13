@@ -8,6 +8,7 @@
  * (`motionEffects.ts`) are derived from it.
  */
 import type { MotionSpec } from './roomMotion'
+import type { EdgeFade } from './shapeEdge'
 
 /** One setting an effect type takes: a slider in the studio. */
 export interface EffectSetting {
@@ -107,8 +108,6 @@ export interface SceneEnv {
   pictureColours(): Uint8ClampedArray | null
   /** A cleared offscreen 2D context of `w` × `h` pixels, kept between frames; null where the browser has none. */
   scratchContext(w: number, h: number): OffscreenCanvasRenderingContext2D | null
-  /** A second offscreen 2D context of `w` × `h` pixels, kept between frames, for the soft-edged shape a scratch drawing is cut to; null where the browser has none. */
-  maskContext(w: number, h: number): OffscreenCanvasRenderingContext2D | null
 }
 
 /** What a layer runs with at its tick or frame: the unit, and its kind's amount and speed. */
@@ -116,6 +115,49 @@ export interface KindRun {
   u: number
   amount: number
   speed: number
+}
+
+/** A kind that fades to nothing before the line of its drawn shape, or past it where its edge is soft. */
+export interface FadedEdge {
+  /** How a layer of it fades in the shape `points` (canvas pixels) over `rect`. */
+  fade(points: readonly Pt[], rect: Rect, env: SceneEnv): EdgeFade
+  /** False for a kind that is not cut by the line as well; absent means it is. */
+  clip?: false
+}
+
+/**
+ * How a kind meets the line of its drawn shape: `clipped`, cut by it;
+ * `spills`, not held to it; `stops-short`, cut by it though its light has
+ * already ended by its own reach (`glowRadius`); or faded towards it.
+ */
+export type KindEdge = 'clipped' | 'spills' | 'stops-short' | FadedEdge
+
+/** Where a layer's shape is cut into a picture of what shows of it. */
+export interface ShapeMask {
+  /** What shows, as the alpha of each of its pixels. */
+  canvas: OffscreenCanvas
+  /** Where it lies on the scene, in scene pixels. */
+  x: number
+  y: number
+  w: number
+  h: number
+  /** Mask pixels to a scene pixel. */
+  scale: number
+}
+
+/** A layer's shape and what its kind shows of it, as its table entry has it. */
+export interface LayerEdge {
+  /** The corners of the drawn shape in canvas pixels, else of the layer's rectangle. */
+  outline: readonly Pt[]
+  /** How much of the movement shows at (`x`, `y`), from 0 to 1. */
+  shows(x: number, y: number): number
+  /** What shows over the whole shape, made once a layer and size; null for a kind that does not fade, or with no offscreen canvas. */
+  mask(): ShapeMask | null
+}
+
+/** What a layer is drawn with: its run, and the edge of its shape. */
+export interface DrawRun extends KindRun {
+  edge: LayerEdge
 }
 
 /** Where in a frame a kind is drawn: what redraws the painting lies under the rest, the lightning's flash first of all. */
@@ -140,21 +182,21 @@ export interface MotionKindDef<
   settings: EffectSetting[]
   /** Where a floating kind plays when no shape is drawn for it, as shapes of `[x, y]` corners in picture fractions; absent for a kind that needs a drawn spot. */
   defaultSpot?: [number, number][][]
-  /** Whether a layer of it is held to its drawn shape when drawn; default true. */
-  clipToShape?: boolean
+  /** How a layer of it meets the line of its drawn shape. */
+  edge: KindEdge
   /** When in a frame it is drawn; default `over`, on top of the painting and the passes before. */
   pass?: DrawPass
   /** Make the specks a layer starts with (the layer's `parts` are empty and its rectangle is in view). */
   seed?(layer: Layer, rect: Rect, env: SceneEnv, run: KindRun): void
   /** Advance the layer by one tick at time `t`; spawn what comes and goes, move what is live. */
   tick?(layer: Layer, rect: Rect, env: SceneEnv, t: number, run: KindRun): void
-  /** Draw the layer onto `c`, which is saved, set to the layer's alpha and, unless `clipToShape` is false, clipped to its shape. */
+  /** Draw the layer onto `c`, which is saved, set to the layer's alpha and, unless its `edge` says otherwise, clipped to its shape. */
   draw(
     c: CanvasRenderingContext2D,
     layer: Layer,
     rect: Rect,
     env: SceneEnv,
-    run: KindRun,
+    run: DrawRun,
   ): void
 }
 

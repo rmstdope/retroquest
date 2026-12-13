@@ -24,6 +24,7 @@ export const heathaze = defineKind({
   type: 'heathaze',
   title: 'Heat haze',
   spot: true,
+  edge: 'clipped',
   settings: [AMOUNT, SPEED],
   pass: 'redraw',
   draw(c, _layer, rect, env, { amount, speed }) {

@@ -7,7 +7,8 @@
 import { defineKind } from '../motionKind'
 import type { PictureSource, SceneEnv } from '../motionKind'
 import { AMOUNT, FLOW, SPEED } from '../motionSettings'
-import { keepSoftlyInside, paintPicture } from '../motionDrawing'
+import { paintPicture } from '../motionDrawing'
+import { softLine } from '../shapeEdge'
 import { pictureKey, shownPicture } from '../spotFrame'
 
 /** How long one breath takes, as the period of its sine, in milliseconds at speed 1. */
@@ -63,9 +64,10 @@ export const pulse = defineKind({
   type: 'pulse',
   title: 'Glow pulse',
   spot: true,
+  edge: { fade: (_points, _rect, env) => softLine(12 * env.unit()) },
   settings: [AMOUNT, SPEED, FLOW],
   pass: 'redraw',
-  draw(c, layer, rect, env, { amount, speed }) {
+  draw(c, layer, rect, env, { amount, speed, edge }) {
     const source = env.source
     if (!source || amount <= 0) return
     const pixels = c.canvas ? c.canvas.width / env.width : 1
@@ -118,7 +120,12 @@ export const pulse = defineKind({
       o.fillStyle = g
       o.fillRect(0, 0, env.width, env.height)
     }
-    keepSoftlyInside(o, layer, rect, env, pixels, 12 * env.unit())
+    const mask = edge.mask()
+    if (mask) {
+      o.globalCompositeOperation = 'destination-in'
+      o.drawImage(mask.canvas, mask.x, mask.y, mask.w, mask.h)
+      o.globalCompositeOperation = 'source-over'
+    }
     c.drawImage(o.canvas, 0, 0, env.width, env.height)
   },
 })

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  insideFade,
   pictureColour,
   pictureKey,
   pictureReady,
@@ -51,22 +50,6 @@ describe('spotPoints', () => {
       { x: 1920, y: 0 },
       { x: 1920, y: 540 },
     ])
-  })
-})
-
-describe('insideFade', () => {
-  const square = [
-    { x: 0, y: 0 },
-    { x: 100, y: 0 },
-    { x: 100, y: 100 },
-    { x: 0, y: 100 },
-  ]
-
-  it('is nothing outside the shape and on its line, whole from the margin in', () => {
-    expect(insideFade(square, 150, 50, 20)).toBe(0)
-    expect(insideFade(square, 0.0001, 50, 20)).toBeLessThan(0.01)
-    expect(insideFade(square, 10, 50, 20)).toBeCloseTo(0.5)
-    expect(insideFade(square, 50, 50, 20)).toBe(1)
   })
 })
 

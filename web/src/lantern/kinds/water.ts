@@ -8,6 +8,7 @@ export const water = defineKind({
   type: 'water',
   title: 'Running water',
   spot: true,
+  edge: 'clipped',
   settings: [AMOUNT, SPEED],
   tick(layer, rect, _env, _t, { u, amount, speed }) {
     const parts = layer.parts

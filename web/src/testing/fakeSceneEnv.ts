@@ -23,7 +23,6 @@ export function fakeSceneEnv(clock = 0): SceneEnv {
       settingValue(layer.spec.kind, layer.spec.settings, id),
     pictureColours: () => null,
     scratchContext: () => null,
-    maskContext: () => null,
   }
 }
 

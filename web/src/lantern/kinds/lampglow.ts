@@ -1,7 +1,8 @@
 /** Lamp glow: a warm pool of light around a lit lamp, flickering. */
 import { defineKind } from '../motionKind'
 import { AMOUNT, GLOW, SPEED } from '../motionSettings'
-import { GLOW_REACH, edgeDistance, glowLight } from '../motionDrawing'
+import { glowLight } from '../motionDrawing'
+import { glowRadius } from '../shapeEdge'
 import { LAMP_REACH_PX, lampFlicker, lampGlowColour } from '../lampGlow'
 
 /** How opaque a lamp's light is at the flame at Glow 1, before it flickers. */
@@ -20,8 +21,9 @@ export const lampglow = defineKind({
   type: 'lampglow',
   title: 'Lamp glow',
   spot: true,
+  edge: 'stops-short',
   settings: [AMOUNT, SPEED, GLOW],
-  draw(c, layer, rect, env, { amount, speed }) {
+  draw(c, layer, rect, env, { amount, speed, edge }) {
     const glow = env.setting(layer, 'glow')
     if (amount <= 0 || glow <= 0) return
     // As the moon's glow: a mark outside the shape sends the light to the middle of the
@@ -30,7 +32,7 @@ export const lampglow = defineKind({
     // The pool keeps its size; only its brightness wavers.
     const radius = Math.min(
       LAMP_REACH_PX * env.k() * amount,
-      GLOW_REACH * edgeDistance(light, layer, env),
+      glowRadius(light, edge.outline),
     )
     if (radius <= 0) return
     const a = LAMP_PEAK_ALPHA * glow * lampFlicker(env.clock * speed)

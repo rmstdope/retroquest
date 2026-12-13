@@ -63,6 +63,49 @@ describe('the table of kinds', () => {
     }
   })
 
+  it('says of every kind how it meets the line of its drawn shape', () => {
+    const meeting = (edge: (typeof MOTION_KINDS)[number]['edge']): string => {
+      if (typeof edge === 'string') return edge
+      return edge.clip === false ? 'faded, not clipped' : 'faded'
+    }
+    const kinds: Record<string, string[]> = {}
+    for (const kind of MOTION_KINDS)
+      (kinds[meeting(kind.edge)] ??= []).push(kind.type)
+    for (const names of Object.values(kinds)) names.sort()
+    expect(kinds).toEqual({
+      clipped: [
+        'bubbles',
+        'drips',
+        'fire',
+        'glints',
+        'heathaze',
+        'lightshafts',
+        'ripples',
+        'stars',
+        'water',
+      ],
+      faded: [
+        'birds',
+        'clouds',
+        'current',
+        'dust',
+        'embers',
+        'fireflies',
+        'leaves',
+        'mist',
+        'pulse',
+        'rain',
+        'shadows',
+        'sparkles',
+        'sway',
+        'waver',
+      ],
+      'faded, not clipped': ['lightning'],
+      spills: ['smoke'],
+      'stops-short': ['lampglow', 'moonglow'],
+    })
+  })
+
   it.each(MOTION_KINDS.map((kind) => kind.type))(
     'seeds, steps and draws %s in a scene without a switch of its own',
     (kind) => {

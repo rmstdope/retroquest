@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  cloudCount,
-  fadeAlpha,
-  fadeBand,
-  innerEdges,
-  makePuffs,
-  skyTint,
-} from './clouds'
+import { cloudCount, fadeBand, makePuffs, skyTint } from './clouds'
 import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from './motionDrawing'
 
 /** A rectangle as corners. */
@@ -18,45 +11,6 @@ function corners(x0: number, y0: number, x1: number, y1: number) {
     { x: x0, y: y1 },
   ]
 }
-
-/** The fade of a rectangle drawn in picture fractions, on a 960 by 540 picture. */
-function fadeOf(x0: number, y0: number, x1: number, y1: number, band = 50) {
-  const fractions = corners(x0, y0, x1, y1)
-  const points = fractions.map((p) => ({ x: p.x * 960, y: p.y * 540 }))
-  const edges = innerEdges(points, fractions)
-  return (x: number, y: number) => fadeAlpha(points, edges, band, x, y)
-}
-
-describe('fadeAlpha', () => {
-  it('is nothing on an edge inside the picture and outside the shape, and full past the band', () => {
-    const fade = fadeOf(0.25, 0.25, 0.75, 0.75)
-    expect(fade(240.01, 270)).toBeLessThan(0.001)
-    expect(fade(100, 270)).toBe(0)
-    expect(fade(265, 270)).toBeCloseTo(0.5)
-    expect(fade(480, 270)).toBe(1)
-    expect(fade(480, 404.99)).toBeLessThan(0.001)
-  })
-
-  it('does not fade along the picture’s own border', () => {
-    const fade = fadeOf(0, 0, 1, 0.5)
-    expect(fade(0.5, 0.5)).toBe(1)
-    expect(fade(959.5, 100)).toBe(1)
-    expect(fade(480, 269.99)).toBeLessThan(0.001)
-  })
-
-  it('follows a slanted outline', () => {
-    const fractions = [
-      { x: 0, y: 0 },
-      { x: 1, y: 0 },
-      { x: 0, y: 1 },
-    ]
-    const points = fractions.map((p) => ({ x: p.x * 960, y: p.y * 540 }))
-    const edges = innerEdges(points, fractions)
-    expect(edges).toHaveLength(1)
-    expect(fadeAlpha(points, edges, 50, 479, 269.5)).toBeLessThan(0.01)
-    expect(fadeAlpha(points, edges, 50, 100, 100)).toBe(1)
-  })
-})
 
 describe('fadeBand', () => {
   it('is at most 70 pixels of a 960 wide picture, scaled to the picture', () => {

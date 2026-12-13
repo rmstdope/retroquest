@@ -9,7 +9,7 @@ export const smoke = defineKind({
   title: 'Smoke',
   spot: true,
   settings: [AMOUNT, SPEED],
-  clipToShape: false,
+  edge: 'spills',
   tick(layer, rect, _env, t, { u, amount, speed }) {
     const parts = layer.parts
     if (due(layer.ticks - 1, 22, amount))

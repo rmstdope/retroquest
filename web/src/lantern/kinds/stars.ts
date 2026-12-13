@@ -9,6 +9,7 @@ export const stars = defineKind({
   type: 'stars',
   title: 'Twinkling stars',
   spot: true,
+  edge: 'clipped',
   settings: [AMOUNT, SPEED],
   seed(layer, rect, env, { amount }) {
     for (let i = 0; i < floatCount(90, areaOf(layer), amount); i++)

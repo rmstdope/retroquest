@@ -49,6 +49,7 @@ export const bubbles = defineKind({
   type: 'bubbles',
   title: 'Bubbles',
   spot: true,
+  edge: 'clipped',
   settings: [AMOUNT, SPEED],
   seed(layer, rect, env, { amount }) {
     bubblesOfLayer.set(layer, [])

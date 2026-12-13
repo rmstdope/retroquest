@@ -1,5 +1,6 @@
 /** Fireflies: a few pulsing greenish lights over the lower picture, or inside a drawn shape. */
 import { defineKind } from '../motionKind'
+import { SPECK_EDGE } from '../shapeEdge'
 import { AMOUNT, SPEED, band } from '../motionSettings'
 import { floatCount, rnd } from '../motionGeometry'
 import { allowed, areaOf, fade, placeIn } from '../motionDrawing'
@@ -9,6 +10,7 @@ export const fireflies = defineKind({
   type: 'fireflies',
   title: 'Fireflies',
   spot: false,
+  edge: SPECK_EDGE,
   settings: [AMOUNT, SPEED],
   defaultSpot: band(0.1, 0.5, 0.9, 0.9),
   seed(layer, rect, _env, { u, amount }) {
@@ -46,10 +48,10 @@ export const fireflies = defineKind({
       }
     }
   },
-  draw(c, layer, _rect, env) {
+  draw(c, layer, _rect, env, { edge }) {
     const t = env.clock
     for (const p of layer.parts) {
-      fade(c, layer, env, p.x, p.y)
+      fade(c, layer, edge, p.x, p.y)
       const a = Math.max(0, Math.sin(t / 700 + p.ph))
       const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r)
       g.addColorStop(0, `rgba(230,255,130,${a})`)

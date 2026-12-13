@@ -7,6 +7,7 @@ export const ripples = defineKind({
   type: 'ripples',
   title: 'Pond ripples',
   spot: true,
+  edge: 'clipped',
   settings: [AMOUNT, SPEED, STRENGTH],
   pass: 'redraw',
   draw(c, layer, rect, env, { amount, speed }) {

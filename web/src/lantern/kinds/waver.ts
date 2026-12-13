@@ -5,7 +5,8 @@
  */
 import { defineKind } from '../motionKind'
 import { AMOUNT, SPEED } from '../motionSettings'
-import { insideFade, shownPicture, spotPoints } from '../spotFrame'
+import { shownPicture } from '../spotFrame'
+import { fadeOver } from '../shapeEdge'
 
 /** The height of the rows the shape is redrawn in, and the width of their pieces. */
 const ROW = 3
@@ -29,21 +30,20 @@ export const waver = defineKind({
   type: 'waver',
   title: 'Ghostly waver',
   spot: true,
+  edge: fadeOver(36, 0.3),
   settings: [AMOUNT, SPEED],
   pass: 'redraw',
-  draw(c, layer, rect, env, { amount, speed }) {
+  draw(c, _layer, rect, env, { amount, speed, edge }) {
     if (amount <= 0) return
     const pixels = c.canvas ? c.canvas.width / env.width : 1
     const shown = shownPicture(env, pixels)
     if (!shown) return
-    const points = spotPoints(layer, env)
     const k = env.k()
     const t = env.clock * speed
-    const margin = Math.min(36 * env.unit(), 0.3 * Math.min(rect.w, rect.h))
     for (let y = rect.y; y < rect.y + rect.h; y += ROW) {
       const push = waverPush(y - rect.y, t, amount, k)
       for (let x = rect.x; x < rect.x + rect.w; x += PIECE) {
-        const fade = insideFade(points, x + PIECE / 2, y, margin)
+        const fade = edge.shows(x + PIECE / 2, y)
         if (fade <= 0) continue
         c.drawImage(
           shown,

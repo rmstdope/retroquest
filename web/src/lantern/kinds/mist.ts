@@ -1,24 +1,19 @@
 /** Mist: wide low puffs drifting across the lower picture, or inside a drawn shape. */
 import { defineKind } from '../motionKind'
+import { SPECK_EDGE } from '../shapeEdge'
 import { AMOUNT, SPEED, band } from '../motionSettings'
 import { floatCount, rnd, spanAcross } from '../motionGeometry'
-import { areaOf, comeBackIn, fadeAt, placeIn } from '../motionDrawing'
-import type { Layer, SceneEnv } from '../motionKind'
+import { areaOf, comeBackIn, placeIn } from '../motionDrawing'
+import type { LayerEdge } from '../motionKind'
 
 /** How much of itself a mist puff of radius `r` centred at (`x`, `y`) shows: it is gone before its flat top or bottom, or its sides, reach the line, so the line never cuts one. */
-function fadeOfPuff(
-  layer: Layer,
-  env: SceneEnv,
-  x: number,
-  y: number,
-  r: number,
-): number {
+function fadeOfPuff(edge: LayerEdge, x: number, y: number, r: number): number {
   return Math.min(
-    fadeAt(layer, env, x, y),
-    fadeAt(layer, env, x, y - 0.2 * r),
-    fadeAt(layer, env, x, y + 0.2 * r),
-    fadeAt(layer, env, x - 0.5 * r, y),
-    fadeAt(layer, env, x + 0.5 * r, y),
+    edge.shows(x, y),
+    edge.shows(x, y - 0.2 * r),
+    edge.shows(x, y + 0.2 * r),
+    edge.shows(x - 0.5 * r, y),
+    edge.shows(x + 0.5 * r, y),
   )
 }
 
@@ -27,6 +22,7 @@ export const mist = defineKind({
   type: 'mist',
   title: 'Mist',
   spot: false,
+  edge: SPECK_EDGE,
   settings: [AMOUNT, SPEED],
   defaultSpot: band(0, 0.6, 1, 1),
   seed(layer, rect, _env, { u, amount, speed }) {
@@ -69,10 +65,10 @@ export const mist = defineKind({
       if (p.x - p.r > rect.x + rect.w) p.x = rect.x - p.r
     }
   },
-  draw(c, layer, _rect, env) {
+  draw(c, layer, _rect, _env, { edge }) {
     for (const p of layer.parts) {
       if (layer.points)
-        c.globalAlpha = layer.alpha * fadeOfPuff(layer, env, p.x, p.y, p.r)
+        c.globalAlpha = layer.alpha * fadeOfPuff(edge, p.x, p.y, p.r)
       const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r)
       g.addColorStop(0, 'rgba(240,244,240,.22)')
       g.addColorStop(1, 'rgba(240,244,240,0)')

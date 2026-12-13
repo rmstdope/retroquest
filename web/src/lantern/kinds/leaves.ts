@@ -1,5 +1,6 @@
 /** Leaves: a few leaves falling now and then over the picture, or inside a drawn shape. */
 import { defineKind } from '../motionKind'
+import { SPECK_EDGE } from '../shapeEdge'
 import { AMOUNT, SPEED, WHOLE_PICTURE } from '../motionSettings'
 import { BASE_HEIGHT, BASE_WIDTH, rnd, spanAcross } from '../motionGeometry'
 import { allowed, areaOf, fade, placeIn } from '../motionDrawing'
@@ -22,6 +23,7 @@ export const leaves = defineKind({
   type: 'leaves',
   title: 'Leaves',
   spot: false,
+  edge: SPECK_EDGE,
   settings: [AMOUNT, SPEED],
   defaultSpot: WHOLE_PICTURE,
   tick(layer, rect, env, t, { u, amount, speed }) {
@@ -67,9 +69,9 @@ export const leaves = defineKind({
       if (p.y > bottom) parts.splice(i, 1)
     }
   },
-  draw(c, layer, _rect, env, { u }) {
+  draw(c, layer, _rect, _env, { u, edge }) {
     for (const p of layer.parts) {
-      fade(c, layer, env, p.x, p.y)
+      fade(c, layer, edge, p.x, p.y)
       c.save()
       c.translate(p.x, p.y)
       c.rotate(Math.sin(p.l) * 1.2)
