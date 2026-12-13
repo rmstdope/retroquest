@@ -1,5 +1,13 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  vi,
+  onTestFinished,
+} from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import JournalPanel from './JournalPanel.vue'
@@ -82,6 +90,7 @@ describe('JournalPanel', () => {
       w.findAll('.lq-row-name').map((n) => n.text())
     const bag = mountJournal('bag')
     const spells = mount(JournalPanel, { props: { tab: 'spells' } })
+    onTestFinished(() => spells.unmount())
     expect(names(bag)).toEqual(['Apple ×2'])
     expect(names(spells)).toEqual([])
 
@@ -90,7 +99,6 @@ describe('JournalPanel', () => {
 
     expect(names(bag)).toEqual(['Bread', 'Apple ×2'])
     expect(names(spells)).toEqual(['Revive'])
-    spells.unmount()
   })
 
   it('lists the bag with display names and stack counts', () => {
