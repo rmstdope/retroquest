@@ -556,6 +556,10 @@ Teleportation arrival point only (no cardinal exits)
 
 ## Golden Path (Detailed, Step-by-Step)
 
+Each command here is one `ACT3_GOLDEN_PATH` (or the completing command) plays, written as it
+is typed and in the path's order; `web/src/testing/designGoldenPaths.test.ts` fails otherwise.
+A line marked optional is a branch and is not checked.
+
 This sequence completes all Act III requirements in a linear path. Each step lists the room, the exact commands to enter, and their direct consequences.
 
 ### Act Start — Mira’s Hut and Teleportation
@@ -565,7 +569,7 @@ This sequence completes all Act III requirements in a linear path. Each step lis
 -   Commands and yields:
     -   Elior already carries his family heirloom, the Ancient Amulet, from the first turn of Act III (no step needed).
     -   `talk to Mira` → Starts “The Three Virtues”; Mira explains the relics and gives Elior the Keepsake Note.
-    -   `examine keepsake note` → Reads the note and starts “Echoes of the Hidden Bond.” The note is in Mira’s hand and says only that Elior must read what the relics’ makers left behind.
+    -   `examine note` → Reads the note and starts “Echoes of the Hidden Bond.” The note is in Mira’s hand and says only that Elior must read what the relics’ makers left behind.
 
 2. Room: Mira’s Hut
 
@@ -596,9 +600,9 @@ This sequence completes all Act III requirements in a linear path. Each step lis
 
 -   Commands and yields:
     -   `east` → Moves from Shoreline Markers to Outer Wards.
-    -   `search` → Describes three leaning warding pillars and drowned courtyard.
-    -   `cast purify on warding pillars` → Cleanses brine/coral, allowing sigils to hold.
-    -   `use moon rune shards with warding pillars` → Engraves the Moon Sigil across the pillars; stabilizes the ward; completes “Tideward Sigils”; weakens sanctum flood wards.
+    -   Optional: `search` → Describes three leaning warding pillars and drowned courtyard.
+    -   `cast purify on pillars` → Cleanses brine/coral, allowing sigils to hold.
+    -   `use moon rune shards with pillars` → Engraves the Moon Sigil across the pillars; stabilizes the ward; completes “Tideward Sigils”; weakens sanctum flood wards.
 
 6. Room: Collapsed Pier
 
@@ -627,9 +631,10 @@ This sequence completes all Act III requirements in a linear path. Each step lis
     -   `east` → Enters the Sanctum after both Tideward Sigils and Lanterns of the Deeps are complete.
     -   Arriving → the lights go out; the guardian says “Walk.” Casting light is refused (“Here you go without it.”).
     -   `east` (three times) → Wades into the black water: cold to the knees; a voice like Mira’s telling Elior to turn back; water at the chest with Cedric out of sight. On the third step the water parts, the Crystal of Light appears and the guardian asks, “You came through. What did you not abandon?”
-    -   `west` from a step → Wades back to the edge, no penalty. `west` from the edge leaves the sanctum. Leaving and returning before the vow puts Elior at the edge again.
-    -   `talk to tide-born guardian` → Before the vow: walk east, and the guardian will ask one thing. After the vow: the guardian tells of Aren, who asked to have later visitors tested as he was.
-    -   `say myself to tide-born guardian` → Before the third step: “Walk first.” At the third step: vow accepted; the guardian explains what it meant, the sigils kindle again, the sanctum is lit for good, and `take crystal of light` works. Taking the crystal earlier is refused by the wards. The relic can be taken only after completing “Tideward Sigils” and “Lanterns of the Deeps”.
+    -   Optional: `west` from a step → Wades back to the edge, no penalty. `west` from the edge leaves the sanctum. Leaving and returning before the vow puts Elior at the edge again.
+    -   Optional: `talk to tide-born guardian` → Before the vow: walk east, and the guardian will ask one thing. After the vow: the guardian tells of Aren, who asked to have later visitors tested as he was.
+    -   `say myself to tide-born guardian` → Before the third step: “Walk first.” At the third step: vow accepted; the guardian explains what it meant, the sigils kindle again, the sanctum is lit for good, and the crystal can be taken.
+    -   `take crystal` → Takes the Crystal of Light. Taking it earlier is refused by the wards. The relic can be taken only after completing “Tideward Sigils” and “Lanterns of the Deeps”.
     -   Progress through the walk is saved: a save made mid-walk loads on the same step.
 
 10. Room: Tidal Causeway
@@ -646,8 +651,8 @@ This sequence completes all Act III requirements in a linear path. Each step lis
 
 -   Commands and yields:
     -   `talk to ash scholar` → Points you toward Mirror Terraces and Obsidian Outcrops; gives a Brass Mirror Segment and a Charred Notebook (optional reading).
-    -   `examine Emberwater Canteen` → Reveals another Brass Mirror Segment.
-    -   `take brass mirror segment` → Adds the segment to inventory.
+    -   `examine canteen` → Reveals another Brass Mirror Segment.
+    -   `take mirror segment` → Adds the segment to inventory.
 
 12. Room: Obsidian Outcrops
 
@@ -661,7 +666,7 @@ This sequence completes all Act III requirements in a linear path. Each step lis
 
 -   Commands and yields:
     -   `east` → Enters Mirror Terraces from Obsidian Outcrops.
-    -   `search` → Shows sockets, mounts, and the etched light channels.
+    -   Optional: `search` → Shows sockets, mounts, and the etched light channels.
     -   `examine inscription` → Reads the Charred Inscription (the three Wardens’ promise) and records the second “Echoes of the Hidden Bond” clue; the amulet glows and the woman’s face is Lysa’s; ash rain falls; Mira requires the inscription before the party can leave Mount Ember.
     -   `examine mirror mount` → Provides lore on the mirror system and its purpose.
     -   `take brass mirror segment` → Takes the segment revealed by examining the mount.
@@ -685,7 +690,7 @@ This sequence completes all Act III requirements in a linear path. Each step lis
     -   `north` → Returns to Mirror Terraces; `east` enters Fumarole Passages.
     -   `use vent stone` (three times) → Synchronizes the vents.
     -   `use heat-ward mix` → Applies the heat ward: the vents start a steady breath (out, pause, in) and the south exit is listed.
-    -   `rest` twice → The breath goes out → pause → in (it always starts on the out-breath on entry; `wait` does the same as `rest`).
+    -   `rest` twice → The breath goes out → pause → in (it always starts on the out-breath on entry; waiting does the same as resting).
 
 16. Room: Phoenix Crater (Reveal the Phoenix)
 
@@ -719,7 +724,7 @@ This sequence completes all Act III requirements in a linear path. Each step lis
 -   Commands and yields:
     -   `north` → Enters the Tool Cache; `search` reveals the locked Supply Crate.
     -   `use key with supply crate` → Unlocks the crate.
-    -   `open crate` → Opens supply crates holding structural materials.
+    -   `open supply crate` → Opens supply crates holding structural materials.
     -   `take reinforced braces` → Adds Reinforced Braces to inventory.
     -   `take support straps` → Adds Support Straps to inventory.
     -   `take wedge blocks` → Adds Wedge Blocks to inventory.
@@ -728,9 +733,9 @@ This sequence completes all Act III requirements in a linear path. Each step lis
 
 -   Commands and yields:
     -   `east` → Enters the galleries from Tool Cache.
-    -   `use reinforced braces with fallen rock` → Stabilizes the collapse.
-    -   `use support straps with fallen rock` → Secures the supports.
-    -   `use wedge blocks with fallen rock` → Frees the blocked passage.
+    -   `use reinforced braces with rock` → Stabilizes the collapse.
+    -   `use support straps with rock` → Secures the supports.
+    -   `use wedge blocks with rock` → Frees the blocked passage.
     -   `talk to miners` → Completes “Miners’ Rescue” (no escort sequence); opens a stable inner route to the Echo Chambers.
 
 22. Room: Echo Chambers
@@ -753,7 +758,7 @@ This sequence completes all Act III requirements in a linear path. Each step lis
 
 -   Commands and yields:
     -   `east` → Enters Dragon’s Hall after “Oath of Stillness” is complete.
-    -   `talk to dragon` → Grants the Dragon’s Memory (Storytelling Quest 3/3; completes the Storytelling Quest when combined with earlier clues): Aren and Lysa, Wardens of the Dawn, became the ward and, the Dragon says, are warded away, not dead. The Dragon echoes “Power follows purpose; purpose follows truth.” The Ancient Amulet glows a third time and shows Aren and Lysa together, and the Dragon names it the anchor of the ward. The mines fall silent. The dream voice speaks once; the Dragon says it is “the friend who stayed behind.”
+    -   `talk to ancient dragon` → Grants the Dragon’s Memory (Storytelling Quest 3/3; completes the Storytelling Quest when combined with earlier clues): Aren and Lysa, Wardens of the Dawn, became the ward and, the Dragon says, are warded away, not dead. The Dragon echoes “Power follows purpose; purpose follows truth.” The Ancient Amulet glows a third time and shows Aren and Lysa together, and the Dragon names it the anchor of the ward. The mines fall silent. The dream voice speaks once; the Dragon says it is “the friend who stayed behind.”
 
 25. Room: Dragon’s Hall (Relic Trial)
 

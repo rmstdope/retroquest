@@ -447,71 +447,75 @@ Optional virtue moments; none blocks the golden path, none adds a puzzle or comb
 
 ## Golden Path (Optimal Solution to Complete Act I)
 
+Each command here is one `ACT1_GOLDEN_PATH` (or the completing command) plays, written as it
+is typed and in the path's order; `web/src/testing/designGoldenPaths.test.ts` fails otherwise.
+A line marked optional is a branch and is not checked.
+
 0.  **The Dream:**
 
-    - Talk to the voice. _The whisper says the three words and Elior's name, and he wakes in Elior's Cottage with the tune still going out by the hearth. Three words are already slipping; he writes them down._
+    - `talk to voice`. _The whisper says the three words and Elior's name, and he wakes in Elior's Cottage with the tune still going out by the hearth. Three words are already slipping; he writes them down._
 
 1.  **Elior’s Cottage:**
 
-    - Use lantern to light up the room. _The lantern illuminates the cottage, revealing Elior’s journal; the bread already lies on the table._
-      - Take bread. _Bread is added to inventory._
-      - Take lantern. _The lit lantern is added to inventory; it will light the dark Abandoned Shed._
-      - Read journal. Opens up new conversion story with Grandmother. _The dream entry records the voice that called for help, achingly familiar but unplaced._
-    - Speak to Grandmother for advice. _She is humming the cradle tune at the hearth and stops. Grandmother gives hints about the village and Elior’s destiny, and teaches you the `revive` spell. When Elior tells her the three words the voice said (the same talk, after the journal), she goes quiet and says only "Some voices are older than memory."_
+    - `use lantern` to light up the room. _The lantern illuminates the cottage, revealing Elior’s journal; the bread already lies on the table._
+      - `take bread`. _Bread is added to inventory._
+      - `take lantern`. _The lit lantern is added to inventory; it will light the dark Abandoned Shed._
+      - `use journal` to read it. Opens up new conversion story with Grandmother. _The dream entry records the voice that called for help, achingly familiar but unplaced._
+    - `talk to grandmother` for advice. _She is humming the cradle tune at the hearth and stops. Grandmother gives hints about the village and Elior’s destiny, and teaches you the `revive` spell. When Elior tells her the three words the voice said (the same talk, after the journal), she goes quiet and says only "Some voices are older than memory."_
       - Spell Learned: `revive` (can not be used until magic is learned for real)
-    - Search the cottage and find the faded photograph.
-    - Examine the photograph to read the message on its back, take it, then show it to Grandmother to learn more about Elior's family. _She points him to the old fisherman at the Riverbank, who will remember his mother._
+    - `search` the cottage and find the faded photograph.
+    - `examine faded photograph` to read the message on its back, `take faded photograph`, then `use faded photograph with grandmother` to learn more about Elior's family. _She points him to the old fisherman at the Riverbank, who will remember his mother._
     - **Note:** You cannot leave Elior’s Cottage until you have completed the sub-quest _Hint of magic_ by learning the 'revive' spell from Grandmother.
 
 2.  **Vegetable Field:**
 
-    - Take rusty trowel. _Trowel is added to inventory._
-    - Use the trowel with the earth to uncover the hidden coin (examining the earth shows a glint). _Coin (1st) is added to inventory._
-    - Take dull knife. _Dull knife is added to inventory._
-    - Attempt to cast `revive` (fails, but hints at magic). _Nothing happens, but Elior feels a strange energy._
+    - `take rusty trowel`. _Trowel is added to inventory._
+    - `use trowel with earth` to uncover the hidden coin (examining the earth shows a glint). _Coin (1st) is added to inventory._
+    - `take knife` (the dull knife). _Dull knife is added to inventory._
+    - `cast revive` (fails, but hints at magic). _Nothing happens, but Elior feels a strange energy._
 
 3.  **Chicken Coop:**
 
-    - Take egg. _Egg is added to inventory._
-    - Use bread to feed chickens, obtain hidden key. _In the commotion the key Grandmother hid long ago is knocked from a high rafter. Bread is removed from inventory, key is added to inventory._
+    - `use bread with chicken` to feed them and obtain the hidden key. _In the commotion the key Grandmother hid long ago is knocked from a high rafter. Bread is removed from inventory, key is added to inventory._
+    - `take key`, then `take egg`. _Egg is added to inventory._
 
 4.  **Village Square:**
 
-    - Take bucket. _Bucket is added to inventory._
-    - Speak to villager for rumors. _Tilda, the baker's wife, shares information about the darkness affecting the village: King Alden is said to be ill and the roads are no longer safe, and a cloaked stranger was seen asking after an old amulet._
+    - `take bucket`. _Bucket is added to inventory._
+    - `talk to villager` for rumors. _Tilda, the baker's wife, shares information about the darkness affecting the village: King Alden is said to be ill and the roads are no longer safe, and a cloaked stranger was seen asking after an old amulet._
 
 5.  **Village Well:**
 
-    - Examine the well. _Elior peers into the depths, noticing the stonework and the faint, unsettling shimmer on the water's surface. This observation hints that the well is not as pure as it seems and might need cleansing._
-    - Use the bucket with the well (`Use with...`, then Well) to draw water. _The water comes up murky, with a sour smell, hinting that the well is not as pure as it seems and might need cleansing._
+    - `examine well`. _Elior peers into the depths, noticing the stonework and the faint, unsettling shimmer on the water's surface. This observation hints that the well is not as pure as it seems and might need cleansing._
+    - `use bucket with well` to draw water. _The water comes up murky, with a sour smell, hinting that the well is not as pure as it seems and might need cleansing._
       - Item used: `bucket` (for observation)
 
 6.  **Blacksmith’s Forge:**
 
-    - Give coin (1st) to Blacksmith to get dull knife sharpened. _Coin (1st) is removed from inventory, dull knife is transformed to sharp knife._
+    - `talk to blacksmith` for advice. _Blacksmith gives tips on using tools and mentions strange happenings._
+    - `use coin with blacksmith` to get the dull knife sharpened. _Coin (1st) is removed from inventory, dull knife is transformed to sharp knife._
       - Item used: `coin` (1st), `dull knife`
       - Item obtained: `sharp knife`
-    - Speak to blacksmith for advice. _Blacksmith gives tips on using tools and mentions strange happenings._
 
 7.  **Abandoned Shed (First Visit):**
 
-    - Use key with shed door. _Key is removed from inventory, shed door is unlocked, revealing the interior. A frightened mew: a small cat bolts behind the crates._
+    - `use key with door` (the shed door). _Key is removed from inventory, shed door is unlocked, revealing the interior. A frightened mew: a small cat bolts behind the crates._
       - Item used: `key` (on `shed door`)
-    - Find Mysterious Box. _The box is intricately locked, and the key doesn't fit this lock: it has no keyhole, and its runes do not answer to hands._
-    - Talk to Patches (call her by name). _She creeps out and lets Elior carry her; the quest log points him to Hemlock at the General Store._
-    - Search shed. _The shed is dark; holding the lit lantern high, Elior finds a fishing rod and a small magnet amidst the clutter. Without a light, it is too dark to rummage._
-    - Take fishing rod. _Fishing rod is added to inventory._
-    - Take magnet. _Magnet is added to inventory._
+    - Find the Mysterious Box. _The box is intricately locked, and the key doesn't fit this lock: it has no keyhole, and its runes do not answer to hands._
+    - `talk to patches` (call her by name). _She creeps out and lets Elior carry her; the quest log points him to Hemlock at the General Store._
+    - `search` the shed. _The shed is dark; holding the lit lantern high, Elior finds a fishing rod and a small magnet amidst the clutter. Without a light, it is too dark to rummage._
+    - `take fishing rod`. _Fishing rod is added to inventory._
+    - `take magnet`. _Magnet is added to inventory._
 
 7.5. **Visit Mira’s Hut:**
 
-    - Speak to Mira. _Mira greets Elior warmly, offering encouragement and subtle hints about the journey ahead. The Ancient Amulet on its stand is faintly warm. She reminds Elior to seek out the rare flower and to pay attention to the well and the glade, as they may hold secrets vital to his quest._
+    - `talk to mira`. _Mira greets Elior warmly, offering encouragement and subtle hints about the journey ahead. The Ancient Amulet on its stand is faintly warm. She reminds Elior to seek out the rare flower and to pay attention to the well and the glade, as they may hold secrets vital to his quest._
 
 8.  **General Store:**
 
-    - Speak to the shopkeeper. _Old Man Hemlock is overjoyed to have Patches home: he pays the notice's reward and reopens the store. Patches curls up on the counter. Completes: Curiosity killed the cat._
+    - `talk to shopkeeper`. _Old Man Hemlock is overjoyed to have Patches home: he pays the notice's reward and reopens the store. Patches curls up on the counter. Completes: Curiosity killed the cat._
       - Item obtained: `coin` (2nd)
-    - Use coin (2nd) to buy rope. _Coin (2nd) is removed from inventory; rope and a bonus apple are added to inventory._
+    - `buy rope from shopkeeper` with coin (2nd). _Coin (2nd) is removed from inventory; rope and a bonus apple are added to inventory._
       - Item used: `coin` (2nd)
       - Items obtained: `rope`, `apple` (purchase bonus)
 
@@ -521,65 +525,65 @@ Optional virtue moments; none blocks the golden path, none adds a puzzle or comb
 
 10. **Old Mill:**
 
-    - Use rope with the strange mechanism. _Elior threads the rope through its gears and they jam; the whirring dies and the hum in the floorboards fades as the device stops drawing on the power beneath the mill. Rope is removed from inventory, a hidden compartment in the mechanism clunks open._
+    - `use rope with mechanism`. _Elior threads the rope through its gears and they jam; the whirring dies and the hum in the floorboards fades as the device stops drawing on the power beneath the mill. Rope is removed from inventory, a hidden compartment in the mechanism clunks open._
       - Item used: `rope`
-    - Take millstone fragment from the compartment. _Millstone fragment is added to inventory._
+    - `take millstone fragment` from the compartment. _Millstone fragment is added to inventory._
 
 11. **Return to Blacksmith's Forge:**
 
-    - Give millstone fragment to Blacksmith. _He examines it and nods. 'A fine piece from the Old Mill. They say the mill has secrets older than the village itself. Some folks with a touch of the arcane about them have even whispered tales of a magical deer seen in the Hidden Glade, a place the mill's old energies might be connected to. Be wary if you venture too deep into its workings.' He says plainly how to meet the deer, in his grandfather's words: go to the glade, sit down, rest a while, and stop looking for it._
+    - `use millstone fragment with blacksmith`. _He examines it and nods. 'A fine piece from the Old Mill. They say the mill has secrets older than the village itself. Some folks with a touch of the arcane about them have even whispered tales of a magical deer seen in the Hidden Glade, a place the mill's old energies might be connected to. Be wary if you venture too deep into its workings.' He says plainly how to meet the deer, in his grandfather's words: go to the glade, sit down, rest a while, and stop looking for it._
       - Item used: `millstone fragment`
       - Item obtained: Information (about magical deer in Hidden Glade)
 
 12. **Riverbank:**
 
-    - Speak to fisherman. _Fisherman explains his broken arm prevents him from fishing and, seeing Elior's rod, teaches him the basics of fishing._
-    - Use fishing rod with River. _Elior casts the line into the flowing River and catches a plump river fish! Fish is added to inventory._
+    - `talk to fisherman`. _Fisherman explains his broken arm prevents him from fishing and, seeing Elior's rod, teaches him the basics of fishing._
+    - `use fishing rod with river`. _Elior casts the line into the flowing River and catches a plump river fish! Fish is added to inventory._
       - Item used: `fishing rod` (with `River`)
       - Item obtained: `fish`
-    - Give fish to fisherman. _The fisherman is grateful. He speaks of strange changes in the river's water lately and teaches him the `purify` spell to cleanse water: "Your mother taught me this, by the bend. I reckon it's yours more than mine."_
+    - `use fish with fisherman`. _The fisherman is grateful. He speaks of strange changes in the river's water lately and teaches him the `purify` spell to cleanse water: "Your mother taught me this, by the bend. I reckon it's yours more than mine."_
       - Item used: `fish`
       - Spells Learned: `purify` (can not be used until magic is learned for real)
-    - Give faded photograph to fisherman. _He reads the message on the back: this very spot is the bend. Elior's mother came here near every evening to study the river's old magic, and the night before she went away she hid a tin under the smooth stone and made him promise to watch over it._
+    - `use faded photograph with fisherman`. _He reads the message on the back: this very spot is the bend. Elior's mother came here near every evening to study the river's old magic, and the night before she went away she hid a tin under the smooth stone and made him promise to watch over it._
       - Item shown: `faded photograph` (it stays with Elior)
-    - Search. _Elior tips the smooth stone aside and digs a small tin, sealed with wax, out of the mud. Inside lies the mother's letter._
-    - Take letter, then examine letter. _A water-stained fragment in his mother's hand: it warns him not to answer anyone who comes asking after the family, and names the amulet Mira keeps for Elior. Completes: The faded photograph._
+    - `search`. _Elior tips the smooth stone aside and digs a small tin, sealed with wax, out of the mud. Inside lies the mother's letter._
+    - `take letter`, then `examine letter`. _A water-stained fragment in his mother's hand: it warns him not to answer anyone who comes asking after the family, and names the amulet Mira keeps for Elior. Completes: The faded photograph._
       - Item obtained: `mother's letter`
 
 13. **Forest Path:**
 
-    - Use sharp knife with Vines. _Elior uses the sharp knife to cut through the thick vines, clearing the way to a small alcove._
+    - `use sharp knife with vines`. _Elior uses the sharp knife to cut through the thick vines, clearing the way to a small alcove._
       - Item used: `sharp knife` (with `Vines`)
       - Item removed: `Vines` (from room)
-    - Take a sturdy stick from the alcove. _Stick is added to inventory._
+    - `take stick` from the alcove (a sturdy stick). _Stick is added to inventory._
 
 14. **Hidden Glade:**
 
-    - Rest in the glade after learning about the deer. _A magical deer appears, and a rare flower blooms near the moss-covered stone._
+    - `rest` in the glade after learning about the deer. _A magical deer appears, and a rare flower blooms near the moss-covered stone._
     - Observe the deer (optional: `talk to deer` or `examine deer`). _The deer does not answer in words; its gaze drifts to the mossy stone... then to Elior, as if waiting for him to bring something to light._
-    - Take the rare flower growing near the stone. _Rare flower is added to inventory._
+    - `take rare flower` growing near the stone. _Rare flower is added to inventory._
 
 15. **Village Chapel (First Visit - Part 1):**
 
     - Walk there from the General Store, east along the village lane; the Hidden Glade is a dead end and does not lead to the chapel.
-    - Speak to priest. _The priest shares concerns about a growing shadow. He tells the story of the founders: they brought a relic to the valley and hung the chapel bell to watch over it; the relic passed quietly down their line until one night, years ago, it was lost, and the bell rang at midnight with no hand on the rope. He also mentions that he is out of matches. He usually get his matches for free from the general store._
+    - `talk to priest`. _The priest shares concerns about a growing shadow. He tells the story of the founders: they brought a relic to the valley and hung the chapel bell to watch over it; the relic passed quietly down their line until one night, years ago, it was lost, and the bell rang at midnight with no hand on the rope. He also mentions that he is out of matches. He usually get his matches for free from the general store._
 
 16. **General Store (Visit for Matches):**
 
-    - Speak to Shopkeeper. _Elior mentions the Priest needs matches. The Shopkeeper, happy to help the Priest, gives Elior a box of `matches`._
+    - `talk to shopkeeper`. _Elior mentions the Priest needs matches. The Shopkeeper, happy to help the Priest, gives Elior a box of `matches`._
       - Item obtained: `matches`
 
 17. **Village Chapel (First Visit - Part 2):**
 
-    - Use candle with matches to light a particularly dark corner of the chapel. _The flickering light reveals a small, hidden locket tucked into a crevice._
+    - `use candle with matches` to light a particularly dark corner of the chapel. _The flickering light reveals a small, hidden locket tucked into a crevice._
       - Item used: `candle`
       - Item used: `matches`
-    - Take hidden locket. _Hidden locket is added to inventory. As Elior picks up the locket, the Priest, noticing the relic, approaches. He recognizes the founders' crest, which only the founders' line wore: the line of Elior's mother, who prayed alone in the chapel the night she left and must have hidden it there for him. He then teaches Elior the `bless` spell to seek protection._
+    - `take locket` (the hidden locket). _Hidden locket is added to inventory. As Elior picks up the locket, the Priest, noticing the relic, approaches. He recognizes the founders' crest, which only the founders' line wore: the line of Elior's mother, who prayed alone in the chapel the night she left and must have hidden it there for him. He then teaches Elior the `bless` spell to seek protection._
       - Spell Learned: `bless` (can not be used until magic is learned for real)
 
 18. **Return to Mira’s Hut:**
 
-    - Give rare flower to Mira. \_Mira smiles, saying the flower is a sign of Elior's connection to the natural world. Pleased with Elior's progress and the offering, Mira teaches him the `heal` spell for mending wounds, the `unlock` spell for revealing secrets, and the `light` spell to illuminate darkness. From this point on, the spells learned can actually be used for something as Elior have learned magic for real. On the golden path Elior already carries the locket and his mother's letter, so the amulet on its stand glows brighter as he enters. Her tone then turns practical: "You'll need warmth, protection, food, boots and a map", and all the basic magic the village elders can teach. The Ancient Amulet will be his once he is truly ready. She keeps it to that one line (the scene is told in short beats so it reads well at a glance); the quest log carries the full checklist:\_
+    - `use rare flower with mira`. \_Mira smiles, saying the flower is a sign of Elior's connection to the natural world. Pleased with Elior's progress and the offering, Mira teaches him the `heal` spell for mending wounds, the `unlock` spell for revealing secrets, and the `light` spell to illuminate darkness. From this point on, the spells learned can actually be used for something as Elior have learned magic for real. On the golden path Elior already carries the locket and his mother's letter, so the amulet on its stand glows brighter as he enters. Her tone then turns practical: "You'll need warmth, protection, food, boots and a map", and all the basic magic the village elders can teach. The Ancient Amulet will be his once he is truly ready. She keeps it to that one line (the scene is told in short beats so it reads well at a glance); the quest log carries the full checklist:\_
       - Warm clothing (`travel cloak`)
       - Magical protection (cast `bless` on himself)
       - Food for the road: any four of five kinds (`bread` or `fresh bread`, `apple`, `egg`, `carrot`, `wild berries`); the checklist shows how many are gathered. The golden path gathers `wild berries`, `apple`, `egg` and `carrot`; Grandmother's `fresh bread` (talk to her after this step) also counts. The `fish` does not: the river gives only one, and it goes to the Fisherman.
@@ -592,73 +596,74 @@ Optional virtue moments; none blocks the golden path, none adds a puzzle or comb
 
 19. **Return to Abandoned Shed (Second Visit):**
 
-    - Cast `unlock` on the Mysterious Box. _A soft click is heard, and the intricate lock on the box springs open._
+    - `cast unlock on mysterious box`. _A soft click is heard, and the intricate lock on the box springs open._
       - Spell used: `unlock`
-    - Open mysterious box. _Inside, nestled on faded velvet, lies a detailed map of Willowbrook and the surrounding areas, showing landmarks and paths that are not immediately obvious. Beneath it is a folded note in his father's hand: "For when the light comes back to you." The runes fade; the box was sealed so only Elior's magic could open it. The note stays in the box and can be read again by examining it._
+    - `open mysterious box`. _Inside, nestled on faded velvet, lies a detailed map of Willowbrook and the surrounding areas, showing landmarks and paths that are not immediately obvious. Beneath it is a folded note in his father's hand: "For when the light comes back to you." The runes fade; the box was sealed so only Elior's magic could open it. The note stays in the box and can be read again by examining it._
       - Item obtained: `map` (ESSENTIAL)
 
 20. **Return to Vegetable Field:**
 
-    - Cast `revive` on the `Withered carrot`. _A faint glow envelops the carrot, and it plumps up, becoming a vibrant orange `carrot`. Elior feels his magical abilities solidify._
+    - `cast revive on withered carrot`. _A faint glow envelops the carrot, and it plumps up, becoming a vibrant orange `carrot`. Elior feels his magical abilities solidify._
       - Spell used: `revive` (on `Withered carrot`)
       - Item transformed: `Withered carrot` becomes `Fresh carrot` (in place)
-    - Take `Fresh carrot`. _Fresh carrot is added to inventory._
+    - `take carrot` (the fresh carrot). _Fresh carrot is added to inventory._
       - Item obtained: `Fresh carrot`
 
 21. **Return to Village Well:**
 
-    - Use `fishing rod` with `magnet`. _Elior attaches the magnet to the fishing rod, transforming it into a `magnetic fishing rod`._
+    - `use fishing rod with magnet`. _Elior attaches the magnet to the fishing rod, transforming it into a `magnetic fishing rod`._
       - Item used: `magnet` (consumed)
       - Item transformed: `fishing rod` becomes `magnetic fishing rod`
-    - Use `magnetic fishing rod` with `stick`. _Elior firmly attaches the stick to the magnetic fishing rod, creating an `extended magnetic fishing rod` with extended reach._
+    - `use magnetic fishing rod with stick`. _Elior firmly attaches the stick to the magnetic fishing rod, creating an `extended magnetic fishing rod` with extended reach._
       - Item used: `stick` (consumed)
       - Item transformed: `magnetic fishing rod` becomes `extended magnetic fishing rod`
-    - Cast `purify` on the `Well` item. _The water shimmers with a clear light, and a murky film on the surface dissipates. Peering down, Elior spots something metallic gleaming at the bottom._
+    - `cast purify on well`. _The water shimmers with a clear light, and a murky film on the surface dissipates. Peering down, Elior spots something metallic gleaming at the bottom._
       - Spell used: `purify`
-    - Use `extended magnetic fishing rod` with the well. _Elior carefully lowers the extended magnetic tool into the depths, and it snags a shiny ring! Something else clings to the magnet: a black-iron rune token, colder than the water. Wells do not grow things like this; someone put it there. Shiny ring and rune token are added to inventory._
+    - `use extended magnetic fishing rod with well`. _Elior carefully lowers the extended magnetic tool into the depths, and it snags a shiny ring! Something else clings to the magnet: a black-iron rune token, colder than the water. Wells do not grow things like this; someone put it there. Shiny ring and rune token are added to inventory._
       - Item used: `extended magnetic fishing rod`
       - Item obtained: `shiny ring`, `rune token`
     - _Optional:_ Use bucket with the well to tip out the murky water and draw clear water, go west and use the bucket in the Vegetable Field. _The soil drinks it in and the whole field recovers; the Shadows over Willowbrook journal records it._
 
 22. **Return to Hidden Glade:**
 
-    - Cast `light` while in the Hidden Glade. _The unnatural darkness lifts and sunlight spills into the glade. The moss-covered stone's faint inscriptions glow into view. Studying them, Elior learns the `grow` spell, a secret of the glade. Carved beneath it: "Power follows purpose; purpose follows truth." He reads it aloud and does not know what it means._
+    - `cast light` while in the Hidden Glade. _The unnatural darkness lifts and sunlight spills into the glade. The moss-covered stone's faint inscriptions glow into view. Studying them, Elior learns the `grow` spell, a secret of the glade. Carved beneath it: "Power follows purpose; purpose follows truth." He reads it aloud and does not know what it means._
       - Spell used: `light`
       - Spell Learned: `grow`
 
 23. **Return to Forest Path:**
 
-    - Cast `grow` on the bush. _The bush flourishes, producing lots of wild berries, an item that can be picked up._
+    - `cast grow on bush`. _The bush flourishes, producing lots of wild berries, an item that can be picked up._
+    - `take wild berries`.
       - Spell used: `grow`
       - Item obtained: `wild berries`
 
 24. **Return to Elior's Cottage:**
 
-    - Give hidden locket to Grandmother. _Tears well in her eyes as she recognizes it as her daughter's: it came down to Elior's mother from her, and to her from her own mother, all the way back to the founders. She thought her daughter took it with her when she left. For his journey, she gives him a warm `travel cloak` his mother meant for him._
+    - `use locket with grandmother` (the hidden locket). _Tears well in her eyes as she recognizes it as her daughter's: it came down to Elior's mother from her, and to her from her own mother, all the way back to the founders. She thought her daughter took it with her when she left. For his journey, she gives him a warm `travel cloak` his mother meant for him._
       - Item used: `hidden locket`
       - Item obtained: `travel cloak` (Completes: Warm clothing)
 
 25. **Any room (Prepare for Journey):**
 
-    - Cast `bless`. _A comforting warmth envelops Elior, steeling him for the road ahead._
+    - `cast bless`. _A comforting warmth envelops Elior, steeling him for the road ahead._
       - Spell used: `bless` (Completes: Magical protection)
 
 26. **Road to Greendale (Interactions):**
 
-    - (If `shiny ring` was obtained) Give `shiny ring` to Merchant. _The merchant, impressed by the ring\'s quality, offers a sturdy pair of `wandering boots` in trade, mentioning its usefulness on long journeys._
+    - (If `shiny ring` was obtained) `use shiny ring with merchant`. _The merchant, impressed by the ring\'s quality, offers a sturdy pair of `wandering boots` in trade, mentioning its usefulness on long journeys._
       - Item used: `shiny ring`
       - Item obtained: `wandering boots` (Completes: Sturdy footwear)
 
 27. **Return to Mira's Hut (Final Visit):**
 
-    - Give rune token to Mira. _Mira turns it over and the color drains from her face: it is a fouling sigil, and the well was poisoned on purpose. If the mill mechanism is jammed she recognises the same hand there, drinking the old power. Whoever carried it, perhaps the cloaked stranger, was searching Willowbrook "for something. Or for someone." She hands the token back: keep it close, and keep it hidden._
-    - Speak to Mira. _Seeing Elior has fulfilled all the tasks and is fully prepared, Mira looks him over and puts the `ancient amulet` in his hand. "You're ready. Or as ready as anyone gets." Then, more quietly: "I knew your parents better than I have said. Once you are truly ready, I will tell you." She sends him toward Greendale: "Once there, show the amulet to no one lightly. Those who know what it is will find you." This sets up Sir Cedric recognising the amulet in Act II._
+    - `use rune token with mira`. _Mira turns it over and the color drains from her face: it is a fouling sigil, and the well was poisoned on purpose. If the mill mechanism is jammed she recognises the same hand there, drinking the old power. Whoever carried it, perhaps the cloaked stranger, was searching Willowbrook "for something. Or for someone." She hands the token back: keep it close, and keep it hidden._
+    - `talk to mira`. _Seeing Elior has fulfilled all the tasks and is fully prepared, Mira looks him over and puts the `ancient amulet` in his hand. "You're ready. Or as ready as anyone gets." Then, more quietly: "I knew your parents better than I have said. Once you are truly ready, I will tell you." She sends him toward Greendale: "Once there, show the amulet to no one lightly. Those who know what it is will find you." This sets up Sir Cedric recognising the amulet in Act II._
       - Item obtained: `ancient amulet` (ESSENTIAL)
       - (Implicitly, all spells learned completes: Learn basic magic; `map` obtained completes: Map; `wild berries` obtained from Forest Path, `apple` from General Store, `egg` from Chicken Coop, and `carrot` from Vegetable Field are four of the five kinds and complete: Food)
 
 28. **Road to Greendale (Departure):**
 
-    - Use `map`. _Grandmother catches up on the road to say goodbye and, in the farewell, names Aren and Lysa and says someone has come for the amulet (the red-line ending), the chapel bell rings once by itself, and the `map` aligns with the landscape, revealing a hidden path that shortens the journey to Greendale. Act I is completed._
+    - `use map`. _Grandmother catches up on the road to say goodbye and, in the farewell, names Aren and Lysa and says someone has come for the amulet (the red-line ending), the chapel bell rings once by itself, and the `map` aligns with the landscape, revealing a hidden path that shortens the journey to Greendale. Act I is completed._
       - Item used: `map` (ESSENTIAL)
 
     **Items strictly necessary to complete Act I:**
