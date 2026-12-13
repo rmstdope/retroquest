@@ -109,7 +109,7 @@ describe('TitlePage', () => {
       const w = mountTitle()
       await flushPromises()
       expect(w.get('.lq-title-picture').attributes('style')).toContain(
-        'images/generated/title-screen.png',
+        'images/generated/title-screen.webp',
       )
     })
 
@@ -134,7 +134,7 @@ describe('TitlePage', () => {
       const w = mountTitle()
       await flushPromises()
       expect(w.get('.lq-title-picture').attributes('style')).toContain(
-        'images/generated/act1-the-dream.png',
+        'images/generated/act1-the-dream.webp',
       )
     })
   })
