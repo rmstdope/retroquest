@@ -1,8 +1,8 @@
 /**
- * The arithmetic of the drifting clouds: how many there are, the puffs one is
- * made of, the colours it takes from the painted sky, and how wide the band is
- * in which it thins away towards the edge of the shape drawn for it. The drawing is in
- * `kinds/clouds.ts`.
+ * The arithmetic of the drifting clouds: how many there are, the puffs one
+ * is made of, the colours it takes from the painted sky, and how wide the
+ * band is in which it thins away towards the edge of the shape drawn for it.
+ * The drawing is in `kinds/clouds.ts`.
  */
 import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from './motionDrawing'
 import { insideShape, rnd } from './motionGeometry'

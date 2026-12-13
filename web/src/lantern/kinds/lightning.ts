@@ -58,7 +58,10 @@ export const lightning = defineKind({
   draw(c, layer, rect, env, { edge }) {
     const flash = layer.parts[0]
     const source = env.source
-    if (!source || !flash || flash.l < 0) return
+    if (!source || !flash) return
+    // Made while the sky is still dark, so no flash waits for it.
+    const mask = edge.mask()
+    if (flash.l < 0) return
     const glow = env.setting(layer, 'glow')
     const strength = lightningEnvelope(flash.l) * glow * layer.alpha
     if (strength <= 0) return
@@ -66,7 +69,6 @@ export const lightning = defineKind({
     paintPicture(c, source, env)
     addPicture(c, source, env, Math.min(1, OUTSIDE_FLASH * strength), 1)
     c.globalAlpha = 1
-    const mask = edge.mask()
     flareInside(c, layer, rect, env, source, Math.min(1, strength), mask)
   },
 })

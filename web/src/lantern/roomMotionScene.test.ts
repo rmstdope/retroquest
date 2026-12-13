@@ -1567,14 +1567,21 @@ describe('lightning', () => {
         drawImage: vi.fn(),
         clip: vi.fn(),
       }
-      for (let ms = 0; ms < 20_000 && masks.length === 0; ms += 5) {
+      const frame = new Proxy(target as Record<string, unknown>, {
+        get: (t, k: string) => t[k] ?? noop,
+        set: () => true,
+      }) as unknown as CanvasRenderingContext2D
+      // The mask is made at the first frame, so the flash does not wait for it.
+      scene.draw(frame)
+      expect(masks).toHaveLength(1)
+      expect(modes).not.toContain('destination-in')
+      for (
+        let ms = 0;
+        ms < 20_000 && !modes.includes('destination-in');
+        ms += 5
+      ) {
         scene.step(5)
-        scene.draw(
-          new Proxy(target as Record<string, unknown>, {
-            get: (t, k: string) => t[k] ?? noop,
-            set: () => true,
-          }) as unknown as CanvasRenderingContext2D,
-        )
+        scene.draw(frame)
       }
       expect(made).toContainEqual({ w: 2560, h: 1440 })
       expect(modes).toContain('destination-in')

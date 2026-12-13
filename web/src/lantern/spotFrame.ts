@@ -1,10 +1,10 @@
 /**
  * What the kinds that follow a drawn shape share: the shape's corners on the
- * canvas, the frame its first side gives (the side that holds still for sway,
- * the upstream side for flowing water), the picture's colour under a point, and the copies of the painting
- * they redraw from (as shown, and turned into a shape's frame), each made once
- * for a picture and the patches over it, and never before the picture has
- * decoded.
+ * canvas, the frame its first side gives (the side that holds still for
+ * sway, the upstream side for flowing water), the picture's colour under a
+ * point, and the copies of the painting they redraw from (as shown, and
+ * turned into a shape's frame), each made once for a picture and the patches
+ * over it, and never before the picture has decoded.
  */
 import { pointPosition } from './motionGeometry'
 import { SAMPLE_HEIGHT, SAMPLE_WIDTH, paintPicture } from './motionDrawing'

@@ -16,6 +16,7 @@ test('the lightning’s flare shows inside its shape and fades past its line', a
   const flare = await page.evaluate(async () => {
     const drawing = await import('/src/lantern/motionDrawing.ts')
     const edges = await import('/src/lantern/shapeEdge.ts')
+    const { lightning } = await import('/src/lantern/kinds/lightning.ts')
     const width = 400
     const height = 200
     const picture = new OffscreenCanvas(width, height)
@@ -70,12 +71,9 @@ test('the lightning’s flare shows inside its shape and fades past its line', a
       env as never,
       env.source,
       0.5,
-      edges.edgeMask(
-        edges.outlineOf(layer as never, layer.rect, env as never),
-        layer.rect,
-        env as never,
-        edges.softLine(24),
-      ),
+      edges
+        .layerEdge(lightning, layer as never, layer.rect, env as never)
+        .mask(),
     )
     const data = c.getImageData(100, 50, 200, 100).data
     let red = 0

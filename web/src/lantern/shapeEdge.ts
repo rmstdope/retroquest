@@ -183,6 +183,7 @@ export function edgeMask(
   return { canvas, x, y, w: width / scale, h: height / scale, scale }
 }
 
+/** Each layer's mask, kept while the sizes and the fade's reach stay; a shape that changes is a new layer. */
 const masks = new WeakMap<Layer, { key: string; mask: ShapeMask | null }>()
 
 /**
