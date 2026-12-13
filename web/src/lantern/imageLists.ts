@@ -24,10 +24,10 @@ import { roomTrackId } from './musicLists'
 import { declaredAreas, type ImageArea } from './roomAreas'
 import { listedPatch, type ListedPatch } from './roomPatches'
 
-/** Width in pixels of every room image. */
-export const IMAGE_WIDTH = 1920
-/** Height in pixels of every room image. */
-export const IMAGE_HEIGHT = 1080
+/** Width in pixels the studio writes every room image at; the game's coordinate space is `PICTURE_SPACE`. */
+export const IMAGE_WIDTH = 3840
+/** Height in pixels the studio writes every room image at. */
+export const IMAGE_HEIGHT = 2160
 
 /** Width in pixels of every portrait. */
 export const PORTRAIT_WIDTH = 480

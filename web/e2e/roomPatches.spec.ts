@@ -25,6 +25,6 @@ test('the bread taken in the cottage is laid over its picture as a patch', async
   await expect(page.locator('img.lq-patch')).toHaveCount(1)
   await expect(page.locator('img.lq-patch')).toHaveAttribute(
     'src',
-    /act1-eliors-cottage\.bread-taken\.png$/,
+    /act1-eliors-cottage\.bread-taken\.webp$/,
   )
 })

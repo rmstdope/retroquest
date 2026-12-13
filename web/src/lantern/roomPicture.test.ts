@@ -1,6 +1,7 @@
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import {
   eliorPortraitUrl,
+  forgetPictureSize,
   madePatches,
   pictureThumbUrl,
   pictureExists,
@@ -14,16 +15,78 @@ import { roomTrackId } from './musicLists'
 import { ELIOR_PORTRAIT_ID, characterImages, portraitId } from './imageLists'
 import { Act1 } from '@/act1/Act1'
 
+/** Stand in a screen `width` CSS pixels wide with `ratio` device pixels each. */
+function screenOf(width: number, ratio: number, shell = false): void {
+  vi.stubGlobal('window', {
+    screen: { width },
+    devicePixelRatio: ratio,
+    ...(shell ? { desktopShell: {} } : {}),
+  })
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  forgetPictureSize()
+})
+
+describe('the size of a room picture', () => {
+  const url = () => roomPictureUrl('Act1', 'ElioCottage')
+
+  it.each([
+    [1280, 1],
+    [1920, 1],
+    [960, 2],
+  ])('is the 1920 file on a %i screen at %ix', (width, ratio) => {
+    screenOf(width, ratio)
+    expect(url()).toMatch(/images\/generated\/1920\/act1-[^/]+\.webp$/)
+  })
+
+  it.each([
+    [1280, 2],
+    [1512, 2],
+    [2560, 1],
+    [2560, 1.5],
+  ])('is the full file on a %i screen at %ix', (width, ratio) => {
+    screenOf(width, ratio)
+    expect(url()).toMatch(/images\/generated\/act1-[^/]+\.webp$/)
+  })
+
+  it('is the full file in the desktop game, whatever the screen', () => {
+    screenOf(1280, 1, true)
+    expect(url()).toMatch(/images\/generated\/act1-[^/]+\.webp$/)
+  })
+
+  it('is the full file where the screen says nothing', () => {
+    screenOf(0, 1)
+    expect(url()).toMatch(/images\/generated\/act1-[^/]+\.webp$/)
+  })
+
+  it('is decided once, so a picture keeps one address for the whole page', () => {
+    screenOf(1280, 1)
+    const first = url()
+    screenOf(1280, 2)
+    expect(url()).toBe(first)
+  })
+
+  it('goes for the patches and the title picture too', () => {
+    screenOf(1280, 1)
+    expect(roomPatchUrl('Act1', 'ElioCottage', 'bread-taken')).toMatch(
+      /\/1920\/act1-[^/]+\.bread-taken\.webp$/,
+    )
+    expect(titlePictureUrl()).toMatch(/\/1920\/title-screen\.webp$/)
+  })
+})
+
 describe('roomPictureUrl', () => {
   it("is the generated picture named by the room's image id", () => {
     expect(roomPictureUrl('Act1', 'ElioCottage')).toBe(
-      `${import.meta.env.BASE_URL}images/generated/${roomTrackId('Act1', 'ElioCottage')}.png`,
+      `${import.meta.env.BASE_URL}images/generated/${roomTrackId('Act1', 'ElioCottage')}.webp`,
     )
   })
 
   it("names another picture of the room by the room's id and its variant", () => {
     expect(roomPictureUrl('Act1', 'AbandonedShed', 'inside')).toBe(
-      `${import.meta.env.BASE_URL}images/generated/${roomTrackId('Act1', 'AbandonedShed')}-inside.png`,
+      `${import.meta.env.BASE_URL}images/generated/${roomTrackId('Act1', 'AbandonedShed')}-inside.webp`,
     )
     expect(roomPictureUrl('Act1', 'AbandonedShed', '')).toBe(
       roomPictureUrl('Act1', 'AbandonedShed'),
@@ -101,7 +164,7 @@ describe('pictureExists', () => {
 describe('room picture patches', () => {
   it('are served beside the room picture, named by image and patch', () => {
     expect(roomPatchUrl('Act1', 'VillageSquare', 'bucket-taken')).toBe(
-      `${roomPictureUrl('Act1', 'VillageSquare').replace(/\.png$/, '')}.bucket-taken.png`,
+      `${roomPictureUrl('Act1', 'VillageSquare').replace(/\.webp$/, '')}.bucket-taken.webp`,
     )
   })
 
@@ -109,7 +172,7 @@ describe('room picture patches', () => {
     expect(
       roomPatchUrl('Act1', 'AbandonedShed', 'magnet-appears', 'inside'),
     ).toBe(
-      `${roomPictureUrl('Act1', 'AbandonedShed', 'inside').replace(/\.png$/, '')}.magnet-appears.png`,
+      `${roomPictureUrl('Act1', 'AbandonedShed', 'inside').replace(/\.webp$/, '')}.magnet-appears.webp`,
     )
   })
 
@@ -143,7 +206,7 @@ describe('room picture patches', () => {
 describe('titlePictureUrl', () => {
   it('is the generated picture named by the title image id', () => {
     expect(titlePictureUrl()).toBe(
-      `${import.meta.env.BASE_URL}images/generated/title-screen.png`,
+      `${import.meta.env.BASE_URL}images/generated/title-screen.webp`,
     )
   })
 })
@@ -152,16 +215,19 @@ describe('pictureThumbUrl', () => {
   const base = `${import.meta.env.BASE_URL}images/generated/`
 
   it('names the small copy of a room picture, a variant and a patch', () => {
-    expect(pictureThumbUrl(`${base}act1-forge.png`)).toBe(
+    expect(pictureThumbUrl(`${base}act1-forge.webp`)).toBe(
       `${base}thumbs/act1-forge.webp`,
     )
-    expect(pictureThumbUrl(`${base}act1-forge-night.lamp.png`)).toBe(
+    expect(pictureThumbUrl(`${base}1920/act1-forge-night.lamp.webp`)).toBe(
       `${base}thumbs/act1-forge-night.lamp.webp`,
     )
   })
 
   it('leaves a url that is not a generated picture as it is', () => {
-    expect(pictureThumbUrl('/elsewhere/a.png')).toBe('/elsewhere/a.png')
+    expect(pictureThumbUrl('/elsewhere/a.webp')).toBe('/elsewhere/a.webp')
+    expect(pictureThumbUrl(`${base}portrait-mira.png`)).toBe(
+      `${base}portrait-mira.png`,
+    )
     expect(pictureThumbUrl('')).toBe('')
   })
 })

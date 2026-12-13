@@ -472,7 +472,7 @@ describe('useGameStore: panels held while a turn is narrated', () => {
       store.releasePanels(store.turns.at(-1)!.id, [...PANEL_GROUPS], false)
       store.releaseGains()
       expect(store.roomPatchUrls).toEqual([
-        expect.stringContaining('act1-eliors-cottage.bread-taken.png'),
+        expect.stringContaining('act1-eliors-cottage.bread-taken.webp'),
       ])
     })
 
@@ -485,12 +485,12 @@ describe('useGameStore: panels held while a turn is narrated', () => {
       }
       made(store, ['lantern-lit'])
       expect(store.roomPatchUrls).toEqual([
-        expect.stringContaining('act1-eliors-cottage.lantern-lit.png'),
+        expect.stringContaining('act1-eliors-cottage.lantern-lit.webp'),
       ])
       made(store, ['lantern-lit', 'lantern-carried'])
       expect(store.roomPatchUrls).toEqual([
-        expect.stringContaining('act1-eliors-cottage.lantern-lit.png'),
-        expect.stringContaining('act1-eliors-cottage.lantern-carried.png'),
+        expect.stringContaining('act1-eliors-cottage.lantern-lit.webp'),
+        expect.stringContaining('act1-eliors-cottage.lantern-carried.webp'),
       ])
     })
 

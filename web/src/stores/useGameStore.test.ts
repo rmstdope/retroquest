@@ -2921,6 +2921,6 @@ describe('roomPicture', () => {
     expect(game.roomPicture).toBe('')
     game.musicActName = 'Act1'
     game.musicRoomKey = 'ElioCottage'
-    expect(game.roomPicture).toMatch(/images\/generated\/act1-.*\.png$/)
+    expect(game.roomPicture).toMatch(/images\/generated\/act1-.*\.webp$/)
   })
 })

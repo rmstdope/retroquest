@@ -136,7 +136,7 @@ describe('SaveThumb', () => {
     const w = await mountThumb(save({ ...PICTURE, patchIds: ['lamp'] }))
     const sources = w.findAll('img').map((img) => img.attributes('src'))
     expect(sources).toHaveLength(2)
-    for (const src of sources) expect(src).toMatch(/generated\/[^/]+\.png$/)
+    for (const src of sources) expect(src).toMatch(/generated\/[^/]+\.webp$/)
   })
 
   it('asks for the small copy first and never loads the full one when the small one exists', async () => {

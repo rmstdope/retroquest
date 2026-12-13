@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PICTURE_SPACE } from '@/lantern/pictureFiles'
 import { desktopShell } from '@/desktop/shell'
 import { takeFocusStops } from '@/composables/canTakeFocus'
 import { isGridKey, ringTarget, type GridKey } from '@/lantern/ringGrid'
@@ -100,7 +101,7 @@ const props = withDefaults(
     error: '',
     motion: () => [],
     zoom: () => DEFAULT_TITLE_ZOOM,
-    pictureSize: () => ({ width: 1920, height: 1080 }),
+    pictureSize: () => ({ ...PICTURE_SPACE }),
   },
 )
 const emit = defineEmits<{ start: []; continue: []; load: [] }>()

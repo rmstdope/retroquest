@@ -227,10 +227,10 @@ describe('continuePictureUrls', () => {
       picture: forge({ variant: 'night', patchIds: ['lamp'] }),
     })
     expect(urls?.base).toHaveLength(2)
-    expect(urls?.base[0]).toMatch(/-night\.png$/)
+    expect(urls?.base[0]).toMatch(/-night\.webp$/)
     expect(urls?.base[1]).not.toMatch(/-night/)
     expect(urls?.patches).toHaveLength(1)
-    expect(urls?.patches[0]).toMatch(/\.lamp\.png$/)
+    expect(urls?.patches[0]).toMatch(/\.lamp\.webp$/)
   })
 
   it('lists the patches of a save that also kept the old stand-ins', () => {
@@ -240,7 +240,7 @@ describe('continuePictureUrls', () => {
     }
     const urls = continuePictureUrls({ ...base, picture })
     expect(urls?.patches).toEqual([
-      expect.stringMatching(/\.lamp-carried\.png$/),
+      expect.stringMatching(/\.lamp-carried\.webp$/),
     ])
   })
 

@@ -237,7 +237,9 @@ export async function toTheCottage(
       },
     }),
   )
-  await page.route('**/images/generated/*.png', (route) =>
+  // Room pictures are WebP, some in a folder by size; the browser reads the
+  // stand-in PNG's bytes whatever the address says.
+  await page.route('**/images/generated/**/*.{png,webp}', (route) =>
     route.fulfill({ contentType: 'image/png', body: PIXEL }),
   )
   await page.goto('/')

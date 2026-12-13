@@ -2,8 +2,39 @@
  * Where a room's picture is served from: the image Content Studio made for the
  * room, named by the same id as the room's entry in the act's image list.
  */
+import { desktopShell } from '@/desktop/shell'
 import { roomTrackId } from './musicLists'
 import { ELIOR_PORTRAIT_ID, TITLE_IMAGE_ID, portraitId } from './imageLists'
+import { SMALL_FILE_WIDTH, SMALL_FOLDER } from './pictureFiles'
+
+/** Whether the half-size copies are used; null until the first picture is asked for. */
+let small: boolean | null = null
+
+/**
+ * Whether this screen is small enough for the half-size pictures: at most
+ * `SMALL_FILE_WIDTH` device pixels wide. The desktop game ships the full
+ * pictures only, and a screen that says nothing gets them too.
+ */
+function screenIsSmall(): boolean {
+  if (typeof window === 'undefined' || desktopShell()) return false
+  const pixels = (window.screen?.width ?? 0) * (window.devicePixelRatio || 1)
+  return pixels > 0 && pixels <= SMALL_FILE_WIDTH
+}
+
+/** Forget which size of picture this screen takes (tests). */
+export function forgetPictureSize(): void {
+  small = null
+}
+
+/**
+ * The URL of the room picture or patch file called `name`, at the size this
+ * screen takes. Decided once for the page, so that a picture keeps one address:
+ * the game compares and remembers pictures by it.
+ */
+function roomFileUrl(name: string): string {
+  small ??= screenIsSmall()
+  return `${import.meta.env.BASE_URL}images/generated/${small ? `${SMALL_FOLDER}/` : ''}${name}.webp`
+}
 
 /**
  * The URL of the picture of a room, or '' while no room is known. `variant`
@@ -19,19 +50,23 @@ export function roomPictureUrl(
 ): string {
   if (!actName || !roomKey) return ''
   const id = roomTrackId(actName, roomKey)
-  return `${import.meta.env.BASE_URL}images/generated/${variant ? `${id}-${variant}` : id}.png`
+  return roomFileUrl(variant ? `${id}-${variant}` : id)
 }
 
+/** A room picture's address, at either size: what comes before its file name, and the name. */
+const FULL_OR_SMALL = new RegExp(
+  `(/images/generated/)(?:${SMALL_FOLDER}/)?([^/]+\\.webp)$`,
+)
+
 /**
- * The URL of the small copy of a generated picture (a room's, a variant's or
- * a patch's): `images/generated/<name>.png` becomes
- * `images/generated/thumbs/<name>.webp`, the file the build writes beside the
- * full one (`thumbnails.config.ts`). Any other URL comes back as it is. The
- * copy may not exist (the dev server has none); callers fall back to the full
- * picture.
+ * The URL of the small copy of a room picture (or a variant's or a patch's):
+ * `images/generated/[1920/]<name>.webp` becomes
+ * `images/generated/thumbs/<name>.webp`, the file the build writes
+ * (`thumbnails.config.ts`). Any other URL comes back as it is. The copy may
+ * not exist (the dev server has none); callers fall back to the picture itself.
  */
 export function pictureThumbUrl(url: string): string {
-  return url.replace(/(\/images\/generated\/)([^/]+)\.png$/, '$1thumbs/$2.webp')
+  return url.replace(FULL_OR_SMALL, '$1thumbs/$2')
 }
 
 /** Whether the file at a URL is a picture that loads. */
@@ -91,12 +126,12 @@ export function eliorPortraitUrl(): string {
  * then shows the opening dream's picture.
  */
 export function titlePictureUrl(): string {
-  return `${import.meta.env.BASE_URL}images/generated/${TITLE_IMAGE_ID}.png`
+  return roomFileUrl(TITLE_IMAGE_ID)
 }
 
 /**
  * The URL of a patch of a room's picture: the transparent picture Content
- * Studio makes for it, named `<image id>.<patch id>.png` beside the room's
+ * Studio makes for it, named `<image id>.<patch id>` beside the room's
  * picture (or of its other picture, `variant`). The file may not exist (a patch is made by hand when the story
  * calls for it); `madePatches` says which the images manifest lists.
  */
@@ -108,7 +143,7 @@ export function roomPatchUrl(
 ): string {
   if (!actName || !roomKey) return ''
   const id = roomTrackId(actName, roomKey)
-  return `${import.meta.env.BASE_URL}images/generated/${variant ? `${id}-${variant}` : id}.${patchId}.png`
+  return roomFileUrl(`${variant ? `${id}-${variant}` : id}.${patchId}`)
 }
 
 /**

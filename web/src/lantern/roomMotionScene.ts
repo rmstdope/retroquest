@@ -17,6 +17,7 @@
  * (`motionKinds.ts`) is what the scene loops over: it keeps the layers, their
  * fade, the clock and the canvas, and asks the layer's kind for the rest.
  */
+import { PICTURE_SPACE } from './pictureFiles'
 import { isSpotKind } from './roomMotion'
 import type { MotionKind, MotionSpec } from './roomMotion'
 import { settingValue } from './motionEffects'
@@ -126,7 +127,7 @@ export function createMotionScene(): MotionScene {
     },
     cover,
     k(): number {
-      return (cover() * picture.width) / 1920
+      return (cover() * picture.width) / PICTURE_SPACE.width
     },
     setting(layer: Layer, id: string): number {
       return settingValue(layer.spec.kind, layer.spec.settings, id)
