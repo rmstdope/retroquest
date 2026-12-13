@@ -2,8 +2,8 @@
   {
     "id": "act1-abandoned-shed",
     "title": "Abandoned Shed",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "A rickety shed leans precariously at the edge of Willowbrook, its weathered boards creaking in the wind. Rusty tools and broken crates are scattered about a long workbench, and a thick layer of dust covers everything. Little light gets past the grimy boards, and the air smells of old earth and lamp oil.",
     "areas": [
       {
@@ -27,8 +27,8 @@
   {
     "id": "act1-abandoned-shed-inside",
     "title": "Abandoned Shed, inside",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "The inside of a rickety shed at the edge of Willowbrook, in near-darkness: light comes only through thin cracks between the grimy boards. Rusty tools and broken crates are scattered about a long workbench, and a thick layer of dust covers everything. The air smells of old earth and lamp oil. No cat lies in view; at most a pair of eyes glints behind the crates.",
     "areas": [
       {
@@ -114,8 +114,8 @@
   {
     "id": "act1-blacksmiths-forge",
     "title": "Blacksmith's Forge",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "A hot, smoky forge. A log fire burns on the hearthstone, and not all of its smoke finds the chimney. A single horseshoe hangs on the wall. Borin stands between the fire and the anvil, his hammer in his hand, watching the fire.",
     "areas": [
       {
@@ -163,8 +163,8 @@
   {
     "id": "act1-chicken-coop",
     "title": "Chicken Coop",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "A small wooden coop stands here, its planks patched and weathered. Nervous chickens cluck and flutter, their feathers ruffled as they dart between straw nests. The air is thick with the scent of hay and the occasional squawk. Sunbeams slip through the slats, casting striped shadows on the dirt floor. High on a rafter, out of reach, something glints where no hen could have put it.",
     "areas": [
       {
@@ -224,8 +224,8 @@
   {
     "id": "act1-eliors-cottage",
     "title": "Elior's Cottage",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "A modest cottage with a straw roof and a cozy hearth. The scent of fresh bread and old books fills the air. The doorway to your room stands open, and the room beyond it is too dark to see into. A sturdy wooden table sits in the center, with a small loaf cooling on it, and a gentle fire crackles in the hearth. Grandmother stands by your doorway, humming, and keeps an eye on the bread.",
     "areas": [
       {
@@ -314,8 +314,8 @@
   {
     "id": "act1-forest-path",
     "title": "Forest Path",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "A winding path snakes into the heart of the woods, dappled sunlight flickering through the canopy above. Beside the path, thick, thorny vines block a small alcove. The air is alive with the scent of pine and wildflowers, and the ground is soft with moss and fallen leaves. Birds flit between branches, and the occasional snap of a twig hints at unseen creatures nearby.",
     "areas": [
       {
@@ -406,8 +406,8 @@
   {
     "id": "act1-general-store",
     "title": "General Store",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "A cluttered shop with the shutters half down. Rope, apples and trinkets crowd the shelves in the gloom. Hemlock stands at his counter, sorting apples, and keeps glancing at the lane to the chapel.",
     "areas": [
       {
@@ -492,8 +492,8 @@
   {
     "id": "act1-hidden-glade",
     "title": "Hidden Glade",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "A hushed clearing hidden deep within the forest, dim and overgrown. Brambles crowd its edges, and the tall grass stands grey and still beneath branches that shut out the sun. In the center, a mossy stone bears a faint inscription, too deep in shadow to read. An unnatural darkness lingers here, though the sky above the branches is clear.",
     "areas": [
       {
@@ -562,8 +562,8 @@
   {
     "id": "act1-miras-hut",
     "title": "Mira's Hut",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "A small hut hung with drying herbs: lavender, sage, and roots in bundles from the rafters. Shelves of bottles line the walls, every one labelled. Mira stands at the window with her back to you, tying a bundle of herbs in the light.",
     "areas": [
       {
@@ -603,8 +603,8 @@
   {
     "id": "act1-old-mill",
     "title": "Old Mill",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "A creaky windmill towers above, its sails turning slowly in the breeze. In the yard below, sacks of grain slump against a stone wall beside a heavy millstone, and the scent of flour hangs in the air. Under the lean-to by the wall, you notice a strange mechanism of black iron, whirring to itself, that doesn't belong to the mill's original design.",
     "areas": [
       {
@@ -721,8 +721,8 @@
   {
     "id": "act1-riverbank",
     "title": "Riverbank",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "A gentle river flows past the village and makes a slow bend here, past the reeds and a broad, flat stone at the water's edge. Insects hum over the water. A weathered fisherman sits on an upturned crate at the bend, watching the water.",
     "areas": [
       {
@@ -774,8 +774,8 @@
   {
     "id": "act1-road-to-greendale",
     "title": "Road to Greendale",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "The main road out of Willowbrook runs east under old oaks, their branches meeting overhead. The way is well trodden, lined with wildflowers and fallen leaves. A merchant's cart stands at the roadside, and his thin grey mare grazes beside it on three good shoes. North of the road the land climbs onto the edge of the moor: heather, and still brown pools.",
     "areas": [
       {
@@ -815,8 +815,8 @@
   {
     "id": "act1-the-dream",
     "title": "The Dream",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "It is raining hard on a village street. Thunder breaks so close that the shutters shake with it. Shadows drift through the rain like smoke. In the street a man in a hooded cloak holds a child against his shoulder. His hood hides his face. Somewhere a slow tune climbs three notes and settles home again. Behind him a tall figure stands among the shadows. It has no face you can find. It is too far away to reach, and too close to be only a dream. It is whispering, at the very edge of hearing, and what it whispers is your name.",
     "areas": [
       {
@@ -840,8 +840,8 @@
   {
     "id": "act1-vegetable-field",
     "title": "Vegetable Field",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "Rows of withered crops stretch beneath the last grey of the night's storm. The earth is cracked and dry, with only a few stubborn carrots and a rusty trowel hinting at better days. A faint breeze rustles the brittle leaves, carrying the scent of soil and distant rain. On market day these rows were green.",
     "areas": [
       {
@@ -907,8 +907,8 @@
   {
     "id": "act1-village-chapel",
     "title": "Village Chapel",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "A small stone chapel at the end of the village lane. Its stained glass windows cast colours across the worn pews, and the air is cool and smells of candle wax. A kindly priest tends the altar. By the door the bell rope hangs straight and still. Above the door a faint carving, worn almost smooth, shows a tree under two moons. A dark corner by the altar swallows the light.",
     "areas": [
       {
@@ -975,8 +975,8 @@
   {
     "id": "act1-village-square",
     "title": "Village Square",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "The heart of Willowbrook: cobblestones around an old stone fountain, and a weathered notice board covered in faded announcements. The market is busy, but the talk at the stalls is low, and it stops when you pass.",
     "areas": [
       {
@@ -1032,8 +1032,8 @@
   {
     "id": "act1-village-well",
     "title": "Village Well",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "An old stone well stands between the field and the forge, its stones worn smooth by countless hands. A narrow stone shaft drops into darkness, and the water lies far below, out of reach. Moss creeps up the sides.",
     "areas": [
       {
@@ -1440,8 +1440,8 @@
   {
     "id": "title-screen",
     "title": "Title screen",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "text": "The world of Twinmoor at the start of the story: a quiet village under a lantern-lit dusk, drawn with open sky across the top third for the game's name and a calm, uncluttered middle for the buttons."
   }
 ]
