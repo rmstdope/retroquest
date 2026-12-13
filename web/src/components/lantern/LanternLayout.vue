@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PICTURE_SPACE } from '@/lantern/pictureFiles'
 import {
   computed,
   nextTick,
@@ -629,8 +630,8 @@ function onPaperKey(event: KeyboardEvent): void {
   event.preventDefault()
   setWordsHidden(!paper.hidden.value)
 }
-/** The picture's size when the manifest does not say (the studio's default). */
-const DEFAULT_PICTURE_SIZE = { width: 1920, height: 1080 }
+/** The picture's size when the manifest does not say: the game's own coordinate space. */
+const DEFAULT_PICTURE_SIZE = PICTURE_SPACE
 
 /** Whether the marks and names are up (and the picture is steady enough to hold them). */
 const namesUp = computed(

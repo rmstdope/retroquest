@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PICTURE_SPACE } from '@/lantern/pictureFiles'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { useSizeWatch } from '@/composables/useSizeWatch'
@@ -26,7 +27,7 @@ const props = withDefaults(
     src: string
     pictureSize?: PictureSize
   }>(),
-  { pictureSize: () => ({ width: 1920, height: 1080 }) },
+  { pictureSize: () => ({ ...PICTURE_SPACE }) },
 )
 
 const reduced = useReducedMotion()

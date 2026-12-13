@@ -5,7 +5,8 @@
  * `SaveThumb` asks for the small copy first (`pictureThumbUrl` in
  * `src/lantern/roomPicture.ts` is the other half of the naming). The copies
  * are the navigator's pictures scaled down, never drawn or chosen here; the
- * full pictures are untouched. The dev server makes none, and the snapshots
+ * pictures themselves are not touched here (`roomPictures.config.ts` converts
+ * the rooms'). The dev server makes none, and the snapshots
  * then use the full pictures.
  */
 import { readdirSync } from 'node:fs'

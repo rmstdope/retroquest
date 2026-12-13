@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PICTURE_SPACE } from '@/lantern/pictureFiles'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useSizeWatch } from '@/composables/useSizeWatch'
 import { useReducedMotion } from '@/composables/useReducedMotion'
@@ -60,7 +61,7 @@ const props = withDefaults(
   {
     patches: () => [],
     motion: () => [],
-    pictureSize: () => ({ width: 1920, height: 1080 }),
+    pictureSize: () => ({ ...PICTURE_SPACE }),
   },
 )
 const emit = defineEmits<{ pictured: [shown: boolean] }>()
