@@ -710,8 +710,13 @@ Elior chooses an ending.
 
 ## Golden Path (Optimal Solution to Complete Act IV)
 
+Each command here is one `ACT4_GOLDEN_PATH` (or the completing command) plays, written as it
+is typed and in the path's order; `web/src/testing/designGoldenPaths.test.ts` fails otherwise.
+A line that opens with "Optional", or an "(optional: …)" bracket, is a branch and is not checked.
+
 The golden path is the Redemption ending and needs no virtue moment. Optional moments are listed
-where they would occur. The `examine` and `talk to` steps below that `ACT4_GOLDEN_PATH` leaves out change nothing; every other step is in it.
+where they would occur. The looks and talks marked optional change nothing and are not in
+`ACT4_GOLDEN_PATH`; every other command below is.
 
 ### Phase 1: Fortress Breach
 
@@ -725,24 +730,26 @@ where they would occur. The `examine` and `talk to` steps below that `ACT4_GOLDE
 
 2. **Outer Courtyard:**
 
-    - `examine servants`
-    - `use guardian's essence on servants`
-    - `cast bless on servants`
+    - Optional: `examine servants`
+    - `use guardian's essence with trapped servants`
+    - `cast bless on trapped servants`
         - Quest completed: "The Trapped Servants"
     - `take servant's pendant` (the freed servants leave it behind)
     - Optional (**selfless**): `use guardian's chain with captain of the guard`
-    - `talk to freed servants` → "The mirrors show truth, but only echoes from the halls can reveal
-      the full path."
+    - Optional: `talk to freed servants` → "The mirrors show truth, but only echoes from the halls
+      can reveal the full path."
 
-3. **Mirror Labyrinth (first visit):** `examine mirrors`, `use servant's pendant` (partial
+3. **Mirror Labyrinth (first visit):** `use servant's pendant` (partial
    guidance only). Any turn without the Echo Stone returns Elior to the entrance; the Hall of
    Echoes comes first.
+
+    - Optional: `examine mirrors`
 
 4. **Hall of Echoes (first visit):**
 
     - `examine echoes` → the true pattern for the mirrors
     - `take echo stone`
-    - `examine knight of despair` → "Return when you have the truth."
+    - Optional: `examine knight of despair` → "Return when you have the truth."
 
 5. **Mirror Labyrinth (second visit):**
 
@@ -762,8 +769,8 @@ where they would occur. The `examine` and `talk to` steps below that `ACT4_GOLDE
       Alden before he served Malakar
     - `cast truth sight on echo stone` → under the hall's voices, the knight weeping "Sorry"
     - (all three sights are needed before the word works; each shows once, then a dim line)
-    - `use guardian's chain` (or `use loyalty token`, if the chain went to the captain),
-      `talk to knight of despair`, `say redemption to knight`
+    - `use guardian's chain` (the Loyalty Token takes its place if the chain went to the captain),
+      `say redemption to knight`
         - Quest completed: "The Knight of Despair"
         - Items obtained: `Knight's Redemption`, `Enhanced Echo Stone`
         - Spell learned: `redemptions_light`
@@ -775,8 +782,8 @@ where they would occur. The `examine` and `talk to` steps below that `ACT4_GOLDE
 
 8. **Chamber of Whispers:**
 
-    - `examine staff` → the silver mask, the mark on Elena's curse
-    - `talk to sorceress of lies`, `use knight's redemption` (this teaches `hearts_truth`)
+    - Optional: `examine staff` → the silver mask, the mark on Elena's curse
+    - `use knight's redemption` (this teaches `hearts_truth`)
     - `cast heart's truth on sorceress` → the lonely woman and the girl sold in a hungry winter
     - `cast heart's truth on staff` → the silver mask, made to be looked at and never looked at
     - `cast heart's truth on whispers` → the whispers are one voice, hers
@@ -787,14 +794,14 @@ where they would occur. The `examine` and `talk to` steps below that `ACT4_GOLDE
 
 9. **Memory Vault:**
 
-    - `examine memory orbs`
+    - Optional: `examine memory orbs`
     - `use enhanced echo stone with memory orbs`
     - `use sorceress's truth`
-    - `talk to shadow of the past` → the dream voice. "Elior. You came."
-    - `say patience to shadow` (or `rest`)
+    - Optional: `talk to shadow of the past` → the dream voice. "Elior. You came."
+    - `say patience to shadow` (resting does the same)
         - Quest completed: "The Shadow of the Past"
     - The Shadow: "Take the amulet east. It will open for you."
-    - `examine door`, `use ancient amulet on door` → the door opens east
+    - `use ancient amulet on door` → the door opens east
 
 ### Phase 3: The Parents' Vault
 
@@ -810,7 +817,7 @@ where they would occur. The `examine` and `talk to` steps below that `ACT4_GOLDE
 
 11. **Throne Chamber:**
 
-    - `examine prison`, `examine wound`
+    - Optional: `examine prison`, `examine wound`
     - `talk to malakar` → he offers the answers about Elior's family for loyalty
     - `say refrain to malakar` → "Power follows purpose; purpose follows truth." (this is the refusal)
     - `use ancient amulet` → the amulet opens, the ward unseals, and the dream voice speaks
