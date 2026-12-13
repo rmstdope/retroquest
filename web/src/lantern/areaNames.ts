@@ -1,11 +1,12 @@
 /**
  * Where the room picture's marks and names go, as pure geometry: which placed
- * things are in view of a picture trimmed to fill its stage, where the mark of
+ * things are in view of a picture drawn on its stage (`pictureFit`), where the mark of
  * each sits, which thing the pointer is over, and where each name goes so no
  * two names, and no name and button, overlap and every name stays on the part
  * of the picture that can be seen. Knows nothing of Vue or the game.
  */
 import type { AreaThing } from './areaThings'
+import { pictureFrame } from './pictureFit'
 import { outlineOr } from './roomAreas'
 import type { AreaBox } from './roomMotion'
 import {
@@ -90,7 +91,7 @@ function edgeRect(box: AreaBox, view: PictureSize, picture: PictureSize): Rect {
 
 /**
  * The things that have a placed box and are in view of `view` (the stage, which
- * shows the `picture` trimmed to fill it), each with the middle of the part in
+ * shows the `picture` over its `pictureFrame`: trimmed to fill it, or whole), each with the middle of the part in
  * view as its mark, and the studio's mark point beside it when one was chosen. A thing with no box, or wholly out of view, is left out, unless `keep` names
  * one that is out of view: it then stands at the view's nearest edge.
  */
@@ -102,12 +103,23 @@ export function placeNames(
   keep: readonly string[] = [],
 ): PlacedName[] {
   const placed: PlacedName[] = []
+  const frame = pictureFrame(view, picture)
+  const drawn = { width: frame.w, height: frame.h }
+  const inView = <P extends { x: number; y: number }>(p: P): P => ({
+    ...p,
+    x: frame.x + p.x,
+    y: frame.y + p.y,
+  })
   for (const thing of things) {
     const box = boxes[thing.areaId]
     if (!box) continue
-    const rect =
-      boxRect(box, view, picture) ??
-      (keep.includes(thing.areaId) ? edgeRect(box, view, picture) : null)
+    const onFrame = boxRect(box, drawn, picture)
+    // Only a cropped picture can cut a thing out of view.
+    const rect = onFrame
+      ? inView(onFrame)
+      : keep.includes(thing.areaId)
+        ? edgeRect(box, view, picture)
+        : null
     if (!rect) continue
     placed.push({
       ...thing,
@@ -115,7 +127,9 @@ export function placeNames(
       y: rect.y + rect.h / 2,
       rect,
       outline: outlineOr(thing.areaId, rect, null),
-      ...(box.mark ? { point: pointPosition(box.mark, view, picture) } : {}),
+      ...(box.mark
+        ? { point: inView(pointPosition(box.mark, drawn, picture)) }
+        : {}),
     })
   }
   return placed
