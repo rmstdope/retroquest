@@ -7,13 +7,7 @@
  */
 import { defineKind } from '../motionKind'
 import { AMOUNT, SPEED, WAVES } from '../motionSettings'
-import {
-  framedBox,
-  framedPicture,
-  insideFade,
-  shapeFrame,
-  spotPoints,
-} from '../spotFrame'
+import { framedBox, framedPicture, shapeFrame, spotPoints } from '../spotFrame'
 
 /** How far the far end of what sways moves at amount 1, for a 1920 pixel wide picture. */
 const SWAY_REACH = 9
@@ -49,9 +43,16 @@ export const sway = defineKind({
   type: 'sway',
   title: 'Sway in the wind',
   spot: true,
+  edge: {
+    fade: (points, _rect, env) => {
+      const f = shapeFrame(points)
+      const across = Math.min(f.depth, f.to - f.from)
+      return { to: Math.min(40 * env.unit(), 0.3 * across) }
+    },
+  },
   settings: [AMOUNT, SPEED, WAVES],
   pass: 'redraw',
-  draw(c, layer, _rect, env, { amount, speed }) {
+  draw(c, layer, _rect, env, { amount, speed, edge }) {
     if (!env.source || amount <= 0) return
     const points = spotPoints(layer, env)
     if (points.length < 3) return
@@ -62,10 +63,6 @@ export const sway = defineKind({
     const copy = framedPicture(layer, env, f, box, pixels)
     if (!copy) return
     const run = { amount, speed, waves: env.setting(layer, 'waves'), k }
-    const margin = Math.min(
-      40 * env.unit(),
-      0.3 * Math.min(f.depth, f.to - f.from),
-    )
     c.transform(
       f.into.x,
       f.into.y,
@@ -83,11 +80,9 @@ export const sway = defineKind({
       )
       for (let y = 0; y < box.h; y += SEGMENT) {
         const u = y + box.y + SEGMENT / 2
-        const fade = insideFade(
-          points,
+        const fade = edge.shows(
           f.anchor.x + v * f.into.x + u * f.along.x,
           f.anchor.y + v * f.into.y + u * f.along.y,
-          margin,
         )
         if (fade <= 0) continue
         c.drawImage(

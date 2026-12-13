@@ -1,5 +1,6 @@
 /** Embers: sparks rising and burning out over the picture, or inside a drawn shape. */
 import { defineKind } from '../motionKind'
+import { SPECK_EDGE } from '../shapeEdge'
 import { AMOUNT, SPEED, WHOLE_PICTURE } from '../motionSettings'
 import {
   BASE_HEIGHT,
@@ -69,6 +70,7 @@ export const embers = defineKind({
   type: 'embers',
   title: 'Embers',
   spot: false,
+  edge: SPECK_EDGE,
   settings: [AMOUNT, SPEED],
   defaultSpot: WHOLE_PICTURE,
   tick(layer, rect, _env, t, { u, amount, speed }) {
@@ -85,9 +87,9 @@ export const embers = defineKind({
       spawnEmber(layer, rect, u, speed)
     emberStep(layer, t, speed)
   },
-  draw(c, layer, _rect, env) {
+  draw(c, layer, _rect, _env, { edge }) {
     for (const e of layer.parts) {
-      fade(c, layer, env, e.x, e.y)
+      fade(c, layer, edge, e.x, e.y)
       const k = 1 - e.l / e.m
       c.fillStyle = `rgba(255,${120 + Math.round(70 * k)},40,${0.95 * k})`
       c.beginPath()

@@ -7,6 +7,7 @@ export const fire = defineKind({
   type: 'fire',
   title: 'Fire',
   spot: true,
+  edge: 'clipped',
   settings: [AMOUNT, SPEED, GLOW],
   draw(c, layer, rect, env, { u, amount, speed }) {
     const t = env.clock

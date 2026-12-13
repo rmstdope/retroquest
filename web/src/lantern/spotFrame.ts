@@ -1,13 +1,12 @@
 /**
  * What the kinds that follow a drawn shape share: the shape's corners on the
  * canvas, the frame its first side gives (the side that holds still for sway,
- * the upstream side for flowing water), how much a speck shows near its
- * line, the picture's colour under a point, and the copies of the painting
+ * the upstream side for flowing water), the picture's colour under a point, and the copies of the painting
  * they redraw from (as shown, and turned into a shape's frame), each made once
  * for a picture and the patches over it, and never before the picture has
  * decoded.
  */
-import { distanceToLine, insideShape, pointPosition } from './motionGeometry'
+import { pointPosition } from './motionGeometry'
 import { SAMPLE_HEIGHT, SAMPLE_WIDTH, paintPicture } from './motionDrawing'
 import type { Layer, PictureSource, Pt, SceneEnv } from './motionKind'
 
@@ -65,17 +64,6 @@ export function spotPoints(layer: Layer, env: SceneEnv): Pt[] {
   return (layer.spec.polygon ?? []).map((p) =>
     pointPosition(p, { width: env.width, height: env.height }, env.picture),
   )
-}
-
-/** How much a speck at (`x`, `y`) shows: nothing outside the shape `points`, fading in over `margin` from its line. */
-export function insideFade(
-  points: readonly Pt[],
-  x: number,
-  y: number,
-  margin: number,
-): number {
-  if (!insideShape(points, x, y)) return 0
-  return margin > 0 ? Math.min(1, distanceToLine(points, x, y) / margin) : 1
 }
 
 /** The colour of the picture shown at canvas point (`x`, `y`), or `fallback` where it cannot be read. */

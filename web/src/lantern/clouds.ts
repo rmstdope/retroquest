@@ -1,11 +1,11 @@
 /**
  * The arithmetic of the drifting clouds: how many there are, the puffs one is
- * made of, the colours it takes from the painted sky, and how it thins away
- * towards the edge of the shape drawn for it. The drawing is in
+ * made of, the colours it takes from the painted sky, and how wide the band is
+ * in which it thins away towards the edge of the shape drawn for it. The drawing is in
  * `kinds/clouds.ts`.
  */
 import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from './motionDrawing'
-import { distanceToSegment, insideShape, rnd } from './motionGeometry'
+import { insideShape, rnd } from './motionGeometry'
 import type { Rgb } from './lightShafts'
 import type { Pt } from './motionKind'
 
@@ -20,8 +20,6 @@ const PUFFS = 14
 const BAND_MAX = 70
 /** The share of the shape's smaller side the fade band takes. */
 const BAND_SHARE = 0.35
-/** How near a picture's border, in picture fractions, both ends of a side lie for it to run along it. */
-const BORDER = 0.002
 
 /** One puff of a cloud: where it lies from the cloud's centre, and its radius. */
 export interface Puff {
@@ -35,9 +33,6 @@ export interface CloudTint {
   light: Rgb
   shade: Rgb
 }
-
-/** One side of a shape. */
-export type Edge = readonly [Pt, Pt]
 
 /** The tint where the painting cannot be read. */
 const PLAIN_TINT: CloudTint = {
@@ -106,23 +101,6 @@ export function skyTint(
   }
 }
 
-/** The sides of the shape `points` that lie inside the picture: every side but those along its border, told by the same corners in picture `fractions`. */
-export function innerEdges(
-  points: readonly Pt[],
-  fractions: readonly Pt[],
-): Edge[] {
-  const alongBorder = (a: Pt, b: Pt): boolean =>
-    (['x', 'y'] as const).some(
-      (axis) =>
-        (a[axis] <= BORDER && b[axis] <= BORDER) ||
-        (a[axis] >= 1 - BORDER && b[axis] >= 1 - BORDER),
-    )
-  return points.flatMap((a, i): Edge[] => {
-    const j = (i + 1) % points.length
-    return alongBorder(fractions[i], fractions[j]) ? [] : [[a, points[j]]]
-  })
-}
-
 /** How wide the fade band of a shape `width` × `height` is, on a picture drawn `pictureWidth` wide. */
 export function fadeBand(
   width: number,
@@ -133,21 +111,4 @@ export function fadeBand(
     (BAND_MAX * pictureWidth) / CLOUD_PICTURE_WIDTH,
     BAND_SHARE * Math.min(width, height),
   )
-}
-
-/** How much of a cloud shows at (`x`, `y`): none outside the shape or on an inner edge, all of it `band` or more inside. */
-export function fadeAlpha(
-  points: readonly Pt[],
-  edges: readonly Edge[],
-  band: number,
-  x: number,
-  y: number,
-): number {
-  if (!insideShape(points, x, y)) return 0
-  let near = Infinity
-  for (const [a, b] of edges)
-    near = Math.min(near, distanceToSegment(a, b, x, y))
-  if (near >= band) return 1
-  const s = near / band
-  return s * s * (3 - 2 * s)
 }

@@ -11,22 +11,23 @@ import { lightOf } from '../motionDrawing'
 import {
   CLOUD_PICTURE_WIDTH,
   cloudCount,
-  fadeAlpha,
   fadeBand,
-  innerEdges,
   makePuffs,
   mixRgb,
   skyTint,
 } from '../clouds'
 import type { CloudTint } from '../clouds'
+import { outlineOf, sidesInPicture } from '../shapeEdge'
 import type { Rgb } from '../lightShafts'
 import type {
   DrawingContext,
   Layer,
+  LayerEdge,
   Particle,
   Pt,
   Rect,
   SceneEnv,
+  ShapeMask,
 } from '../motionKind'
 
 /** How far a cloud drifts in a tick at Speed 1, in pixels of a 960 wide picture. */
@@ -51,9 +52,7 @@ const LIGHT_LIFT = 0.35
 interface Sheet {
   buffer: OffscreenCanvas
   context: OffscreenCanvasRenderingContext2D
-  mask: OffscreenCanvas
-  /** Buffer pixels to a scene pixel. */
-  scale: number
+  mask: ShapeMask
 }
 
 /** Each layer's sheet, made at its first frame and dropped when the layer is seeded anew. */
@@ -69,19 +68,6 @@ function drawnWidth(env: SceneEnv): number {
   return env.cover() * env.picture.width
 }
 
-/** The corners of the layer's shape on the canvas: its drawn shape, else its rectangle. */
-function shapeOf(layer: Layer, rect: Rect, env: SceneEnv): Pt[] {
-  const canvas = { width: env.width, height: env.height }
-  return (
-    layer.spec.polygon?.map((p) => pointPosition(p, canvas, env.picture)) ?? [
-      { x: rect.x, y: rect.y },
-      { x: rect.x + rect.w, y: rect.y },
-      { x: rect.x + rect.w, y: rect.y + rect.h },
-      { x: rect.x, y: rect.y + rect.h },
-    ]
-  )
-}
-
 /** The box around `points`, whether or not the canvas shows all of it. */
 function boundsOf(points: readonly Pt[]): Rect {
   const xs = points.map((p) => p.x)
@@ -92,7 +78,7 @@ function boundsOf(points: readonly Pt[]): Rect {
 }
 
 /** The layer's shape in picture fractions: as drawn, else its rectangle read back from the canvas. */
-function fractionsOf(layer: Layer, points: Pt[], env: SceneEnv): Pt[] {
+function fractionsOf(layer: Layer, points: readonly Pt[], env: SceneEnv): Pt[] {
   if (layer.spec.polygon) return layer.spec.polygon
   const origin = pointPosition(
     { x: 0, y: 0 },
@@ -105,36 +91,13 @@ function fractionsOf(layer: Layer, points: Pt[], env: SceneEnv): Pt[] {
   }))
 }
 
-/** A new sheet over the layer's visible rectangle with its fade mask made; null where there is no offscreen canvas. */
-function makeSheet(layer: Layer, rect: Rect, env: SceneEnv): Sheet | null {
-  if (typeof OffscreenCanvas === 'undefined') return null
-  const scale = Math.min(1, CLOUD_PICTURE_WIDTH / drawnWidth(env))
-  const width = Math.max(1, Math.ceil(rect.w * scale))
-  const height = Math.max(1, Math.ceil(rect.h * scale))
-  const buffer = new OffscreenCanvas(width, height)
-  const mask = new OffscreenCanvas(width, height)
+/** A new sheet the size of the layer's fade mask; null where there is no offscreen canvas. */
+function makeSheet(edge: LayerEdge): Sheet | null {
+  const mask = edge.mask()
+  if (!mask) return null
+  const buffer = new OffscreenCanvas(mask.canvas.width, mask.canvas.height)
   const context = buffer.getContext('2d')
-  const maskContext = mask.getContext('2d')
-  if (!context || !maskContext) return null
-  const points = shapeOf(layer, rect, env)
-  const edges = innerEdges(points, fractionsOf(layer, points, env))
-  const bounds = boundsOf(points)
-  const band = fadeBand(bounds.w, bounds.h, drawnWidth(env))
-  const image = maskContext.createImageData(width, height)
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++)
-      image.data[(y * width + x) * 4 + 3] = Math.round(
-        255 *
-          fadeAlpha(
-            points,
-            edges,
-            band,
-            rect.x + (x + 0.5) / scale,
-            rect.y + (y + 0.5) / scale,
-          ),
-      )
-  maskContext.putImageData(image, 0, 0)
-  return { buffer, context, mask, scale }
+  return context ? { buffer, context, mask } : null
 }
 
 /** The layer's tint from the painting as it is now. */
@@ -208,10 +171,21 @@ export const clouds = defineKind({
   type: 'clouds',
   title: 'Drifting clouds',
   spot: true,
+  // They thin away before the sides inside the picture, not those along its border.
+  edge: {
+    fade(points, _rect, env) {
+      const bounds = boundsOf(points)
+      return {
+        to: fadeBand(bounds.w, bounds.h, drawnWidth(env)),
+        eased: true,
+        sides: sidesInPicture(points, env),
+      }
+    },
+  },
   settings: [AMOUNT, SPEED, STRENGTH],
   seed(layer, rect, env, { amount, speed }) {
     sheets.delete(layer)
-    const bounds = boundsOf(shapeOf(layer, rect, env))
+    const bounds = boundsOf(outlineOf(layer, rect, env))
     const s = drawnWidth(env) / CLOUD_PICTURE_WIDTH
     const count = cloudCount(bounds.w / s, amount)
     for (let c = 0; c < count; c++) {
@@ -237,28 +211,29 @@ export const clouds = defineKind({
     }
   },
   tick(layer, rect, env) {
-    const bounds = boundsOf(shapeOf(layer, rect, env))
+    const bounds = boundsOf(outlineOf(layer, rect, env))
     for (const p of layer.parts) {
       p.x += p.vx
       if (p.x - p.m - REACH * p.ph > bounds.x + bounds.w)
         p.x = bounds.x - REACH * p.ph + p.m
     }
   },
-  draw(c, layer, rect, env) {
+  draw(c, layer, rect, env, { edge }) {
     const strength = env.setting(layer, 'strength')
     if (strength <= 0 || layer.parts.length === 0) return
     const solid = Math.min(SOLID_MAX, SOLID * strength)
-    const points = shapeOf(layer, rect, env)
+    const points = edge.outline
     const tint = tintOf(layer, env, fractionsOf(layer, points, env))
     let sheet = sheets.get(layer)
     if (!sheet) {
-      const made = makeSheet(layer, rect, env)
+      const made = makeSheet(edge)
       // With no offscreen canvas the clouds lie straight on the frame, held to the shape by the scene's clip.
       if (!made) return drawClouds(c, layer, env, tint, solid)
       sheet = made
       sheets.set(layer, sheet)
     }
-    const { buffer, context, mask, scale } = sheet
+    const { buffer, context, mask } = sheet
+    const { scale } = mask
     context.setTransform(1, 0, 0, 1, 0, 0)
     context.globalCompositeOperation = 'source-over'
     context.clearRect(0, 0, buffer.width, buffer.height)
@@ -266,13 +241,7 @@ export const clouds = defineKind({
     drawClouds(context, layer, env, tint, solid)
     context.setTransform(1, 0, 0, 1, 0, 0)
     context.globalCompositeOperation = 'destination-in'
-    context.drawImage(mask, 0, 0)
-    c.drawImage(
-      buffer,
-      rect.x,
-      rect.y,
-      buffer.width / scale,
-      buffer.height / scale,
-    )
+    context.drawImage(mask.canvas, 0, 0)
+    c.drawImage(buffer, mask.x, mask.y, mask.w, mask.h)
   },
 })

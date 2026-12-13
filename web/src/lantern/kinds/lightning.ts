@@ -3,6 +3,7 @@ import { defineKind } from '../motionKind'
 import { AMOUNT, GLOW } from '../motionSettings'
 import { rnd } from '../motionGeometry'
 import { addPicture, flareInside, paintPicture } from '../motionDrawing'
+import { softLine } from '../shapeEdge'
 import { FLASH_MS, flashGapMs, lightningEnvelope } from '../lightning'
 
 /** The motion tick, in milliseconds (60 frames a second). */
@@ -23,7 +24,10 @@ export const lightning = defineKind({
   title: 'Lightning',
   spot: true,
   settings: [AMOUNT, GLOW],
-  clipToShape: false,
+  edge: {
+    fade: (_points, _rect, env) => softLine(24 * env.unit()),
+    clip: false,
+  },
   pass: 'flash',
   seed(layer, _rect, _env, { amount }) {
     if (amount > 0)
@@ -51,7 +55,7 @@ export const lightning = defineKind({
       }
     }
   },
-  draw(c, layer, rect, env) {
+  draw(c, layer, rect, env, { edge }) {
     const flash = layer.parts[0]
     const source = env.source
     if (!source || !flash || flash.l < 0) return
@@ -62,6 +66,7 @@ export const lightning = defineKind({
     paintPicture(c, source, env)
     addPicture(c, source, env, Math.min(1, OUTSIDE_FLASH * strength), 1)
     c.globalAlpha = 1
-    flareInside(c, layer, rect, env, source, Math.min(1, strength))
+    const mask = edge.mask()
+    flareInside(c, layer, rect, env, source, Math.min(1, strength), mask)
   },
 })

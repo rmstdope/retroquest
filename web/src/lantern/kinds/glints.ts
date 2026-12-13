@@ -9,6 +9,7 @@ export const glints = defineKind({
   type: 'glints',
   title: 'Moon glints',
   spot: true,
+  edge: 'clipped',
   settings: [AMOUNT, SPEED],
   seed(layer, rect, env, { amount }) {
     for (let i = 0; i < floatCount(70, areaOf(layer), amount); i++)

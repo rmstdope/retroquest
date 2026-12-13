@@ -8,13 +8,15 @@ import { defineKind } from '../motionKind'
 import { AMOUNT, SPEED } from '../motionSettings'
 import { floatCount, polygonArea, rnd } from '../motionGeometry'
 import { placeIn } from '../motionDrawing'
-import { insideFade, spotPoints } from '../spotFrame'
+import { spotPoints } from '../spotFrame'
+import { fadeOver } from '../shapeEdge'
 
 /** Shadow wisps' module: each wisp is a speck, with `vx` how fast and which way it curls, `vy` its slow rise, `r` its size and `l` its life (0 to 1). */
 export const shadows = defineKind({
   type: 'shadows',
   title: 'Shadow wisps',
   spot: true,
+  edge: fadeOver(40, 0.25),
   settings: [AMOUNT, SPEED],
   tick(layer, rect, env, t, { u, amount, speed }) {
     const points = spotPoints(layer, env)
@@ -45,15 +47,12 @@ export const shadows = defineKind({
       if (p.l >= 1) parts.splice(i, 1)
     }
   },
-  draw(c, layer, rect, env) {
-    const points = spotPoints(layer, env)
-    const margin = Math.min(40 * env.unit(), 0.25 * Math.min(rect.w, rect.h))
+  draw(c, layer, _rect, env, { edge }) {
     const t = env.clock
     const k = env.k()
     for (const p of layer.parts) {
       const a =
-        Math.min(1, 1.1 * Math.sin(Math.PI * p.l)) *
-        insideFade(points, p.x, p.y, margin)
+        Math.min(1, 1.1 * Math.sin(Math.PI * p.l)) * edge.shows(p.x, p.y)
       if (a <= 0.01) continue
       // The wisp: a stretched puff, turning slowly.
       c.save()

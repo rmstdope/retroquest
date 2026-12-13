@@ -37,7 +37,8 @@ import {
   boxRect,
   pointPosition,
 } from './motionGeometry'
-import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from './motionDrawing'
+import { SAMPLE_HEIGHT, SAMPLE_WIDTH, shapePath } from './motionDrawing'
+import { layerEdge } from './shapeEdge'
 
 export { boxRect, pointPosition }
 export type { PictureSize, PictureSource, Rect }
@@ -90,7 +91,6 @@ export function createMotionScene(): MotionScene {
   let layers: Layer[] = []
   let source: PictureSource | null = null
   let scratch: OffscreenCanvas | null = null
-  let mask: OffscreenCanvas | null = null
   /** A small copy of the painting and its patches as RGBA, for the beams' colours; null when it cannot be read, undefined when not yet made. */
   let colours: Uint8ClampedArray | null | undefined
   let clock = 0
@@ -160,15 +160,6 @@ export function createMotionScene(): MotionScene {
       if (!scratch || scratch.width !== w || scratch.height !== h)
         scratch = new OffscreenCanvas(w, h)
       return scratch.getContext('2d')
-    },
-    maskContext(
-      w: number,
-      h: number,
-    ): OffscreenCanvasRenderingContext2D | null {
-      if (typeof OffscreenCanvas === 'undefined') return null
-      if (!mask || mask.width !== w || mask.height !== h)
-        mask = new OffscreenCanvas(w, h)
-      return mask.getContext('2d')
     },
   }
 
@@ -251,18 +242,17 @@ export function createMotionScene(): MotionScene {
     const def = kindDef(layer.spec.kind)
     c.save()
     c.globalAlpha = layer.alpha
-    // Smoke drifts and spreads past its spot, and the lightning's flash redraws everything, so only the other spots are held to their shape.
-    if (layer.spec.polygon && def.clipToShape !== false) {
-      c.beginPath()
-      layer.spec.polygon.forEach((point, i) => {
-        const at = pointPosition(point, { width, height }, picture)
-        if (i === 0) c.moveTo(at.x, at.y)
-        else c.lineTo(at.x, at.y)
-      })
-      c.closePath()
+    const cut =
+      def.edge !== 'spills' &&
+      !(typeof def.edge === 'object' && def.edge.clip === false)
+    if (layer.spec.polygon && cut) {
+      shapePath(c, layer, rect, env)
       c.clip()
     }
-    def.draw(c, layer, rect, env, runOf(layer))
+    def.draw(c, layer, rect, env, {
+      ...runOf(layer),
+      edge: layerEdge(def, layer, rect, env),
+    })
     c.restore()
   }
 

@@ -1,5 +1,6 @@
 /** Rain: pale streaks slanting down over the picture, or inside a drawn shape, splashing in rings. */
 import { defineKind } from '../motionKind'
+import { SPECK_EDGE } from '../shapeEdge'
 import { AMOUNT, SPEED, WHOLE_PICTURE } from '../motionSettings'
 import {
   BASE_HEIGHT,
@@ -56,6 +57,7 @@ export const rain = defineKind({
   type: 'rain',
   title: 'Rain',
   spot: false,
+  edge: SPECK_EDGE,
   settings: [AMOUNT, SPEED],
   defaultSpot: WHOLE_PICTURE,
   seed(layer, rect, _env, { u, amount, speed }) {
@@ -95,13 +97,13 @@ export const rain = defineKind({
         break
       }
   },
-  draw(c, layer, _rect, env, { u }) {
+  draw(c, layer, _rect, _env, { u, edge }) {
     c.lineCap = 'round'
     c.lineWidth = 1.1 * u
     for (const p of layer.parts) {
       // Faded at its middle, so a streak half out of the shape still shows
       // the half the clip leaves in it.
-      fade(c, layer, env, p.x + (RAIN_SLANT * p.r) / 2, p.y - p.r / 2)
+      fade(c, layer, edge, p.x + (RAIN_SLANT * p.r) / 2, p.y - p.r / 2)
       c.strokeStyle = `rgba(214,224,238,${p.ph})`
       c.beginPath()
       c.moveTo(p.x, p.y)
@@ -110,7 +112,7 @@ export const rain = defineKind({
     }
     c.lineWidth = u
     for (const q of splashesOf(layer)) {
-      fade(c, layer, env, q.x, q.y)
+      fade(c, layer, edge, q.x, q.y)
       const f = q.l / SPLASH_TICKS
       const r = (1 + 5 * f) * q.r
       c.strokeStyle = `rgba(220,228,240,${0.5 * (1 - f)})`

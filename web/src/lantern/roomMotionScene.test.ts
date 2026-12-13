@@ -1526,10 +1526,10 @@ describe('lightning', () => {
     expect(peak(0.5)).toBeLessThan(peak(1))
   })
 
-  it('keeps the flare to a blurred shape on an offscreen canvas where there is one, at the canvas resolution', () => {
+  it('keeps the flare to a soft-edged mask of its shape on an offscreen canvas where there is one, at the canvas resolution', () => {
     const made: { w: number; h: number }[] = []
     const modes: unknown[] = []
-    const blurs: unknown[] = []
+    const masks: ImageData[] = []
     class FakeOffscreen {
       constructor(
         public width: number,
@@ -1538,11 +1538,19 @@ describe('lightning', () => {
         made.push({ w: width, h: height })
       }
       getContext(): unknown {
-        return new Proxy({ canvas: this } as Record<string, unknown>, {
+        const calls = {
+          canvas: this,
+          createImageData: (width: number, height: number) => ({
+            width,
+            height,
+            data: new Uint8ClampedArray(width * height * 4),
+          }),
+          putImageData: (image: ImageData) => masks.push(image),
+        } as Record<string, unknown>
+        return new Proxy(calls, {
           get: (t, k: string) => t[k] ?? noop,
           set: (_t, k: string, v: unknown) => {
             if (k === 'globalCompositeOperation') modes.push(v)
-            if (k === 'shadowBlur') blurs.push(v)
             return true
           },
         })
@@ -1559,7 +1567,7 @@ describe('lightning', () => {
         drawImage: vi.fn(),
         clip: vi.fn(),
       }
-      for (let ms = 0; ms < 20_000 && made.length === 0; ms += 5) {
+      for (let ms = 0; ms < 20_000 && masks.length === 0; ms += 5) {
         scene.step(5)
         scene.draw(
           new Proxy(target as Record<string, unknown>, {
@@ -1568,9 +1576,11 @@ describe('lightning', () => {
           }) as unknown as CanvasRenderingContext2D,
         )
       }
-      expect(made[0]).toEqual({ w: 2560, h: 1440 })
+      expect(made).toContainEqual({ w: 2560, h: 1440 })
       expect(modes).toContain('destination-in')
-      expect(Number(blurs[0])).toBeGreaterThan(0)
+      // Part of the mask is neither nothing nor whole: the soft edge.
+      const alphas = new Set(masks[0].data.filter((_v, i) => i % 4 === 3))
+      expect([...alphas].some((a) => a > 0 && a < 255)).toBe(true)
       expect(target.clip).not.toHaveBeenCalled()
     } finally {
       vi.unstubAllGlobals()

@@ -6,18 +6,15 @@ import { defineKind } from '../motionKind'
 import { AMOUNT, SPEED } from '../motionSettings'
 import { floatCount, polygonArea, rnd } from '../motionGeometry'
 import { placeIn } from '../motionDrawing'
-import {
-  insideFade,
-  pictureColour,
-  spotPoints,
-  towardsWhite,
-} from '../spotFrame'
+import { fadeOver } from '../shapeEdge'
+import { pictureColour, spotPoints, towardsWhite } from '../spotFrame'
 
 /** Magic sparkles' module: each sparkle is a speck rising at `vy`, with `r` its size and `l` its life (0 to 1). */
 export const sparkles = defineKind({
   type: 'sparkles',
   title: 'Magic sparkles',
   spot: true,
+  edge: fadeOver(20, 0.25),
   settings: [AMOUNT, SPEED],
   tick(layer, rect, env, _t, { u, amount, speed }) {
     const points = spotPoints(layer, env)
@@ -47,9 +44,7 @@ export const sparkles = defineKind({
       if (p.l >= 1) parts.splice(i, 1)
     }
   },
-  draw(c, layer, rect, env) {
-    const points = spotPoints(layer, env)
-    const margin = Math.min(20 * env.unit(), 0.25 * Math.min(rect.w, rect.h))
+  draw(c, layer, _rect, env, { edge }) {
     const k = env.k()
     for (const p of layer.parts) {
       const twinkle = 0.55 + 0.45 * Math.sin(env.clock / 160 + p.ph * 3)
@@ -57,7 +52,7 @@ export const sparkles = defineKind({
         0.8 *
         Math.sin(Math.PI * p.l) *
         twinkle *
-        Math.max(0.3, insideFade(points, p.x, p.y, margin))
+        Math.max(0.3, edge.shows(p.x, p.y))
       if (a <= 0.02) continue
       const colour = towardsWhite(
         pictureColour(env, p.x, p.y, [230, 240, 255]),

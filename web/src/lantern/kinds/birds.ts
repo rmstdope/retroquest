@@ -6,7 +6,6 @@
 import { defineKind } from '../motionKind'
 import { AMOUNT, SPEED } from '../motionSettings'
 import { rnd } from '../motionGeometry'
-import { insideFade, spotPoints } from '../spotFrame'
 
 /** The shortest wait between flocks at amount and speed 1, and how much longer it may be, in milliseconds; at speed nought none come. */
 const WAIT_MS = 7000
@@ -17,6 +16,11 @@ export const birds = defineKind({
   type: 'birds',
   title: 'Distant birds',
   spot: true,
+  edge: {
+    fade: (_points, rect, env) => ({
+      to: Math.min(50 * env.unit(), rect.w * 0.2),
+    }),
+  },
   settings: [AMOUNT, SPEED],
   seed(layer) {
     layer.parts.push({ x: 0, y: 0, vx: 0, vy: 0, r: -1, l: 0, m: 0, ph: 0 })
@@ -58,15 +62,13 @@ export const birds = defineKind({
         parts.splice(i, 1)
     }
   },
-  draw(c, layer, rect, env) {
-    const points = spotPoints(layer, env)
-    const margin = Math.min(50 * env.unit(), rect.w * 0.2)
+  draw(c, layer, _rect, env, { edge }) {
     const k = env.k()
     c.lineCap = 'round'
     c.lineJoin = 'round'
     c.lineWidth = 1.3 * k + 0.3
     for (const p of layer.parts.slice(1)) {
-      const a = 0.75 * insideFade(points, p.x, p.y, margin)
+      const a = 0.75 * edge.shows(p.x, p.y)
       if (a <= 0.01) continue
       const flap = Math.sin(env.clock / p.m + p.ph)
       const s = p.r

@@ -22,6 +22,7 @@ export const drips = defineKind({
   type: 'drips',
   title: 'Drips',
   spot: true,
+  edge: 'clipped',
   settings: [AMOUNT, SPEED],
   tick(layer, rect, env, _t, { u, amount, speed }) {
     const points = spotPoints(layer, env)

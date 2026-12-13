@@ -1,15 +1,17 @@
 /** The moon's glow: a pale light that swells and ebbs around the moon. */
 import { defineKind } from '../motionKind'
 import { AMOUNT, GLOW, SPEED } from '../motionSettings'
-import { GLOW_REACH, edgeDistance, glowLight } from '../motionDrawing'
+import { glowLight } from '../motionDrawing'
+import { glowRadius } from '../shapeEdge'
 
 /** The moon's module: a radial glow added to the picture, kept inside the drawn shape. */
 export const moonglow = defineKind({
   type: 'moonglow',
   title: "The moon's glow",
   spot: true,
+  edge: 'stops-short',
   settings: [AMOUNT, SPEED, GLOW],
-  draw(c, layer, rect, env, { amount, speed }) {
+  draw(c, layer, rect, env, { amount, speed, edge }) {
     const glow = env.setting(layer, 'glow')
     if (amount <= 0) return
     // A mark outside the drawn shape would leave the glow cut off at its edge, so the glow
@@ -20,7 +22,7 @@ export const moonglow = defineKind({
     // The fade ends just inside the nearest drawn edge, so no amount lights the shape evenly.
     const radius = Math.min(
       (Math.max(rect.w, rect.h) / 2) * amount,
-      GLOW_REACH * edgeDistance(light, layer, env),
+      glowRadius(light, edge.outline),
     )
     if (radius <= 0) return
     const g = c.createRadialGradient(

@@ -7,13 +7,7 @@
 import { defineKind } from '../motionKind'
 import { AMOUNT, SPEED } from '../motionSettings'
 import { floatCount, insideShape, polygonArea, rnd } from '../motionGeometry'
-import {
-  framedBox,
-  framedPicture,
-  insideFade,
-  shapeFrame,
-  spotPoints,
-} from '../spotFrame'
+import { framedBox, framedPicture, shapeFrame, spotPoints } from '../spotFrame'
 import { placeIn } from '../motionDrawing'
 
 /** How far the water wobbles at amount 1, for a 1920 pixel wide picture. */
@@ -29,6 +23,13 @@ export const current = defineKind({
   type: 'current',
   title: 'Flowing water',
   spot: true,
+  edge: {
+    fade: (points, _rect, env) => {
+      const f = shapeFrame(points)
+      const across = Math.min(f.depth, f.to - f.from)
+      return { to: Math.min(22 * env.unit(), 0.3 * across) }
+    },
+  },
   settings: [AMOUNT, SPEED],
   pass: 'redraw',
   tick(layer, rect, env, _t, { u, amount, speed }) {
@@ -62,16 +63,12 @@ export const current = defineKind({
       if (p.l >= 1 || !insideShape(points, p.x, p.y)) parts.splice(i, 1)
     }
   },
-  draw(c, layer, _rect, env, { amount, speed }) {
+  draw(c, layer, _rect, env, { amount, speed, edge }) {
     if (amount <= 0) return
     const points = spotPoints(layer, env)
     if (points.length < 3) return
     const f = shapeFrame(points)
     const k = env.k()
-    const margin = Math.min(
-      22 * env.unit(),
-      0.3 * Math.min(f.depth, f.to - f.from),
-    )
     const pixels = c.canvas ? c.canvas.width / env.width : 1
     const box = framedBox(f, 9 * k + 2)
     const copy = framedPicture(layer, env, f, box, pixels)
@@ -91,11 +88,9 @@ export const current = defineKind({
         const v = x + box.x
         for (let y = 0; y < box.h; y += SEGMENT) {
           const u = y + box.y + SEGMENT / 2
-          const fade = insideFade(
-            points,
+          const fade = edge.shows(
             f.anchor.x + v * f.into.x + u * f.along.x,
             f.anchor.y + v * f.into.y + u * f.along.y,
-            margin,
           )
           if (fade <= 0) continue
           const wave =
@@ -125,9 +120,7 @@ export const current = defineKind({
     const below = 2.6 * k
     for (const p of layer.parts) {
       const a =
-        Math.sin(Math.PI * p.l) *
-        Math.min(1, amount) *
-        insideFade(points, p.x, p.y, margin)
+        Math.sin(Math.PI * p.l) * Math.min(1, amount) * edge.shows(p.x, p.y)
       if (a <= 0.02) continue
       const ex = f.along.x * p.r * 0.5
       const ey = f.along.y * p.r * 0.5

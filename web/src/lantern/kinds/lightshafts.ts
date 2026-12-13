@@ -67,6 +67,7 @@ export const lightshafts = defineKind({
   type: 'lightshafts',
   title: 'Light shafts',
   spot: true,
+  edge: 'clipped',
   settings: [AMOUNT, SPEED],
   seed(layer, _rect, env, { amount }) {
     // Each beam on the picture takes the next phase of a fixed sequence, so
