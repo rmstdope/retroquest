@@ -17,6 +17,11 @@ const web = mkdtempSync(join(tmpdir(), 'rq-package-'))
 mkdirSync(join(web, 'dist'))
 mkdirSync(join(web, 'dist-desktop'))
 writeFileSync(join(web, 'dist', 'index.html'), 'game')
+// The room pictures as the build writes them: full ones and half-size copies.
+const pictures = join(web, 'dist', 'images', 'generated')
+mkdirSync(join(pictures, '1920'), { recursive: true })
+writeFileSync(join(pictures, 'act1-forge.webp'), 'full')
+writeFileSync(join(pictures, '1920', 'act1-forge.webp'), 'half')
 writeFileSync(join(web, 'dist-desktop', 'main.js'), 'main')
 writeFileSync(join(web, 'dist-desktop', 'preload.cjs'), 'preload')
 // Steam's library as npm installs it, with every platform's files.
@@ -89,6 +94,14 @@ describe('stageApp', () => {
       main: 'dist-desktop/main.js',
     })
     expect(manifest).not.toHaveProperty('steamAppId')
+  })
+
+  it('ships the full room pictures and leaves the half-size copies out', () => {
+    const stage = join(web, 'picture-stage')
+    stageApp(web, stage, '1.0.0')
+    expect(readdirSync(join(stage, 'dist', 'images', 'generated'))).toEqual([
+      'act1-forge.webp',
+    ])
   })
 
   it("makes the Steam copy: the App ID in the manifest and only its platform's library", () => {

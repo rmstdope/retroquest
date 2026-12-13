@@ -21,6 +21,7 @@ import { join } from 'node:path'
 import { packager, type Options } from '@electron/packager'
 // With their extensions: `node` runs this file as it is.
 import { GAME_FULL_NAME, GAME_NAME } from '../engine/gameName.ts'
+import { SMALL_FOLDER } from '../lantern/pictureFiles.ts'
 import { AUTHOR, COPYRIGHT } from './gameCredits.ts'
 import { steamAppIdOf } from './steam.ts'
 import { windowsIcon } from './windowsIcon.ts'
@@ -67,7 +68,9 @@ export function packagerOptions(version: string): Omit<Options, 'dir'> {
  * Fills `stage` with the app to package: the web build and the shell from `web`,
  * laid out as in a checkout, and a manifest naming the shell. Given `steam`, it
  * is the Steam copy: the manifest carries the App ID, and Steam's library is
- * copied for the one platform, without what only a compiler needs.
+ * copied for the one platform, without what only a compiler needs. The
+ * half-size room pictures are for the web game and stay out: the desktop game
+ * shows the full ones on every screen.
  */
 export function stageApp(
   web: string,
@@ -77,7 +80,11 @@ export function stageApp(
 ): void {
   rmSync(stage, { recursive: true, force: true })
   mkdirSync(join(stage, 'dist-desktop'), { recursive: true })
-  cpSync(join(web, 'dist'), join(stage, 'dist'), { recursive: true })
+  const small = join(web, 'dist/images/generated', SMALL_FOLDER)
+  cpSync(join(web, 'dist'), join(stage, 'dist'), {
+    recursive: true,
+    filter: (file) => file !== small,
+  })
   for (const file of ['dist-desktop/main.js', 'dist-desktop/preload.cjs']) {
     cpSync(join(web, file), join(stage, file))
   }
