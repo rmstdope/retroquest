@@ -37,18 +37,22 @@ function storyFlagLiteralSelectors() {
 }
 
 /**
- * Selectors for a string or template literal passed as the name to a quest or
- * character lookup, or compared with a room key (an identifier or member
- * named `key`, `roomKey`, `destinationKey` or `targetKey`).
+ * Selectors for a string or template literal passed as the name to a quest,
+ * character or room lookup, searched for in `visitedRooms`, or compared with a
+ * room key (an identifier or member named `key`, `roomKey`, `destinationKey`
+ * or `targetKey`).
  */
 function typedNameLookupSelectors() {
   const lookup =
-    'CallExpression[callee.property.name=/^(getQuest|isQuestCompleted|isQuestActivated|getCharacterByName)$/] >'
+    'CallExpression[callee.property.name=/^(getQuest|isQuestCompleted|isQuestActivated|getCharacterByName|getRoom)$/] >'
   const comparison =
     "BinaryExpression:matches([operator='==='], [operator='!=='], [operator='=='], [operator='!='])"
   const literal = ':matches(Literal, TemplateLiteral)'
+  const visited =
+    "CallExpression[callee.property.name='includes']:matches([callee.object.name='visitedRooms'], [callee.object.property.name='visitedRooms']) >"
   return [
     `${lookup} ${literal}.arguments:first-child`,
+    `${visited} ${literal}.arguments:first-child`,
     ...['left', 'right'].flatMap((side) => {
       const other = side === 'left' ? 'right' : 'left'
       return [
@@ -196,8 +200,8 @@ export default tseslint.config(
   },
   {
     // The acts also find a quest or character by its class or its exported
-    // name constant, never a typed name, and tell a room by instanceof, never
-    // by a typed room key.
+    // name constant and a room by its class, never a typed name, and tell a
+    // room by instanceof, never by a typed room key.
     files: ['src/act*/**/*.ts'],
     ignores: ['**/*.test.ts'],
     rules: {
@@ -207,7 +211,7 @@ export default tseslint.config(
         ...typedNameLookupSelectors().map((selector) => ({
           selector,
           message:
-            'Find a quest or character by its class or its exported name constant, and tell a room by instanceof; never type its name or room key.',
+            'Find a quest or character by its class or its exported name constant, and find or tell a room by its class; never type its name or room key.',
         })),
       ],
     },

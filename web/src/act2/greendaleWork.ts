@@ -1,7 +1,9 @@
 import type { GameState } from '@/engine'
 import {
   QUEST_ANCIENT_LIBRARY,
+  QUEST_ECHOES_OF_THE_PAST,
   QUEST_HEALERS_APPRENTICE,
+  QUEST_KNIGHTS_TEST,
   QUEST_SUPPLIES_FOR_THE_JOURNEY,
 } from './Act2StoryFlags'
 
@@ -13,9 +15,9 @@ import {
 
 /** The quests Greendale holds the player to before the forest opens. */
 export const GREENDALE_QUESTS = [
-  "The Knight's Test",
+  QUEST_KNIGHTS_TEST,
   QUEST_SUPPLIES_FOR_THE_JOURNEY,
-  'Echoes of the Past',
+  QUEST_ECHOES_OF_THE_PAST,
   QUEST_HEALERS_APPRENTICE,
   QUEST_ANCIENT_LIBRARY,
 ]
