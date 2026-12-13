@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { takeFocusStops } from '@/composables/canTakeFocus'
 import { useGameStore } from '@/stores/useGameStore'
 import { useFlightStore } from '@/stores/useFlightStore'
 import { withoutOwed } from '@/lantern/belt'
@@ -10,23 +9,20 @@ import { parseCountedName } from '@/lantern/inventoryChanges'
 import { renderMarkup } from '@/utils/theme'
 
 /**
- * The journal beside the story on laptops: Bag, Spells and Quests tabs.
+ * One part of the journal: the Bag, the Spells or the Quests (the `tab` prop),
+ * under a heading of its own. Screens that are not wide show it as the section
+ * their section tabs pick; the Quests window takes it `bare`, with no heading
+ * or frame of its own.
  * Bag rows can be used and spells cast directly, and tapping a row's text
  * expands its full description (the toggle is named by that visible text, so
  * screen readers hear the description); a quest row opens its details
- * (QuestDialog, via the store's `showQuest`). A dot marks a tab with
- * something new until it is opened. The tabs follow the WAI-ARIA tabs
- * pattern: one tab stop, Left/Right (wrapping), Home and End select a tab.
- * Phones show one tab at a time from their section tabs (the `tab` prop):
- * then there is no tab row, just a heading (the Quests window takes it `bare`,
- * with no heading or frame of its own). `start` opens on a tab and keeps the
- * tab row, and `select` tells of every tab the player turns to. A thing or
- * spell just gained is listed once its flight has landed, not before.
+ * (QuestDialog, via the store's `showQuest`). Showing a part clears its "new"
+ * dot. A thing or spell just gained is listed once its flight has landed, not
+ * before.
  */
 type Tab = 'bag' | 'spells' | 'quests'
 
-const props = defineProps<{ tab?: Tab; start?: Tab; bare?: boolean }>()
-const emit = defineEmits<{ select: [tab: Tab] }>()
+const props = defineProps<{ tab: Tab; bare?: boolean }>()
 const TITLES: Record<Tab, string> = {
   bag: 'Bag',
   spells: 'Spells',
@@ -35,7 +31,6 @@ const TITLES: Record<Tab, string> = {
 const game = useGameStore()
 const flights = useFlightStore()
 const { flashing, endFlash } = usePanelFlash(['quests', 'stock'])
-const active = ref<Tab>(props.tab ?? props.start ?? 'bag')
 const expanded = ref<Set<string>>(new Set())
 
 const bag = computed(() =>
@@ -56,46 +51,18 @@ const spells = computed(() =>
 )
 const quests = computed(() => [...game.activeQuests, ...game.completedQuests])
 
-const tabs = computed(() => [
-  {
-    id: 'bag' as const,
-    label: `Bag · ${bag.value.length}`,
-    dot: game.bagHasNew,
-  },
-  {
-    id: 'spells' as const,
-    label: `Spells · ${spells.value.length}`,
-    dot: game.spellsHaveNew,
-  },
-  {
-    id: 'quests' as const,
-    label: `Quests · ${game.activeQuests.length} active`,
-    dot: game.questsHaveNew,
-  },
-])
-
-watch(
-  () => props.tab ?? props.start,
-  (tab) => {
-    if (tab) active.value = tab
-  },
-)
-
-// Tell whoever opened the journal which tab the player turned to.
-watch(active, (tab) => emit('select', tab))
-
-// Seeing a tab clears its "new" dot, including news that arrives while open.
+// Seeing a part clears its "new" dot, including news that arrives while open.
 watch(
   [
-    active,
+    () => props.tab,
     () => game.bagHasNew,
     () => game.spellsHaveNew,
     () => game.questsHaveNew,
   ],
   () => {
-    if (active.value === 'bag' && game.bagHasNew) game.markSeen('bag')
-    if (active.value === 'spells' && game.spellsHaveNew) game.markSeen('spells')
-    if (active.value === 'quests' && game.questsHaveNew) game.markSeen('quests')
+    if (props.tab === 'bag' && game.bagHasNew) game.markSeen('bag')
+    if (props.tab === 'spells' && game.spellsHaveNew) game.markSeen('spells')
+    if (props.tab === 'quests' && game.questsHaveNew) game.markSeen('quests')
   },
   { immediate: true },
 )
@@ -108,7 +75,6 @@ watch(
   async (name) => {
     if (!name) return
     game.questToOpen = null
-    active.value = 'quests'
     await nextTick()
     const row = [
       ...(root.value?.querySelectorAll<HTMLElement>('.lq-quest-row') ?? []),
@@ -119,29 +85,6 @@ watch(
   },
   { immediate: true },
 )
-
-const TAB_KEYS: Record<string, (index: number, count: number) => number> = {
-  ArrowRight: (i, n) => (i + 1) % n,
-  ArrowLeft: (i, n) => (i - 1 + n) % n,
-  Home: () => 0,
-  End: (_i, n) => n - 1,
-}
-
-/** The tab keys walk the tabs that can take focus, wrapping at the ends. */
-async function onTabKey(event: KeyboardEvent): Promise<void> {
-  const move = TAB_KEYS[event.key]
-  if (!move) return
-  event.preventDefault()
-  const stops = takeFocusStops(
-    root.value?.querySelectorAll<HTMLButtonElement>('.lq-tab') ?? [],
-  )
-  const at = stops.indexOf(event.currentTarget as HTMLButtonElement)
-  const next = stops[move(at, stops.length)]
-  if (!next) return
-  active.value = next.dataset.tab as Tab
-  await nextTick()
-  next.focus()
-}
 
 function run(command: string): void {
   if (game.acceptInput) game.submitCommand(command)
@@ -161,48 +104,15 @@ function toggle(name: string): void {
     ref="root"
     class="lq-journal"
     :class="{ 'lq-flash': flashing, 'lq-bare': bare }"
-    :aria-label="bare && tab ? TITLES[tab] : 'Journal'"
+    :aria-label="bare ? TITLES[tab] : 'Journal'"
     @animationend.self="endFlash"
   >
-    <h2 v-if="tab && !bare" class="lq-journal-title">
+    <h2 v-if="!bare" class="lq-journal-title">
       {{ TITLES[tab] }}
     </h2>
-    <div v-else-if="!tab" class="lq-tabs" role="tablist" aria-label="Journal">
-      <button
-        v-for="t in tabs"
-        :id="`lq-tab-${t.id}`"
-        :key="t.id"
-        type="button"
-        role="tab"
-        class="lq-tab"
-        :data-tab="t.id"
-        :aria-selected="active === t.id ? 'true' : 'false'"
-        :aria-controls="active === t.id ? `lq-panel-${t.id}` : undefined"
-        :tabindex="active === t.id ? 0 : -1"
-        @click="active = t.id"
-        @keydown="onTabKey"
-      >
-        {{ t.label
-        }}<span v-if="t.dot && active !== t.id" class="lq-dot"
-          ><span class="lq-sr-only"> (new)</span></span
-        >
-      </button>
-    </div>
 
-    <div
-      class="lq-panel"
-      v-bind="
-        tab
-          ? {}
-          : {
-              id: `lq-panel-${active}`,
-              role: 'tabpanel',
-              tabindex: 0,
-              'aria-labelledby': `lq-tab-${active}`,
-            }
-      "
-    >
-      <template v-if="active === 'bag'">
+    <div class="lq-panel">
+      <template v-if="tab === 'bag'">
         <p v-if="!bag.length" class="lq-empty">Your bag is empty.</p>
         <ul v-else class="lq-rows">
           <li v-for="item in bag" :key="item.name" class="lq-row">
@@ -244,7 +154,7 @@ function toggle(name: string): void {
         </ul>
       </template>
 
-      <template v-else-if="active === 'spells'">
+      <template v-else-if="tab === 'spells'">
         <p v-if="!spells.length" class="lq-empty">You know no spells yet.</p>
         <ul v-else class="lq-rows">
           <li v-for="spell in spells" :key="spell.name" class="lq-row">
@@ -333,37 +243,6 @@ function toggle(name: string): void {
   font-size: calc(20px * var(--lq-display-scale));
   font-weight: 500;
   color: var(--lq-fg);
-}
-.lq-tabs {
-  display: flex;
-  gap: 4px;
-  padding: 4px 12px 0;
-  border-bottom: 1px solid var(--lq-line);
-}
-.lq-tab {
-  position: relative;
-  min-height: 44px;
-  padding: 0 10px;
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--lq-muted);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-.lq-tab[aria-selected='true'] {
-  color: var(--lq-fg);
-  border-bottom-color: var(--lq-accent);
-}
-.lq-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-left: 6px;
-  border-radius: 4px;
-  background: var(--lq-accent);
-  vertical-align: middle;
 }
 .lq-panel {
   min-height: 0;
@@ -479,13 +358,5 @@ function toggle(name: string): void {
   margin: 12px 0;
   font-size: 13px;
   color: var(--lq-muted);
-}
-.lq-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 </style>

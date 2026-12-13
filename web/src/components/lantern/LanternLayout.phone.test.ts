@@ -93,6 +93,15 @@ describe('LanternLayout: the stage on a phone', () => {
       expect(w.find('.lq-journal-pane').exists()).toBe(false)
     })
 
+    it('turns from the Bag to the Quests section when a quest is opened in the journal', async () => {
+      await w.findAll('.lq-nav-bottom .lq-nav-btn')[1]!.trigger('click')
+      expect(w.get('.lq-journal-title').text()).toBe('Bag')
+      useGameStore().questToOpen = 'First'
+      await flushPromises()
+      expect(w.get('.lq-journal-title').text()).toBe('Quests')
+      expect(useGameStore().shownQuest).toBe('First')
+    })
+
     it('has the room name and "⟲ Journal" on the plate (Hint is in the room menu): no one and nothing is listed', () => {
       const buttons = w.get('.lq-plate').findAll('button')
       expect(buttons.map((b) => b.text())).toEqual([
