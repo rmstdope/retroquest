@@ -483,8 +483,8 @@ test('with a fan open, an empty disc reads no brighter than a faded live disc, s
 /**
  * The narrowest widths the agreed drawing shows (docs/ui/rq-o6lp-narrow.html).
  * A touch phone held upright is asked to turn on its side, so these widths are
- * a narrow window; the picture is cropped to its middle third there, so the
- * things stand at the edges of that third.
+ * a narrow window; the picture is shown whole there, so the things stand at its
+ * own edges.
  */
 for (const width of [280, 320]) {
   test(`at ${width} pixels wide a ring pressed at either edge keeps its 62 pixel discs, every one on screen (rq-lrmj)`, async ({
@@ -492,8 +492,8 @@ for (const width of [280, 320]) {
   }): Promise<void> => {
     await page.setViewportSize({ width, height: 640 })
     await toThePlacedCottage(page, 0.6, {
-      hearth: { x: 0.375, y: 0.4, width: 0.02, height: 0.2 },
-      grandmother: { x: 0.6, y: 0.3, width: 0.02, height: 0.3 },
+      hearth: { x: 0.01, y: 0.4, width: 0.02, height: 0.2 },
+      grandmother: { x: 0.97, y: 0.3, width: 0.02, height: 0.3 },
     })
     const stage = (await page.locator('.lq-stage').boundingBox())!
     for (const [id, name, side] of [

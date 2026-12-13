@@ -114,15 +114,16 @@ test('while every name is up, the thing under the mouse has its name by the mous
 
 test.describe('at the edges of a laptop picture (rq-5hs1)', () => {
   /**
-   * On a 1842×580 laptop the 16:9 picture is trimmed to the stage and its foot
-   * cuts through the things at the bottom: the bread runs under
-   * the foot, the grandmother's middle is behind it and her name has to move
-   * away from the bread's, and the hearth hugs the left edge.
+   * On a 1160×580 laptop (2:1, the widest shape still cropped) the 16:9 picture
+   * is trimmed to the stage and its foot cuts through the things at the bottom:
+   * the bread runs under the foot, the grandmother reaches further under it and
+   * her name has to move away from the bread's, and the hearth hugs the left
+   * edge.
    */
   const AT_THE_EDGES: Record<string, AreaFractions> = {
     hearth: { x: 0, y: 0.4, width: 0.03, height: 0.2 },
-    bread: { x: 0.1, y: 0.72, width: 0.1, height: 0.1 },
-    grandmother: { x: 0.13, y: 0.7, width: 0.06, height: 0.2 },
+    bread: { x: 0.1, y: 0.86, width: 0.1, height: 0.1 },
+    grandmother: { x: 0.13, y: 0.84, width: 0.06, height: 0.16 },
   }
   /** What the browser may round a position by. */
   const ROUNDING = 0.5
@@ -139,7 +140,7 @@ test.describe('at the edges of a laptop picture (rq-5hs1)', () => {
   test('the name of what the pointer is over, just above the picture foot, goes above the pointer', async ({
     page,
   }): Promise<void> => {
-    await page.setViewportSize({ width: 1842, height: 580 })
+    await page.setViewportSize({ width: 1160, height: 580 })
     await toTheCottage(page, { areas: AT_THE_EDGES })
     // The belt covers the very foot of the picture while it is up.
     await page.locator('[data-belt-switch="bag"]').click()
@@ -157,7 +158,7 @@ test.describe('at the edges of a laptop picture (rq-5hs1)', () => {
   test('every mark and name stays on the visible picture with the drift at its peak', async ({
     page,
   }): Promise<void> => {
-    await page.setViewportSize({ width: 1842, height: 580 })
+    await page.setViewportSize({ width: 1160, height: 580 })
     await toTheCottage(page, { areas: AT_THE_EDGES })
     // The belt covers the very foot of the picture while it is up (belt.spec.ts); put away, the picture's foot is the floor.
     await page.locator('[data-belt-switch="bag"]').click()
