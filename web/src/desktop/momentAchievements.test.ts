@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import * as act1 from '../act1/Act1StoryFlags'
+import * as act2 from '../act2/Act2StoryFlags'
+import * as act3 from '../act3/Act3StoryFlags'
+import * as act4 from '../act4/Act4StoryFlags'
 import {
   HIDDEN_MOMENTS,
   LORE_FINDS,
@@ -40,7 +44,35 @@ function fakeSteam(refuseStore = false): SteamAchievements & {
   return steam
 }
 
+/** The moment ids an act declares, as its `MOMENT_*` constants. */
+function declared(flags: object, prefix = 'MOMENT_'): string[] {
+  return Object.entries(flags).flatMap(([name, value]) =>
+    name.startsWith(prefix) && typeof value === 'string' ? [value] : [],
+  )
+}
+
+const ACTS = [act1, act2, act3, act4]
+
 describe('the moment tables', () => {
+  it('name exactly the moments the four acts declare', () => {
+    const tables = [
+      ...HIDDEN_MOMENTS.map((m) => m.id),
+      ...Object.values(LORE_FINDS).flat(),
+    ]
+    expect([...tables].sort()).toEqual(
+      ACTS.flatMap((flags) => declared(flags)).sort(),
+    )
+  })
+
+  it.each(ACTS.map((flags, index) => ({ act: index + 1, flags })))(
+    'count as act $act lore exactly its MOMENT_LORE_ moments',
+    ({ act, flags }) => {
+      expect([...LORE_FINDS[act]].sort()).toEqual(
+        declared(flags, 'MOMENT_LORE_').sort(),
+      )
+    },
+  )
+
   it('hold the 18 hidden achievements and the lore of 5, 4, 3 and 3 finds', () => {
     expect(HIDDEN_MOMENTS).toHaveLength(18)
     expect(Object.values(LORE_FINDS).map((l) => l.length)).toEqual([5, 4, 3, 3])
