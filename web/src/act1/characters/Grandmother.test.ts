@@ -724,3 +724,67 @@ describe("Grandmother answers Elior's father and his spell by name", () => {
     expect(findMarkupProblems(answer)).toEqual([])
   })
 })
+
+describe('Grandmother hears whole words and a refusal (rq-483a)', () => {
+  it.each(['I won’t keep him', "don't keep her"])(
+    'does not take "%s" as a yes',
+    (words) => {
+      const game = gameCarryingPatches()
+
+      const response = game.commandParser.parse(
+        ['say', words, 'to grandmother'].join(' '),
+      )
+
+      expect(response).toContain('Talk to me while I work, dear.')
+      expect(
+        game.state.getStoryFlag(FLAG_PATCHES_STAYED_WITH_GRANDMOTHER),
+      ).toBe(false)
+    },
+  )
+
+  it('keeps Patches when the "no" belongs to another part of the sentence', () => {
+    const game = gameCarryingPatches()
+
+    game.commandParser.parse('say keep her, no matter what to grandmother')
+
+    expect(game.state.getStoryFlag(FLAG_PATCHES_STAYED_WITH_GRANDMOTHER)).toBe(
+      true,
+    )
+  })
+
+  it('does not knock at a longer word than the byword', () => {
+    const response = cottageGame().commandParser.parse(
+      'say malakarian to grandmother',
+    )
+
+    expect(response).not.toContain('knocks twice')
+    expect(response).toContain('Talk to me while I work, dear.')
+  })
+
+  it('knocks at the byword with an ending after an apostrophe', () => {
+    const response = cottageGame().commandParser.parse(
+      "say Malakar's tower to grandmother",
+    )
+
+    expect(response).toContain('knocks twice')
+  })
+
+  it.each(['I dreamt of it', 'dreaming', 'dreamed', 'dreams'])(
+    'hears "%s" as a dream',
+    (words) => {
+      const response = cottageGame().commandParser.parse(
+        ['say', words, 'to grandmother'].join(' '),
+      )
+
+      expect(response).toContain('Dreams pass, dear.')
+    },
+  )
+
+  it.each(['dreamy', 'dreamer'])('does not hear "%s" as a dream', (words) => {
+    const response = cottageGame().commandParser.parse(
+      ['say', words, 'to grandmother'].join(' '),
+    )
+
+    expect(response).toContain('Talk to me while I work, dear.')
+  })
+})

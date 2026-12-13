@@ -1309,3 +1309,21 @@ describe('Shopkeeper sale', () => {
     expect(game.state.currentRoom.items).toEqual(shelf)
   })
 })
+
+describe('Hemlock hears the byword as a whole word (rq-483a)', () => {
+  it('does not rap the counter at a longer word', () => {
+    const response = gameInStore().commandParser.parse(
+      'say malakarian to hemlock',
+    )
+
+    expect(response).not.toContain('raps the counter')
+  })
+
+  it('raps the counter at the byword with an ending after an apostrophe', () => {
+    const response = gameInStore().commandParser.parse(
+      "say Malakar's tower to hemlock",
+    )
+
+    expect(response).toContain('raps the counter')
+  })
+})

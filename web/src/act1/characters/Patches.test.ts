@@ -114,3 +114,24 @@ describe('Patches in the Abandoned Shed', () => {
     expect(patchesIn(game, 'AbandonedShed')).toBe(false)
   })
 })
+
+describe('Patches hears her name as a whole word (rq-483a)', () => {
+  it('stays hidden at a word that only contains her name', () => {
+    const game = gameAtShed()
+    game.commandParser.parse('use key with door')
+
+    const answer = game.commandParser.parse('say patchesque to patches')
+
+    expect(answer).toContain('flicks an ear at you')
+    expect(patchesIn(game, 'AbandonedShed')).toBe(true)
+  })
+
+  it('comes out at her name with punctuation around it', () => {
+    const game = gameAtShed()
+    game.commandParser.parse('use key with door')
+
+    game.commandParser.parse('say here, patches! to patches')
+
+    expect(patchesIn(game, 'AbandonedShed')).toBe(false)
+  })
+})

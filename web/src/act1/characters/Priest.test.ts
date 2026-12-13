@@ -173,3 +173,27 @@ describe('The priest answers the matches he asked for (rq-dmwp)', () => {
     expect(response).toContain(STOCK)
   })
 })
+
+describe('The priest hears the byword as a whole word (rq-483a)', () => {
+  function gameInChapel(): Game {
+    const game = new Game([new Act1()])
+    game.state.currentRoom = game.state.allRooms.VillageChapel
+    return game
+  }
+
+  it('does not touch the rail at a longer word', () => {
+    const response = gameInChapel().commandParser.parse(
+      'say malakarian to priest',
+    )
+
+    expect(response).not.toContain('altar rail')
+  })
+
+  it('touches the rail at the byword with an ending after an apostrophe', () => {
+    const response = gameInChapel().commandParser.parse(
+      "say Malakar's tower to priest",
+    )
+
+    expect(response).toContain('altar rail')
+  })
+})

@@ -5,6 +5,7 @@ import {
   characterName,
   speech,
   attributeSpeech,
+  saysAnyOf,
 } from '@/engine'
 import { GameMap } from '../items/GameMap'
 import { RareFlower } from '../items/RareFlower'
@@ -31,6 +32,7 @@ import {
   FLAG_MIRA_FOREST_REMARK_SAID,
   FLAG_MIRA_MET,
 } from '../Act1StoryFlags'
+import { BYWORD, DREAM_WORDS } from '../Act1Words'
 
 /** Mira's refusal stages, one per need she can name before the amulet. */
 type NotYetStage =
@@ -40,12 +42,6 @@ type NotYetStage =
   | 'not_yet_map'
   | 'not_yet_spells'
   | 'not_yet_blessing'
-
-/** The byword for Malakar, said anywhere in the words. */
-const MALAKAR = /malakar/i
-
-/** A dream, or dreams or dreaming, said anywhere in the words. */
-const DREAM = /\bdream/i
 
 /** Her words once the amulet is Elior's, after either opening narration. */
 const GOODBYE = speech(
@@ -593,7 +589,7 @@ export class Mira extends Character {
    * turn-taking answers.
    */
   override sayTo(gameState: GameState, words: string): string {
-    if (MALAKAR.test(words)) {
+    if (saysAnyOf(words, [BYWORD])) {
       return attributeSpeech(
         this.name,
         `${this.nameInSentence({ atStart: true })}'s hands stop on the sage, then go on. ` +
@@ -603,7 +599,7 @@ export class Mira extends Character {
           ),
       )
     }
-    if (DREAM.test(words)) {
+    if (saysAnyOf(words, DREAM_WORDS)) {
       return attributeSpeech(
         this.name,
         `${this.nameInSentence({ atStart: true })} looks at you a moment, then back at her herbs. ` +

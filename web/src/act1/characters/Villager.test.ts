@@ -357,3 +357,53 @@ describe('Tilda answers the healer by name', () => {
     expect(findMarkupProblems(answer)).toEqual([])
   })
 })
+
+describe('Tilda hears whole words and a denial (rq-483a)', () => {
+  const NUDGE = 'Come now, love. Tell me the truth.'
+
+  it('does not knock at a longer word than the byword', () => {
+    const response = gameInSquare().commandParser.parse(
+      'say malakarian to tilda',
+    )
+
+    expect(response).not.toContain('bit of wood')
+  })
+
+  it('knocks at the byword with an ending after an apostrophe', () => {
+    const response = gameInSquare().commandParser.parse(
+      "say Malakar's tower to tilda",
+    )
+
+    expect(response).toContain('bit of wood')
+  })
+
+  it.each(['no, that is not the truth', "I won't say yes"])(
+    'nudges, and gives no Truth, for "%s" while she waits',
+    (words) => {
+      const game = gameWhereTildaHasAsked()
+
+      const response = game.commandParser.parse(
+        ['say', words, 'to tilda'].join(' '),
+      )
+
+      expect(response).toContain(NUDGE)
+      expect(game.state.hasVirtue(VIRTUE_TRUTH)).toBe(false)
+    },
+  )
+
+  it('takes "yes, it was me" as a confession', () => {
+    const game = gameWhereTildaHasAsked()
+
+    game.commandParser.parse('say yes, it was me to tilda')
+
+    expect(game.state.hasVirtue(VIRTUE_TRUTH)).toBe(true)
+  })
+
+  it('gives her usual reply to a denied "truth" before she has asked', () => {
+    const response = gameInSquare().commandParser.parse(
+      'say not the truth to tilda',
+    )
+
+    expect(response).not.toContain('The truth about what')
+  })
+})

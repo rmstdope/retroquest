@@ -743,3 +743,37 @@ describe('Mira sends Elior out to look at the village (rq-fe4g)', () => {
     )
   })
 })
+
+describe('Mira hears whole words (rq-483a)', () => {
+  it('leaves a longer word than the byword to her usual answers', () => {
+    const response = gameInMirasHut().commandParser.parse(
+      'say malakarian to mira',
+    )
+
+    expect(response).not.toContain('hands stop on the sage')
+  })
+
+  it('stops at the byword with an ending after an apostrophe', () => {
+    const response = gameInMirasHut().commandParser.parse(
+      "say Malakar's tower to mira",
+    )
+
+    expect(response).toContain('hands stop on the sage')
+  })
+
+  it('hears "dreamt" as a dream', () => {
+    const response = gameInMirasHut().commandParser.parse(
+      'say I dreamt of it to mira',
+    )
+
+    expect(response).toContain('Some dreams are worth keeping')
+  })
+
+  it.each(['dreamy', 'dreamer'])('does not hear "%s" as a dream', (words) => {
+    const response = gameInMirasHut().commandParser.parse(
+      ['say', words, 'to mira'].join(' '),
+    )
+
+    expect(response).not.toContain('Some dreams are worth keeping')
+  })
+})
