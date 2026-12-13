@@ -6,6 +6,8 @@ import {
   remembered,
   speech,
   attributeSpeech,
+  affirms,
+  saysAnyOf,
 } from '@/engine'
 import {
   FLAG_TILDA_ASKED_ABOUT_WELL,
@@ -15,15 +17,10 @@ import {
   MOMENT_TILDA_TRUTH,
   VIRTUE_TRUTH,
 } from '../Act1StoryFlags'
+import { BYWORD } from '../Act1Words'
 import { AncientAmulet } from '../items/AncientAmulet'
 import { Well } from '../items/Well'
 import { RuneToken } from '../items/RuneToken'
-
-/** The byword for Malakar, said anywhere in the words. */
-const MALAKAR = /malakar/i
-
-/** The healer's name, which she answers with gossip. */
-const MIRA = /\bmira\b/i
 
 /** The place of Tilda's moon rumour, a lore find, among her rumours. */
 const MOON_RUMOUR = 6
@@ -198,17 +195,17 @@ export class Villager extends Character {
   /**
    * Hush at the byword "Malakar" (knocking on wood, whatever else is
    * going on). Take the truth about the well. Once the well is purified and she has
-   * asked, saying "truth" or "yes" tells her it was Elior: her reply and the
-   * remembered line, recorded once. Earlier she is lost ("truth") or gives the
-   * usual reply (anything else); later she keeps the secret. Other words,
-   * while she still waits for an answer, are met with a nudge toward the
-   * truth; Mira's name gets her gossip about the healer.
+   * asked, saying "truth" or "yes", and not denying it, tells her it was Elior:
+   * her reply and the remembered line, recorded once. Earlier she is lost
+   * ("truth") or gives the usual reply (anything else); later she keeps the
+   * secret. Other words, while she still waits for an answer, are met with a
+   * nudge toward the truth; Mira's name gets her gossip about the healer.
    */
   override sayTo(gameState: GameState, words: string): string {
-    if (MALAKAR.test(words)) return this.knock()
+    if (saysAnyOf(words, [BYWORD])) return this.knock()
     const asked = gameState.getStoryFlag(FLAG_TILDA_ASKED_ABOUT_WELL)
-    const isTruth = /\btruth\b/i.test(words)
-    const isYes = /\byes\b/i.test(words)
+    const isTruth = affirms(words, ['truth'])
+    const isYes = affirms(words, ['yes'])
     const stillWaiting =
       asked &&
       !gameState.getStoryFlag(FLAG_TILDA_SPRING_LINE_SAID) &&
@@ -221,7 +218,7 @@ export class Villager extends Character {
       )
     }
     if (!isTruth && !(asked && isYes)) {
-      if (MIRA.test(words)) return this.miraGossip()
+      if (saysAnyOf(words, ['mira'])) return this.miraGossip()
       return super.sayTo(gameState, words)
     }
     if (!gameState.getStoryFlag(FLAG_TILDA_ASKED_ABOUT_WELL)) {

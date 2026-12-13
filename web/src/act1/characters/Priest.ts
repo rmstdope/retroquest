@@ -6,6 +6,7 @@ import {
   characterName,
   speech,
   attributeSpeech,
+  saysAnyOf,
 } from '@/engine'
 import { Candle } from '../items/Candle'
 import { Locket } from '../items/Locket'
@@ -19,9 +20,7 @@ import {
   FLAG_PRIEST_TALKED_TO,
   MOMENT_LORE_NAMING,
 } from '../Act1StoryFlags'
-
-/** The byword for Malakar, said anywhere in the words. */
-const MALAKAR = /malakar/i
+import { BYWORD } from '../Act1Words'
 
 /**
  * The chapel's kindly priest. He keeps the story of the village founders,
@@ -235,7 +234,7 @@ export class Priest extends Character {
    * turn-taking answers.
    */
   override sayTo(gameState: GameState, words: string): string {
-    if (!MALAKAR.test(words)) return super.sayTo(gameState, words)
+    if (!saysAnyOf(words, [BYWORD])) return super.sayTo(gameState, words)
     return attributeSpeech(
       this.name,
       `${this.nameInSentence({ atStart: true })} touches the altar rail, quick, the way the village knocks on wood. ` +

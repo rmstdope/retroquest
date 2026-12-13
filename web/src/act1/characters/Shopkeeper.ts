@@ -8,6 +8,7 @@ import {
   speech,
   attributeSpeech,
   numberInWords,
+  saysAnyOf,
 } from '@/engine'
 import { Rope } from '../items/Rope'
 import { Apple } from '../items/Apple'
@@ -31,6 +32,7 @@ import {
   FLAG_RUSTY_HOE_SECOND_COIN_FOUND,
   TRIGGER_PATCHES_RETURNS,
 } from '../Act1StoryFlags'
+import { BYWORD } from '../Act1Words'
 
 /** Python's str.capitalize(): first character upper-cased, the rest lower-cased. */
 function capitalize(text: string): string {
@@ -41,15 +43,6 @@ function capitalize(text: string): string {
 function coins(price: number): string {
   return price === 1 ? 'coin' : 'coins'
 }
-
-/** The byword for Malakar, said anywhere in the words. */
-const MALAKAR = /malakar/i
-
-/** His cat's name, which he answers as a man who knows her. */
-const PATCHES = /\bpatches\b/i
-
-/** The healer's name, which he answers as a neighbour she once mended. */
-const MIRA = /\bmira\b/i
 
 /**
  * Old Man Hemlock, the shopkeeper of Willowbrook's General Store.
@@ -699,9 +692,9 @@ export class Shopkeeper extends Seller {
    * answers.
    */
   override sayTo(gameState: GameState, words: string): string {
-    if (!MALAKAR.test(words)) {
-      if (PATCHES.test(words)) return this.patchesAnswer(gameState)
-      if (MIRA.test(words)) return this.miraAnswer()
+    if (!saysAnyOf(words, [BYWORD])) {
+      if (saysAnyOf(words, ['patches'])) return this.patchesAnswer(gameState)
+      if (saysAnyOf(words, ['mira'])) return this.miraAnswer()
       return super.sayTo(gameState, words)
     }
     return attributeSpeech(

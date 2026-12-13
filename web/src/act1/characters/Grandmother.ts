@@ -5,6 +5,8 @@ import {
   characterName,
   speech,
   attributeSpeech,
+  affirms,
+  saysAnyOf,
 } from '@/engine'
 import { ReviveSpell } from '../spells/ReviveSpell'
 import { TravelCloak } from '../items/TravelCloak'
@@ -38,18 +40,7 @@ import {
   FLAG_SHOWED_GRANDMOTHER_RING,
   FLAG_TALKED_TO_GRANDMOTHER_ABOUT_PHOTO,
 } from '../Act1StoryFlags'
-
-/** The byword for Malakar, said anywhere in the words. */
-const MALAKAR = /malakar/i
-
-/** A dream, or dreams or dreaming, said anywhere in the words. */
-const DREAM = /\bdream/i
-
-/** Elior's father, whom she sees in him. */
-const FATHER = /\bfather\b/i
-
-/** The spell from his father's journal, once she has told of it. */
-const REVIVE = /\brevive\b/i
+import { BYWORD, DREAM_WORDS } from '../Act1Words'
 
 /** Elior's grandmother: wise elder who guides the player and grants items. */
 export class Grandmother extends Character {
@@ -419,15 +410,15 @@ export class Grandmother extends Character {
   }
 
   /**
-   * Saying "stay" (or "yes" or "keep") while Elior carries Patches lets her
-   * stay by the hearth: grandmother sends word to Hemlock, who reopens the
-   * store. The byword "Malakar" gets a knock on the bread board, the same
-   * every time; his father's name, she sees in Elior's frown,
-   * and, once she has told of it, his spell to her herbs; a word of a dream
-   * turns her back to the bread. Other words only get a fond look.
+   * Saying "stay" (or "yes" or "keep"), and not denying it, while Elior
+   * carries Patches lets her stay by the hearth: grandmother sends word to
+   * Hemlock, who reopens the store. The byword "Malakar" gets a knock on the
+   * bread board, the same every time; his father's name, she sees in Elior's
+   * frown, and, once she has told of it, his spell to her herbs; a word of a
+   * dream turns her back to the bread. Other words only get a fond look.
    */
   override sayTo(gameState: GameState, words: string): string {
-    if (MALAKAR.test(words)) {
+    if (saysAnyOf(words, [BYWORD])) {
       return (
         `Your ${characterName(this.name)} knocks twice on the bread board. ` +
         speech(
@@ -436,11 +427,11 @@ export class Grandmother extends Character {
         )
       )
     }
-    const yes = /\b(stay|yes|keep)\b/i.test(words)
+    const yes = affirms(words, ['stay', 'yes', 'keep'])
     if (yes && this.carryingPatches(gameState)) {
       return this.keepPatches(gameState)
     }
-    if (FATHER.test(words)) {
+    if (saysAnyOf(words, ['father'])) {
       return (
         `Your ${characterName(this.name)}'s hands go still in the dough, ` +
         'then start again. ' +
@@ -449,7 +440,7 @@ export class Grandmother extends Character {
         speech('Eat something.')
       )
     }
-    if (REVIVE.test(words) && gameState.hasSpell('revive')) {
+    if (saysAnyOf(words, ['revive']) && gameState.hasSpell('revive')) {
       return (
         `Your ${characterName(this.name)} smiles without looking up from ` +
         'the dough. ' +
@@ -459,7 +450,7 @@ export class Grandmother extends Character {
         )
       )
     }
-    if (DREAM.test(words)) {
+    if (saysAnyOf(words, DREAM_WORDS)) {
       return (
         `Your ${characterName(this.name)} brushes the flour from her hands. ` +
         speech("Dreams pass, dear. Bread doesn't. Sit and eat something.")

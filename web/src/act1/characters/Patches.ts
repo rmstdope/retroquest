@@ -1,4 +1,10 @@
-import { Character, type GameState, type Item, characterName } from '@/engine'
+import {
+  Character,
+  type GameState,
+  type Item,
+  characterName,
+  saysAnyOf,
+} from '@/engine'
 import { Egg } from '../items/Egg'
 import { Fish } from '../items/Fish'
 import { CarriedPatches } from '../items/CarriedPatches'
@@ -34,7 +40,7 @@ export class Patches extends Character {
   override sayTo(gameState: GameState, words: string): string {
     if (
       !gameState.getStoryFlag(FLAG_PATCHES_FOUND) &&
-      words.toLowerCase().includes('patches')
+      saysAnyOf(words, ['patches'])
     ) {
       return this.comeOut(gameState)
     }
