@@ -317,8 +317,9 @@ export function tutorialRings(
 ): TutorialRingTarget[] {
   const press = (id: string): string => `[data-area-press="${id}"]`
   // A thing with no outline is ringed by its dot and name, not its press box.
+  // Asked by id: the tutorial is handed no placed list to read it from.
   const ring = (id: string): TutorialRingTarget =>
-    outlineOr<TutorialRingTarget, TutorialRingTarget>(id, press(id), [
+    outlineOr(id, press(id), [
       `[data-area-mark="${id}"]`,
       `[data-area-name="${id}"]`,
     ])
