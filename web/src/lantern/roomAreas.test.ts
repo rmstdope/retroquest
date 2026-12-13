@@ -18,7 +18,7 @@ import {
   thingAreaId,
   type ImageArea,
   figurelessAreas,
-  isFigureless,
+  outlineOr,
 } from './roomAreas'
 import { allImages, characterImages } from './imageLists'
 
@@ -228,8 +228,10 @@ describe('figureless areas', () => {
       }
     }
     expect(figurelessAreas('Act1', 'TheDream')).toEqual(['dream-voice'])
-    expect(isFigureless('dream-voice')).toBe(true)
-    expect(isFigureless('scenery-the-dream-man')).toBe(false)
-    expect(isFigureless('exit-south')).toBe(false)
+    expect(outlineOr('dream-voice', 'outline', 'none')).toBe('none')
+    expect(outlineOr('scenery-the-dream-man', 'outline', 'none')).toBe(
+      'outline',
+    )
+    expect(outlineOr('exit-south', 'outline', 'none')).toBe('outline')
   })
 })
