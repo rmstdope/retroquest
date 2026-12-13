@@ -59,8 +59,8 @@ describe('JournalPanel', () => {
     wrapper = undefined
   })
 
-  function mountJournal() {
-    wrapper = mount(JournalPanel)
+  function mountJournal(tab: 'bag' | 'spells' | 'quests' = 'bag') {
+    wrapper = mount(JournalPanel, { props: { tab } })
     return wrapper
   }
 
@@ -72,40 +72,30 @@ describe('JournalPanel', () => {
     return found
   }
 
-  function tab(w: VueWrapper, name: RegExp) {
-    const found = w.findAll('[role="tab"]').find((t) => name.test(t.text()))
-    if (!found) throw new Error(`No tab ${name}`)
-    return found
-  }
-
   it('holds back a gained thing and a spell until their flights land', async () => {
-    const w = mountJournal()
     const flights = useFlightStore()
     flights.owe([
       { kind: 'item', name: 'bread', count: 1 },
       { kind: 'spell', name: 'revive', count: 1 },
     ])
-    await flushPromises()
-    expect(tab(w, /Bag/).text()).toContain('Bag · 1')
-    expect(tab(w, /Spells/).text()).toContain('Spells · 0')
+    const names = (w: VueWrapper) =>
+      w.findAll('.lq-row-name').map((n) => n.text())
+    const bag = mountJournal('bag')
+    const spells = mount(JournalPanel, { props: { tab: 'spells' } })
+    expect(names(bag)).toEqual(['Apple ×2'])
+    expect(names(spells)).toEqual([])
+
     flights.clear()
     await flushPromises()
-    expect(tab(w, /Bag/).text()).toContain('Bag · 2')
-    expect(tab(w, /Spells/).text()).toContain('Spells · 1')
+
+    expect(names(bag)).toEqual(['Bread', 'Apple ×2'])
+    expect(names(spells)).toEqual(['Revive'])
+    spells.unmount()
   })
 
-  it('shows Bag, Spells and Quests tabs with counts', () => {
-    const tabs = mountJournal()
-      .findAll('[role="tab"]')
-      .map((t) => t.text())
-
-    expect(tabs).toEqual(['Bag · 2', 'Spells · 1', 'Quests · 2 active'])
-  })
-
-  it('opens on the bag with display names and stack counts', () => {
+  it('lists the bag with display names and stack counts', () => {
     const w = mountJournal()
 
-    expect(tab(w, /Bag/).attributes('aria-selected')).toBe('true')
     const names = w.findAll('.lq-row-name').map((n) => n.text())
     expect(names).toEqual(['Bread', 'Apple ×2'])
     expect(w.text()).toContain('A small loaf.')
@@ -120,27 +110,11 @@ describe('JournalPanel', () => {
   })
 
   it('casts a spell from its row', async () => {
-    const w = mountJournal()
-    await tab(w, /Spells/).trigger('click')
+    const w = mountJournal('spells')
 
     await w.get('button[aria-label="Cast Revive"]').trigger('click')
 
     expect(submit).toHaveBeenCalledWith('cast revive')
-  })
-
-  it('shows a dot on a tab with something new and clears it when opened', async () => {
-    const game = useGameStore()
-    game.spellsHaveNew = true
-    const w = mountJournal()
-    expect(
-      tab(w, /Spells/)
-        .find('.lq-dot')
-        .exists(),
-    ).toBe(true)
-
-    await tab(w, /Spells/).trigger('click')
-
-    expect(markSeen).toHaveBeenCalledWith('spells')
   })
 
   it('marks the open tab seen when something new arrives in it', async () => {
@@ -153,8 +127,7 @@ describe('JournalPanel', () => {
   })
 
   it('lists active quests with the main quest marked, then done ones', async () => {
-    const w = mountJournal()
-    await tab(w, /Quests/).trigger('click')
+    const w = mountJournal('quests')
 
     const names = w.findAll('.lq-quest-name').map((n) => n.text())
     expect(names).toEqual([
@@ -167,8 +140,7 @@ describe('JournalPanel', () => {
   })
 
   it("opens a quest's details", async () => {
-    const w = mountJournal()
-    await tab(w, /Quests/).trigger('click')
+    const w = mountJournal('quests')
     const row = w.findAll('.lq-quest-row')[0]
     expect(row.attributes('aria-haspopup')).toBe('dialog')
 
@@ -184,73 +156,6 @@ describe('JournalPanel', () => {
     expect(w.get('button[aria-label="Use Bread"]').attributes()).toHaveProperty(
       'disabled',
     )
-  })
-
-  it('keeps only the selected tab in the tab order (roving tabindex)', async () => {
-    const w = mountJournal()
-    const tabIndexes = () =>
-      w.findAll('[role="tab"]').map((t) => t.attributes('tabindex'))
-    expect(tabIndexes()).toEqual(['0', '-1', '-1'])
-
-    await tab(w, /Quests/).trigger('click')
-
-    expect(tabIndexes()).toEqual(['-1', '-1', '0'])
-  })
-
-  it('moves between tabs with the arrow, Home and End keys', async () => {
-    wrapper = mount(JournalPanel, { attachTo: document.body })
-    const w = wrapper
-    const selected = () =>
-      w
-        .findAll('[role="tab"]')
-        .find((t) => t.attributes('aria-selected') === 'true')
-
-    await tab(w, /Bag/).trigger('keydown', { key: 'ArrowRight' })
-    expect(selected()?.text()).toMatch(/^Spells/)
-    expect(w.emitted('select')?.[0]).toEqual(['spells'])
-    expect(document.activeElement).toBe(selected()?.element)
-
-    await tab(w, /Spells/).trigger('keydown', { key: 'ArrowLeft' })
-    expect(selected()?.text()).toMatch(/^Bag/)
-
-    await tab(w, /Bag/).trigger('keydown', { key: 'ArrowLeft' })
-    expect(selected()?.text()).toMatch(/^Quests/)
-
-    await tab(w, /Quests/).trigger('keydown', { key: 'ArrowRight' })
-    expect(selected()?.text()).toMatch(/^Bag/)
-
-    await tab(w, /Bag/).trigger('keydown', { key: 'End' })
-    expect(selected()?.text()).toMatch(/^Quests/)
-
-    await tab(w, /Quests/).trigger('keydown', { key: 'Home' })
-    expect(selected()?.text()).toMatch(/^Bag/)
-  })
-
-  it('passes over a tab in a shut part of the screen with the keys', async () => {
-    wrapper = mount(JournalPanel, { attachTo: document.body })
-    const w = wrapper
-    tab(w, /Spells/).element.setAttribute('inert', '')
-    const press = async (name: RegExp, key: string) => {
-      await tab(w, name).trigger('keydown', { key })
-      await flushPromises()
-      return document.activeElement?.id
-    }
-    expect(await press(/Bag/, 'ArrowRight')).toBe('lq-tab-quests')
-    expect(await press(/Quests/, 'ArrowLeft')).toBe('lq-tab-bag')
-    tab(w, /Quests/).element.setAttribute('inert', '')
-    tab(w, /Spells/).element.removeAttribute('inert')
-    expect(await press(/Bag/, 'End')).toBe('lq-tab-spells')
-    expect(await press(/Spells/, 'Home')).toBe('lq-tab-bag')
-  })
-
-  it('points aria-controls only at the panel that is rendered', () => {
-    const w = mountJournal()
-    const controls = w
-      .findAll('[role="tab"]')
-      .map((t) => t.attributes('aria-controls'))
-
-    expect(controls).toEqual(['lq-panel-bag', undefined, undefined])
-    expect(w.get('[role="tabpanel"]').attributes('id')).toBe('lq-panel-bag')
   })
 
   it('says when the bag is empty', () => {
@@ -271,21 +176,11 @@ describe('JournalPanel', () => {
   })
 
   it('expands a spell row too', async () => {
-    const w = mountJournal()
-    const tabs = w.findAll('[role="tab"]')
-    await tabs[1].trigger('click')
+    const w = mountJournal('spells')
 
     await rowToggle(w, 'Revive').trigger('click')
 
     expect(w.get('.lq-row-note-full').text()).toBe('Restores life.')
-  })
-
-  it('lets the keyboard reach the tab panel, even when it is empty', () => {
-    useGameStore().rawInventory = []
-
-    expect(mountJournal().get('[role="tabpanel"]').attributes('tabindex')).toBe(
-      '0',
-    )
   })
 
   it('names a row toggle by what it shows, so the description is read out', () => {
@@ -297,57 +192,38 @@ describe('JournalPanel', () => {
     expect(apple.text()).toContain('Crisp.')
   })
 
-  describe('locked to one tab (phone sections)', () => {
-    it('shows only that tab, without the tab row', () => {
-      wrapper = mount(JournalPanel, { props: { tab: 'spells' } })
+  it('is headed by its tab', () => {
+    const w = mountJournal('spells')
 
-      expect(wrapper.find('[role="tablist"]').exists()).toBe(false)
-      expect(wrapper.find('[role="tabpanel"]').exists()).toBe(false)
-      expect(wrapper.get('h2').text()).toBe('Spells')
-      expect(wrapper.find('button[aria-label="Cast Revive"]').exists()).toBe(
-        true,
-      )
-    })
-
-    it('marks the shown tab seen', () => {
-      useGameStore().spellsHaveNew = true
-      wrapper = mount(JournalPanel, { props: { tab: 'spells' } })
-
-      expect(markSeen).toHaveBeenCalledWith('spells')
-    })
-
-    it('follows a change of tab', async () => {
-      wrapper = mount(JournalPanel, { props: { tab: 'bag' } })
-
-      await wrapper.setProps({ tab: 'quests' })
-
-      expect(wrapper.get('h2').text()).toBe('Quests')
-      expect(wrapper.findAll('.lq-quest-name')).toHaveLength(3)
-    })
+    expect(w.get('h2').text()).toBe('Spells')
   })
 
-  it('shows a dot on Quests and clears it when the tab is opened', async () => {
-    useGameStore().questsHaveNew = true
-    const w = mountJournal()
-    expect(
-      tab(w, /Quests/)
-        .find('.lq-dot')
-        .exists(),
-    ).toBe(true)
+  it('marks the shown tab seen', () => {
+    useGameStore().spellsHaveNew = true
+    mountJournal('spells')
 
-    await tab(w, /Quests/).trigger('click')
+    expect(markSeen).toHaveBeenCalledWith('spells')
+  })
 
-    expect(markSeen).toHaveBeenCalledWith('quests')
+  it('follows a change of tab', async () => {
+    const w = mountJournal('bag')
+
+    await w.setProps({ tab: 'quests' })
+
+    expect(w.get('h2').text()).toBe('Quests')
+    expect(w.findAll('.lq-quest-name')).toHaveLength(3)
   })
 
   it('opens a quest asked for from the story', async () => {
-    wrapper = mount(JournalPanel, { attachTo: document.body })
+    wrapper = mount(JournalPanel, {
+      props: { tab: 'quests' },
+      attachTo: document.body,
+    })
     const game = useGameStore()
 
     game.questToOpen = 'Know your village'
     await flushPromises()
 
-    expect(tab(wrapper, /Quests/).attributes('aria-selected')).toBe('true')
     const row = wrapper
       .findAll('.lq-quest-row')
       .find((b) => b.text().includes('Know your village'))!
