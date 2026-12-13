@@ -449,7 +449,7 @@ Optional virtue moments; none blocks the golden path, none adds a puzzle or comb
 
 Each command here is one `ACT1_GOLDEN_PATH` (or the completing command) plays, written as it
 is typed and in the path's order; `web/src/testing/designGoldenPaths.test.ts` fails otherwise.
-A line marked optional is a branch and is not checked.
+A line that opens with "Optional", or an "(optional: …)" bracket, is a branch and is not checked.
 
 0.  **The Dream:**
 

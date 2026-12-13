@@ -507,7 +507,7 @@ Act II is browser-based TypeScript content under `web/src/act2/`, using the shar
 
 Each command here is one `ACT2_GOLDEN_PATH` (or the completing command) plays, written as it
 is typed and in the path's order; `web/src/testing/designGoldenPaths.test.ts` fails otherwise.
-A line marked optional is a branch and is not checked.
+A line that opens with "Optional", or an "(optional: …)" bracket, is a branch and is not checked.
 
 The implemented command sequence is `ACT2_GOLDEN_PATH` in `web/src/act2/Act2GoldenPath.ts`. It completes all side quests and intentionally stops before the player performs the final main-quest action. The route and interactions are:
 
@@ -520,7 +520,7 @@ The implemented command sequence is `ACT2_GOLDEN_PATH` in `web/src/act2/Act2Gold
 7. **Summon Nyx and finish the act:** The second forest journey goes straight to the Heart of the Forest, so the golden path takes two forest journeys in all. At Heart of the Forest, use the Druidic Charm with the Offering Altar while carrying the Protective Charm and Nature's Charm, then speak with Nyx, who speaks the refrain and gives `prophetic_vision`, Nyx's Token, and the Forest Heart Crystal. Return to Castle Courtyard and cast Prophetic Vision while Sir Cedric is present; the vision shows the Shadow of the Past, Cedric answers that Malakar is no tale and is hunting Elior (the red line, row II), and Elior says aloud that Malakar took his parents, which Cedric does not correct. The cast shares the vision and leaves Cedric waiting; The Gathering Storm completes, and the act ends, on Elior's next exchange with him: any `talk to sir cedric`. The cast works only after every side quest is complete.
     - Optional branch: `say truth to cedric` completes it too (Elior tells him the voice did not sound like a hunter; Cedric: "Then it is worse, not better. A thing that wants you to come to it.").
 
-The optional virtue moments (see Optional choices) add the commands `use mountain flower with families`, `say truth to marcus` and `say forgive to thorne` at the points they name; none is on the golden path.
+Optional: the virtue moments (see Optional choices) add the commands `use mountain flower with families`, `say truth to marcus` and `say forgive to thorne` at the points they name; none is on the golden path.
 
 ## Quest Completion Verification
 

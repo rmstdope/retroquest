@@ -558,7 +558,7 @@ Teleportation arrival point only (no cardinal exits)
 
 Each command here is one `ACT3_GOLDEN_PATH` (or the completing command) plays, written as it
 is typed and in the path's order; `web/src/testing/designGoldenPaths.test.ts` fails otherwise.
-A line marked optional is a branch and is not checked.
+A line that opens with "Optional", or an "(optional: …)" bracket, is a branch and is not checked.
 
 This sequence completes all Act III requirements in a linear path. Each step lists the room, the exact commands to enter, and their direct consequences.
 

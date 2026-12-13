@@ -712,7 +712,7 @@ Elior chooses an ending.
 
 Each command here is one `ACT4_GOLDEN_PATH` (or the completing command) plays, written as it
 is typed and in the path's order; `web/src/testing/designGoldenPaths.test.ts` fails otherwise.
-A line marked optional is a branch and is not checked.
+A line that opens with "Optional", or an "(optional: …)" bracket, is a branch and is not checked.
 
 The golden path is the Redemption ending and needs no virtue moment. Optional moments are listed
 where they would occur. The looks and talks marked optional change nothing and are not in

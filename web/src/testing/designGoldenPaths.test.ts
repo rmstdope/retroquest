@@ -3,8 +3,9 @@
  * code declares: every command backticked in the `## Golden Path (…)` section
  * of `design/Act<N>Design.md` is a command of `ACT<N>_GOLDEN_PATH` or of the
  * completing commands, and in that order. The design may leave commands out,
- * never add or reorder them. A line that says "optional", and a subsection
- * headed "not on the golden path", are branches and are not held to the path.
+ * never add or reorder them. A line that opens with "Optional", a bracket
+ * "(optional: …)", and a subsection headed "not on the golden path" are
+ * branches and are not held to the path.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -32,6 +33,12 @@ interface Written {
 
 /** The words a written command may start with; `read` is none of the game's, so it is caught. */
 const VERBS: string[] = [...VERB_FORMS.flatMap((form) => form.verbs), 'read']
+
+/** A line that opens as a branch: "Optional:", "_Optional:_", "Optional (**mercy**):". */
+const OPTIONAL_LINE = /^\s*(?:(?:[-*]|\d+\.)\s+)?[_*]*optional\b/i
+
+/** A branch told in passing, "(optional: …)": only the bracket is off the path. */
+const OPTIONAL_BRACKET = /\(optional:[^)]*\)/gi
 
 /** The command as the game hears it: any case, and one spelling of a move. */
 function heard(command: string): string {
@@ -61,8 +68,10 @@ function writtenCommands(document: string): Written[] {
   document.split('\n').forEach((text, index) => {
     if (text.startsWith('## ')) inPath = text.startsWith('## Golden Path (')
     if (text.startsWith('##')) branch = /not on the golden path/i.test(text)
-    if (!inPath || branch || /optional/i.test(text)) return
-    for (const [, span] of text.matchAll(/`([^`]+)`/g))
+    if (!inPath || branch || OPTIONAL_LINE.test(text)) return
+    for (const [, span] of text
+      .replace(OPTIONAL_BRACKET, '')
+      .matchAll(/`([^`]+)`/g))
       if (isCommand(span)) written.push({ command: span, line: index + 1 })
   })
   return written
@@ -114,8 +123,19 @@ describe('the check of a design golden path', () => {
     expect(check('`read journal`')).toContain('`read journal`')
   })
 
+  it('holds a step that only mentions the word optional', () => {
+    expect(check('- `cast grow` (optional reading).')).toContain('`cast grow`')
+    expect(check('- `cast grow` (optional: `talk to deer`)')).toContain(
+      '`cast grow`',
+    )
+  })
+
   it('leaves out optional lines and branches off the path', () => {
     expect(check('Optional: `cast grow`')).toBeNull()
+    expect(check('    - _Optional:_ `cast grow`')).toBeNull()
+    expect(check('- Optional (**mercy**): `cast grow`')).toBeNull()
+    expect(check('- Optional branch: `cast grow`')).toBeNull()
+    expect(check('`rest` (optional: `cast grow`)')).toBeNull()
     expect(
       check('### Endings (not on the golden path)\n`cast grow`'),
     ).toBeNull()
