@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import { takeFocusStops } from '@/composables/canTakeFocus'
 import { useGameStore } from '@/stores/useGameStore'
 import { useFlightStore } from '@/stores/useFlightStore'
 import { withoutOwed } from '@/lantern/belt'
@@ -36,7 +37,6 @@ const flights = useFlightStore()
 const { flashing, endFlash } = usePanelFlash(['quests', 'stock'])
 const active = ref<Tab>(props.tab ?? props.start ?? 'bag')
 const expanded = ref<Set<string>>(new Set())
-const tabButtons = ref<HTMLButtonElement[]>([])
 
 const bag = computed(() =>
   withoutOwed(game.rawInventory, (name) => flights.owing('item', name)).map(
@@ -127,15 +127,20 @@ const TAB_KEYS: Record<string, (index: number, count: number) => number> = {
   End: (_i, n) => n - 1,
 }
 
-async function onTabKey(event: KeyboardEvent, index: number): Promise<void> {
+/** The tab keys walk the tabs that can take focus, wrapping at the ends. */
+async function onTabKey(event: KeyboardEvent): Promise<void> {
   const move = TAB_KEYS[event.key]
   if (!move) return
   event.preventDefault()
-  const next = tabs.value[move(index, tabs.value.length)].id
-  active.value = next
+  const stops = takeFocusStops(
+    root.value?.querySelectorAll<HTMLButtonElement>('.lq-tab') ?? [],
+  )
+  const at = stops.indexOf(event.currentTarget as HTMLButtonElement)
+  const next = stops[move(at, stops.length)]
+  if (!next) return
+  active.value = next.dataset.tab as Tab
   await nextTick()
-  // A v-for ref array is not guaranteed to follow the list order.
-  tabButtons.value.find((b) => b.id === `lq-tab-${next}`)?.focus()
+  next.focus()
 }
 
 function run(command: string): void {
@@ -164,18 +169,18 @@ function toggle(name: string): void {
     </h2>
     <div v-else-if="!tab" class="lq-tabs" role="tablist" aria-label="Journal">
       <button
-        v-for="(t, index) in tabs"
+        v-for="t in tabs"
         :id="`lq-tab-${t.id}`"
-        ref="tabButtons"
         :key="t.id"
         type="button"
         role="tab"
         class="lq-tab"
+        :data-tab="t.id"
         :aria-selected="active === t.id ? 'true' : 'false'"
         :aria-controls="active === t.id ? `lq-panel-${t.id}` : undefined"
         :tabindex="active === t.id ? 0 : -1"
         @click="active = t.id"
-        @keydown="onTabKey($event, index)"
+        @keydown="onTabKey"
       >
         {{ t.label
         }}<span v-if="t.dot && active !== t.id" class="lq-dot"
