@@ -76,6 +76,7 @@ export function roomPictureServer(
 /** The plugin over the generated pictures in `dir`. */
 export function roomPicturesPlugin(dir: string): Plugin {
   let outDir = ''
+  let built = false
   return {
     name: 'retroquest-room-pictures',
     configResolved(config) {
@@ -93,6 +94,7 @@ export function roomPicturesPlugin(dir: string): Plugin {
       })
     },
     async generateBundle() {
+      built = true
       const names = roomPictureNames(dir)
       const sizes = [
         ['', FULL_FILE_WIDTH],
@@ -113,6 +115,8 @@ export function roomPicturesPlugin(dir: string): Plugin {
       }
     },
     closeBundle() {
+      // Also called when the dev server stops, which built nothing.
+      if (!built) return
       // The public folder is copied whole: the PNGs the WebPs replace go again.
       for (const name of roomPictureNames(dir)) {
         rmSync(join(outDir, 'images/generated', `${name}.png`), { force: true })

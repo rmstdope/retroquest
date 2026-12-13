@@ -12,8 +12,9 @@ export const PICTURE_SPACE = { width: 1920, height: 1080 } as const
 /** The folder of `images/generated` that holds the half-size copies of the room pictures. */
 export const SMALL_FOLDER = '1920'
 
-/** The widest the half-size copy and the full copy of a room picture are. */
+/** The widest the half-size copy of a room picture is. */
 export const SMALL_FILE_WIDTH = PICTURE_SPACE.width
+/** The widest the full copy of a room picture is. */
 export const FULL_FILE_WIDTH = PICTURE_SPACE.width * 2
 
 /**

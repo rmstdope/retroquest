@@ -53,6 +53,11 @@ export function roomPictureUrl(
   return roomFileUrl(variant ? `${id}-${variant}` : id)
 }
 
+/** A room picture's address, at either size: what comes before its file name, and the name. */
+const FULL_OR_SMALL = new RegExp(
+  `(/images/generated/)(?:${SMALL_FOLDER}/)?([^/]+\\.webp)$`,
+)
+
 /**
  * The URL of the small copy of a room picture (or a variant's or a patch's):
  * `images/generated/[1920/]<name>.webp` becomes
@@ -61,10 +66,7 @@ export function roomPictureUrl(
  * not exist (the dev server has none); callers fall back to the picture itself.
  */
 export function pictureThumbUrl(url: string): string {
-  return url.replace(
-    /(\/images\/generated\/)(?:1920\/)?([^/]+\.webp)$/,
-    '$1thumbs/$2',
-  )
+  return url.replace(FULL_OR_SMALL, '$1thumbs/$2')
 }
 
 /** Whether the file at a URL is a picture that loads. */

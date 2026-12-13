@@ -96,9 +96,30 @@ describe('roomPicturesPlugin', () => {
       root: out,
       build: { outDir: '.' },
     })
+    const generate = plugin.generateBundle as (this: {
+      emitFile: () => void
+    }) => Promise<void>
+    await generate.call({ emitFile: () => {} })
     ;(plugin.closeBundle as () => void)()
     expect(existsSync(join(out, 'images/generated/act1-forge.png'))).toBe(false)
     expect(existsSync(join(out, 'images/generated/item-bread.png'))).toBe(true)
+  })
+})
+
+describe('roomPicturesPlugin on a dev server', () => {
+  // Vite calls closeBundle when the dev server stops, too.
+  it('leaves the built game alone when nothing was built', async () => {
+    const dir = await folder({ 'act1-forge.png': 160 })
+    const out = mkdtempSync(join(tmpdir(), 'dist-'))
+    mkdirSync(join(out, 'images', 'generated'), { recursive: true })
+    writeFileSync(join(out, 'images/generated/act1-forge.png'), 'copied')
+    const plugin = roomPicturesPlugin(dir)
+    ;(plugin.configResolved as (config: unknown) => void)({
+      root: out,
+      build: { outDir: '.' },
+    })
+    ;(plugin.closeBundle as () => void)()
+    expect(existsSync(join(out, 'images/generated/act1-forge.png'))).toBe(true)
   })
 })
 
