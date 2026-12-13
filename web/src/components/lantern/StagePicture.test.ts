@@ -441,3 +441,64 @@ describe('StagePicture patches', () => {
     expect(w.get('img.lq-patch').classes()).toContain('lq-patch-on')
   })
 })
+
+describe('StagePicture on stages of different shapes', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+  afterEach(() => vi.restoreAllMocks())
+
+  /** The stage, `width` × `height` pixels, with its picture up and one patch on it. */
+  async function stage(
+    width: number,
+    height: number,
+  ): Promise<ReturnType<typeof mount>> {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(
+      height,
+    )
+    const w = mount(StagePicture, {
+      props: { src: '/a.png', patches: ['/p.png'] },
+    })
+    await w.get('img.lq-patch-loading').trigger('load')
+    await w.get('img.lq-loading').trigger('load')
+    await nextTick()
+    return w
+  }
+
+  /** The inline place of the frame the picture is drawn in. */
+  function framePlace(w: ReturnType<typeof mount>): string {
+    return w.get('.lq-drift .lq-frame').attributes('style') ?? ''
+  }
+
+  it('fills a stage of 16:10 with the drifting picture, with no strips', async () => {
+    const w = await stage(1680, 1050)
+    expect(framePlace(w)).toBe('')
+    expect(w.find('.lq-fill').exists()).toBe(false)
+    expect(w.get('.lq-drift').classes()).toContain('lq-drift-on')
+  })
+
+  it('shows the picture whole and still in a 4:3 stage', async () => {
+    const w = await stage(1440, 1080)
+    expect(framePlace(w)).toContain('top: 135px')
+    expect(framePlace(w)).toContain('width: 1440px')
+    expect(framePlace(w)).toContain('height: 810px')
+    expect(w.find('.lq-drift .lq-frame img.lq-pic-in').exists()).toBe(true)
+    expect(w.get('.lq-drift').classes()).not.toContain('lq-drift-on')
+  })
+
+  it('fills the strips with the picture and its patches', async () => {
+    const w = await stage(2520, 1080)
+    expect(framePlace(w)).toContain('left: 300px')
+    const fill = w.get('.lq-fill')
+    expect(fill.attributes('aria-hidden')).toBe('true')
+    expect(fill.findAll('img').map((i) => i.attributes('src'))).toEqual([
+      '/a.png',
+      '/p.png',
+    ])
+  })
+
+  it('has no strips behind the paper backdrop', async () => {
+    const w = await stage(2520, 1080)
+    await w.setProps({ src: '', patches: [] })
+    expect(w.find('.lq-fill').exists()).toBe(false)
+  })
+})

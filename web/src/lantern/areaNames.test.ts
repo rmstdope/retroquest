@@ -54,10 +54,10 @@ describe('placeNames', () => {
   })
 
   it('leaves out a thing wholly out of view of a trimmed picture', () => {
-    const narrow = { width: 300, height: 540 }
+    const narrow = { width: 810, height: 540 }
     const placed = placeNames(
       things,
-      { bucket: { x: 0, y: 0.1, width: 0.1, height: 0.1 } },
+      { bucket: { x: 0, y: 0.1, width: 0.07, height: 0.1 } },
       narrow,
       PICTURE,
     )
@@ -65,17 +65,48 @@ describe('placeNames', () => {
   })
 
   it('puts the mark of a thing partly off the edge on the part in view', () => {
-    const narrow = { width: 300, height: 540 }
+    const narrow = { width: 810, height: 540 }
     const placed = placeNames(
       things,
-      { bucket: { x: 0.3, y: 0.4, width: 0.3, height: 0.2 } },
+      { bucket: { x: 0, y: 0.4, width: 0.3, height: 0.2 } },
       narrow,
       PICTURE,
     )
     expect(placed).toHaveLength(1)
     expect(placed[0].x).toBeGreaterThanOrEqual(0)
-    expect(placed[0].x).toBeLessThanOrEqual(300)
+    expect(placed[0].x).toBeLessThanOrEqual(810)
   })
+
+  it.each([
+    ['4:3', { width: 720, height: 540 }, { x: 0, y: 67.5 }],
+    ['21:9', { width: 1260, height: 540 }, { x: 150, y: 0 }],
+  ])(
+    'keeps a thing at the picture’s edge on the picture shown whole at %s',
+    (_shape, view, at) => {
+      const placed = placeNames(
+        things,
+        {
+          bucket: {
+            x: 0,
+            y: 0,
+            width: 0.1,
+            height: 0.1,
+            mark: { x: 0.05, y: 0.05 },
+          },
+        },
+        view,
+        PICTURE,
+      )
+      const scale = Math.min(view.width / 1920, view.height / 1080)
+      const size = { w: 192 * scale, h: 108 * scale }
+      expect(placed[0].rect.x).toBeCloseTo(at.x)
+      expect(placed[0].rect.y).toBeCloseTo(at.y)
+      expect(placed[0].rect.w).toBeCloseTo(size.w)
+      expect(placed[0].rect.h).toBeCloseTo(size.h)
+      expect(placed[0].point?.x).toBeCloseTo(at.x + size.w / 2)
+      expect(placed[0].point?.y).toBeCloseTo(at.y + size.h / 2)
+    },
+  )
 })
 
 describe('placeNames with a mark point', () => {
@@ -1725,11 +1756,11 @@ describe('placeNames: a way kept in view', () => {
       kind: 'exit' as const,
       direction: 'east',
     }
-    const boxes = { 'exit-east': { x: 0.9, y: 0.4, width: 0.1, height: 0.2 } }
-    const view = { width: 400, height: 900 }
+    const boxes = { 'exit-east': { x: 0.95, y: 0.4, width: 0.05, height: 0.2 } }
+    const view = { width: 1350, height: 900 }
     const picture = { width: 1600, height: 900 }
     expect(placeNames([way], boxes, view, picture)).toEqual([])
     const [kept] = placeNames([way], boxes, view, picture, ['exit-east'])
-    expect(kept.rect.x).toBe(356)
+    expect(kept.rect.x).toBe(1306)
   })
 })

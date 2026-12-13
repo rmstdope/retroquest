@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { PICTURE_SPACE } from '@/lantern/pictureFiles'
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useSizeWatch } from '@/composables/useSizeWatch'
 import { useReducedMotion } from '@/composables/useReducedMotion'
+import { isWhole, pictureFrame } from '@/lantern/pictureFit'
 import type { MotionSpec } from '@/lantern/roomMotion'
 import {
   createMotionScene,
@@ -13,8 +14,12 @@ import {
 import { useSceneStore } from '@/stores/useSceneStore'
 
 /**
- * The room's picture as the stage: it fills its box and is trimmed at the
- * edges (never banded). A paper backdrop stands in where the room has no
+ * The room's picture as the stage: in a box between 1.5:1 and 2:1 it fills the
+ * box and is trimmed at the edges; in any other it is shown whole and centred,
+ * without the drift, and the strips left over hold a blurred, darkened copy of
+ * it and its patches (`pictureFit`). The picture, its patches and the movement
+ * lie in a frame at the picture's place; what is in the slot stays the size of
+ * the stage. A paper backdrop stands in where the room has no
  * picture yet, or while it loads, or when the file is not there. When the
  * player walks, the next picture is loaded out of sight. If the layout has
  * begun a change of scene (`useSceneStore`), a dark veil comes down over the
@@ -351,6 +356,33 @@ function onMissing(): void {
 
 const reduced = useReducedMotion()
 const root = ref<HTMLElement | null>(null)
+const frameEl = ref<HTMLElement | null>(null)
+/** The stage's size in px, 0 until it is laid out. */
+const viewSize = ref({ width: 0, height: 0 })
+/** Whether the stage's shape has the picture shown whole, with strips beside it. */
+const whole = computed(() => isWhole(viewSize.value))
+/** Where the frame stands in a stage that shows the picture whole; unset where the picture fills it. */
+const framePlace = computed(() => {
+  if (!whole.value) return undefined
+  const { x, y, w, h } = pictureFrame(viewSize.value, props.pictureSize)
+  return {
+    left: `${x}px`,
+    top: `${y}px`,
+    width: `${w}px`,
+    height: `${h}px`,
+  }
+})
+/** Measure the stage. */
+function measureView(): void {
+  const el = root.value
+  if (el) viewSize.value = { width: el.clientWidth, height: el.clientHeight }
+}
+/** On the next frame, since it moves the frame. */
+const viewWatch = useSizeWatch(measureView)
+onMounted(() => {
+  measureView()
+  if (root.value) viewWatch.observe(root.value)
+})
 const canvasEl = ref<HTMLCanvasElement | null>(null)
 /** Whether the canvas is on the page: movement applies (or is still fading out), a picture is up and motion is not reduced. */
 const canvasUp = ref(false)
@@ -459,7 +491,7 @@ watch(reduced, (now) => (now ? stopMotion() : syncMotion(true)), {
 watch(
   canvasEl,
   (el) => {
-    sizeWatch.retarget(...(el && root.value ? [root.value] : []))
+    sizeWatch.retarget(...(el && frameEl.value ? [frameEl.value] : []))
     if (!el) return
     sizeCanvas()
     startFrames()
@@ -485,39 +517,69 @@ onUnmounted(() => {
     :style="{ '--lq-rise': `${scene.riseMs}ms` }"
   >
     <div class="lq-backdrop" aria-hidden="true"></div>
-    <img
-      v-if="leaving && leaving !== shown"
-      :key="`out-${leaving}`"
-      class="lq-pic"
-      :src="leaving"
-      alt=""
-    />
-    <div
-      :key="`drift-${shown}`"
-      class="lq-drift"
-      :class="{ 'lq-drift-on': shown && !reduced }"
-    >
+    <div v-if="whole && (shown || leaving)" class="lq-fill" aria-hidden="true">
+      <img
+        v-if="leaving && leaving !== shown"
+        :key="`fill-out-${leaving}`"
+        class="lq-fill-pic"
+        :src="leaving"
+        alt=""
+      />
       <img
         v-if="shown"
-        :key="`in-${shown}`"
-        class="lq-pic lq-pic-in"
+        :key="`fill-${shown}`"
+        class="lq-fill-pic lq-fill-in"
         :src="shown"
         alt=""
       />
       <img
         v-for="layer in layers"
         :key="layer.src"
-        class="lq-pic lq-patch"
-        :class="{ 'lq-patch-on': layer.on, 'lq-patch-still': layer.still }"
+        class="lq-fill-pic lq-fill-patch"
+        :class="{
+          'lq-fill-patch-on': layer.on,
+          'lq-patch-still': layer.still,
+        }"
         :src="layer.src"
         alt=""
       />
-      <canvas
-        v-if="canvasUp"
-        ref="canvasEl"
-        class="lq-motion"
-        aria-hidden="true"
-      ></canvas>
+    </div>
+    <div
+      v-if="leaving && leaving !== shown"
+      :key="`out-${leaving}`"
+      class="lq-frame"
+      :style="framePlace"
+    >
+      <img class="lq-pic" :src="leaving" alt="" />
+    </div>
+    <div
+      :key="`drift-${shown}`"
+      class="lq-drift"
+      :class="{ 'lq-drift-on': shown && !reduced && !whole }"
+    >
+      <div ref="frameEl" class="lq-frame" :style="framePlace">
+        <img
+          v-if="shown"
+          :key="`in-${shown}`"
+          class="lq-pic lq-pic-in"
+          :src="shown"
+          alt=""
+        />
+        <img
+          v-for="layer in layers"
+          :key="layer.src"
+          class="lq-pic lq-patch"
+          :class="{ 'lq-patch-on': layer.on, 'lq-patch-still': layer.still }"
+          :src="layer.src"
+          alt=""
+        />
+        <canvas
+          v-if="canvasUp"
+          ref="canvasEl"
+          class="lq-motion"
+          aria-hidden="true"
+        ></canvas>
+      </div>
       <slot></slot>
     </div>
     <img
@@ -568,6 +630,39 @@ onUnmounted(() => {
 }
 .lq-drift-on {
   animation: lq-drift 26s ease-in-out infinite alternate;
+}
+.lq-frame {
+  position: absolute;
+  inset: 0;
+}
+/* The strips beside a picture shown whole: the picture scaled to cover the
+   stage, soft and dark, a little larger so the blur leaves no pale rim. */
+.lq-fill {
+  position: absolute;
+  inset: 0;
+  filter: blur(32px) brightness(0.45);
+  transform: scale(1.08);
+  pointer-events: none;
+}
+.lq-fill-pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lq-fill-in {
+  animation: lq-picture-in calc(0.33s * var(--lq-motion)) ease;
+}
+.lq-fill-patch {
+  opacity: 0;
+  transition: opacity calc(1.2s * var(--lq-motion)) ease;
+}
+.lq-fill-patch-on {
+  opacity: 1;
+}
+.lq-fill-patch.lq-patch-still {
+  transition: none;
 }
 .lq-motion {
   position: absolute;
