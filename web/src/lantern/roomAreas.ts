@@ -123,16 +123,29 @@ export function figurelessAreas(
 }
 
 /**
- * Whether the area `areaId` has no figure of its own, in any room of any act:
- * its box is not a thing's outline, so a press or a ring goes to its mark and
- * name and never to its box. A figureless id must be unique across the game
- * (it is looked up by id alone) and declared in a room's own list, not a
- * variant's. The one answer every reader of an area's box asks.
+ * Whether the area `areaId` has no figure of its own, in any room of any act.
+ * A figureless id must be unique across the game (it is looked up by id alone)
+ * and declared in a room's own list, not a variant's. Asked only here: the
+ * rest of the game is handed the answer (`outlineOr`).
  */
-export function isFigureless(areaId: string): boolean {
+function isFigureless(areaId: string): boolean {
   return Object.values(ROOM_AREAS).some((rooms) =>
     Object.values(rooms).some((areas) =>
       areas.some((area) => area.id === areaId && area.figureless !== undefined),
     ),
   )
+}
+
+/**
+ * `outline` for the area `areaId`, standing for the thing itself in the
+ * picture, or `otherwise` for an area with no figure of its own (see
+ * `ImageArea.figureless`): its box is not the thing's outline, so it is
+ * pressed and anchored at its mark and name and never over its box.
+ */
+export function outlineOr<T, U>(
+  areaId: string,
+  outline: T,
+  otherwise: U,
+): T | U {
+  return isFigureless(areaId) ? otherwise : outline
 }

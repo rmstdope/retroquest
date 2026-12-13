@@ -2,7 +2,6 @@
 import { computed, onMounted, ref } from 'vue'
 import { useSizeWatch } from '@/composables/useSizeWatch'
 import { nameAt, placeNames, type PlacedName } from '@/lantern/areaNames'
-import { isFigureless } from '@/lantern/roomAreas'
 import type { AreaThing } from '@/lantern/areaThings'
 import type { AreaBox } from '@/lantern/roomMotion'
 import type { PictureSize } from '@/lantern/roomMotionScene'
@@ -21,7 +20,7 @@ import type { PictureSize } from '@/lantern/roomMotionScene'
  * (the screen's pixels); one made by a key on a thing that holds focus, as
  * when a ring closes and gives it back, opens at the middle of the thing. The
  * words and buttons over the picture cover it as they cover the picture.
- * A figureless area (the Dream's voice) takes no pointer here: its button is
+ * A thing with no outline (the Dream's voice) takes no pointer here: its button is
  * for the keyboard and a screen reader, and the pointer presses its mark or name. Its press says so
  * (`byName`), so what opens, opens there and not at the middle of its box.
  * A way out is a plain button, "Go <direction> to <place>" (as the Map's), for
@@ -106,7 +105,7 @@ function pressedThing(
   const y = entry.rect.y + ((at.y - box.top) / box.height) * entry.rect.h
   const things = stops.value
     .map((stop) => stop.entry)
-    .filter((e) => e.kind !== 'exit' && !isFigureless(e.areaId))
+    .filter((e) => e.kind !== 'exit' && e.outline)
   return nameAt(things, x, y) ?? entry
 }
 
@@ -121,8 +120,8 @@ function onClick(entry: PlacedName, event: MouseEvent): void {
       ? { x: box.left + box.width / 2, y: box.top + box.height / 2 }
       : { x: event.clientX, y: event.clientY }
   const target = byKey || !el ? entry : pressedThing(entry, el, at)
-  const { x: _x, y: _y, rect: _rect, ...thing } = target
-  emit('press', thing, at, isFigureless(target.areaId), event)
+  const { x: _x, y: _y, rect: _rect, outline, ...thing } = target
+  emit('press', thing, at, !outline, event)
 }
 </script>
 
@@ -136,7 +135,7 @@ function onClick(entry: PlacedName, event: MouseEvent): void {
       :data-area-press="stop.entry.areaId"
       :class="{
         'lq-area-press-way': stop.entry.kind === 'exit',
-        'lq-area-press-unpointed': isFigureless(stop.entry.areaId),
+        'lq-area-press-unpointed': !stop.entry.outline,
       }"
       :data-way="stop.entry.kind === 'exit' ? stop.entry.direction : undefined"
       :aria-label="labelOf(stop.entry)"

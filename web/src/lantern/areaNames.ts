@@ -6,7 +6,7 @@
  * of the picture that can be seen. Knows nothing of Vue or the game.
  */
 import type { AreaThing } from './areaThings'
-import { isFigureless } from './roomAreas'
+import { outlineOr } from './roomAreas'
 import type { AreaBox } from './roomMotion'
 import {
   boxRect,
@@ -15,11 +15,14 @@ import {
   type Rect,
 } from './roomMotionScene'
 
-/** A thing with its mark: `x`, `y` the mark's place, `rect` the part of the thing in view and `point` the mark point chosen in the studio (absent: the middle), in stage pixels. */
+/** A thing with its mark, in stage pixels: `x`, `y` the mark's place, where it is pressed and its name anchored, and `point` the mark point chosen in the studio (absent: the middle). */
 export interface PlacedName extends AreaThing {
   x: number
   y: number
+  /** The area's box as far as it is in view: what is laid out, stacked and searched by `nameAt`. Whether the pointer is on the thing itself is `outline`'s to say. */
   rect: Rect
+  /** The thing itself in the picture: a pointer in it is on the thing, and its middle is the thing's. Null when the box is no outline of it (`outlineOr`): it is then pressed and named at its mark and name only. */
+  outline: Rect | null
   point?: { x: number; y: number }
   /** Where the mark would have stood had it not been moved (off a panel, or in off the edge of what can be seen); absent when it was never moved. */
   from?: { x: number; y: number }
@@ -111,6 +114,7 @@ export function placeNames(
       x: rect.x + rect.w / 2,
       y: rect.y + rect.h / 2,
       rect,
+      outline: outlineOr(thing.areaId, rect, null),
       ...(box.mark ? { point: pointPosition(box.mark, view, picture) } : {}),
     })
   }
@@ -547,11 +551,14 @@ export function keepMarksApart(
 /** A press this near a thing's middle or mark point, in px, is that thing's even under a smaller one. */
 const HEART_REACH = 22
 
-/** How far (`x`, `y`) is from the nearer of a thing's middle and its mark point; a figureless area has neither. */
+/** How far (`x`, `y`) is from the nearer of a thing's middle and its mark point; a thing with no outline has neither. */
 function fromHeart(entry: PlacedName, x: number, y: number): number {
-  if (isFigureless(entry.areaId)) return Infinity
-  const { rect, point } = entry
-  const middle = Math.hypot(rect.x + rect.w / 2 - x, rect.y + rect.h / 2 - y)
+  const { outline, point } = entry
+  if (!outline) return Infinity
+  const middle = Math.hypot(
+    outline.x + outline.w / 2 - x,
+    outline.y + outline.h / 2 - y,
+  )
   return point ? Math.min(middle, Math.hypot(point.x - x, point.y - y)) : middle
 }
 

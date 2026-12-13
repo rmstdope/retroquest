@@ -105,6 +105,44 @@ describe('placeNames with a mark point', () => {
   })
 })
 
+describe('a reader that knows nothing of the Dream voice', () => {
+  const list: AreaThing[] = [
+    { areaId: 'dream-voice', name: 'voice', label: 'Voice', kind: 'character' },
+    ...things,
+  ]
+  const placed = placeNames(
+    list,
+    {
+      'dream-voice': { x: 0, y: 0, width: 1, height: 1 },
+      bucket: { x: 0.5, y: 0.5, width: 0.2, height: 0.2 },
+    },
+    VIEW,
+    PICTURE,
+  )
+
+  /** What a new reader would write: the thing whose outline holds the pointer. */
+  const thingUnder = (x: number, y: number): string | undefined =>
+    placed.find(
+      ({ outline }) =>
+        outline &&
+        x >= outline.x &&
+        x <= outline.x + outline.w &&
+        y >= outline.y &&
+        y <= outline.y + outline.h,
+    )?.areaId
+
+  it('finds no pointer on the voice anywhere in the picture', () => {
+    expect(thingUnder(10, 10)).toBeUndefined()
+    expect(thingUnder(500, 300)).toBe('bucket')
+  })
+
+  it("has a mark to press it at, inside the voice's box", () => {
+    const voice = placed.find((entry) => entry.areaId === 'dream-voice')!
+    expect(voice.outline).toBeNull()
+    expect({ x: voice.x, y: voice.y }).toEqual({ x: 480, y: 270 })
+  })
+})
+
 describe('nameAt', () => {
   const placed = placeNames(
     things,
@@ -242,6 +280,7 @@ describe('layoutNames', () => {
     x,
     y,
     rect: { x, y, w: 1, h: 1 },
+    outline: { x, y, w: 1, h: 1 },
   })
 
   it('sets a name just above its mark, centred, with no leader', () => {
@@ -538,6 +577,7 @@ describe('markInside', () => {
     x: x + w / 2,
     y: y + h / 2,
     rect: { x, y, w, h },
+    outline: { x, y, w, h },
   })
 
   it('leaves a mark that is well inside where it is', () => {
@@ -585,7 +625,16 @@ describe('markInside with a mark point', () => {
 
   it('puts the mark on the point when it is in view', () => {
     const [placed] = markInside(
-      [{ ...base, x: 500, y: 230, rect: whole, point: { x: 600, y: 60 } }],
+      [
+        {
+          ...base,
+          x: 500,
+          y: 230,
+          rect: whole,
+          outline: whole,
+          point: { x: 600, y: 60 },
+        },
+      ],
       visible,
     )
     expect(placed).toMatchObject({ x: 600, y: 60 })
@@ -593,7 +642,16 @@ describe('markInside with a mark point', () => {
 
   it('moves a point cut off at the right to the edge, at the point’s height', () => {
     const [placed] = markInside(
-      [{ ...base, x: 500, y: 230, rect: whole, point: { x: 1100, y: 100 } }],
+      [
+        {
+          ...base,
+          x: 500,
+          y: 230,
+          rect: whole,
+          outline: whole,
+          point: { x: 1100, y: 100 },
+        },
+      ],
       visible,
     )
     expect(placed.x).toBe(920 - 8)
@@ -608,6 +666,7 @@ describe('markInside with a mark point', () => {
           x: 100,
           y: 300,
           rect: { x: 80, y: 200, w: 40, h: 300 },
+          outline: { x: 80, y: 200, w: 40, h: 300 },
           point: { x: 100, y: 480 },
         },
       ],
@@ -626,6 +685,7 @@ describe('markInside with a mark point', () => {
           x: 300,
           y: 500,
           rect: { x: 100, y: 470, w: 400, h: 60 },
+          outline: { x: 100, y: 470, w: 400, h: 60 },
           point: { x: 150, y: 500 },
         },
       ],
@@ -638,7 +698,16 @@ describe('markInside with a mark point', () => {
   it('keeps the whole rectangle to press', () => {
     const rect = { x: 80, y: 200, w: 40, h: 300 }
     const [placed] = markInside(
-      [{ ...base, x: 100, y: 300, rect, point: { x: 100, y: 480 } }],
+      [
+        {
+          ...base,
+          x: 100,
+          y: 300,
+          rect,
+          outline: rect,
+          point: { x: 100, y: 480 },
+        },
+      ],
       visible,
     )
     expect(placed.rect).toEqual(rect)
@@ -770,6 +839,7 @@ describe('clearOfPanels', () => {
     x,
     y,
     rect: rect ?? { x: x - 20, y: y - 20, w: 40, h: 40 },
+    outline: rect ?? { x: x - 20, y: y - 20, w: 40, h: 40 },
   })
   /** A phone's plate across the width. */
   const plate = { x: 0, y: 0, w: 390, h: 100 }
@@ -874,6 +944,7 @@ describe('keepMarksApart', () => {
     x,
     y,
     rect: { x: x - 20, y: y - 20, w: 40, h: 40 },
+    outline: { x: x - 20, y: y - 20, w: 40, h: 40 },
     ...(from ? { from } : {}),
   })
   /** Marks under the plate, stepped by the real code, then kept apart. */
@@ -1121,6 +1192,7 @@ describe('keepMarksApart with marks that all stand on their things', () => {
     x,
     y,
     rect: { x: x - 20, y: y - 20, w: 40, h: 40 },
+    outline: { x: x - 20, y: y - 20, w: 40, h: 40 },
   })
 
   it('puts two marks on the same spot side by side, the left one in input order keeping it', () => {
@@ -1253,6 +1325,7 @@ describe('markInside leaves a mark trimmed only by the edge unmoved', () => {
           x: 30,
           y: 550,
           rect: { x: 0, y: 500, w: 60, h: 100 },
+          outline: { x: 0, y: 500, w: 60, h: 100 },
         },
       ],
       visible,
@@ -1271,7 +1344,15 @@ describe('markInside records where a moved mark would have stood', () => {
       kind: 'scenery' as const,
     }
     const [plain] = markInside(
-      [{ ...base, x: 100, y: 100, rect: { x: 80, y: 80, w: 40, h: 40 } }],
+      [
+        {
+          ...base,
+          x: 100,
+          y: 100,
+          rect: { x: 80, y: 80, w: 40, h: 40 },
+          outline: { x: 80, y: 80, w: 40, h: 40 },
+        },
+      ],
       visible,
     )
     expect(plain.from).toBeUndefined()
@@ -1282,6 +1363,7 @@ describe('markInside records where a moved mark would have stood', () => {
           x: 100,
           y: 705,
           rect: { x: 80, y: 690, w: 40, h: 40 },
+          outline: { x: 80, y: 690, w: 40, h: 40 },
           point: { x: 100, y: 725 },
         },
       ],
@@ -1301,6 +1383,7 @@ describe('clearOfWords', () => {
     x,
     y,
     rect: { x: x - 20, y: y - 20, w: 40, h: 40 },
+    outline: { x: x - 20, y: y - 20, w: 40, h: 40 },
   })
   /** The words: a column of cards on the left, 300 wide. */
   const card = { x: 0, y: 100, w: 300, h: 200 }
@@ -1412,6 +1495,7 @@ describe('keepMarksApart with marks on the words', () => {
     x,
     y: 692,
     rect: { x: x - 20, y: 500, w: 40, h: 40 },
+    outline: { x: x - 20, y: 500, w: 40, h: 40 },
     from: { x, y: 600 },
     onWords: true as const,
   })
@@ -1581,6 +1665,7 @@ describe('a held name (rq-74xp)', () => {
     x,
     y,
     rect: { x, y, w: 1, h: 1 },
+    outline: { x, y, w: 1, h: 1 },
   })
 
   it('stays at its given corner and the others lay out around it', () => {

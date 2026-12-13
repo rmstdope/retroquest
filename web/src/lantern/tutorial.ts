@@ -10,7 +10,7 @@
  * picture (`roomAreas`), so no act class is imported.
  */
 import type { BeltList } from './belt'
-import { figurelessAreas, isFigureless } from './roomAreas'
+import { figurelessAreas, outlineOr } from './roomAreas'
 import type { TutorialGate } from './tutorialGate'
 
 /** A lesson given when the first item or spell is gained. */
@@ -316,11 +316,12 @@ export function tutorialRings(
   screen: TutorialScreen,
 ): TutorialRingTarget[] {
   const press = (id: string): string => `[data-area-press="${id}"]`
-  // A figureless area's press box is the whole picture: ring its dot and name.
+  // A thing with no outline is ringed by its dot and name, not its press box.
   const ring = (id: string): TutorialRingTarget =>
-    isFigureless(id)
-      ? [`[data-area-mark="${id}"]`, `[data-area-name="${id}"]`]
-      : press(id)
+    outlineOr<TutorialRingTarget, TutorialRingTarget>(id, press(id), [
+      `[data-area-mark="${id}"]`,
+      `[data-area-name="${id}"]`,
+    ])
   switch (step) {
     case 'look':
       return [press(MAN)]
