@@ -187,6 +187,7 @@ describe('The priest hears the byword as a whole word (rq-483a)', () => {
     )
 
     expect(response).not.toContain('altar rail')
+    expect(response).toContain('folds his hands')
   })
 
   it('touches the rail at the byword with an ending after an apostrophe', () => {

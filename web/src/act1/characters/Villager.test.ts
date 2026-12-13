@@ -367,6 +367,7 @@ describe('Tilda hears whole words and a denial (rq-483a)', () => {
     )
 
     expect(response).not.toContain('bit of wood')
+    expect(response).toContain('cocks her head')
   })
 
   it('knocks at the byword with an ending after an apostrophe', () => {

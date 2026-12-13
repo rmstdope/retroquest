@@ -1317,6 +1317,7 @@ describe('Hemlock hears the byword as a whole word (rq-483a)', () => {
     )
 
     expect(response).not.toContain('raps the counter')
+    expect(response).toContain('scratches his chin')
   })
 
   it('raps the counter at the byword with an ending after an apostrophe', () => {

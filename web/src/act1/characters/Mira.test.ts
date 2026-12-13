@@ -751,6 +751,7 @@ describe('Mira hears whole words (rq-483a)', () => {
     )
 
     expect(response).not.toContain('hands stop on the sage')
+    expect(response).toContain('glances up from the herbs')
   })
 
   it('stops at the byword with an ending after an apostrophe', () => {
@@ -775,5 +776,6 @@ describe('Mira hears whole words (rq-483a)', () => {
     )
 
     expect(response).not.toContain('Some dreams are worth keeping')
+    expect(response).toContain('glances up from the herbs')
   })
 })

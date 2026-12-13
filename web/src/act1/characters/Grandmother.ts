@@ -412,10 +412,10 @@ export class Grandmother extends Character {
   /**
    * Saying "stay" (or "yes" or "keep"), and not denying it, while Elior
    * carries Patches lets her stay by the hearth: grandmother sends word to
-   * Hemlock, who reopens the store. The byword "Malakar" gets a knock on the bread board, the same
-   * every time; his father's name, she sees in Elior's frown,
-   * and, once she has told of it, his spell to her herbs; a word of a dream
-   * turns her back to the bread. Other words only get a fond look.
+   * Hemlock, who reopens the store. The byword "Malakar" gets a knock on the
+   * bread board, the same every time; his father's name, she sees in Elior's
+   * frown, and, once she has told of it, his spell to her herbs; a word of a
+   * dream turns her back to the bread. Other words only get a fond look.
    */
   override sayTo(gameState: GameState, words: string): string {
     if (saysAnyOf(words, [BYWORD])) {

@@ -198,9 +198,8 @@ export class Villager extends Character {
    * asked, saying "truth" or "yes", and not denying it, tells her it was Elior:
    * her reply and the remembered line, recorded once. Earlier she is lost
    * ("truth") or gives the usual reply (anything else); later she keeps the
-   * secret. Other words,
-   * while she still waits for an answer, are met with a nudge toward the
-   * truth; Mira's name gets her gossip about the healer.
+   * secret. Other words, while she still waits for an answer, are met with a
+   * nudge toward the truth; Mira's name gets her gossip about the healer.
    */
   override sayTo(gameState: GameState, words: string): string {
     if (saysAnyOf(words, [BYWORD])) return this.knock()
