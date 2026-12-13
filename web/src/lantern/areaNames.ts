@@ -114,7 +114,7 @@ export function placeNames(
     const box = boxes[thing.areaId]
     if (!box) continue
     const onFrame = boxRect(box, drawn, picture)
-    // Only a cropped picture can cut a thing out of view.
+    // A crop cuts a thing out of view (a whole picture loses only a box under a pixel).
     const rect = onFrame
       ? inView(onFrame)
       : keep.includes(thing.areaId)

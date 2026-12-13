@@ -137,23 +137,29 @@ test.describe('at the edges of a laptop picture (rq-5hs1)', () => {
     })
   }
 
-  test('the name of what the pointer is over, just above the picture foot, goes above the pointer', async ({
-    page,
-  }): Promise<void> => {
-    await page.setViewportSize({ width: 1160, height: 580 })
-    await toTheCottage(page, { areas: AT_THE_EDGES })
-    // The belt covers the very foot of the picture while it is up.
-    await page.locator('[data-belt-switch="bag"]').click()
-    await expect(page.locator('[data-belt-pic]')).toHaveCount(0)
-    const stage = await page.locator('.lq-stage').boundingBox()
-    // No bar below the picture now: its foot is the floor.
-    const bar = { y: stage!.y + stage!.height }
-    await page.mouse.move(stage!.x + 0.115 * stage!.width, bar!.y - 15)
-    const name = page.locator('[data-area-pointer]')
-    await expect(name).toHaveText('Bread')
-    const box = await name.boundingBox()
-    expect(box!.y + box!.height).toBeLessThanOrEqual(bar!.y)
-  })
+  for (const { shape, width, above } of [
+    { shape: 'cropped', width: 1160, above: 15 },
+    { shape: 'shown whole', width: 1842, above: 25 },
+  ]) {
+    test(`the name of what the pointer is over, just above the foot of a picture ${shape}, goes above the pointer`, async ({
+      page,
+    }): Promise<void> => {
+      await page.setViewportSize({ width, height: 580 })
+      await toTheCottage(page, { areas: AT_THE_EDGES })
+      // The belt covers the very foot of the picture while it is up.
+      await page.locator('[data-belt-switch="bag"]').click()
+      await expect(page.locator('[data-belt-pic]')).toHaveCount(0)
+      const stage = await page.locator('.lq-stage').boundingBox()
+      const frame = await page.locator('.lq-drift .lq-frame').boundingBox()
+      // No bar below the picture now: its foot is the floor.
+      const bar = { y: stage!.y + stage!.height }
+      await page.mouse.move(frame!.x + 0.115 * frame!.width, bar.y - above)
+      const name = page.locator('[data-area-pointer]')
+      await expect(name).toHaveText('Bread')
+      const box = await name.boundingBox()
+      expect(box!.y + box!.height).toBeLessThanOrEqual(bar.y)
+    })
+  }
 
   test('every mark and name stays on the visible picture with the drift at its peak', async ({
     page,
