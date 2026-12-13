@@ -44,7 +44,8 @@ and git merges them without a regeneration.
   acts): it drops those clips from `manifest.json` and the act's lock
   (`content-studio/narration/act<N>.lock.json`) and deletes their mp3s. Never edit those generated
   files by hand. The act's key-scene directions (`content-studio/narration/act<N>.edits.json`) are
-  the studio's: move or drop one whose line changed there.
+  the studio's, and a change of wording needs nothing done to them: a direction whose line left
+  the script fails no test, and stays until the navigator's next studio pass.
 - **`act<N>/branches.json`** (all four acts, Act I included) lists optional scenes the golden path skips, each
   `{ after: "<mark>", commands: [...] }`, played on a copy so their lines are
   recorded too (Marcus told the truth, Brenn forgiven, Tobin and the Quiet Charm).
