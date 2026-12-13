@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { takeFocusStops } from '@/composables/canTakeFocus'
 import { listTarget } from '@/lantern/ringGrid'
 import { nextTick, onMounted, ref } from 'vue'
 import { useActEyebrow } from '@/composables/useActEyebrow'
@@ -24,9 +25,11 @@ const KEYS: KeyHint[] = [
   { keys: ['Esc'], word: 'back' },
 ]
 
-/** The quest rows, in order. */
+/** The quest rows that can take focus now, in order. */
 function rows(): HTMLElement[] {
-  return [...(list.value?.querySelectorAll<HTMLElement>('.lq-quest-row') ?? [])]
+  return takeFocusStops(
+    list.value?.querySelectorAll<HTMLElement>('.lq-quest-row') ?? [],
+  )
 }
 
 onMounted(() => {

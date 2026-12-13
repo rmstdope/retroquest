@@ -61,6 +61,35 @@ describe('QuestsDialog', () => {
     expect(focused()).toBe('One')
   })
 
+  it('passes over a quest row in a shut part of the screen', async () => {
+    quests('One', 'Two', 'Three', 'Four')
+    const pane = await open()
+    const shut = (name: string) =>
+      pane.get(`[data-quest="${name}"]`).element.setAttribute('inert', '')
+    shut('Three')
+    const press = async (key: string) => {
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true }),
+      )
+      await nextTick()
+    }
+    await press('ArrowDown')
+    expect(focused()).toBe('Two')
+    await press('ArrowDown')
+    expect(focused()).toBe('Four')
+    await press('ArrowUp')
+    expect(focused()).toBe('Two')
+  })
+
+  it('does not start on a quest row in a shut part of the screen', async () => {
+    quests('One', 'Two')
+    w = mount(QuestsDialog, { attachTo: document.body })
+    w.get('[data-quest="One"]').element.setAttribute('inert', '')
+    await nextTick()
+    await nextTick()
+    expect(focused()).toBe('Two')
+  })
+
   it('starts on the quest it is told to', async () => {
     quests('One', 'Two')
     await open('Two')

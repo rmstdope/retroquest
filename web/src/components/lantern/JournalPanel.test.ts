@@ -226,6 +226,23 @@ describe('JournalPanel', () => {
     expect(selected()?.text()).toMatch(/^Bag/)
   })
 
+  it('passes over a tab in a shut part of the screen with the keys', async () => {
+    wrapper = mount(JournalPanel, { attachTo: document.body })
+    const w = wrapper
+    tab(w, /Spells/).element.setAttribute('inert', '')
+    const press = async (name: RegExp, key: string) => {
+      await tab(w, name).trigger('keydown', { key })
+      await flushPromises()
+      return document.activeElement?.id
+    }
+    expect(await press(/Bag/, 'ArrowRight')).toBe('lq-tab-quests')
+    expect(await press(/Quests/, 'ArrowLeft')).toBe('lq-tab-bag')
+    tab(w, /Quests/).element.setAttribute('inert', '')
+    tab(w, /Spells/).element.removeAttribute('inert')
+    expect(await press(/Bag/, 'End')).toBe('lq-tab-spells')
+    expect(await press(/Spells/, 'Home')).toBe('lq-tab-bag')
+  })
+
   it('points aria-controls only at the panel that is rendered', () => {
     const w = mountJournal()
     const controls = w
