@@ -16,7 +16,7 @@ import { useSceneStore } from '@/stores/useSceneStore'
 /**
  * The room's picture as the stage: in a box between 1.5:1 and 2:1 it fills the
  * box and is trimmed at the edges; in any other it is shown whole and centred,
- * without the drift, and the strips left over hold a blurred, darkened copy of
+ * without the drift, and the strips left over hold a blurred, slightly darkened copy of
  * it and its patches (`pictureFit`). The picture, its patches and the movement
  * lie in a frame at the picture's place; what is in the slot stays the size of
  * the stage. A paper backdrop stands in where the room has no
@@ -636,11 +636,12 @@ onUnmounted(() => {
   inset: 0;
 }
 /* The strips beside a picture shown whole: the picture scaled to cover the
-   stage, soft and dark, a little larger so the blur leaves no pale rim. */
+   stage, soft and a step darker than the picture (much darker read as black
+   bars on a dark painting), a little larger so the blur leaves no pale rim. */
 .lq-fill {
   position: absolute;
   inset: 0;
-  filter: blur(32px) brightness(0.45);
+  filter: blur(32px) brightness(0.75);
   transform: scale(1.08);
   pointer-events: none;
 }

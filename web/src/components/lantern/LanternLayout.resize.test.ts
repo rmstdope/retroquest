@@ -6,7 +6,11 @@ import { createPinia, setActivePinia } from 'pinia'
 import LanternLayout from './LanternLayout.vue'
 import { useGameStore, type Turn } from '@/stores/useGameStore'
 import { useNarrationStore } from '@/stores/useNarrationStore'
-import { SHORT_QUERY, SIDES_QUERY } from '@/composables/useMediaQuery'
+import {
+  LOW_PICTURE_QUERY,
+  SHORT_QUERY,
+  SIDES_QUERY,
+} from '@/composables/useMediaQuery'
 
 /** A turn that tells `text`. */
 function turn(id: number, text: string): Turn {
@@ -33,6 +37,8 @@ describe('where the story lands after the window crosses 1100 px', () => {
   let wide: boolean
   /** Whether the window is short (under 520 px high): the transcript layout under the laptop stage. */
   let short: boolean
+  /** The window is big enough to keep the picture though it is short. */
+  let lowPicture: boolean
   let listeners: Record<string, (e: { matches: boolean }) => void>
   /** The height of the newest turn in the fake layout. */
   let newestHeight: number
@@ -60,6 +66,7 @@ describe('where the story lands after the window crosses 1100 px', () => {
     sides = false
     wide = true
     short = false
+    lowPicture = false
     listeners = {}
     newestHeight = TURN_HEIGHT
     extra = 0
@@ -73,9 +80,11 @@ describe('where the story lands after the window crosses 1100 px', () => {
             ? sides
             : query === SHORT_QUERY
               ? short
-              : query.includes('min-height')
-                ? wide
-                : true,
+              : query === LOW_PICTURE_QUERY
+                ? lowPicture
+                : query.includes('min-height')
+                  ? wide
+                  : true,
         addEventListener: (
           _: string,
           fn: (e: { matches: boolean }) => void,
@@ -459,13 +468,33 @@ describe('where the story lands after the window crosses 1100 px', () => {
     window.innerHeight = height
     wide = width >= 1024 && height >= 560
     short = height < 520
+    lowPicture = width >= 1024 && height >= 400
     for (const [query, fn] of Object.entries(listeners)) {
       if (query === SHORT_QUERY) fn({ matches: short })
+      else if (query === LOW_PICTURE_QUERY) fn({ matches: lowPicture })
       else if (query.includes('min-height')) fn({ matches: wide })
     }
     await nextTick()
     await nextTick()
   }
+
+  it('keeps the picture on a low window wide enough for it', async () => {
+    window.innerWidth = 1280
+    window.innerHeight = 800
+    await mountWith(5)
+    await resizeTo(1500, 420)
+    expect(w!.find('.lq-stage').exists()).toBe(true)
+    expect(w!.find('.lq-nav-top').exists()).toBe(false)
+  })
+
+  it('is the text page below the height the picture keeps', async () => {
+    window.innerWidth = 1280
+    window.innerHeight = 800
+    await mountWith(5)
+    await resizeTo(1500, 390)
+    expect(w!.find('.lq-stage').exists()).toBe(false)
+    expect(w!.find('.lq-nav-top').exists()).toBe(true)
+  })
 
   it('opens the transcript on the newest turn when the window becomes short', async () => {
     wide = false
@@ -484,7 +513,7 @@ describe('where the story lands after the window crosses 1100 px', () => {
     window.innerHeight = 768
     await mountWith(5)
     await readNewest()
-    await resizeTo(1024, 480)
+    await resizeTo(1024, 390)
     expect(content().children.length).toBe(5)
     expect(pane().scrollTop).toBe(topOf(4))
   })
@@ -497,7 +526,7 @@ describe('where the story lands after the window crosses 1100 px', () => {
     await nextTick()
     layOut()
     expect(content().children.length).toBe(0)
-    await resizeTo(1024, 480)
+    await resizeTo(1024, 390)
     expect(content().children.length).toBe(5)
     expect(pane().scrollTop).toBe(totalHeight(5) - PANE)
   })
@@ -510,7 +539,7 @@ describe('where the story lands after the window crosses 1100 px', () => {
     const where = topOf(1)
     pane().scrollTop = where
     pane().dispatchEvent(new Event('scroll'))
-    await resizeTo(1024, 480)
+    await resizeTo(1024, 390)
     expect(content().children.length).toBe(5)
     expect(pane().scrollTop).toBe(where)
   })

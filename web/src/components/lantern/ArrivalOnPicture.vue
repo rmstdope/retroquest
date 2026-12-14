@@ -543,6 +543,16 @@ watch(
   font-size: calc(17px * var(--lq-text-scale, 1));
 }
 /*
+ * A low mouse window that keeps the picture plays the tall-screen arrangement
+ * in little height: the card takes the margins of a sideways phone instead,
+ * with the words the size set above, so several lines are read at once.
+ */
+@media (max-height: 519px) {
+  .lq-phone-arrival {
+    padding: 56px 20px 61px;
+  }
+}
+/*
  * A phone held sideways: the card uses the free height between the top row of
  * buttons and the bottom row (56 px clear above, 61 px below, belt up or folded: the
  * slim belt's top lies 60 px above the foot) instead of the laptop's margins. The

@@ -113,7 +113,7 @@ for (const width of [1280, 360]) {
 
     test('the rule sits beside a narrated paragraph', async ({ page }) => {
       // A short screen keeps the story page, which reads the answer as it is told.
-      await page.setViewportSize({ width, height: 500 })
+      await page.setViewportSize({ width, height: 390 })
       await openChapter(page)
       await type(page, 'talk to voice')
       const paragraph = page

@@ -90,6 +90,7 @@ import {
   PHONE_QUERY,
   PORTRAIT_QUERY,
   useMediaQuery,
+  LOW_PICTURE_QUERY,
   KEYBOARD_QUERY,
   WIDE_QUERY,
   SIDES_QUERY,
@@ -210,9 +211,10 @@ import type { SaveSlot } from '@/types/bridge'
  * play the same stage arranged for a tall screen: the plate across the top
  * with "⟲ Journal" (the whole story over the stage),
  * and the one column over the picture above the section tabs (Story, Bag,
- * Spells, Quests, Map). A short mouse window keeps the text page, with the
- * tabs on top (and ☰ in the corner), the room's plate, and the
- * typing box at the foot.
+ * Spells, Quests, Map). A mouse window at least 1024 px wide and 400 px high
+ * plays this arrangement too, however short. A lower or narrower short mouse
+ * window keeps the text page, with the tabs on top (and ☰ in the corner), the
+ * room's plate, and the typing box at the foot.
  * A new turn opens at its start, with a "More below" pill while the story
  * goes on below the visible part; in the one column each line said after
  * comes whole into view, pushing the older lines up (rq-r7ct).
@@ -284,6 +286,7 @@ const wayArrow = computed<string | null>(() =>
 /** A laptop screen (≥1024 × 560): the stage with its action row along the bottom. */
 const laptop = useMediaQuery(WIDE_QUERY)
 const short = useMediaQuery(SHORT_QUERY)
+const lowPicture = useMediaQuery(LOW_PICTURE_QUERY)
 /** A phone: a touch screen whose shorter side is under 600 pixels. Phones are played sideways. */
 const phone = useMediaQuery(PHONE_QUERY)
 const portrait = useMediaQuery(PORTRAIT_QUERY)
@@ -293,8 +296,10 @@ const turnPage = computed(() => phone.value && portrait.value)
 const sideways = computed(() => phone.value)
 /** The stage with a plate and buttons floating on the picture: a laptop, or a phone on its side. */
 const wide = computed(() => laptop.value || sideways.value)
-/** A short screen that is not a phone (a mouse window dragged low): the text page. */
-const textPage = computed(() => short.value && !phone.value)
+/** A short screen that is not a phone (a mouse window dragged low and narrow, or very low): the text page. A wide one keeps the picture. */
+const textPage = computed(
+  () => short.value && !phone.value && !lowPicture.value,
+)
 /** Any other screen (a tablet, a narrow window) that is not short: the picture stage, arranged for a tall screen. */
 const phoneStage = computed(() => !wide.value && !textPage.value)
 /** The room is played on its picture: the laptop stage or the phone's. */
