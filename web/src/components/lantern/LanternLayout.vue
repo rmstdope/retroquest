@@ -300,7 +300,7 @@ const wide = computed(() => laptop.value || sideways.value)
 const textPage = computed(
   () => short.value && !phone.value && !lowPicture.value,
 )
-/** Any other screen (a tablet, a narrow window) that is not short: the picture stage, arranged for a tall screen. */
+/** Any other screen that keeps the picture (a tablet, a narrow window, a short but wide mouse window): the picture stage, arranged for a tall screen. */
 const phoneStage = computed(() => !wide.value && !textPage.value)
 /** The room is played on its picture: the laptop stage or the phone's. */
 const staged = computed(() => wide.value || phoneStage.value)

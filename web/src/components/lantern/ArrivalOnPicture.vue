@@ -546,6 +546,8 @@ watch(
  * A low mouse window that keeps the picture plays the tall-screen arrangement
  * in little height: the card takes the margins of a sideways phone instead,
  * with the words the size set above, so several lines are read at once.
+ * Height alone is enough here: every other short screen is the text page or a
+ * phone on its side, which never wears `lq-phone-arrival`.
  */
 @media (max-height: 519px) {
   .lq-phone-arrival {

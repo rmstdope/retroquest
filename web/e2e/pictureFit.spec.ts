@@ -80,3 +80,14 @@ test('a low window that keeps the picture still has room to tell an arrival', as
     .poll(async () => (await words.boundingBox())?.height ?? 0)
     .toBeGreaterThan(130)
 })
+
+test('a low window too narrow to keep the picture is the text page', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1000, height: 420 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await beginActOnceRecorded(page)
+  await expect(page.locator('.lq-nav-top')).toBeVisible()
+  await expect(page.locator('.lq-stage')).toHaveCount(0)
+})
