@@ -1110,19 +1110,19 @@
             "height": 178
           },
           "exit-east": {
-            "x": 1826,
+            "x": 1689,
             "y": 236,
-            "width": 94,
+            "width": 231,
             "height": 454
           },
           "exit-south": {
             "x": 538,
-            "y": 953,
+            "y": 896,
             "width": 639,
-            "height": 127,
+            "height": 184,
             "point": {
-              "x": 968,
-              "y": 976
+              "x": 858,
+              "y": 923
             }
           },
           "exit-west": {
@@ -1403,12 +1403,12 @@
           },
           "millstone-fragment": {
             "x": 1278,
-            "y": 990,
+            "y": 896,
             "width": 87,
-            "height": 74,
+            "height": 168,
             "point": {
-              "x": 1337,
-              "y": 999
+              "x": 1322,
+              "y": 923
             }
           },
           "sack-of-flour": {
@@ -1728,7 +1728,7 @@
           "exit-west": {
             "x": 0,
             "y": 271,
-            "width": 125,
+            "width": 231,
             "height": 582
           },
           "merchant": {
@@ -2432,9 +2432,9 @@
             "height": 78
           },
           "exit-east": {
-            "x": 1794,
+            "x": 1689,
             "y": 126,
-            "width": 126,
+            "width": 231,
             "height": 718
           },
           "exit-west": {
@@ -2595,9 +2595,9 @@
             "height": 169
           },
           "exit-east": {
-            "x": 1847,
+            "x": 1689,
             "y": 387,
-            "width": 64,
+            "width": 222,
             "height": 518
           },
           "exit-north": {
@@ -2609,7 +2609,7 @@
           "exit-west": {
             "x": 0,
             "y": 301,
-            "width": 78,
+            "width": 231,
             "height": 564
           },
           "motion-water": {
@@ -2749,7 +2749,7 @@
           "exit-west": {
             "x": 0,
             "y": 230,
-            "width": 130,
+            "width": 231,
             "height": 660
           },
           "scenery-village-well-moss": {
@@ -2894,12 +2894,12 @@
           },
           "exit-north": {
             "x": 525,
-            "y": 954,
+            "y": 896,
             "width": 863,
-            "height": 126,
+            "height": 184,
             "point": {
-              "x": 690,
-              "y": 971
+              "x": 957,
+              "y": 923
             }
           },
           "exit-south": {
@@ -2974,12 +2974,12 @@
           },
           "exit-south": {
             "x": 675,
-            "y": 994,
+            "y": 896,
             "width": 694,
-            "height": 86,
+            "height": 184,
             "point": {
-              "x": 960,
-              "y": 1042
+              "x": 1022,
+              "y": 923
             }
           },
           "exit-west": {
@@ -3228,22 +3228,22 @@
         "5": {
           "exit-east": {
             "x": 525,
-            "y": 1012,
+            "y": 896,
             "width": 862,
-            "height": 68,
+            "height": 184,
             "point": {
-              "x": 960,
-              "y": 1050
+              "x": 956,
+              "y": 923
             }
           },
           "exit-north": {
-            "x": 1828,
+            "x": 1689,
             "y": 338,
-            "width": 92,
+            "width": 231,
             "height": 562,
             "point": {
-              "x": 1875,
-              "y": 638
+              "x": 1737,
+              "y": 619
             }
           },
           "exit-west": {
@@ -3266,9 +3266,9 @@
           },
           "squires-diary": {
             "x": 272,
-            "y": 1012,
+            "y": 896,
             "width": 84,
-            "height": 56
+            "height": 172
           },
           "training-master": {
             "x": 1072,
@@ -3382,12 +3382,12 @@
             }
           },
           "exit-west": {
-            "x": 1838,
+            "x": 1689,
             "y": 375,
-            "width": 82,
+            "width": 231,
             "height": 562,
             "point": {
-              "x": 1875,
+              "x": 1737,
               "y": 656
             }
           },
@@ -3558,12 +3558,12 @@
           },
           "exit-east": {
             "x": 712,
-            "y": 1028,
+            "y": 896,
             "width": 562,
-            "height": 52,
+            "height": 184,
             "point": {
-              "x": 994,
-              "y": 1050
+              "x": 993,
+              "y": 923
             }
           },
           "historians": {
@@ -3714,12 +3714,12 @@
           },
           "exit-south": {
             "x": 338,
-            "y": 1028,
+            "y": 896,
             "width": 975,
-            "height": 52,
+            "height": 184,
             "point": {
-              "x": 825,
-              "y": 1054
+              "x": 826,
+              "y": 923
             }
           },
           "gate-captain": {
@@ -3868,12 +3868,12 @@
         "14": {
           "exit-south": {
             "x": 562,
-            "y": 1022,
+            "y": 896,
             "width": 788,
-            "height": 58,
+            "height": 184,
             "point": {
               "x": 956,
-              "y": 1050
+              "y": 923
             }
           },
           "master-healer-lyria": {
@@ -3992,12 +3992,12 @@
         "9": {
           "exit-north": {
             "x": 750,
-            "y": 975,
+            "y": 896,
             "width": 488,
-            "height": 105,
+            "height": 184,
             "point": {
               "x": 994,
-              "y": 1031
+              "y": 923
             }
           },
           "nyx": {
@@ -4110,12 +4110,12 @@
           },
           "exit-secret-passage": {
             "x": 469,
-            "y": 1028,
+            "y": 896,
             "width": 938,
-            "height": 52,
+            "height": 184,
             "point": {
               "x": 938,
-              "y": 1054
+              "y": 923
             }
           },
           "protective-enchantments": {
@@ -4319,12 +4319,12 @@
           },
           "exit-west": {
             "x": 0,
-            "y": 975,
+            "y": 896,
             "width": 788,
-            "height": 105,
+            "height": 184,
             "point": {
-              "x": 375,
-              "y": 1031
+              "x": 461,
+              "y": 923
             }
           },
           "travelers-journal": {
@@ -4443,12 +4443,12 @@
           },
           "exit-south": {
             "x": 562,
-            "y": 1028,
+            "y": 896,
             "width": 825,
-            "height": 52,
+            "height": 184,
             "point": {
               "x": 975,
-              "y": 1054
+              "y": 923
             }
           },
           "merchants-flyer": {
@@ -4623,22 +4623,22 @@
           },
           "exit-south": {
             "x": 488,
-            "y": 1028,
+            "y": 896,
             "width": 938,
-            "height": 52,
+            "height": 184,
             "point": {
-              "x": 956,
-              "y": 1054
+              "x": 957,
+              "y": 923
             }
           },
           "exit-west": {
             "x": 0,
             "y": 562,
-            "width": 112,
+            "width": 231,
             "height": 431,
             "point": {
-              "x": 56,
-              "y": 788
+              "x": 183,
+              "y": 756
             }
           },
           "forest-survival-kit": {
@@ -4739,12 +4739,12 @@
           },
           "exit-north": {
             "x": 562,
-            "y": 1028,
+            "y": 896,
             "width": 825,
-            "height": 52,
+            "height": 184,
             "point": {
               "x": 975,
-              "y": 1054
+              "y": 923
             }
           }
         }
@@ -4819,9 +4819,9 @@
           },
           "entry-pass": {
             "x": 544,
-            "y": 984,
+            "y": 896,
             "width": 150,
-            "height": 84
+            "height": 172
           },
           "exit-east": {
             "x": 1650,
@@ -5061,12 +5061,12 @@
           },
           "exit-south": {
             "x": 281,
-            "y": 1028,
+            "y": 896,
             "width": 1125,
-            "height": 52,
+            "height": 184,
             "point": {
               "x": 844,
-              "y": 1054
+              "y": 923
             }
           },
           "families": {
@@ -5211,12 +5211,12 @@
           },
           "exit-south": {
             "x": 469,
-            "y": 1028,
+            "y": 896,
             "width": 975,
-            "height": 52,
+            "height": 184,
             "point": {
-              "x": 956,
-              "y": 1054
+              "x": 957,
+              "y": 923
             }
           },
           "innkeeper-marcus": {
@@ -5623,9 +5623,9 @@
           },
           "exit-south": {
             "x": 0,
-            "y": 994,
+            "y": 896,
             "width": 1920,
-            "height": 86
+            "height": 184
           },
           "exit-west": {
             "x": 94,
@@ -5923,9 +5923,9 @@
           },
           "exit-west": {
             "x": 0,
-            "y": 994,
+            "y": 896,
             "width": 1920,
-            "height": 86
+            "height": 184
           },
           "sigils": {
             "x": 338,
@@ -6213,9 +6213,9 @@
         "9": {
           "exit-west": {
             "x": 0,
-            "y": 994,
+            "y": 896,
             "width": 1920,
-            "height": 86
+            "height": 184
           },
           "old-oath-scrolls": {
             "x": 262,
@@ -6786,9 +6786,9 @@
           },
           "exit-west": {
             "x": 0,
-            "y": 994,
+            "y": 896,
             "width": 1920,
-            "height": 86
+            "height": 184
           },
           "phoenix-guardian": {
             "x": 572,
@@ -7371,16 +7371,16 @@
             "height": 262
           },
           "exit-east": {
-            "x": 1809,
+            "x": 1689,
             "y": 178,
-            "width": 111,
+            "width": 231,
             "height": 450
           },
           "exit-south": {
             "x": 562,
-            "y": 994,
+            "y": 896,
             "width": 619,
-            "height": 86
+            "height": 184
           },
           "exit-west": {
             "x": 0,
@@ -7571,9 +7571,9 @@
           },
           "exit-south": {
             "x": 0,
-            "y": 984,
+            "y": 896,
             "width": 1920,
-            "height": 96
+            "height": 184
           },
           "sir-cedric": {
             "x": 885,
@@ -7727,9 +7727,9 @@
           },
           "exit-south": {
             "x": 619,
-            "y": 984,
+            "y": 896,
             "width": 975,
-            "height": 96
+            "height": 184
           },
           "exit-west": {
             "x": 0,
@@ -7968,9 +7968,9 @@
         "13": {
           "exit-north": {
             "x": 0,
-            "y": 975,
+            "y": 896,
             "width": 1920,
-            "height": 105
+            "height": 184
           },
           "phoenix": {
             "x": 488,
@@ -8389,9 +8389,9 @@
           },
           "exit-south": {
             "x": 0,
-            "y": 975,
+            "y": 896,
             "width": 1920,
-            "height": 105
+            "height": 184
           },
           "moon-rune-shards": {
             "x": 1312,
@@ -9142,9 +9142,9 @@
           },
           "exit-south": {
             "x": 0,
-            "y": 1012,
+            "y": 896,
             "width": 638,
-            "height": 68
+            "height": 184
           },
           "reinforced-braces": {
             "x": 975,
@@ -9902,9 +9902,9 @@
           },
           "exit-south": {
             "x": 562,
-            "y": 975,
+            "y": 896,
             "width": 862,
-            "height": 105
+            "height": 184
           },
           "ghostly-warriors": {
             "x": 675,
@@ -10106,9 +10106,9 @@
           },
           "exit-south": {
             "x": 375,
-            "y": 956,
+            "y": 896,
             "width": 1312,
-            "height": 124
+            "height": 184
           },
           "memory-orbs": {
             "x": 112,
@@ -10312,9 +10312,9 @@
           },
           "exit-south": {
             "x": 469,
-            "y": 975,
+            "y": 896,
             "width": 994,
-            "height": 105
+            "height": 184
           },
           "exit-west": {
             "x": 159,
@@ -10934,9 +10934,9 @@
           },
           "exit-south": {
             "x": 281,
-            "y": 975,
+            "y": 896,
             "width": 1406,
-            "height": 105
+            "height": 184
           },
           "king-alden": {
             "x": 904,
@@ -11106,9 +11106,9 @@
           },
           "exit-west": {
             "x": 0,
-            "y": 975,
+            "y": 896,
             "width": 1920,
-            "height": 105
+            "height": 184
           },
           "whispers": {
             "x": 712,
