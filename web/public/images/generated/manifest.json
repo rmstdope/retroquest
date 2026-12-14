@@ -1,35 +1,35 @@
 {
   "act1-abandoned-shed": {
     "file": "act1-abandoned-shed.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "areas": {
       "shed-door": {
-        "x": 0.407813,
-        "y": 0.387963,
-        "width": 0.157292,
-        "height": 0.406481
+        "x": 0.203906,
+        "y": 0.193981,
+        "width": 0.078646,
+        "height": 0.203241
       },
       "scenery-abandoned-shed-boards": {
-        "x": 0.594271,
-        "y": 0.347222,
-        "width": 0.240625,
-        "height": 0.440741
+        "x": 0.297135,
+        "y": 0.173611,
+        "width": 0.120313,
+        "height": 0.22037
       },
       "exit-north": {
-        "x": 0.279688,
+        "x": 0.139844,
         "y": 0,
-        "width": 0.459896,
-        "height": 0.138889
+        "width": 0.229948,
+        "height": 0.069444
       },
       "exit-south": {
-        "x": 0.241667,
-        "y": 0.807407,
-        "width": 0.453125,
-        "height": 0.192593,
+        "x": 0.120833,
+        "y": 0.403704,
+        "width": 0.226563,
+        "height": 0.096296,
         "mark": {
-          "x": 0.468229,
-          "y": 0.840741
+          "x": 0.234115,
+          "y": 0.42037
         }
       }
     },
@@ -48,136 +48,140 @@
           "speed": 1
         }
       }
-    ]
+    ],
+    "zoom": {
+      "seconds": 54,
+      "percent": 3
+    }
   },
   "act1-abandoned-shed-inside": {
     "file": "act1-abandoned-shed-inside.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "broken-shovel-taken": {
         "file": "act1-abandoned-shed-inside.broken-shovel-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "fishing-rod-appears": {
         "file": "act1-abandoned-shed-inside.fishing-rod-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "magnet-appears": {
         "file": "act1-abandoned-shed-inside.magnet-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "patches-gone": {
         "file": "act1-abandoned-shed-inside.patches-gone.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "shed-door": {
-        "x": 0.103646,
-        "y": 0.055556,
-        "width": 0.156771,
-        "height": 0.812037
+        "x": 0.051823,
+        "y": 0.027778,
+        "width": 0.078385,
+        "height": 0.406019
       },
       "scenery-abandoned-shed-boards": {
-        "x": 0.4625,
-        "y": 0.144444,
-        "width": 0.476563,
-        "height": 0.368519,
+        "x": 0.23125,
+        "y": 0.072222,
+        "width": 0.238281,
+        "height": 0.184259,
         "mark": {
-          "x": 0.596875,
-          "y": 0.35463
+          "x": 0.298438,
+          "y": 0.177315
         }
       },
       "exit-north": {
-        "x": 0.272917,
-        "y": 0.384259,
-        "width": 0.192708,
-        "height": 0.182407
+        "x": 0.136458,
+        "y": 0.19213,
+        "width": 0.096354,
+        "height": 0.091204
       },
       "exit-south": {
-        "x": 0.298958,
-        "y": 0.827778,
-        "width": 0.402604,
-        "height": 0.172222,
+        "x": 0.149479,
+        "y": 0.413889,
+        "width": 0.201302,
+        "height": 0.086111,
         "mark": {
-          "x": 0.501042,
-          "y": 0.860185
+          "x": 0.250521,
+          "y": 0.430093
         }
       },
       "mysterious-box": {
-        "x": 0.571354,
-        "y": 0.437963,
-        "width": 0.06875,
-        "height": 0.126852
+        "x": 0.285677,
+        "y": 0.218981,
+        "width": 0.034375,
+        "height": 0.063426
       },
       "broken-shovel": {
-        "x": 0.242708,
-        "y": 0.649074,
-        "width": 0.160417,
-        "height": 0.296296,
+        "x": 0.121354,
+        "y": 0.324537,
+        "width": 0.080208,
+        "height": 0.148148,
         "mark": {
-          "x": 0.304167,
-          "y": 0.776852
+          "x": 0.152083,
+          "y": 0.388426
         }
       },
       "scenery-abandoned-shed-workbench": {
-        "x": 0.376042,
-        "y": 0.526852,
-        "width": 0.367708,
-        "height": 0.366667,
+        "x": 0.188021,
+        "y": 0.263426,
+        "width": 0.183854,
+        "height": 0.183333,
         "mark": {
-          "x": 0.532813,
-          "y": 0.60463
+          "x": 0.266406,
+          "y": 0.302315
         }
       },
       "scenery-abandoned-shed-crates": {
-        "x": 0.686458,
-        "y": 0.625926,
-        "width": 0.278125,
-        "height": 0.374074,
+        "x": 0.343229,
+        "y": 0.312963,
+        "width": 0.139063,
+        "height": 0.187037,
         "mark": {
-          "x": 0.824479,
-          "y": 0.864815
+          "x": 0.41224,
+          "y": 0.432407
         }
       },
       "scenery-abandoned-shed-tools": {
-        "x": 0.445833,
-        "y": 0.515741,
-        "width": 0.09375,
-        "height": 0.061111
+        "x": 0.222917,
+        "y": 0.25787,
+        "width": 0.046875,
+        "height": 0.030556
       },
       "scenery-abandoned-shed-shelves": {
-        "x": 0.294271,
-        "y": 0.244444,
-        "width": 0.194271,
-        "height": 0.169444
+        "x": 0.147135,
+        "y": 0.122222,
+        "width": 0.097135,
+        "height": 0.084722
       },
       "patches": {
-        "x": 0.829167,
-        "y": 0.674074,
-        "width": 0.127083,
-        "height": 0.181481,
+        "x": 0.414583,
+        "y": 0.337037,
+        "width": 0.063542,
+        "height": 0.090741,
         "mark": {
-          "x": 0.893229,
-          "y": 0.746296
+          "x": 0.446615,
+          "y": 0.373148
         }
       },
       "fishing-rod": {
-        "x": 0.738021,
-        "y": 0.15463,
-        "width": 0.153646,
-        "height": 0.072222
+        "x": 0.36901,
+        "y": 0.077315,
+        "width": 0.076823,
+        "height": 0.036111
       },
       "magnet": {
-        "x": 0.761979,
-        "y": 0.335185,
-        "width": 0.036458,
-        "height": 0.05463
+        "x": 0.38099,
+        "y": 0.167593,
+        "width": 0.018229,
+        "height": 0.027315
       }
     },
     "effects": [
@@ -223,71 +227,71 @@
   },
   "act1-blacksmiths-forge": {
     "file": "act1-blacksmiths-forge.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "horseshoe-taken": {
         "file": "act1-blacksmiths-forge.horseshoe-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "horseshoe": {
-        "x": 0.726563,
-        "y": 0.193519,
-        "width": 0.082292,
-        "height": 0.166667
+        "x": 0.363281,
+        "y": 0.096759,
+        "width": 0.041146,
+        "height": 0.083333
       },
       "scenery-blacksmiths-forge-coals": {
-        "x": 0.283854,
-        "y": 0.760185,
-        "width": 0.13125,
-        "height": 0.118519
+        "x": 0.141927,
+        "y": 0.380093,
+        "width": 0.065625,
+        "height": 0.059259
       },
       "scenery-blacksmiths-forge-anvil": {
-        "x": 0.718229,
-        "y": 0.587963,
-        "width": 0.207813,
-        "height": 0.141667
+        "x": 0.359115,
+        "y": 0.293981,
+        "width": 0.103906,
+        "height": 0.070833
       },
       "scenery-blacksmiths-forge-hinges": {
-        "x": 0.460938,
-        "y": 0.337963,
-        "width": 0.051042,
-        "height": 0.126852
+        "x": 0.230469,
+        "y": 0.168981,
+        "width": 0.025521,
+        "height": 0.063426
       },
       "scenery-blacksmiths-forge-hammer": {
-        "x": 0.520312,
-        "y": 0.4,
-        "width": 0.082292,
-        "height": 0.172222,
+        "x": 0.260156,
+        "y": 0.2,
+        "width": 0.041146,
+        "height": 0.086111,
         "mark": {
-          "x": 0.545833,
-          "y": 0.44537
+          "x": 0.272917,
+          "y": 0.222685
         }
       },
       "blacksmith": {
-        "x": 0.576042,
-        "y": 0.166667,
-        "width": 0.151042,
-        "height": 0.815741,
+        "x": 0.288021,
+        "y": 0.083333,
+        "width": 0.075521,
+        "height": 0.40787,
         "mark": {
-          "x": 0.645833,
-          "y": 0.399074
+          "x": 0.322917,
+          "y": 0.199537
         }
       },
       "exit-west": {
-        "x": 0.001042,
-        "y": 0.201852,
-        "width": 0.104167,
-        "height": 0.601852
+        "x": 0.000521,
+        "y": 0.100926,
+        "width": 0.052083,
+        "height": 0.300926
       },
       "exit-north": {
-        "x": 0.349479,
-        "y": 0.005556,
-        "width": 0.291667,
-        "height": 0.151852
+        "x": 0.17474,
+        "y": 0.002778,
+        "width": 0.145833,
+        "height": 0.075926
       }
     },
     "effects": [
@@ -411,81 +415,81 @@
   },
   "act1-chicken-coop": {
     "file": "act1-chicken-coop.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "egg-taken": {
         "file": "act1-chicken-coop.egg-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "feather-taken": {
         "file": "act1-chicken-coop.feather-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "key-appears": {
         "file": "act1-chicken-coop.key-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "chicken": {
-        "x": 0.132292,
-        "y": 0.556481,
-        "width": 0.372917,
-        "height": 0.316667
+        "x": 0.066146,
+        "y": 0.278241,
+        "width": 0.186458,
+        "height": 0.158333
       },
       "egg": {
-        "x": 0.483854,
-        "y": 0.838889,
-        "width": 0.056771,
-        "height": 0.111111,
+        "x": 0.241927,
+        "y": 0.419444,
+        "width": 0.028385,
+        "height": 0.055556,
         "mark": {
-          "x": 0.519271,
-          "y": 0.857407
+          "x": 0.259635,
+          "y": 0.428704
         }
       },
       "feather": {
-        "x": 0.531771,
-        "y": 0.869444,
-        "width": 0.088021,
-        "height": 0.087037,
+        "x": 0.265885,
+        "y": 0.434722,
+        "width": 0.04401,
+        "height": 0.043519,
         "mark": {
-          "x": 0.578125,
-          "y": 0.889815
+          "x": 0.289063,
+          "y": 0.444907
         }
       },
       "scenery-chicken-coop-coop": {
-        "x": 0.23125,
-        "y": 0.069444,
-        "width": 0.696354,
-        "height": 0.535185
+        "x": 0.115625,
+        "y": 0.034722,
+        "width": 0.348177,
+        "height": 0.267593
       },
       "scenery-chicken-coop-nests": {
-        "x": 0.59375,
-        "y": 0.565741,
-        "width": 0.18125,
-        "height": 0.302778
+        "x": 0.296875,
+        "y": 0.28287,
+        "width": 0.090625,
+        "height": 0.151389
       },
       "scenery-chicken-coop-rafter": {
-        "x": 0.373438,
-        "y": 0.212963,
-        "width": 0.398438,
-        "height": 0.071296
+        "x": 0.186719,
+        "y": 0.106481,
+        "width": 0.199219,
+        "height": 0.035648
       },
       "exit-north": {
-        "x": 0.098958,
-        "y": 0.286111,
-        "width": 0.134375,
-        "height": 0.255556
+        "x": 0.049479,
+        "y": 0.143056,
+        "width": 0.067188,
+        "height": 0.127778
       },
       "key": {
-        "x": 0.503125,
-        "y": 0.198148,
-        "width": 0.032292,
-        "height": 0.056481
+        "x": 0.251563,
+        "y": 0.099074,
+        "width": 0.016146,
+        "height": 0.028241
       }
     },
     "effects": [
@@ -507,131 +511,131 @@
   },
   "act1-eliors-cottage": {
     "file": "act1-eliors-cottage.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "bread-taken": {
         "file": "act1-eliors-cottage.bread-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "faded-photograph-appears": {
         "file": "act1-eliors-cottage.faded-photograph-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "lantern-carried": {
         "file": "act1-eliors-cottage.lantern-carried.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "lantern-lit": {
         "file": "act1-eliors-cottage.lantern-lit.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "patches-appears": {
         "file": "act1-eliors-cottage.patches-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "hearth": {
-        "x": 0.211458,
-        "y": 0.388889,
-        "width": 0.145833,
-        "height": 0.376852,
+        "x": 0.105729,
+        "y": 0.194444,
+        "width": 0.072917,
+        "height": 0.188426,
         "mark": {
-          "x": 0.259375,
-          "y": 0.473148
+          "x": 0.129688,
+          "y": 0.236574
         }
       },
       "lantern": {
-        "x": 0.825,
-        "y": 0.47037,
-        "width": 0.046875,
-        "height": 0.107407,
+        "x": 0.4125,
+        "y": 0.235185,
+        "width": 0.023438,
+        "height": 0.053704,
         "mark": {
-          "x": 0.844792,
-          "y": 0.503704
+          "x": 0.422396,
+          "y": 0.251852
         }
       },
       "bread": {
-        "x": 0.452083,
-        "y": 0.585185,
-        "width": 0.099479,
-        "height": 0.112037
+        "x": 0.226042,
+        "y": 0.292593,
+        "width": 0.04974,
+        "height": 0.056019
       },
       "scenery-eliors-cottage-table": {
-        "x": 0.295833,
-        "y": 0.594444,
-        "width": 0.38125,
-        "height": 0.218519,
+        "x": 0.147917,
+        "y": 0.297222,
+        "width": 0.190625,
+        "height": 0.109259,
         "mark": {
-          "x": 0.428125,
-          "y": 0.730556
+          "x": 0.214063,
+          "y": 0.365278
         }
       },
       "scenery-eliors-cottage-shelves": {
-        "x": 0.385417,
-        "y": 0.101852,
-        "width": 0.140104,
-        "height": 0.449074,
+        "x": 0.192708,
+        "y": 0.050926,
+        "width": 0.070052,
+        "height": 0.224537,
         "mark": {
-          "x": 0.455208,
-          "y": 0.406481
+          "x": 0.227604,
+          "y": 0.203241
         }
       },
       "scenery-eliors-cottage-books": {
-        "x": 0.414583,
-        "y": 0.165741,
-        "width": 0.092708,
-        "height": 0.115741
+        "x": 0.207292,
+        "y": 0.08287,
+        "width": 0.046354,
+        "height": 0.05787
       },
       "grandmother": {
-        "x": 0.623958,
-        "y": 0.180556,
-        "width": 0.177083,
-        "height": 0.698148,
+        "x": 0.311979,
+        "y": 0.090278,
+        "width": 0.088542,
+        "height": 0.349074,
         "mark": {
-          "x": 0.689583,
-          "y": 0.405556
+          "x": 0.344792,
+          "y": 0.202778
         }
       },
       "patches": {
-        "x": 0.167708,
-        "y": 0.796296,
-        "width": 0.085417,
-        "height": 0.203704
+        "x": 0.083854,
+        "y": 0.398148,
+        "width": 0.042708,
+        "height": 0.101852
       },
       "eliors-journal": {
-        "x": 0.860417,
-        "y": 0.521296,
-        "width": 0.040104,
-        "height": 0.065741
+        "x": 0.430208,
+        "y": 0.260648,
+        "width": 0.020052,
+        "height": 0.03287
       },
       "exit-south": {
-        "x": 0.266667,
-        "y": 0.821296,
-        "width": 0.458854,
-        "height": 0.178704,
+        "x": 0.133333,
+        "y": 0.410648,
+        "width": 0.229427,
+        "height": 0.089352,
         "mark": {
-          "x": 0.493229,
-          "y": 0.872222
+          "x": 0.246615,
+          "y": 0.436111
         }
       },
       "exit-east": {
-        "x": 0.915104,
-        "y": 0.184259,
-        "width": 0.082292,
-        "height": 0.609259
+        "x": 0.457552,
+        "y": 0.09213,
+        "width": 0.041146,
+        "height": 0.30463
       },
       "faded-photograph": {
-        "x": 0.242708,
-        "y": 0.065741,
-        "width": 0.094792,
-        "height": 0.188889
+        "x": 0.121354,
+        "y": 0.03287,
+        "width": 0.047396,
+        "height": 0.094444
       }
     },
     "effects": [
@@ -762,123 +766,123 @@
   },
   "act1-forest-path": {
     "file": "act1-forest-path.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "snare-appears": {
         "file": "act1-forest-path.snare-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "snare-cut": {
         "file": "act1-forest-path.snare-cut.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "stick-appears": {
         "file": "act1-forest-path.stick-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "vines-cut": {
         "file": "act1-forest-path.vines-cut.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "wild-berries-appears": {
         "file": "act1-forest-path.wild-berries-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "vines": {
-        "x": 0.150521,
-        "y": 0.569444,
-        "width": 0.332292,
-        "height": 0.219444,
+        "x": 0.07526,
+        "y": 0.284722,
+        "width": 0.166146,
+        "height": 0.109722,
         "mark": {
-          "x": 0.213542,
-          "y": 0.640741
+          "x": 0.106771,
+          "y": 0.32037
         }
       },
       "bush": {
-        "x": 0.827083,
-        "y": 0.399074,
-        "width": 0.105729,
-        "height": 0.239815
+        "x": 0.413542,
+        "y": 0.199537,
+        "width": 0.052865,
+        "height": 0.119907
       },
       "scenery-forest-path-trees": {
-        "x": 0.021354,
-        "y": 0.005556,
-        "width": 0.448958,
-        "height": 0.562963
+        "x": 0.010677,
+        "y": 0.002778,
+        "width": 0.224479,
+        "height": 0.281481
       },
       "scenery-forest-path-moss": {
-        "x": 0.898438,
-        "y": 0.571296,
-        "width": 0.077604,
-        "height": 0.164815
+        "x": 0.449219,
+        "y": 0.285648,
+        "width": 0.038802,
+        "height": 0.082407
       },
       "scenery-forest-path-birds": {
-        "x": 0.676042,
-        "y": 0.166667,
-        "width": 0.071875,
-        "height": 0.121296
+        "x": 0.338021,
+        "y": 0.083333,
+        "width": 0.035938,
+        "height": 0.060648
       },
       "exit-north": {
-        "x": 0.478646,
-        "y": 0.400926,
-        "width": 0.155729,
-        "height": 0.177778
+        "x": 0.239323,
+        "y": 0.200463,
+        "width": 0.077865,
+        "height": 0.088889
       },
       "exit-south": {
-        "x": 0.24375,
-        "y": 0.847222,
-        "width": 0.523958,
-        "height": 0.152778,
+        "x": 0.121875,
+        "y": 0.423611,
+        "width": 0.261979,
+        "height": 0.076389,
         "mark": {
-          "x": 0.395833,
-          "y": 0.87037
+          "x": 0.197917,
+          "y": 0.435185
         }
       },
       "stick": {
-        "x": 0.276042,
-        "y": 0.763889,
-        "width": 0.191667,
-        "height": 0.09537
+        "x": 0.138021,
+        "y": 0.381944,
+        "width": 0.095833,
+        "height": 0.047685
       },
       "snare": {
-        "x": 0.231771,
-        "y": 0.621296,
-        "width": 0.098438,
-        "height": 0.113889,
+        "x": 0.115885,
+        "y": 0.310648,
+        "width": 0.049219,
+        "height": 0.056944,
         "mark": {
-          "x": 0.273958,
-          "y": 0.708333
+          "x": 0.136979,
+          "y": 0.354167
         }
       },
       "scenery-forest-path-alcove": {
-        "x": 0.25625,
-        "y": 0.603704,
-        "width": 0.081771,
-        "height": 0.105556,
+        "x": 0.128125,
+        "y": 0.301852,
+        "width": 0.040885,
+        "height": 0.052778,
         "mark": {
-          "x": 0.299479,
-          "y": 0.638889
+          "x": 0.14974,
+          "y": 0.319444
         }
       },
       "scenery-forest-path-cut-vines": {
-        "x": 0.340625,
-        "y": 0.600926,
-        "width": 0.065104,
-        "height": 0.112963
+        "x": 0.170313,
+        "y": 0.300463,
+        "width": 0.032552,
+        "height": 0.056481
       },
       "wild-berries": {
-        "x": 0.03125,
-        "y": 0.690741,
-        "width": 0.147917,
-        "height": 0.309259
+        "x": 0.015625,
+        "y": 0.34537,
+        "width": 0.073958,
+        "height": 0.15463
       }
     },
     "effects": [
@@ -900,115 +904,115 @@
   },
   "act1-general-store": {
     "file": "act1-general-store.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "matches-gone": {
         "file": "act1-general-store.matches-gone.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "patches-appears": {
         "file": "act1-general-store.patches-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "rope-gone": {
         "file": "act1-general-store.rope-gone.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "shutters-raised": {
         "file": "act1-general-store.shutters-raised.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "rope": {
-        "x": 0.163021,
-        "y": 0.067593,
-        "width": 0.079167,
-        "height": 0.238889
+        "x": 0.08151,
+        "y": 0.033796,
+        "width": 0.039583,
+        "height": 0.119444
       },
       "apple": {
-        "x": 0.172396,
-        "y": 0.331481,
-        "width": 0.23125,
-        "height": 0.396296
+        "x": 0.086198,
+        "y": 0.165741,
+        "width": 0.115625,
+        "height": 0.198148
       },
       "matches": {
-        "x": 0.867188,
-        "y": 0.730556,
-        "width": 0.071875,
-        "height": 0.081481
+        "x": 0.433594,
+        "y": 0.365278,
+        "width": 0.035938,
+        "height": 0.040741
       },
       "sword": {
-        "x": 0.897396,
-        "y": 0.291667,
-        "width": 0.040104,
-        "height": 0.412037
+        "x": 0.448698,
+        "y": 0.145833,
+        "width": 0.020052,
+        "height": 0.206019
       },
       "armor": {
-        "x": 0.728646,
-        "y": 0.52037,
-        "width": 0.134375,
-        "height": 0.164815
+        "x": 0.364323,
+        "y": 0.260185,
+        "width": 0.067188,
+        "height": 0.082407
       },
       "scenery-general-store-trinkets": {
-        "x": 0.194792,
-        "y": 0.784259,
-        "width": 0.081771,
-        "height": 0.15
+        "x": 0.097396,
+        "y": 0.39213,
+        "width": 0.040885,
+        "height": 0.075
       },
       "scenery-general-store-jars": {
-        "x": 0.508333,
-        "y": 0.339815,
-        "width": 0.077083,
-        "height": 0.081481
+        "x": 0.254167,
+        "y": 0.169907,
+        "width": 0.038542,
+        "height": 0.040741
       },
       "scenery-general-store-counter": {
-        "x": 0.725,
-        "y": 0.646296,
-        "width": 0.275,
-        "height": 0.346296
+        "x": 0.3625,
+        "y": 0.323148,
+        "width": 0.1375,
+        "height": 0.173148
       },
       "shopkeeper": {
-        "x": 0.615625,
-        "y": 0.331481,
-        "width": 0.114583,
-        "height": 0.660185
+        "x": 0.307813,
+        "y": 0.165741,
+        "width": 0.057292,
+        "height": 0.330093
       },
       "exit-west": {
         "x": 0,
-        "y": 0.163889,
-        "width": 0.070833,
-        "height": 0.607407
+        "y": 0.081944,
+        "width": 0.035417,
+        "height": 0.303704
       },
       "exit-east": {
-        "x": 0.951042,
-        "y": 0.218519,
-        "width": 0.048958,
-        "height": 0.42037
+        "x": 0.475521,
+        "y": 0.109259,
+        "width": 0.024479,
+        "height": 0.210185
       },
       "exit-south": {
-        "x": 0.280208,
-        "y": 0.882407,
-        "width": 0.332813,
-        "height": 0.117593,
+        "x": 0.140104,
+        "y": 0.441204,
+        "width": 0.166406,
+        "height": 0.058796,
         "mark": {
-          "x": 0.504167,
-          "y": 0.903704
+          "x": 0.252083,
+          "y": 0.451852
         }
       },
       "patches": {
-        "x": 0.359896,
-        "y": 0.844444,
-        "width": 0.099479,
-        "height": 0.110185,
+        "x": 0.179948,
+        "y": 0.422222,
+        "width": 0.04974,
+        "height": 0.055093,
         "mark": {
-          "x": 0.40625,
-          "y": 0.872222
+          "x": 0.203125,
+          "y": 0.436111
         }
       }
     },
@@ -1024,88 +1028,88 @@
   },
   "act1-hidden-glade": {
     "file": "act1-hidden-glade.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "darkness-lifted": {
         "file": "act1-hidden-glade.darkness-lifted.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "darkness-lifted-shiny-pebble-taken": {
         "file": "act1-hidden-glade.darkness-lifted-shiny-pebble-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "deer-appears": {
         "file": "act1-hidden-glade.deer-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "rare-flower-appears": {
         "file": "act1-hidden-glade.rare-flower-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "shiny-pebble-taken": {
         "file": "act1-hidden-glade.shiny-pebble-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "shiny-pebble": {
-        "x": 0.478646,
-        "y": 0.803704,
-        "width": 0.054688,
-        "height": 0.069444
+        "x": 0.239323,
+        "y": 0.401852,
+        "width": 0.027344,
+        "height": 0.034722
       },
       "scenery-hidden-glade-mossy-stone": {
-        "x": 0.394271,
-        "y": 0.530556,
-        "width": 0.236979,
-        "height": 0.244444
+        "x": 0.197135,
+        "y": 0.265278,
+        "width": 0.11849,
+        "height": 0.122222
       },
       "scenery-hidden-glade-brambles": {
         "x": 0,
-        "y": 0.439815,
-        "width": 0.226042,
-        "height": 0.560185,
+        "y": 0.219907,
+        "width": 0.113021,
+        "height": 0.280093,
         "mark": {
-          "x": 0.094792,
-          "y": 0.594444
+          "x": 0.047396,
+          "y": 0.297222
         }
       },
       "scenery-hidden-glade-grass": {
-        "x": 0.227083,
-        "y": 0.787963,
-        "width": 0.597917,
-        "height": 0.212037,
+        "x": 0.113542,
+        "y": 0.393981,
+        "width": 0.298958,
+        "height": 0.106019,
         "mark": {
-          "x": 0.425,
-          "y": 0.818519
+          "x": 0.2125,
+          "y": 0.409259
         }
       },
       "exit-north": {
-        "x": 0.404167,
-        "y": 0.37963,
-        "width": 0.225521,
-        "height": 0.162963
+        "x": 0.202083,
+        "y": 0.189815,
+        "width": 0.11276,
+        "height": 0.081481
       },
       "rare-flower": {
-        "x": 0.278646,
-        "y": 0.626852,
-        "width": 0.098438,
-        "height": 0.190741
+        "x": 0.139323,
+        "y": 0.313426,
+        "width": 0.049219,
+        "height": 0.09537
       },
       "deer": {
-        "x": 0.646875,
-        "y": 0.288889,
-        "width": 0.232813,
-        "height": 0.54537,
+        "x": 0.323438,
+        "y": 0.144444,
+        "width": 0.116406,
+        "height": 0.272685,
         "mark": {
-          "x": 0.764063,
-          "y": 0.488889
+          "x": 0.382031,
+          "y": 0.244444
         }
       }
     },
@@ -1160,54 +1164,54 @@
   },
   "act1-miras-hut": {
     "file": "act1-miras-hut.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "ancient-amulet-gone": {
         "file": "act1-miras-hut.ancient-amulet-gone.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "healing-herb": {
-        "x": 0.761979,
-        "y": 0.316667,
-        "width": 0.044792,
-        "height": 0.122222
+        "x": 0.38099,
+        "y": 0.158333,
+        "width": 0.022396,
+        "height": 0.061111
       },
       "ancient-amulet": {
-        "x": 0.642708,
-        "y": 0.331481,
-        "width": 0.045833,
-        "height": 0.155556
+        "x": 0.321354,
+        "y": 0.165741,
+        "width": 0.022917,
+        "height": 0.077778
       },
       "scenery-miras-hut-bundles": {
-        "x": 0.030208,
-        "y": 0.018519,
-        "width": 0.955729,
-        "height": 0.290741
+        "x": 0.015104,
+        "y": 0.009259,
+        "width": 0.477865,
+        "height": 0.14537
       },
       "scenery-miras-hut-bottles": {
-        "x": 0.004167,
-        "y": 0.463889,
-        "width": 0.258854,
-        "height": 0.316667
+        "x": 0.002083,
+        "y": 0.231944,
+        "width": 0.129427,
+        "height": 0.158333
       },
       "mira": {
-        "x": 0.327083,
-        "y": 0.312963,
-        "width": 0.15625,
-        "height": 0.591667
+        "x": 0.163542,
+        "y": 0.156481,
+        "width": 0.078125,
+        "height": 0.295833
       },
       "exit-south": {
-        "x": 0.282813,
-        "y": 0.84537,
-        "width": 0.398438,
-        "height": 0.15463,
+        "x": 0.141406,
+        "y": 0.422685,
+        "width": 0.199219,
+        "height": 0.077315,
         "mark": {
-          "x": 0.500521,
-          "y": 0.869444
+          "x": 0.25026,
+          "y": 0.434722
         }
       }
     },
@@ -1223,71 +1227,71 @@
   },
   "act1-old-mill": {
     "file": "act1-old-mill.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "mechanism-jammed": {
         "file": "act1-old-mill.mechanism-jammed.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "millstone-fragment-appears": {
         "file": "act1-old-mill.millstone-fragment-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "sack-of-flour": {
-        "x": 0.1625,
-        "y": 0.67963,
-        "width": 0.105208,
-        "height": 0.241667
+        "x": 0.08125,
+        "y": 0.339815,
+        "width": 0.052604,
+        "height": 0.120833
       },
       "mechanism": {
-        "x": 0.689063,
-        "y": 0.519444,
-        "width": 0.1875,
-        "height": 0.30463
+        "x": 0.344531,
+        "y": 0.259722,
+        "width": 0.09375,
+        "height": 0.152315
       },
       "scenery-old-mill-sails": {
-        "x": 0.275,
-        "y": 0.668519,
-        "width": 0.074479,
-        "height": 0.060185
+        "x": 0.1375,
+        "y": 0.334259,
+        "width": 0.03724,
+        "height": 0.030093
       },
       "scenery-old-mill-gears": {
-        "x": 0.575521,
-        "y": 0.867593,
-        "width": 0.054167,
-        "height": 0.049074
+        "x": 0.28776,
+        "y": 0.433796,
+        "width": 0.027083,
+        "height": 0.024537
       },
       "scenery-old-mill-millstone": {
-        "x": 0.492708,
-        "y": 0.676852,
-        "width": 0.098958,
-        "height": 0.105556
+        "x": 0.246354,
+        "y": 0.338426,
+        "width": 0.049479,
+        "height": 0.052778
       },
       "exit-north": {
-        "x": 0.202083,
+        "x": 0.101042,
         "y": 0,
-        "width": 0.502604,
-        "height": 0.198148
+        "width": 0.251302,
+        "height": 0.099074
       },
       "exit-east": {
-        "x": 0.886979,
-        "y": 0.182407,
-        "width": 0.113021,
-        "height": 0.640741
+        "x": 0.44349,
+        "y": 0.091204,
+        "width": 0.05651,
+        "height": 0.32037
       },
       "millstone-fragment": {
-        "x": 0.665625,
-        "y": 0.916667,
-        "width": 0.045313,
-        "height": 0.068519,
+        "x": 0.332813,
+        "y": 0.458333,
+        "width": 0.022656,
+        "height": 0.034259,
         "mark": {
-          "x": 0.696354,
-          "y": 0.925
+          "x": 0.348177,
+          "y": 0.4625
         }
       }
     },
@@ -1360,85 +1364,85 @@
   },
   "act1-riverbank": {
     "file": "act1-riverbank.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "mothers-letter-appears": {
         "file": "act1-riverbank.mothers-letter-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "smooth-stone": {
-        "x": 0.410938,
-        "y": 0.663889,
-        "width": 0.295833,
-        "height": 0.173148
+        "x": 0.205469,
+        "y": 0.331944,
+        "width": 0.147917,
+        "height": 0.086574
       },
       "river": {
-        "x": 0.145833,
-        "y": 0.432407,
-        "width": 0.560417,
-        "height": 0.567593,
+        "x": 0.072917,
+        "y": 0.216204,
+        "width": 0.280208,
+        "height": 0.283796,
         "mark": {
-          "x": 0.361979,
-          "y": 0.550926
+          "x": 0.18099,
+          "y": 0.275463
         }
       },
       "scenery-riverbank-reeds": {
         "x": 0,
-        "y": 0.575926,
-        "width": 0.300521,
-        "height": 0.424074,
+        "y": 0.287963,
+        "width": 0.15026,
+        "height": 0.212037,
         "mark": {
-          "x": 0.067708,
-          "y": 0.781481
+          "x": 0.033854,
+          "y": 0.390741
         }
       },
       "scenery-riverbank-crate": {
-        "x": 0.792708,
-        "y": 0.592593,
-        "width": 0.1125,
-        "height": 0.162963
+        "x": 0.396354,
+        "y": 0.296296,
+        "width": 0.05625,
+        "height": 0.081481
       },
       "scenery-riverbank-bend": {
-        "x": 0.542188,
-        "y": 0.374074,
-        "width": 0.188021,
-        "height": 0.150926
+        "x": 0.271094,
+        "y": 0.187037,
+        "width": 0.09401,
+        "height": 0.075463
       },
       "fisherman": {
-        "x": 0.740104,
-        "y": 0.349074,
-        "width": 0.115104,
-        "height": 0.397222,
+        "x": 0.370052,
+        "y": 0.174537,
+        "width": 0.057552,
+        "height": 0.198611,
         "mark": {
-          "x": 0.795833,
-          "y": 0.437963
+          "x": 0.397917,
+          "y": 0.218981
         }
       },
       "exit-west": {
         "x": 0,
-        "y": 0.124074,
-        "width": 0.094792,
-        "height": 0.440741
+        "y": 0.062037,
+        "width": 0.047396,
+        "height": 0.22037
       },
       "exit-south": {
-        "x": 0.377083,
-        "y": 0.837963,
-        "width": 0.622917,
-        "height": 0.162037,
+        "x": 0.188542,
+        "y": 0.418981,
+        "width": 0.311458,
+        "height": 0.081019,
         "mark": {
-          "x": 0.647396,
-          "y": 0.856481
+          "x": 0.323698,
+          "y": 0.428241
         }
       },
       "mothers-letter": {
-        "x": 0.753646,
-        "y": 0.75463,
-        "width": 0.082813,
-        "height": 0.086111
+        "x": 0.376823,
+        "y": 0.377315,
+        "width": 0.041406,
+        "height": 0.043056
       }
     },
     "effects": [
@@ -1467,55 +1471,55 @@
   },
   "act1-road-to-greendale": {
     "file": "act1-road-to-greendale.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "rusty-saw-taken": {
         "file": "act1-road-to-greendale.rusty-saw-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "rusty-saw": {
-        "x": 0.252604,
-        "y": 0.874074,
-        "width": 0.184375,
-        "height": 0.089815,
+        "x": 0.126302,
+        "y": 0.437037,
+        "width": 0.092188,
+        "height": 0.044907,
         "mark": {
-          "x": 0.409375,
-          "y": 0.887037
+          "x": 0.204688,
+          "y": 0.443519
         }
       },
       "scenery-road-to-greendale-oaks": {
         "x": 0,
         "y": 0,
-        "width": 0.544271,
-        "height": 0.649074
+        "width": 0.272135,
+        "height": 0.324537
       },
       "scenery-road-to-greendale-cart": {
-        "x": 0.581771,
-        "y": 0.526852,
-        "width": 0.146354,
-        "height": 0.180556
+        "x": 0.290885,
+        "y": 0.263426,
+        "width": 0.073177,
+        "height": 0.090278
       },
       "scenery-road-to-greendale-mare": {
-        "x": 0.577604,
-        "y": 0.548148,
-        "width": 0.058854,
-        "height": 0.241667
+        "x": 0.288802,
+        "y": 0.274074,
+        "width": 0.029427,
+        "height": 0.120833
       },
       "merchant": {
-        "x": 0.675,
-        "y": 0.513889,
-        "width": 0.058333,
-        "height": 0.265741
+        "x": 0.3375,
+        "y": 0.256944,
+        "width": 0.029167,
+        "height": 0.13287
       },
       "exit-west": {
         "x": 0,
-        "y": 0.250926,
-        "width": 0.065104,
-        "height": 0.538889
+        "y": 0.125463,
+        "width": 0.032552,
+        "height": 0.269444
       }
     },
     "effects": [
@@ -1537,43 +1541,43 @@
   },
   "act1-the-dream": {
     "file": "act1-the-dream.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "areas": {
       "scenery-the-dream-shadows": {
-        "x": 0.457813,
-        "y": 0.259259,
-        "width": 0.08125,
-        "height": 0.163889
+        "x": 0.228906,
+        "y": 0.12963,
+        "width": 0.040625,
+        "height": 0.081944
       },
       "scenery-the-dream-man": {
-        "x": 0.48125,
-        "y": 0.418519,
-        "width": 0.107813,
-        "height": 0.546296,
+        "x": 0.240625,
+        "y": 0.209259,
+        "width": 0.053906,
+        "height": 0.273148,
         "mark": {
-          "x": 0.51875,
-          "y": 0.580556
+          "x": 0.259375,
+          "y": 0.290278
         }
       },
       "scenery-the-dream-child": {
-        "x": 0.447396,
-        "y": 0.491667,
-        "width": 0.034375,
-        "height": 0.251852,
+        "x": 0.223698,
+        "y": 0.245833,
+        "width": 0.017188,
+        "height": 0.125926,
         "mark": {
-          "x": 0.465625,
-          "y": 0.553704
+          "x": 0.232813,
+          "y": 0.276852
         }
       },
       "dream-voice": {
         "x": 0,
         "y": 0,
-        "width": 0.996354,
-        "height": 1,
+        "width": 0.498177,
+        "height": 0.5,
         "mark": {
-          "x": 0.236979,
-          "y": 0.275
+          "x": 0.11849,
+          "y": 0.1375
         }
       }
     },
@@ -1678,93 +1682,93 @@
   },
   "act1-vegetable-field": {
     "file": "act1-vegetable-field.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "dull-knife-taken": {
         "file": "act1-vegetable-field.dull-knife-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "rusty-hoe-taken": {
         "file": "act1-vegetable-field.rusty-hoe-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "withered-carrot-fresh": {
         "file": "act1-vegetable-field.withered-carrot-fresh.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "withered-carrot-taken": {
         "file": "act1-vegetable-field.withered-carrot-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "withered-carrot": {
-        "x": 0.452604,
-        "y": 0.731481,
-        "width": 0.115104,
-        "height": 0.092593
+        "x": 0.226302,
+        "y": 0.365741,
+        "width": 0.057552,
+        "height": 0.046296
       },
       "rusty-hoe": {
-        "x": 0.033854,
-        "y": 0.602778,
-        "width": 0.291667,
-        "height": 0.349074,
+        "x": 0.016927,
+        "y": 0.301389,
+        "width": 0.145833,
+        "height": 0.174537,
         "mark": {
-          "x": 0.147396,
-          "y": 0.77963
+          "x": 0.073698,
+          "y": 0.389815
         }
       },
       "dull-knife": {
-        "x": 0.697396,
-        "y": 0.747222,
-        "width": 0.261458,
-        "height": 0.180556
+        "x": 0.348698,
+        "y": 0.373611,
+        "width": 0.130729,
+        "height": 0.090278
       },
       "scenery-vegetable-field-crops": {
         "x": 0,
-        "y": 0.277778,
-        "width": 0.995833,
-        "height": 0.483333,
+        "y": 0.138889,
+        "width": 0.497917,
+        "height": 0.241667,
         "mark": {
-          "x": 0.252604,
-          "y": 0.47963
+          "x": 0.126302,
+          "y": 0.239815
         }
       },
       "scenery-vegetable-field-earth": {
-        "x": 0.325,
-        "y": 0.601852,
-        "width": 0.372917,
-        "height": 0.340741,
+        "x": 0.1625,
+        "y": 0.300926,
+        "width": 0.186458,
+        "height": 0.17037,
         "mark": {
-          "x": 0.373438,
-          "y": 0.819444
+          "x": 0.186719,
+          "y": 0.409722
         }
       },
       "exit-north": {
-        "x": 0.45625,
-        "y": 0.4,
-        "width": 0.125521,
-        "height": 0.193519
+        "x": 0.228125,
+        "y": 0.2,
+        "width": 0.06276,
+        "height": 0.096759
       },
       "exit-east": {
-        "x": 0.916146,
-        "y": 0.22037,
-        "width": 0.080729,
-        "height": 0.583333
+        "x": 0.458073,
+        "y": 0.110185,
+        "width": 0.040365,
+        "height": 0.291667
       },
       "exit-south": {
-        "x": 0.263021,
-        "y": 0.87963,
-        "width": 0.467188,
-        "height": 0.119444,
+        "x": 0.13151,
+        "y": 0.439815,
+        "width": 0.233594,
+        "height": 0.059722,
         "mark": {
-          "x": 0.382292,
-          "y": 0.903704
+          "x": 0.191146,
+          "y": 0.451852
         }
       }
     },
@@ -1841,86 +1845,86 @@
   },
   "act1-village-chapel": {
     "file": "act1-village-chapel.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "candle-lit": {
         "file": "act1-village-chapel.candle-lit.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "locket-appears": {
         "file": "act1-village-chapel.locket-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "candle": {
-        "x": 0.383333,
-        "y": 0.839815,
-        "width": 0.091667,
-        "height": 0.072222
+        "x": 0.191667,
+        "y": 0.419907,
+        "width": 0.045833,
+        "height": 0.036111
       },
       "prayer-book": {
-        "x": 0.3625,
-        "y": 0.519444,
-        "width": 0.047396,
-        "height": 0.034259
+        "x": 0.18125,
+        "y": 0.259722,
+        "width": 0.023698,
+        "height": 0.01713
       },
       "scenery-village-chapel-altar": {
-        "x": 0.35625,
-        "y": 0.548148,
-        "width": 0.285938,
-        "height": 0.233333
+        "x": 0.178125,
+        "y": 0.274074,
+        "width": 0.142969,
+        "height": 0.116667
       },
       "scenery-village-chapel-bell-rope": {
-        "x": 0.581771,
-        "y": 0.036111,
-        "width": 0.053646,
-        "height": 0.478704
+        "x": 0.290885,
+        "y": 0.018056,
+        "width": 0.026823,
+        "height": 0.239352
       },
       "scenery-village-chapel-mark": {
-        "x": 0.865104,
-        "y": 0.176852,
-        "width": 0.080729,
-        "height": 0.175926
+        "x": 0.432552,
+        "y": 0.088426,
+        "width": 0.040365,
+        "height": 0.087963
       },
       "scenery-village-chapel-pews": {
-        "x": 0.676042,
-        "y": 0.613889,
-        "width": 0.323958,
-        "height": 0.386111
+        "x": 0.338021,
+        "y": 0.306944,
+        "width": 0.161979,
+        "height": 0.193056
       },
       "scenery-village-chapel-dark-corner": {
-        "x": 0.322917,
-        "y": 0.650926,
-        "width": 0.052083,
-        "height": 0.083333
+        "x": 0.161458,
+        "y": 0.325463,
+        "width": 0.026042,
+        "height": 0.041667
       },
       "priest": {
-        "x": 0.204167,
-        "y": 0.277778,
-        "width": 0.099479,
-        "height": 0.371296
+        "x": 0.102083,
+        "y": 0.138889,
+        "width": 0.04974,
+        "height": 0.185648
       },
       "exit-west": {
         "x": 0,
-        "y": 0.215741,
-        "width": 0.078125,
-        "height": 0.622222
+        "y": 0.10787,
+        "width": 0.039063,
+        "height": 0.311111
       },
       "exit-east": {
-        "x": 0.934375,
-        "y": 0.116667,
-        "width": 0.065625,
-        "height": 0.664815
+        "x": 0.467188,
+        "y": 0.058333,
+        "width": 0.032813,
+        "height": 0.332407
       },
       "locket": {
-        "x": 0.332813,
-        "y": 0.650926,
-        "width": 0.043229,
-        "height": 0.069444
+        "x": 0.166406,
+        "y": 0.325463,
+        "width": 0.021615,
+        "height": 0.034722
       }
     },
     "effects": [
@@ -2009,91 +2013,91 @@
   },
   "act1-village-square": {
     "file": "act1-village-square.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "bucket-taken": {
         "file": "act1-village-square.bucket-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "bucket": {
-        "x": 0.927604,
-        "y": 0.806481,
-        "width": 0.072396,
-        "height": 0.156481
+        "x": 0.463802,
+        "y": 0.403241,
+        "width": 0.036198,
+        "height": 0.078241
       },
       "old-notice": {
-        "x": 0.656771,
-        "y": 0.52037,
-        "width": 0.033854,
-        "height": 0.051852
+        "x": 0.328385,
+        "y": 0.260185,
+        "width": 0.016927,
+        "height": 0.025926
       },
       "scenery-village-square-fountain": {
-        "x": 0.351042,
-        "y": 0.423148,
-        "width": 0.2875,
-        "height": 0.471296
+        "x": 0.175521,
+        "y": 0.211574,
+        "width": 0.14375,
+        "height": 0.235648
       },
       "scenery-village-square-cobblestones": {
-        "x": 0.178646,
-        "y": 0.781481,
-        "width": 0.707292,
-        "height": 0.190741,
+        "x": 0.089323,
+        "y": 0.390741,
+        "width": 0.353646,
+        "height": 0.09537,
         "mark": {
-          "x": 0.682292,
-          "y": 0.837037
+          "x": 0.341146,
+          "y": 0.418519
         }
       },
       "scenery-village-square-notice-board": {
-        "x": 0.638542,
-        "y": 0.491667,
-        "width": 0.095313,
-        "height": 0.142593,
+        "x": 0.319271,
+        "y": 0.245833,
+        "width": 0.047656,
+        "height": 0.071296,
         "mark": {
-          "x": 0.708333,
-          "y": 0.594444
+          "x": 0.354167,
+          "y": 0.297222
         }
       },
       "scenery-village-square-market-stalls": {
-        "x": 0.809375,
-        "y": 0.348148,
-        "width": 0.154688,
-        "height": 0.562037,
+        "x": 0.404688,
+        "y": 0.174074,
+        "width": 0.077344,
+        "height": 0.281019,
         "mark": {
-          "x": 0.859375,
-          "y": 0.473148
+          "x": 0.429688,
+          "y": 0.236574
         }
       },
       "villager": {
-        "x": 0.124479,
-        "y": 0.497222,
-        "width": 0.076042,
-        "height": 0.338889,
+        "x": 0.06224,
+        "y": 0.248611,
+        "width": 0.038021,
+        "height": 0.169444,
         "mark": {
-          "x": 0.158333,
-          "y": 0.582407
+          "x": 0.079167,
+          "y": 0.291204
         }
       },
       "exit-west": {
         "x": 0,
-        "y": 0.278704,
-        "width": 0.040625,
-        "height": 0.522222
+        "y": 0.139352,
+        "width": 0.020313,
+        "height": 0.261111
       },
       "exit-north": {
-        "x": 0.416146,
-        "y": 0.25,
-        "width": 0.155729,
-        "height": 0.171296
+        "x": 0.208073,
+        "y": 0.125,
+        "width": 0.077865,
+        "height": 0.085648
       },
       "exit-east": {
-        "x": 0.961979,
-        "y": 0.358333,
-        "width": 0.033333,
-        "height": 0.47963
+        "x": 0.48099,
+        "y": 0.179167,
+        "width": 0.016667,
+        "height": 0.239815
       }
     },
     "effects": [
@@ -2142,52 +2146,52 @@
   },
   "act1-village-well": {
     "file": "act1-village-well.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "well-purified": {
         "file": "act1-village-well.well-purified.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "well": {
-        "x": 0.225,
-        "y": 0.37963,
-        "width": 0.571875,
-        "height": 0.472222,
+        "x": 0.1125,
+        "y": 0.189815,
+        "width": 0.285938,
+        "height": 0.236111,
         "mark": {
-          "x": 0.486979,
-          "y": 0.696296
+          "x": 0.24349,
+          "y": 0.348148
         }
       },
       "scenery-village-well-moss": {
-        "x": 0.467708,
-        "y": 0.397222,
-        "width": 0.234375,
-        "height": 0.268519
+        "x": 0.233854,
+        "y": 0.198611,
+        "width": 0.117188,
+        "height": 0.134259
       },
       "exit-west": {
         "x": 0,
-        "y": 0.212963,
-        "width": 0.067708,
-        "height": 0.611111
+        "y": 0.106481,
+        "width": 0.033854,
+        "height": 0.305556
       },
       "exit-east": {
-        "x": 0.927083,
-        "y": 0.215741,
-        "width": 0.072917,
-        "height": 0.611111
+        "x": 0.463542,
+        "y": 0.10787,
+        "width": 0.036458,
+        "height": 0.305556
       },
       "exit-south": {
-        "x": 0.178646,
-        "y": 0.850926,
-        "width": 0.644271,
-        "height": 0.149074,
+        "x": 0.089323,
+        "y": 0.425463,
+        "width": 0.322135,
+        "height": 0.074537,
         "mark": {
-          "x": 0.503646,
-          "y": 0.872222
+          "x": 0.251823,
+          "y": 0.436111
         }
       }
     },
@@ -2290,66 +2294,66 @@
   },
   "act2-ancient-grove": {
     "file": "act2-ancient-grove.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "ancient-tree-spirit-appears": {
         "file": "act2-ancient-grove.ancient-tree-spirit-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "exit-south-open": {
         "file": "act2-ancient-grove.exit-south-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "silver-leaves-appears": {
         "file": "act2-ancient-grove.silver-leaves-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "silver-tree": {
-        "x": 0.341667,
+        "x": 0.170833,
         "y": 0,
-        "width": 0.332292,
-        "height": 0.850926,
+        "width": 0.166146,
+        "height": 0.425463,
         "mark": {
-          "x": 0.507813,
-          "y": 0.746296
+          "x": 0.253906,
+          "y": 0.373148
         }
       },
       "exit-north": {
-        "x": 0.273438,
-        "y": 0.883333,
-        "width": 0.449479,
-        "height": 0.116667,
+        "x": 0.136719,
+        "y": 0.441667,
+        "width": 0.22474,
+        "height": 0.058333,
         "mark": {
-          "x": 0.359375,
-          "y": 0.899074
+          "x": 0.179688,
+          "y": 0.449537
         }
       },
       "ancient-tree-spirit": {
-        "x": 0.434375,
-        "y": 0.208333,
-        "width": 0.146354,
-        "height": 0.486111
+        "x": 0.217188,
+        "y": 0.104167,
+        "width": 0.073177,
+        "height": 0.243056
       },
       "silver-leaves": {
-        "x": 0.395313,
-        "y": 0.833333,
-        "width": 0.234375,
-        "height": 0.138889
+        "x": 0.197656,
+        "y": 0.416667,
+        "width": 0.117188,
+        "height": 0.069444
       },
       "exit-south": {
-        "x": 0.585938,
-        "y": 0.347222,
-        "width": 0.15625,
-        "height": 0.503704,
+        "x": 0.292969,
+        "y": 0.173611,
+        "width": 0.078125,
+        "height": 0.251852,
         "mark": {
-          "x": 0.664063,
-          "y": 0.659259
+          "x": 0.332031,
+          "y": 0.32963
         }
       }
     },
@@ -2379,46 +2383,46 @@
   },
   "act2-castle-approach": {
     "file": "act2-castle-approach.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-west-open": {
         "file": "act2-castle-approach.exit-west-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "herald": {
-        "x": 0.273438,
-        "y": 0.715741,
-        "width": 0.078125,
-        "height": 0.260185
+        "x": 0.136719,
+        "y": 0.35787,
+        "width": 0.039063,
+        "height": 0.130093
       },
       "castle-guard-captain": {
-        "x": 0.710938,
-        "y": 0.694444,
-        "width": 0.078125,
-        "height": 0.257407
+        "x": 0.355469,
+        "y": 0.347222,
+        "width": 0.039063,
+        "height": 0.128704
       },
       "exit-south": {
-        "x": 0.351563,
-        "y": 0.92037,
-        "width": 0.361458,
-        "height": 0.07963,
+        "x": 0.175781,
+        "y": 0.460185,
+        "width": 0.180729,
+        "height": 0.039815,
         "mark": {
-          "x": 0.5,
-          "y": 0.964815
+          "x": 0.25,
+          "y": 0.482407
         }
       },
       "exit-west": {
-        "x": 0.154167,
-        "y": 0.686111,
-        "width": 0.058854,
-        "height": 0.225926,
+        "x": 0.077083,
+        "y": 0.343056,
+        "width": 0.029427,
+        "height": 0.112963,
         "mark": {
-          "x": 0.185417,
-          "y": 0.833333
+          "x": 0.092708,
+          "y": 0.416667
         }
       }
     },
@@ -2639,65 +2643,65 @@
   },
   "act2-castle-courtyard": {
     "file": "act2-castle-courtyard.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "squires-diary-appears": {
         "file": "act2-castle-courtyard.squires-diary-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "sir-cedric": {
-        "x": 0.160938,
-        "y": 0.581481,
-        "width": 0.058333,
-        "height": 0.242593
+        "x": 0.080469,
+        "y": 0.290741,
+        "width": 0.029167,
+        "height": 0.121296
       },
       "training-master": {
-        "x": 0.558333,
-        "y": 0.587037,
-        "width": 0.056771,
-        "height": 0.234259
+        "x": 0.279167,
+        "y": 0.293519,
+        "width": 0.028385,
+        "height": 0.11713
       },
       "squires": {
-        "x": 0.322396,
-        "y": 0.616667,
-        "width": 0.141667,
-        "height": 0.2
+        "x": 0.161198,
+        "y": 0.308333,
+        "width": 0.070833,
+        "height": 0.1
       },
       "exit-east": {
-        "x": 0.273438,
-        "y": 0.937037,
-        "width": 0.448958,
-        "height": 0.062963,
+        "x": 0.136719,
+        "y": 0.468519,
+        "width": 0.224479,
+        "height": 0.031481,
         "mark": {
-          "x": 0.5,
-          "y": 0.972222
+          "x": 0.25,
+          "y": 0.486111
         }
       },
       "exit-north": {
-        "x": 0.952083,
-        "y": 0.312963,
-        "width": 0.047917,
-        "height": 0.52037,
+        "x": 0.476042,
+        "y": 0.156481,
+        "width": 0.023958,
+        "height": 0.260185,
         "mark": {
-          "x": 0.976563,
-          "y": 0.590741
+          "x": 0.488281,
+          "y": 0.29537
         }
       },
       "exit-west": {
-        "x": 0.476563,
-        "y": 0.464815,
-        "width": 0.078125,
-        "height": 0.237963
+        "x": 0.238281,
+        "y": 0.232407,
+        "width": 0.039063,
+        "height": 0.118981
       },
       "squires-diary": {
-        "x": 0.141667,
-        "y": 0.937037,
-        "width": 0.04375,
-        "height": 0.051852
+        "x": 0.070833,
+        "y": 0.468519,
+        "width": 0.021875,
+        "height": 0.025926
       }
     },
     "effects": [
@@ -2746,88 +2750,88 @@
   },
   "act2-forest-entrance": {
     "file": "act2-forest-entrance.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "caravan-appears": {
         "file": "act2-forest-entrance.caravan-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "enchanted-acorn-taken": {
         "file": "act2-forest-entrance.enchanted-acorn-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "exit-east-open": {
         "file": "act2-forest-entrance.exit-east-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "forest-sprites-aside": {
         "file": "act2-forest-entrance.forest-sprites-aside.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "enchanted-acorn": {
-        "x": 0.439583,
-        "y": 0.873148,
-        "width": 0.068229,
-        "height": 0.090741
+        "x": 0.219792,
+        "y": 0.436574,
+        "width": 0.034115,
+        "height": 0.04537
       },
       "forest-sprites": {
-        "x": 0.390625,
-        "y": 0.32963,
-        "width": 0.234375,
-        "height": 0.242593
+        "x": 0.195313,
+        "y": 0.164815,
+        "width": 0.117188,
+        "height": 0.121296
       },
       "exit-west": {
-        "x": 0.957292,
-        "y": 0.347222,
-        "width": 0.042708,
-        "height": 0.52037,
+        "x": 0.478646,
+        "y": 0.173611,
+        "width": 0.021354,
+        "height": 0.260185,
         "mark": {
-          "x": 0.976563,
-          "y": 0.607407
+          "x": 0.488281,
+          "y": 0.303704
         }
       },
       "exit-south": {
-        "x": 0.444271,
-        "y": 0.573148,
-        "width": 0.136458,
-        "height": 0.277778,
+        "x": 0.222135,
+        "y": 0.286574,
+        "width": 0.068229,
+        "height": 0.138889,
         "mark": {
-          "x": 0.507813,
-          "y": 0.763889
+          "x": 0.253906,
+          "y": 0.381944
         }
       },
       "exit-east": {
         "x": 0,
-        "y": 0.434259,
-        "width": 0.107292,
-        "height": 0.416667,
+        "y": 0.21713,
+        "width": 0.053646,
+        "height": 0.208333,
         "mark": {
-          "x": 0.048958,
-          "y": 0.659259
+          "x": 0.024479,
+          "y": 0.32963
         }
       },
       "ravine": {
-        "x": 0.801042,
-        "y": 0.208333,
-        "width": 0.176042,
-        "height": 0.486111,
+        "x": 0.400521,
+        "y": 0.104167,
+        "width": 0.088021,
+        "height": 0.243056,
         "mark": {
-          "x": 0.879167,
-          "y": 0.434259
+          "x": 0.439583,
+          "y": 0.21713
         }
       },
       "caravan": {
-        "x": 0.585938,
-        "y": 0.694444,
-        "width": 0.254167,
-        "height": 0.260185
+        "x": 0.292969,
+        "y": 0.347222,
+        "width": 0.127083,
+        "height": 0.130093
       }
     },
     "effects": [
@@ -2883,46 +2887,46 @@
   },
   "act2-forest-transition": {
     "file": "act2-forest-transition.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-east-open": {
         "file": "act2-forest-transition.exit-east-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "standing-stones": {
-        "x": 0.2,
-        "y": 0.45463,
-        "width": 0.585938,
-        "height": 0.338889
+        "x": 0.1,
+        "y": 0.227315,
+        "width": 0.292969,
+        "height": 0.169444
       },
       "forest-hermit": {
-        "x": 0.525521,
-        "y": 0.52037,
-        "width": 0.073438,
-        "height": 0.434259
+        "x": 0.26276,
+        "y": 0.260185,
+        "width": 0.036719,
+        "height": 0.21713
       },
       "exit-west": {
-        "x": 0.410417,
-        "y": 0.625,
-        "width": 0.1125,
-        "height": 0.147222,
+        "x": 0.205208,
+        "y": 0.3125,
+        "width": 0.05625,
+        "height": 0.073611,
         "mark": {
-          "x": 0.46875,
-          "y": 0.712037
+          "x": 0.234375,
+          "y": 0.356019
         }
       },
       "exit-east": {
-        "x": 0.849479,
-        "y": 0.573148,
-        "width": 0.150521,
-        "height": 0.277778,
+        "x": 0.42474,
+        "y": 0.286574,
+        "width": 0.07526,
+        "height": 0.138889,
         "mark": {
-          "x": 0.908333,
-          "y": 0.694444
+          "x": 0.454167,
+          "y": 0.347222
         }
       }
     },
@@ -2972,35 +2976,35 @@
   },
   "act2-great-hall": {
     "file": "act2-great-hall.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "areas": {
       "court-herald": {
-        "x": 0.170833,
-        "y": 0.503704,
-        "width": 0.185417,
-        "height": 0.486111
+        "x": 0.085417,
+        "y": 0.251852,
+        "width": 0.092708,
+        "height": 0.243056
       },
       "historians": {
-        "x": 0.693229,
-        "y": 0.633333,
-        "width": 0.273438,
-        "height": 0.355556
+        "x": 0.346615,
+        "y": 0.316667,
+        "width": 0.136719,
+        "height": 0.177778
       },
       "lord-commander": {
-        "x": 0.405208,
-        "y": 0.633333,
-        "width": 0.107292,
-        "height": 0.321296
+        "x": 0.202604,
+        "y": 0.316667,
+        "width": 0.053646,
+        "height": 0.160648
       },
       "exit-east": {
-        "x": 0.370833,
-        "y": 0.951852,
-        "width": 0.292708,
-        "height": 0.048148,
+        "x": 0.185417,
+        "y": 0.475926,
+        "width": 0.146354,
+        "height": 0.024074,
         "mark": {
-          "x": 0.517708,
-          "y": 0.972222
+          "x": 0.258854,
+          "y": 0.486111
         }
       }
     },
@@ -3107,52 +3111,52 @@
   },
   "act2-greendale-gates": {
     "file": "act2-greendale-gates.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "city-map-appears": {
         "file": "act2-greendale-gates.city-map-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "gate-captain-gone": {
         "file": "act2-greendale-gates.gate-captain-gone.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "gate-captain": {
-        "x": 0.454167,
-        "y": 0.573148,
-        "width": 0.136458,
-        "height": 0.399074
+        "x": 0.227083,
+        "y": 0.286574,
+        "width": 0.068229,
+        "height": 0.199537
       },
       "exit-south": {
-        "x": 0.176042,
-        "y": 0.951852,
-        "width": 0.507813,
-        "height": 0.048148,
+        "x": 0.088021,
+        "y": 0.475926,
+        "width": 0.253906,
+        "height": 0.024074,
         "mark": {
-          "x": 0.429688,
-          "y": 0.975926
+          "x": 0.214844,
+          "y": 0.487963
         }
       },
       "exit-north": {
-        "x": 0.410417,
-        "y": 0.434259,
-        "width": 0.185417,
-        "height": 0.347222,
+        "x": 0.205208,
+        "y": 0.21713,
+        "width": 0.092708,
+        "height": 0.173611,
         "mark": {
-          "x": 0.497917,
-          "y": 0.694444
+          "x": 0.248958,
+          "y": 0.347222
         }
       },
       "city-map": {
-        "x": 0.021354,
-        "y": 0.668519,
-        "width": 0.048958,
-        "height": 0.083333
+        "x": 0.010677,
+        "y": 0.334259,
+        "width": 0.024479,
+        "height": 0.041667
       }
     },
     "effects": [
@@ -3288,23 +3292,23 @@
   },
   "act2-healers-house": {
     "file": "act2-healers-house.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "areas": {
       "master-healer-lyria": {
-        "x": 0.566667,
-        "y": 0.364815,
-        "width": 0.136458,
-        "height": 0.555556
+        "x": 0.283333,
+        "y": 0.182407,
+        "width": 0.068229,
+        "height": 0.277778
       },
       "exit-south": {
-        "x": 0.292708,
-        "y": 0.946296,
-        "width": 0.410417,
-        "height": 0.053704,
+        "x": 0.146354,
+        "y": 0.473148,
+        "width": 0.205208,
+        "height": 0.026852,
         "mark": {
-          "x": 0.497917,
-          "y": 0.972222
+          "x": 0.248958,
+          "y": 0.486111
         }
       }
     },
@@ -3402,37 +3406,37 @@
   },
   "act2-heart-of-the-forest": {
     "file": "act2-heart-of-the-forest.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "nyx-appears": {
         "file": "act2-heart-of-the-forest.nyx-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "offering-altar": {
-        "x": 0.410417,
-        "y": 0.607407,
-        "width": 0.195313,
-        "height": 0.234259
+        "x": 0.205208,
+        "y": 0.303704,
+        "width": 0.097656,
+        "height": 0.11713
       },
       "exit-north": {
-        "x": 0.390625,
-        "y": 0.902778,
-        "width": 0.254167,
-        "height": 0.097222,
+        "x": 0.195313,
+        "y": 0.451389,
+        "width": 0.127083,
+        "height": 0.048611,
         "mark": {
-          "x": 0.517708,
-          "y": 0.95463
+          "x": 0.258854,
+          "y": 0.477315
         }
       },
       "nyx": {
-        "x": 0.678646,
-        "y": 0.390741,
-        "width": 0.092708,
-        "height": 0.590741
+        "x": 0.339323,
+        "y": 0.19537,
+        "width": 0.046354,
+        "height": 0.29537
       }
     },
     "effects": [
@@ -3508,49 +3512,49 @@
   },
   "act2-hidden-library": {
     "file": "act2-hidden-library.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "crystal-focus-appears": {
         "file": "act2-hidden-library.crystal-focus-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "ancient-chronicle": {
-        "x": 0.444271,
-        "y": 0.573148,
-        "width": 0.121875,
-        "height": 0.09537
+        "x": 0.222135,
+        "y": 0.286574,
+        "width": 0.060938,
+        "height": 0.047685
       },
       "protective-enchantments": {
-        "x": 0.654167,
-        "y": 0.260185,
-        "width": 0.263542,
-        "height": 0.573148
+        "x": 0.327083,
+        "y": 0.130093,
+        "width": 0.131771,
+        "height": 0.286574
       },
       "spectral-librarian": {
-        "x": 0.566667,
-        "y": 0.442593,
-        "width": 0.088021,
-        "height": 0.468519
+        "x": 0.283333,
+        "y": 0.221296,
+        "width": 0.04401,
+        "height": 0.234259
       },
       "exit-secret-passage": {
-        "x": 0.244271,
-        "y": 0.951852,
-        "width": 0.488542,
-        "height": 0.048148,
+        "x": 0.122135,
+        "y": 0.475926,
+        "width": 0.244271,
+        "height": 0.024074,
         "mark": {
-          "x": 0.488542,
-          "y": 0.975926
+          "x": 0.244271,
+          "y": 0.487963
         }
       },
       "crystal-focus": {
-        "x": 0.395313,
-        "y": 0.876852,
-        "width": 0.078125,
-        "height": 0.061111
+        "x": 0.197656,
+        "y": 0.438426,
+        "width": 0.039063,
+        "height": 0.030556
       }
     },
     "effects": [
@@ -3719,42 +3723,42 @@
   },
   "act2-inn-rooms": {
     "file": "act2-inn-rooms.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "coins-taken": {
         "file": "act2-inn-rooms.coins-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "travelers-journal-appears": {
         "file": "act2-inn-rooms.travelers-journal-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "coins": {
-        "x": 0.034375,
-        "y": 0.599074,
-        "width": 0.136458,
-        "height": 0.077778
+        "x": 0.017188,
+        "y": 0.299537,
+        "width": 0.068229,
+        "height": 0.038889
       },
       "exit-west": {
         "x": 0,
-        "y": 0.902778,
-        "width": 0.410417,
-        "height": 0.097222,
+        "y": 0.451389,
+        "width": 0.205208,
+        "height": 0.048611,
         "mark": {
-          "x": 0.195313,
-          "y": 0.95463
+          "x": 0.097656,
+          "y": 0.477315
         }
       },
       "travelers-journal": {
-        "x": 0.625,
-        "y": 0.807407,
-        "width": 0.136458,
-        "height": 0.138889
+        "x": 0.3125,
+        "y": 0.403704,
+        "width": 0.068229,
+        "height": 0.069444
       }
     },
     "effects": [
@@ -4006,85 +4010,85 @@
   },
   "act2-market-district": {
     "file": "act2-market-district.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "enhanced-lantern-appears": {
         "file": "act2-market-district.enhanced-lantern-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "forest-survival-kit-appears": {
         "file": "act2-market-district.forest-survival-kit-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "quality-rope-appears": {
         "file": "act2-market-district.quality-rope-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "master-merchant-aldric": {
-        "x": 0.761458,
-        "y": 0.581481,
-        "width": 0.097917,
-        "height": 0.408333
+        "x": 0.380729,
+        "y": 0.290741,
+        "width": 0.048958,
+        "height": 0.204167
       },
       "caravan-master-thorne": {
-        "x": 0.310417,
-        "y": 0.590741,
-        "width": 0.082813,
-        "height": 0.390741
+        "x": 0.155208,
+        "y": 0.29537,
+        "width": 0.041406,
+        "height": 0.19537
       },
       "exit-west": {
         "x": 0,
-        "y": 0.52037,
-        "width": 0.058333,
-        "height": 0.399074,
+        "y": 0.260185,
+        "width": 0.029167,
+        "height": 0.199537,
         "mark": {
-          "x": 0.029167,
-          "y": 0.72963
+          "x": 0.014583,
+          "y": 0.364815
         }
       },
       "exit-north": {
-        "x": 0.458854,
-        "y": 0.52037,
-        "width": 0.117188,
-        "height": 0.208333,
+        "x": 0.229427,
+        "y": 0.260185,
+        "width": 0.058594,
+        "height": 0.104167,
         "mark": {
-          "x": 0.517708,
-          "y": 0.659259
+          "x": 0.258854,
+          "y": 0.32963
         }
       },
       "exit-south": {
-        "x": 0.254167,
-        "y": 0.951852,
-        "width": 0.488542,
-        "height": 0.048148,
+        "x": 0.127083,
+        "y": 0.475926,
+        "width": 0.244271,
+        "height": 0.024074,
         "mark": {
-          "x": 0.497917,
-          "y": 0.975926
+          "x": 0.248958,
+          "y": 0.487963
         }
       },
       "forest-survival-kit": {
-        "x": 0.864063,
-        "y": 0.72963,
-        "width": 0.092708,
-        "height": 0.147222
+        "x": 0.432031,
+        "y": 0.364815,
+        "width": 0.046354,
+        "height": 0.073611
       },
       "enhanced-lantern": {
-        "x": 0.834896,
-        "y": 0.512037,
-        "width": 0.058333,
-        "height": 0.121296
+        "x": 0.417448,
+        "y": 0.256019,
+        "width": 0.029167,
+        "height": 0.060648
       },
       "quality-rope": {
-        "x": 0.820313,
-        "y": 0.714815,
-        "width": 0.053646,
-        "height": 0.077778
+        "x": 0.410156,
+        "y": 0.357407,
+        "width": 0.026823,
+        "height": 0.038889
       }
     },
     "effects": [
@@ -4154,23 +4158,23 @@
   },
   "act2-merchants-warehouse": {
     "file": "act2-merchants-warehouse.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "areas": {
       "brenn": {
-        "x": 0.752083,
-        "y": 0.373148,
-        "width": 0.219792,
-        "height": 0.625
+        "x": 0.376042,
+        "y": 0.186574,
+        "width": 0.109896,
+        "height": 0.3125
       },
       "exit-north": {
-        "x": 0.292708,
-        "y": 0.951852,
-        "width": 0.429688,
-        "height": 0.048148,
+        "x": 0.146354,
+        "y": 0.475926,
+        "width": 0.214844,
+        "height": 0.024074,
         "mark": {
-          "x": 0.507813,
-          "y": 0.975926
+          "x": 0.253906,
+          "y": 0.487963
         }
       }
     },
@@ -4213,83 +4217,83 @@
   },
   "act2-mountain-path": {
     "file": "act2-mountain-path.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "entry-pass-appears": {
         "file": "act2-mountain-path.entry-pass-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "exit-east-open": {
         "file": "act2-mountain-path.exit-east-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "mountain-flower-taken": {
         "file": "act2-mountain-path.mountain-flower-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "walking-stick-taken": {
         "file": "act2-mountain-path.walking-stick-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "mountain-flower": {
-        "x": 0.546875,
-        "y": 0.833333,
-        "width": 0.092708,
-        "height": 0.138889
+        "x": 0.273438,
+        "y": 0.416667,
+        "width": 0.046354,
+        "height": 0.069444
       },
       "walking-stick": {
-        "x": 0.507813,
-        "y": 0.686111,
-        "width": 0.053646,
-        "height": 0.251852
+        "x": 0.253906,
+        "y": 0.343056,
+        "width": 0.026823,
+        "height": 0.125926
       },
       "camp-site": {
-        "x": 0.2,
-        "y": 0.763889,
-        "width": 0.170833,
-        "height": 0.208333,
+        "x": 0.1,
+        "y": 0.381944,
+        "width": 0.085417,
+        "height": 0.104167,
         "mark": {
-          "x": 0.283333,
-          "y": 0.868519
+          "x": 0.141667,
+          "y": 0.434259
         }
       },
       "mountain-hermit": {
-        "x": 0.370833,
-        "y": 0.694444,
-        "width": 0.092708,
-        "height": 0.234259
+        "x": 0.185417,
+        "y": 0.347222,
+        "width": 0.046354,
+        "height": 0.11713
       },
       "exit-north": {
-        "x": 0.546875,
-        "y": 0.52037,
-        "width": 0.254167,
-        "height": 0.190741,
+        "x": 0.273438,
+        "y": 0.260185,
+        "width": 0.127083,
+        "height": 0.09537,
         "mark": {
-          "x": 0.673958,
-          "y": 0.607407
+          "x": 0.336979,
+          "y": 0.303704
         }
       },
       "entry-pass": {
-        "x": 0.283333,
-        "y": 0.911111,
-        "width": 0.078125,
-        "height": 0.077778
+        "x": 0.141667,
+        "y": 0.455556,
+        "width": 0.039063,
+        "height": 0.038889
       },
       "exit-east": {
-        "x": 0.859375,
-        "y": 0.72963,
-        "width": 0.140625,
-        "height": 0.27037,
+        "x": 0.429688,
+        "y": 0.364815,
+        "width": 0.070313,
+        "height": 0.135185,
         "mark": {
-          "x": 0.927604,
-          "y": 0.937037
+          "x": 0.463802,
+          "y": 0.468519
         }
       }
     },
@@ -4563,56 +4567,56 @@
   },
   "act2-residential-quarter": {
     "file": "act2-residential-quarter.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-secret-passage-open": {
         "file": "act2-residential-quarter.exit-secret-passage-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "local-craftsmen": {
-        "x": 0.097917,
-        "y": 0.512037,
-        "width": 0.224479,
-        "height": 0.208333
+        "x": 0.048958,
+        "y": 0.256019,
+        "width": 0.11224,
+        "height": 0.104167
       },
       "families": {
-        "x": 0.66875,
-        "y": 0.52037,
-        "width": 0.15625,
-        "height": 0.174074
+        "x": 0.334375,
+        "y": 0.260185,
+        "width": 0.078125,
+        "height": 0.087037
       },
       "exit-south": {
-        "x": 0.146354,
-        "y": 0.951852,
-        "width": 0.585938,
-        "height": 0.048148,
+        "x": 0.073177,
+        "y": 0.475926,
+        "width": 0.292969,
+        "height": 0.024074,
         "mark": {
-          "x": 0.439583,
-          "y": 0.975926
+          "x": 0.219792,
+          "y": 0.487963
         }
       },
       "exit-north": {
-        "x": 0.585938,
-        "y": 0.399074,
-        "width": 0.053646,
-        "height": 0.190741,
+        "x": 0.292969,
+        "y": 0.199537,
+        "width": 0.026823,
+        "height": 0.09537,
         "mark": {
-          "x": 0.610417,
-          "y": 0.52037
+          "x": 0.305208,
+          "y": 0.260185
         }
       },
       "exit-secret-passage": {
-        "x": 0.488542,
-        "y": 0.412963,
-        "width": 0.097917,
-        "height": 0.174074,
+        "x": 0.244271,
+        "y": 0.206481,
+        "width": 0.048958,
+        "height": 0.087037,
         "mark": {
-          "x": 0.535417,
-          "y": 0.52037
+          "x": 0.267708,
+          "y": 0.260185
         }
       }
     },
@@ -4707,63 +4711,63 @@
   },
   "act2-silver-stag-inn": {
     "file": "act2-silver-stag-inn.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-east-open": {
         "file": "act2-silver-stag-inn.exit-east-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "room-key-gone": {
         "file": "act2-silver-stag-inn.room-key-gone.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "room-key": {
-        "x": 0.400521,
-        "y": 0.242593,
-        "width": 0.029167,
-        "height": 0.103704
+        "x": 0.20026,
+        "y": 0.121296,
+        "width": 0.014583,
+        "height": 0.051852
       },
       "door": {
-        "x": 0.634896,
-        "y": 0.269444,
-        "width": 0.092708,
-        "height": 0.277778
+        "x": 0.317448,
+        "y": 0.134722,
+        "width": 0.046354,
+        "height": 0.138889
       },
       "innkeeper-marcus": {
-        "x": 0.302604,
-        "y": 0.312963,
-        "width": 0.107292,
-        "height": 0.607407
+        "x": 0.151302,
+        "y": 0.156481,
+        "width": 0.053646,
+        "height": 0.303704
       },
       "barmaid-elena": {
-        "x": 0.410417,
-        "y": 0.434259,
-        "width": 0.136458,
-        "height": 0.468519
+        "x": 0.205208,
+        "y": 0.21713,
+        "width": 0.068229,
+        "height": 0.234259
       },
       "exit-south": {
-        "x": 0.244271,
-        "y": 0.951852,
-        "width": 0.507813,
-        "height": 0.048148,
+        "x": 0.122135,
+        "y": 0.475926,
+        "width": 0.253906,
+        "height": 0.024074,
         "mark": {
-          "x": 0.497917,
-          "y": 0.975926
+          "x": 0.248958,
+          "y": 0.487963
         }
       },
       "exit-east": {
-        "x": 0.634896,
-        "y": 0.269444,
-        "width": 0.092708,
-        "height": 0.277778,
+        "x": 0.317448,
+        "y": 0.134722,
+        "width": 0.046354,
+        "height": 0.138889,
         "mark": {
-          "x": 0.680729,
-          "y": 0.434259
+          "x": 0.340365,
+          "y": 0.21713
         }
       }
     },
@@ -4806,53 +4810,53 @@
   },
   "act2-whispering-glade": {
     "file": "act2-whispering-glade.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "crystal-clear-water-appears": {
         "file": "act2-whispering-glade.crystal-clear-water-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "moonflowers-appears": {
         "file": "act2-whispering-glade.moonflowers-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "water-nymphs-appears": {
         "file": "act2-whispering-glade.water-nymphs-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "exit-west": {
         "x": 0,
-        "y": 0.347222,
-        "width": 0.117188,
-        "height": 0.434259,
+        "y": 0.173611,
+        "width": 0.058594,
+        "height": 0.21713,
         "mark": {
-          "x": 0.048958,
-          "y": 0.573148
+          "x": 0.024479,
+          "y": 0.286574
         }
       },
       "water-nymphs": {
-        "x": 0.419792,
-        "y": 0.573148,
-        "width": 0.176042,
-        "height": 0.138889
+        "x": 0.209896,
+        "y": 0.286574,
+        "width": 0.088021,
+        "height": 0.069444
       },
       "crystal-clear-water": {
-        "x": 0.527083,
-        "y": 0.763889,
-        "width": 0.068229,
-        "height": 0.174074
+        "x": 0.263542,
+        "y": 0.381944,
+        "width": 0.034115,
+        "height": 0.087037
       },
       "moonflowers": {
-        "x": 0.26875,
-        "y": 0.798148,
-        "width": 0.136458,
-        "height": 0.164815
+        "x": 0.134375,
+        "y": 0.399074,
+        "width": 0.068229,
+        "height": 0.082407
       }
     },
     "effects": [
@@ -4937,45 +4941,45 @@
   },
   "act3-cavern-mouth": {
     "file": "act3-cavern-mouth.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "mira-appears": {
         "file": "act3-cavern-mouth.mira-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "mine-overseer": {
-        "x": 0.322396,
-        "y": 0.577778,
-        "width": 0.091146,
-        "height": 0.332407
+        "x": 0.161198,
+        "y": 0.288889,
+        "width": 0.045573,
+        "height": 0.166204
       },
       "exit-north": {
-        "x": 0.413542,
-        "y": 0.52037,
-        "width": 0.151563,
-        "height": 0.387037
+        "x": 0.206771,
+        "y": 0.260185,
+        "width": 0.075781,
+        "height": 0.193519
       },
       "exit-east": {
-        "x": 0.864583,
-        "y": 0.331481,
-        "width": 0.135417,
-        "height": 0.557407
+        "x": 0.432292,
+        "y": 0.165741,
+        "width": 0.067708,
+        "height": 0.278704
       },
       "mira": {
-        "x": 0.564583,
-        "y": 0.511111,
-        "width": 0.080208,
-        "height": 0.391667
+        "x": 0.282292,
+        "y": 0.255556,
+        "width": 0.040104,
+        "height": 0.195833
       },
       "sir-cedric": {
-        "x": 0.709896,
-        "y": 0.372222,
-        "width": 0.148958,
-        "height": 0.565741
+        "x": 0.354948,
+        "y": 0.186111,
+        "width": 0.074479,
+        "height": 0.28287
       }
     },
     "effects": [
@@ -5106,72 +5110,72 @@
   },
   "act3-collapsed-galleries": {
     "file": "act3-collapsed-galleries.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-east-open": {
         "file": "act3-collapsed-galleries.exit-east-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "fallen-rock-gone": {
         "file": "act3-collapsed-galleries.fallen-rock-gone.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "miners-appears": {
         "file": "act3-collapsed-galleries.miners-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "tobin-appears": {
         "file": "act3-collapsed-galleries.tobin-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "fallen-rock": {
-        "x": 0.332292,
-        "y": 0.242593,
-        "width": 0.302604,
-        "height": 0.503704
+        "x": 0.166146,
+        "y": 0.121296,
+        "width": 0.151302,
+        "height": 0.251852
       },
       "exit-south": {
         "x": 0,
-        "y": 0.92037,
-        "width": 1,
-        "height": 0.07963
+        "y": 0.460185,
+        "width": 0.5,
+        "height": 0.039815
       },
       "exit-west": {
-        "x": 0.048958,
-        "y": 0.29537,
-        "width": 0.117188,
-        "height": 0.399074
+        "x": 0.024479,
+        "y": 0.147685,
+        "width": 0.058594,
+        "height": 0.199537
       },
       "sir-cedric": {
-        "x": 0.600521,
-        "y": 0.468519,
-        "width": 0.082813,
-        "height": 0.442593
+        "x": 0.30026,
+        "y": 0.234259,
+        "width": 0.041406,
+        "height": 0.221296
       },
       "miners": {
-        "x": 0.322396,
-        "y": 0.52037,
-        "width": 0.283333,
-        "height": 0.381481
+        "x": 0.161198,
+        "y": 0.260185,
+        "width": 0.141667,
+        "height": 0.190741
       },
       "tobin": {
-        "x": 0.205208,
-        "y": 0.625,
-        "width": 0.097917,
-        "height": 0.277778
+        "x": 0.102604,
+        "y": 0.3125,
+        "width": 0.048958,
+        "height": 0.138889
       },
       "exit-east": {
-        "x": 0.410417,
-        "y": 0.312963,
-        "width": 0.166146,
-        "height": 0.381481
+        "x": 0.205208,
+        "y": 0.156481,
+        "width": 0.083073,
+        "height": 0.190741
       }
     },
     "effects": [
@@ -5232,56 +5236,56 @@
   },
   "act3-collapsed-pier": {
     "file": "act3-collapsed-pier.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "prism-lantern-appears": {
         "file": "act3-collapsed-pier.prism-lantern-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "weathered-coin-taken": {
         "file": "act3-collapsed-pier.weathered-coin-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "locker": {
-        "x": 0.248958,
-        "y": 0.547222,
-        "width": 0.095833,
-        "height": 0.2
+        "x": 0.124479,
+        "y": 0.273611,
+        "width": 0.047917,
+        "height": 0.1
       },
       "weathered-coin": {
-        "x": 0.347917,
-        "y": 0.198148,
-        "width": 0.035417,
-        "height": 0.051852
+        "x": 0.173958,
+        "y": 0.099074,
+        "width": 0.017708,
+        "height": 0.025926
       },
       "pier-warden": {
-        "x": 0.610417,
-        "y": 0.355556,
-        "width": 0.053646,
-        "height": 0.130556
+        "x": 0.305208,
+        "y": 0.177778,
+        "width": 0.026823,
+        "height": 0.065278
       },
       "exit-west": {
         "x": 0,
-        "y": 0.32963,
-        "width": 0.088021,
-        "height": 0.174074
+        "y": 0.164815,
+        "width": 0.04401,
+        "height": 0.087037
       },
       "sir-cedric": {
-        "x": 0.265625,
-        "y": 0.164815,
-        "width": 0.051042,
-        "height": 0.174074
+        "x": 0.132813,
+        "y": 0.082407,
+        "width": 0.025521,
+        "height": 0.087037
       },
       "prism-lantern": {
-        "x": 0.28125,
-        "y": 0.456481,
-        "width": 0.042708,
-        "height": 0.114815
+        "x": 0.140625,
+        "y": 0.228241,
+        "width": 0.021354,
+        "height": 0.057407
       }
     },
     "effects": [
@@ -5416,50 +5420,50 @@
   },
   "act3-dragons-hall": {
     "file": "act3-dragons-hall.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "dragons-scale-appears": {
         "file": "act3-dragons-hall.dragons-scale-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "sigils-dimmed": {
         "file": "act3-dragons-hall.sigils-dimmed.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "sigils": {
-        "x": 0.176042,
-        "y": 0.712037,
-        "width": 0.634896,
-        "height": 0.287963
+        "x": 0.088021,
+        "y": 0.356019,
+        "width": 0.317448,
+        "height": 0.143981
       },
       "ancient-dragon": {
-        "x": 0.263542,
-        "y": 0.503704,
-        "width": 0.439583,
-        "height": 0.364815
+        "x": 0.131771,
+        "y": 0.251852,
+        "width": 0.219792,
+        "height": 0.182407
       },
       "exit-west": {
         "x": 0,
-        "y": 0.92037,
-        "width": 1,
-        "height": 0.07963
+        "y": 0.460185,
+        "width": 0.5,
+        "height": 0.039815
       },
       "sir-cedric": {
-        "x": 0.154167,
-        "y": 0.541667,
-        "width": 0.056771,
-        "height": 0.321296
+        "x": 0.077083,
+        "y": 0.270833,
+        "width": 0.028385,
+        "height": 0.160648
       },
       "dragons-scale": {
-        "x": 0.688542,
-        "y": 0.82963,
-        "width": 0.068229,
-        "height": 0.069444
+        "x": 0.344271,
+        "y": 0.414815,
+        "width": 0.034115,
+        "height": 0.034722
       }
     },
     "effects": [
@@ -5721,50 +5725,50 @@
   },
   "act3-echo-chambers": {
     "file": "act3-echo-chambers.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "old-oath-scrolls-appears": {
         "file": "act3-echo-chambers.old-oath-scrolls-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "resonant-chant-rubbings-appears": {
         "file": "act3-echo-chambers.resonant-chant-rubbings-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "runic-walls": {
-        "x": 0.703125,
-        "y": 0.156481,
-        "width": 0.224479,
-        "height": 0.625
+        "x": 0.351563,
+        "y": 0.078241,
+        "width": 0.11224,
+        "height": 0.3125
       },
       "exit-west": {
         "x": 0,
-        "y": 0.92037,
-        "width": 1,
-        "height": 0.07963
+        "y": 0.460185,
+        "width": 0.5,
+        "height": 0.039815
       },
       "sir-cedric": {
-        "x": 0.646354,
-        "y": 0.52037,
-        "width": 0.068229,
-        "height": 0.399074
+        "x": 0.323177,
+        "y": 0.260185,
+        "width": 0.034115,
+        "height": 0.199537
       },
       "old-oath-scrolls": {
-        "x": 0.136458,
-        "y": 0.72963,
-        "width": 0.088021,
-        "height": 0.077778
+        "x": 0.068229,
+        "y": 0.364815,
+        "width": 0.04401,
+        "height": 0.038889
       },
       "resonant-chant-rubbings": {
-        "x": 0.419792,
-        "y": 0.807407,
-        "width": 0.136458,
-        "height": 0.121296
+        "x": 0.209896,
+        "y": 0.403704,
+        "width": 0.068229,
+        "height": 0.060648
       }
     },
     "effects": [
@@ -5888,50 +5892,50 @@
   },
   "act3-ember-gallery": {
     "file": "act3-ember-gallery.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "ash-fern-appears": {
         "file": "act3-ember-gallery.ash-fern-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "cooled-slag-appears": {
         "file": "act3-ember-gallery.cooled-slag-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "exit-north": {
-        "x": 0.434375,
-        "y": 0.381481,
-        "width": 0.146354,
-        "height": 0.269444
+        "x": 0.217188,
+        "y": 0.190741,
+        "width": 0.073177,
+        "height": 0.134722
       },
       "exit-west": {
         "x": 0,
-        "y": 0.277778,
-        "width": 0.088021,
-        "height": 0.451852
+        "y": 0.138889,
+        "width": 0.04401,
+        "height": 0.225926
       },
       "sir-cedric": {
-        "x": 0.509896,
-        "y": 0.442593,
-        "width": 0.066667,
-        "height": 0.312963
+        "x": 0.254948,
+        "y": 0.221296,
+        "width": 0.033333,
+        "height": 0.156481
       },
       "ash-fern": {
-        "x": 0.292708,
-        "y": 0.668519,
-        "width": 0.092708,
-        "height": 0.09537
+        "x": 0.146354,
+        "y": 0.334259,
+        "width": 0.046354,
+        "height": 0.047685
       },
       "cooled-slag": {
-        "x": 0.382813,
-        "y": 0.859259,
-        "width": 0.082813,
-        "height": 0.103704
+        "x": 0.191406,
+        "y": 0.42963,
+        "width": 0.041406,
+        "height": 0.051852
       }
     },
     "effects": [
@@ -6108,33 +6112,33 @@
   },
   "act3-fortress-entrance": {
     "file": "act3-fortress-entrance.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "mira-appears": {
         "file": "act3-fortress-entrance.mira-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "fortress-gates": {
-        "x": 0.322396,
-        "y": 0.242593,
-        "width": 0.1125,
-        "height": 0.312963
+        "x": 0.161198,
+        "y": 0.121296,
+        "width": 0.05625,
+        "height": 0.156481
       },
       "mira": {
-        "x": 0.382813,
-        "y": 0.662963,
-        "width": 0.063542,
-        "height": 0.286111
+        "x": 0.191406,
+        "y": 0.331481,
+        "width": 0.031771,
+        "height": 0.143056
       },
       "sir-cedric": {
-        "x": 0.209896,
-        "y": 0.628704,
-        "width": 0.063542,
-        "height": 0.315741
+        "x": 0.104948,
+        "y": 0.314352,
+        "width": 0.031771,
+        "height": 0.15787
       }
     },
     "effects": [
@@ -6296,50 +6300,50 @@
   },
   "act3-fumarole-passages": {
     "file": "act3-fumarole-passages.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-south-open": {
         "file": "act3-fumarole-passages.exit-south-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "vent-stone-taken": {
         "file": "act3-fumarole-passages.vent-stone-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "vent-stone": {
-        "x": 0.558333,
-        "y": 0.837037,
-        "width": 0.170833,
-        "height": 0.077778
+        "x": 0.279167,
+        "y": 0.418519,
+        "width": 0.085417,
+        "height": 0.038889
       },
       "phoenix-guardian": {
-        "x": 0.297917,
-        "y": 0.269444,
-        "width": 0.1125,
-        "height": 0.633333
+        "x": 0.148958,
+        "y": 0.134722,
+        "width": 0.05625,
+        "height": 0.316667
       },
       "exit-west": {
         "x": 0,
-        "y": 0.92037,
-        "width": 1,
-        "height": 0.07963
+        "y": 0.460185,
+        "width": 0.5,
+        "height": 0.039815
       },
       "sir-cedric": {
-        "x": 0.636458,
-        "y": 0.541667,
-        "width": 0.070313,
-        "height": 0.286111
+        "x": 0.318229,
+        "y": 0.270833,
+        "width": 0.035156,
+        "height": 0.143056
       },
       "exit-south": {
-        "x": 0.429688,
-        "y": 0.312963,
-        "width": 0.195313,
-        "height": 0.347222
+        "x": 0.214844,
+        "y": 0.156481,
+        "width": 0.097656,
+        "height": 0.173611
       }
     },
     "effects": [
@@ -6472,67 +6476,67 @@
   },
   "act3-lower-switchbacks": {
     "file": "act3-lower-switchbacks.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "brass-mirror-segment-appears": {
         "file": "act3-lower-switchbacks.brass-mirror-segment-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "emberwater-canteen-taken": {
         "file": "act3-lower-switchbacks.emberwater-canteen-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "mira-appears": {
         "file": "act3-lower-switchbacks.mira-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "emberwater-canteen": {
-        "x": 0.551563,
-        "y": 0.859259,
-        "width": 0.063542,
-        "height": 0.073148
+        "x": 0.275781,
+        "y": 0.42963,
+        "width": 0.031771,
+        "height": 0.036574
       },
       "ash-scholar": {
-        "x": 0.458854,
-        "y": 0.573148,
-        "width": 0.078125,
-        "height": 0.355556
+        "x": 0.229427,
+        "y": 0.286574,
+        "width": 0.039063,
+        "height": 0.177778
       },
       "exit-north": {
-        "x": 0.370833,
-        "y": 0.312963,
-        "width": 0.195313,
-        "height": 0.190741
+        "x": 0.185417,
+        "y": 0.156481,
+        "width": 0.097656,
+        "height": 0.09537
       },
       "exit-east": {
-        "x": 0.859375,
-        "y": 0.486111,
-        "width": 0.140625,
-        "height": 0.434259
+        "x": 0.429688,
+        "y": 0.243056,
+        "width": 0.070313,
+        "height": 0.21713
       },
       "mira": {
-        "x": 0.226563,
-        "y": 0.638889,
-        "width": 0.03125,
-        "height": 0.147222
+        "x": 0.113281,
+        "y": 0.319444,
+        "width": 0.015625,
+        "height": 0.073611
       },
       "sir-cedric": {
-        "x": 0.170833,
-        "y": 0.633333,
-        "width": 0.04375,
-        "height": 0.174074
+        "x": 0.085417,
+        "y": 0.316667,
+        "width": 0.021875,
+        "height": 0.087037
       },
       "brass-mirror-segment": {
-        "x": 0.678646,
-        "y": 0.712037,
-        "width": 0.073438,
-        "height": 0.051852
+        "x": 0.339323,
+        "y": 0.356019,
+        "width": 0.036719,
+        "height": 0.025926
       }
     },
     "effects": [
@@ -6765,55 +6769,55 @@
   },
   "act3-miras-hut": {
     "file": "act3-miras-hut.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "healing-herbs-gone": {
         "file": "act3-miras-hut.healing-herbs-gone.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "lifelight-elixir-appears": {
         "file": "act3-miras-hut.lifelight-elixir-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "mira-gone": {
         "file": "act3-miras-hut.mira-gone.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "healing-herbs": {
-        "x": 0.140625,
-        "y": 0.647222,
-        "width": 0.182813,
-        "height": 0.149074
+        "x": 0.070313,
+        "y": 0.323611,
+        "width": 0.091406,
+        "height": 0.074537
       },
       "teleportation-focus": {
-        "x": 0.791146,
-        "y": 0.563889,
-        "width": 0.053646,
-        "height": 0.125
+        "x": 0.395573,
+        "y": 0.281944,
+        "width": 0.026823,
+        "height": 0.0625
       },
       "mira": {
-        "x": 0.317188,
-        "y": 0.309259,
-        "width": 0.167188,
-        "height": 0.690741
+        "x": 0.158594,
+        "y": 0.15463,
+        "width": 0.083594,
+        "height": 0.34537
       },
       "sir-cedric": {
-        "x": 0.609375,
-        "y": 0.347222,
-        "width": 0.083854,
-        "height": 0.647222
+        "x": 0.304688,
+        "y": 0.173611,
+        "width": 0.041927,
+        "height": 0.323611
       },
       "lifelight-elixir": {
-        "x": 0.816667,
-        "y": 0.628704,
-        "width": 0.033333,
-        "height": 0.083333
+        "x": 0.408333,
+        "y": 0.314352,
+        "width": 0.016667,
+        "height": 0.041667
       }
     },
     "effects": [
@@ -6883,67 +6887,67 @@
   },
   "act3-mirror-terraces": {
     "file": "act3-mirror-terraces.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "brass-mirror-segment-appears": {
         "file": "act3-mirror-terraces.brass-mirror-segment-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "exit-east-open": {
         "file": "act3-mirror-terraces.exit-east-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "mirror-mount-mended": {
         "file": "act3-mirror-terraces.mirror-mount-mended.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "mirror-mount": {
-        "x": 0.746875,
-        "y": 0.251852,
-        "width": 0.127083,
-        "height": 0.399074
+        "x": 0.373438,
+        "y": 0.125926,
+        "width": 0.063542,
+        "height": 0.199537
       },
       "charred-inscription": {
-        "x": 0.146354,
-        "y": 0.52037,
-        "width": 0.151563,
-        "height": 0.242593
+        "x": 0.073177,
+        "y": 0.260185,
+        "width": 0.075781,
+        "height": 0.121296
       },
       "exit-south": {
-        "x": 0.292708,
-        "y": 0.92037,
-        "width": 0.322396,
-        "height": 0.07963
+        "x": 0.146354,
+        "y": 0.460185,
+        "width": 0.161198,
+        "height": 0.039815
       },
       "exit-west": {
         "x": 0,
-        "y": 0.277778,
-        "width": 0.127083,
-        "height": 0.347222
+        "y": 0.138889,
+        "width": 0.063542,
+        "height": 0.173611
       },
       "sir-cedric": {
-        "x": 0.542188,
-        "y": 0.625,
-        "width": 0.04375,
-        "height": 0.208333
+        "x": 0.271094,
+        "y": 0.3125,
+        "width": 0.021875,
+        "height": 0.104167
       },
       "brass-mirror-segment": {
-        "x": 0.125,
-        "y": 0.79537,
-        "width": 0.058333,
-        "height": 0.051852
+        "x": 0.0625,
+        "y": 0.397685,
+        "width": 0.029167,
+        "height": 0.025926
       },
       "exit-east": {
-        "x": 0.942188,
-        "y": 0.164815,
-        "width": 0.057813,
-        "height": 0.416667
+        "x": 0.471094,
+        "y": 0.082407,
+        "width": 0.028906,
+        "height": 0.208333
       }
     },
     "effects": [
@@ -7084,50 +7088,50 @@
   },
   "act3-obsidian-outcrops": {
     "file": "act3-obsidian-outcrops.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "binding-resin-appears": {
         "file": "act3-obsidian-outcrops.binding-resin-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "brass-mirror-segment-appears": {
         "file": "act3-obsidian-outcrops.brass-mirror-segment-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "exit-south": {
         "x": 0,
-        "y": 0.911111,
-        "width": 1,
-        "height": 0.088889
+        "y": 0.455556,
+        "width": 0.5,
+        "height": 0.044444
       },
       "exit-east": {
-        "x": 0.859375,
-        "y": 0.52037,
-        "width": 0.140625,
-        "height": 0.277778
+        "x": 0.429688,
+        "y": 0.260185,
+        "width": 0.070313,
+        "height": 0.138889
       },
       "sir-cedric": {
-        "x": 0.460938,
-        "y": 0.628704,
-        "width": 0.060417,
-        "height": 0.251852
+        "x": 0.230469,
+        "y": 0.314352,
+        "width": 0.030208,
+        "height": 0.125926
       },
       "brass-mirror-segment": {
-        "x": 0.255729,
-        "y": 0.815741,
-        "width": 0.048958,
-        "height": 0.069444
+        "x": 0.127865,
+        "y": 0.40787,
+        "width": 0.024479,
+        "height": 0.034722
       },
       "binding-resin": {
-        "x": 0.629688,
-        "y": 0.841667,
-        "width": 0.063542,
-        "height": 0.103704
+        "x": 0.314844,
+        "y": 0.420833,
+        "width": 0.031771,
+        "height": 0.051852
       }
     },
     "effects": [
@@ -7259,51 +7263,51 @@
   },
   "act3-outer-wards": {
     "file": "act3-outer-wards.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "warding-pillars-purified": {
         "file": "act3-outer-wards.warding-pillars-purified.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "warding-pillars": {
-        "x": 0.219792,
-        "y": 0.103704,
-        "width": 0.542188,
-        "height": 0.72963
+        "x": 0.109896,
+        "y": 0.051852,
+        "width": 0.271094,
+        "height": 0.364815
       },
       "seaweed-tangle": {
         "x": 0,
-        "y": 0.737963,
-        "width": 0.297917,
-        "height": 0.262037
+        "y": 0.368981,
+        "width": 0.148958,
+        "height": 0.131019
       },
       "exit-south": {
-        "x": 0.322396,
-        "y": 0.911111,
-        "width": 0.507813,
-        "height": 0.088889
+        "x": 0.161198,
+        "y": 0.455556,
+        "width": 0.253906,
+        "height": 0.044444
       },
       "exit-east": {
-        "x": 0.879167,
-        "y": 0.763889,
-        "width": 0.120833,
-        "height": 0.236111
+        "x": 0.439583,
+        "y": 0.381944,
+        "width": 0.060417,
+        "height": 0.118056
       },
       "exit-west": {
         "x": 0,
-        "y": 0.599074,
-        "width": 0.214583,
-        "height": 0.138889
+        "y": 0.299537,
+        "width": 0.107292,
+        "height": 0.069444
       },
       "sir-cedric": {
-        "x": 0.917708,
-        "y": 0.492593,
-        "width": 0.076042,
-        "height": 0.409259
+        "x": 0.458854,
+        "y": 0.246296,
+        "width": 0.038021,
+        "height": 0.20463
       }
     },
     "effects": [
@@ -11691,8 +11695,8 @@
   },
   "title-screen": {
     "file": "title-screen.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "effects": [
       {
         "kind": "dust",
@@ -11737,28 +11741,28 @@
         "spot": [
           [
             [
-              0.2055,
-              0.9346
+              0.146,
+              0.8967
             ],
             [
-              0.4537,
-              0.7351
+              0.3925,
+              0.8119
             ],
             [
-              0.5835,
-              0.731
+              0.6163,
+              0.829
             ],
             [
-              0.9107,
-              0.9206
+              0.8531,
+              0.9128
             ],
             [
-              0.801,
-              0.9974
+              0.6739,
+              0.9943
             ],
             [
-              0.2697,
-              0.9995
+              0.3402,
+              0.9816
             ]
           ]
         ]
@@ -11766,7 +11770,7 @@
       {
         "kind": "leaves",
         "settings": {
-          "amount": 1.95,
+          "amount": 2.8,
           "speed": 1
         }
       },
@@ -11774,24 +11778,24 @@
         "kind": "mist",
         "settings": {
           "amount": 5,
-          "speed": 4.1
+          "speed": 5
         },
         "spot": [
           [
             [
-              0,
-              0.5665
+              0.9481,
+              0.3718
             ],
             [
-              1,
-              0.5766
+              0.0526,
+              0.3767
             ],
             [
-              1,
+              0.0529,
               1
             ],
             [
-              0,
+              0.9481,
               1
             ]
           ]
@@ -11801,33 +11805,33 @@
         "kind": "ripples",
         "settings": {
           "amount": 5,
-          "speed": 2.35,
-          "strength": 1.65
+          "speed": 1.45,
+          "strength": 1.8
         },
         "spot": [
           [
             [
-              0.1955,
-              0.9384
+              0.1632,
+              0.8919
             ],
             [
-              0.4522,
-              0.7379
+              0.416,
+              0.8085
             ],
             [
-              0.5828,
-              0.7338
+              0.5965,
+              0.8277
             ],
             [
-              0.9002,
-              0.927
+              0.8643,
+              0.916
             ],
             [
-              0.8035,
-              0.997
+              0.6771,
+              1
             ],
             [
-              0.2679,
+              0.3731,
               1
             ]
           ]
@@ -11836,7 +11840,7 @@
     ],
     "zoom": {
       "seconds": 10,
-      "percent": 4
+      "percent": 5.5
     }
   }
 }

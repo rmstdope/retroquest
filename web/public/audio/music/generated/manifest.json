@@ -135,6 +135,22 @@
   "file": "act2-whispering-glade.mp3",
   "duration": 60.0
  },
+ "act3-cavern-mouth": {
+  "file": "act3-cavern-mouth.mp3",
+  "duration": 60.0
+ },
+ "act3-collapsed-galleries": {
+  "file": "act3-collapsed-galleries.mp3",
+  "duration": 60.0
+ },
+ "act3-collapsed-pier": {
+  "file": "act3-collapsed-pier.mp3",
+  "duration": 60.0
+ },
+ "act3-dragons-hall": {
+  "file": "act3-dragons-hall.mp3",
+  "duration": 60.0
+ },
  "market": {
   "file": "market.mp3",
   "duration": 60.0
