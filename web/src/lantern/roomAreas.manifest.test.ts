@@ -47,9 +47,11 @@ const LOCK = read<Record<string, LockedPicture>>(
  * The areas of the manifest that are not where the studio placed them on the
  * published take: the studio places them in the take's pixels and the manifest
  * keeps them as fractions of the picture, whatever size it is published at.
+ * `compared` counts the areas that had a place in the studio to hold against.
  */
-function misplaced(): string[] {
+function misplaced(): { bad: string[]; compared: number } {
   const bad: string[] = []
+  let compared = 0
   for (const [id, { areas = {} }] of Object.entries(MANIFEST)) {
     const lock = LOCK[id]
     const placed = lock && EDITS[id]?.takeAreas?.[String(lock.take)]
@@ -58,6 +60,7 @@ function misplaced(): string[] {
     for (const [name, area] of Object.entries(areas)) {
       const source = placed[name]
       if (!source) continue
+      compared += 1
       const pairs = [
         [area.x, source.x / width],
         [area.y, source.y / height],
@@ -74,11 +77,13 @@ function misplaced(): string[] {
         bad.push(`${id} ${name}`)
     }
   }
-  return bad
+  return { bad, compared }
 }
 
 describe('the areas of the room pictures', () => {
   it('sit where the studio placed them on the picture', () => {
-    expect(misplaced()).toEqual([])
+    const { bad, compared } = misplaced()
+    expect(compared).toBeGreaterThan(0)
+    expect(bad).toEqual([])
   })
 })
