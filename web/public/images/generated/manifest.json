@@ -3832,62 +3832,62 @@
   },
   "act2-main-square": {
     "file": "act2-main-square.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "merchants-flyer-taken": {
         "file": "act2-main-square.merchants-flyer-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "city-notice-board": {
-        "x": 0.625,
-        "y": 0.468519,
-        "width": 0.195313,
-        "height": 0.451852
+        "x": 0.3125,
+        "y": 0.234259,
+        "width": 0.097656,
+        "height": 0.225926
       },
       "merchants-flyer": {
-        "x": 0.710938,
-        "y": 0.75,
-        "width": 0.04375,
-        "height": 0.061111
+        "x": 0.355469,
+        "y": 0.375,
+        "width": 0.021875,
+        "height": 0.030556
       },
       "town-crier": {
-        "x": 0.239063,
-        "y": 0.702778,
-        "width": 0.082813,
-        "height": 0.260185
+        "x": 0.119531,
+        "y": 0.351389,
+        "width": 0.041406,
+        "height": 0.130093
       },
       "exit-south": {
-        "x": 0.292708,
-        "y": 0.82963,
-        "width": 0.429688,
-        "height": 0.17037,
+        "x": 0.146354,
+        "y": 0.414815,
+        "width": 0.214844,
+        "height": 0.085185,
         "mark": {
-          "x": 0.507813,
-          "y": 0.85463
+          "x": 0.253906,
+          "y": 0.427315
         }
       },
       "exit-north": {
-        "x": 0.263542,
-        "y": 0.103704,
-        "width": 0.185417,
-        "height": 0.347222,
+        "x": 0.131771,
+        "y": 0.051852,
+        "width": 0.092708,
+        "height": 0.173611,
         "mark": {
-          "x": 0.35625,
-          "y": 0.347222
+          "x": 0.178125,
+          "y": 0.173611
         }
       },
       "exit-east": {
-        "x": 0.820313,
-        "y": 0.451852,
-        "width": 0.179688,
-        "height": 0.277778,
+        "x": 0.410156,
+        "y": 0.225926,
+        "width": 0.089844,
+        "height": 0.138889,
         "mark": {
-          "x": 0.908333,
-          "y": 0.625
+          "x": 0.454167,
+          "y": 0.3125
         }
       }
     },
@@ -7510,33 +7510,33 @@
   },
   "act3-phoenix-crater": {
     "file": "act3-phoenix-crater.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "phoenix-appears": {
         "file": "act3-phoenix-crater.phoenix-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "exit-north": {
         "x": 0,
-        "y": 0.82963,
-        "width": 1,
-        "height": 0.17037
+        "y": 0.414815,
+        "width": 0.5,
+        "height": 0.085185
       },
       "sir-cedric": {
-        "x": 0.095833,
-        "y": 0.662963,
-        "width": 0.051042,
-        "height": 0.263889
+        "x": 0.047917,
+        "y": 0.331481,
+        "width": 0.025521,
+        "height": 0.131944
       },
       "phoenix": {
-        "x": 0.254167,
-        "y": 0.364815,
-        "width": 0.380729,
-        "height": 0.434259
+        "x": 0.127083,
+        "y": 0.182407,
+        "width": 0.190365,
+        "height": 0.21713
       }
     },
     "effects": [
@@ -7733,50 +7733,50 @@
   },
   "act3-sanctum-of-the-tide": {
     "file": "act3-sanctum-of-the-tide.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "crystal-of-light-appears": {
         "file": "act3-sanctum-of-the-tide.crystal-of-light-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "exit-east-closed": {
         "file": "act3-sanctum-of-the-tide.exit-east-closed.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "tide-born-guardian": {
-        "x": 0.727604,
-        "y": 0.29537,
-        "width": 0.073438,
-        "height": 0.425
+        "x": 0.363802,
+        "y": 0.147685,
+        "width": 0.036719,
+        "height": 0.2125
       },
       "exit-west": {
         "x": 0,
-        "y": 0.868519,
-        "width": 1,
-        "height": 0.131481
+        "y": 0.434259,
+        "width": 0.5,
+        "height": 0.065741
       },
       "exit-east": {
-        "x": 0.849479,
-        "y": 0.355556,
-        "width": 0.1125,
-        "height": 0.321296
+        "x": 0.42474,
+        "y": 0.177778,
+        "width": 0.05625,
+        "height": 0.160648
       },
       "sir-cedric": {
-        "x": 0.097917,
-        "y": 0.416667,
-        "width": 0.070313,
-        "height": 0.390741
+        "x": 0.048958,
+        "y": 0.208333,
+        "width": 0.035156,
+        "height": 0.19537
       },
       "crystal-of-light": {
-        "x": 0.473438,
-        "y": 0.599074,
-        "width": 0.058333,
-        "height": 0.112963
+        "x": 0.236719,
+        "y": 0.299537,
+        "width": 0.029167,
+        "height": 0.056481
       }
     },
     "effects": [
@@ -7957,56 +7957,56 @@
   },
   "act3-shoreline-markers": {
     "file": "act3-shoreline-markers.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "moon-rune-shards-appears": {
         "file": "act3-shoreline-markers.moon-rune-shards-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "polished-shell-taken": {
         "file": "act3-shoreline-markers.polished-shell-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "steles": {
-        "x": 0.121875,
-        "y": 0.164815,
-        "width": 0.209896,
-        "height": 0.642593
+        "x": 0.060938,
+        "y": 0.082407,
+        "width": 0.104948,
+        "height": 0.321296
       },
       "polished-shell": {
-        "x": 0.255729,
-        "y": 0.772222,
-        "width": 0.097917,
-        "height": 0.138889
+        "x": 0.127865,
+        "y": 0.386111,
+        "width": 0.048958,
+        "height": 0.069444
       },
       "exit-south": {
         "x": 0,
-        "y": 0.82963,
-        "width": 1,
-        "height": 0.17037
+        "y": 0.414815,
+        "width": 0.5,
+        "height": 0.085185
       },
       "exit-east": {
-        "x": 0.879167,
-        "y": 0.460185,
-        "width": 0.120833,
-        "height": 0.174074
+        "x": 0.439583,
+        "y": 0.230093,
+        "width": 0.060417,
+        "height": 0.087037
       },
       "sir-cedric": {
-        "x": 0.491146,
-        "y": 0.45463,
-        "width": 0.073438,
-        "height": 0.364815
+        "x": 0.245573,
+        "y": 0.227315,
+        "width": 0.036719,
+        "height": 0.182407
       },
       "moon-rune-shards": {
-        "x": 0.683333,
-        "y": 0.760185,
-        "width": 0.177604,
-        "height": 0.142593
+        "x": 0.341667,
+        "y": 0.380093,
+        "width": 0.088802,
+        "height": 0.071296
       }
     },
     "effects": [
@@ -8113,85 +8113,85 @@
   },
   "act3-stillness-vestibule": {
     "file": "act3-stillness-vestibule.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "quiet-charm-taken": {
         "file": "act3-stillness-vestibule.quiet-charm-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "stillwater-phial-taken": {
         "file": "act3-stillness-vestibule.stillwater-phial-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "wandering-phantoms-gone": {
         "file": "act3-stillness-vestibule.wandering-phantoms-gone.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "echo-stones": {
-        "x": 0.395313,
-        "y": 0.52037,
-        "width": 0.209896,
-        "height": 0.251852
+        "x": 0.197656,
+        "y": 0.260185,
+        "width": 0.104948,
+        "height": 0.125926
       },
       "dark-pool": {
         "x": 0,
-        "y": 0.815741,
-        "width": 0.322396,
-        "height": 0.184259
+        "y": 0.40787,
+        "width": 0.161198,
+        "height": 0.09213
       },
       "stillwater-phial": {
-        "x": 0.363542,
-        "y": 0.772222,
-        "width": 0.033333,
-        "height": 0.090741
+        "x": 0.181771,
+        "y": 0.386111,
+        "width": 0.016667,
+        "height": 0.04537
       },
       "quiet-charm": {
-        "x": 0.613542,
-        "y": 0.868519,
-        "width": 0.073438,
-        "height": 0.048148
+        "x": 0.306771,
+        "y": 0.434259,
+        "width": 0.036719,
+        "height": 0.024074
       },
       "silence-keeper": {
-        "x": 0.2,
-        "y": 0.464815,
-        "width": 0.063542,
-        "height": 0.32963
+        "x": 0.1,
+        "y": 0.232407,
+        "width": 0.031771,
+        "height": 0.164815
       },
       "wandering-phantoms": {
-        "x": 0.683333,
-        "y": 0.464815,
-        "width": 0.239063,
-        "height": 0.390741
+        "x": 0.341667,
+        "y": 0.232407,
+        "width": 0.119531,
+        "height": 0.19537
       },
       "exit-north": {
-        "x": 0.429688,
-        "y": 0.347222,
-        "width": 0.136458,
-        "height": 0.174074
+        "x": 0.214844,
+        "y": 0.173611,
+        "width": 0.068229,
+        "height": 0.087037
       },
       "exit-west": {
-        "x": 0.092708,
-        "y": 0.321296,
-        "width": 0.053646,
-        "height": 0.468519
+        "x": 0.046354,
+        "y": 0.160648,
+        "width": 0.026823,
+        "height": 0.234259
       },
       "sir-cedric": {
-        "x": 0.421875,
-        "y": 0.551852,
-        "width": 0.068229,
-        "height": 0.333333
+        "x": 0.210938,
+        "y": 0.275926,
+        "width": 0.034115,
+        "height": 0.166667
       },
       "exit-east": {
-        "x": 0.820313,
-        "y": 0.29537,
-        "width": 0.082813,
-        "height": 0.486111
+        "x": 0.410156,
+        "y": 0.147685,
+        "width": 0.041406,
+        "height": 0.243056
       }
     },
     "effects": [
@@ -8267,50 +8267,50 @@
   },
   "act3-submerged-antechamber": {
     "file": "act3-submerged-antechamber.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-east-open": {
         "file": "act3-submerged-antechamber.exit-east-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "lantern-bracket-appears": {
         "file": "act3-submerged-antechamber.lantern-bracket-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "exit-north": {
-        "x": 0.448958,
-        "y": 0.468519,
-        "width": 0.088021,
-        "height": 0.225926
+        "x": 0.224479,
+        "y": 0.234259,
+        "width": 0.04401,
+        "height": 0.112963
       },
       "exit-west": {
-        "x": 0.136458,
-        "y": 0.208333,
-        "width": 0.102604,
-        "height": 0.468519
-      },
-      "sir-cedric": {
-        "x": 0.441667,
-        "y": 0.573148,
-        "width": 0.066667,
+        "x": 0.068229,
+        "y": 0.104167,
+        "width": 0.051302,
         "height": 0.234259
       },
+      "sir-cedric": {
+        "x": 0.220833,
+        "y": 0.286574,
+        "width": 0.033333,
+        "height": 0.11713
+      },
       "lantern-bracket": {
-        "x": 0.261458,
-        "y": 0.52037,
-        "width": 0.056771,
-        "height": 0.121296
+        "x": 0.130729,
+        "y": 0.260185,
+        "width": 0.028385,
+        "height": 0.060648
       },
       "exit-east": {
-        "x": 0.766667,
-        "y": 0.269444,
-        "width": 0.121875,
-        "height": 0.555556
+        "x": 0.383333,
+        "y": 0.134722,
+        "width": 0.060938,
+        "height": 0.277778
       }
     },
     "effects": [
