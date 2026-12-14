@@ -69,6 +69,9 @@
     "from": {
       "part": "tts/{part}/images.json"
     },
+    "takeSize": {
+      "longSide": 1920
+    },
     "motion": "web/src/lantern/motionRenderer.ts",
     "clips": "web/public/images/generated",
     "manifest": "web/public/images/generated/manifest.json"

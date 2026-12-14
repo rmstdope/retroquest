@@ -22,7 +22,7 @@ interface Style {
 interface Studio {
   version: number
   parts: { id: string }[]
-  images: { from: { part: string } }
+  images: { from: { part: string }; takeSize?: { longSide: number } }
 }
 
 /** Where Content Studio keeps the style, with its changes to the images. */
@@ -69,6 +69,10 @@ describe('content-studio.json images section', () => {
 
   it('is in Content Studio format version 2', () => {
     expect(version).toBe(2)
+  })
+
+  it('paints new takes 1920 pixels on the long side', () => {
+    expect(images.takeSize).toEqual({ longSide: 1920 })
   })
 
   it('finds every act image list, and the studio keeps the style in its own folder', () => {
