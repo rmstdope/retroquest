@@ -10,6 +10,9 @@ export const KEYBOARD_QUERY = '(hover: hover) and (pointer: fine)'
 export const TOUCH_QUERY = '(pointer: coarse)'
 /** Short screens (phone landscape): the section tabs move into the header. */
 export const SHORT_QUERY = '(max-height: 519px)'
+/** A mouse window that keeps the room's picture though it is short: wide enough, and no lower than 400 px. */
+export const LOW_PICTURE_QUERY =
+  '(min-width: 1024px) and (min-height: 400px) and (hover: hover) and (pointer: fine)'
 
 /** A phone: a touch screen whose shorter side is under 600 pixels. Phones are played sideways; tablets and narrow mouse windows are not phones. */
 export const PHONE_QUERY =

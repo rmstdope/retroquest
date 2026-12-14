@@ -97,7 +97,7 @@ test('tells an answer block by block, a tap hurries and a hold shows the rest', 
   await slowNarrationClips(page)
   // The story page of a short window reads the answer as it is told (a laptop
   // tells the walk into the first room in the middle of the picture).
-  await page.setViewportSize({ width: 1280, height: 500 })
+  await page.setViewportSize({ width: 1280, height: 390 })
   await startAct1(page)
 
   await enterCommand(page, 'talk to voice')
@@ -128,7 +128,7 @@ test('a hold let go before the ring is full skips nothing', async ({
   page,
 }): Promise<void> => {
   await slowNarrationClips(page)
-  await page.setViewportSize({ width: 1280, height: 500 })
+  await page.setViewportSize({ width: 1280, height: 390 })
   await startAct1(page)
   await enterCommand(page, 'talk to voice')
   await expect(page.locator('.lq-speaking')).toHaveCount(1)
@@ -268,7 +268,7 @@ test('hints at hurrying on the first narrated turn, and Settings has a volume fo
   await slowNarrationClips(page)
   // The story page of a short window reads the answer as it is told (a laptop
   // tells the walk into the first room in the middle of the picture).
-  await page.setViewportSize({ width: 1280, height: 500 })
+  await page.setViewportSize({ width: 1280, height: 390 })
   await startAct1(page)
 
   await enter(page, 'talk to voice')
