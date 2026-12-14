@@ -1708,67 +1708,67 @@
     },
     "areas": {
       "withered-carrot": {
-        "x": 0.452604,
-        "y": 0.731481,
-        "width": 0.115104,
-        "height": 0.092593
+        "x": 0.226302,
+        "y": 0.365741,
+        "width": 0.057552,
+        "height": 0.046296
       },
       "rusty-hoe": {
-        "x": 0.033854,
-        "y": 0.602778,
-        "width": 0.291667,
-        "height": 0.349074,
+        "x": 0.016927,
+        "y": 0.301389,
+        "width": 0.145833,
+        "height": 0.174537,
         "mark": {
-          "x": 0.147396,
-          "y": 0.77963
+          "x": 0.073698,
+          "y": 0.389815
         }
       },
       "dull-knife": {
-        "x": 0.697396,
-        "y": 0.747222,
-        "width": 0.261458,
-        "height": 0.180556
+        "x": 0.348698,
+        "y": 0.373611,
+        "width": 0.130729,
+        "height": 0.090278
       },
       "scenery-vegetable-field-crops": {
         "x": 0,
-        "y": 0.277778,
-        "width": 0.995833,
-        "height": 0.483333,
+        "y": 0.138889,
+        "width": 0.497917,
+        "height": 0.241667,
         "mark": {
-          "x": 0.252604,
-          "y": 0.47963
+          "x": 0.126302,
+          "y": 0.239815
         }
       },
       "scenery-vegetable-field-earth": {
-        "x": 0.325,
-        "y": 0.601852,
-        "width": 0.372917,
-        "height": 0.340741,
+        "x": 0.1625,
+        "y": 0.300926,
+        "width": 0.186458,
+        "height": 0.17037,
         "mark": {
-          "x": 0.373438,
-          "y": 0.819444
+          "x": 0.186719,
+          "y": 0.409722
         }
       },
       "exit-north": {
-        "x": 0.45625,
-        "y": 0.4,
-        "width": 0.125521,
-        "height": 0.193519
+        "x": 0.228125,
+        "y": 0.2,
+        "width": 0.06276,
+        "height": 0.096759
       },
       "exit-east": {
-        "x": 0.916146,
-        "y": 0.22037,
-        "width": 0.080729,
-        "height": 0.583333
+        "x": 0.458073,
+        "y": 0.110185,
+        "width": 0.040365,
+        "height": 0.291667
       },
       "exit-south": {
-        "x": 0.263021,
-        "y": 0.87963,
-        "width": 0.467188,
-        "height": 0.119444,
+        "x": 0.13151,
+        "y": 0.439815,
+        "width": 0.233594,
+        "height": 0.059722,
         "mark": {
-          "x": 0.382292,
-          "y": 0.903704
+          "x": 0.191146,
+          "y": 0.451852
         }
       }
     },
@@ -8488,73 +8488,73 @@
   },
   "act3-tidal-causeway": {
     "file": "act3-tidal-causeway.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "mira-appears": {
         "file": "act3-tidal-causeway.mira-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "rusted-locker-key-appears": {
         "file": "act3-tidal-causeway.rusted-locker-key-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "sea-sealed-letter-appears": {
         "file": "act3-tidal-causeway.sea-sealed-letter-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "mural": {
-        "x": 0.410417,
-        "y": 0.321296,
-        "width": 0.185417,
-        "height": 0.164815
+        "x": 0.205208,
+        "y": 0.160648,
+        "width": 0.092708,
+        "height": 0.082407
       },
       "barnacled-beam-fragment": {
-        "x": 0.683333,
-        "y": 0.434259,
-        "width": 0.160938,
-        "height": 0.399074
+        "x": 0.341667,
+        "y": 0.21713,
+        "width": 0.080469,
+        "height": 0.199537
       },
       "exit-north": {
-        "x": 0.180729,
-        "y": 0.321296,
-        "width": 0.146354,
-        "height": 0.2
+        "x": 0.090365,
+        "y": 0.160648,
+        "width": 0.073177,
+        "height": 0.1
       },
       "exit-east": {
-        "x": 0.908333,
-        "y": 0.555556,
-        "width": 0.091667,
-        "height": 0.381481
+        "x": 0.454167,
+        "y": 0.277778,
+        "width": 0.045833,
+        "height": 0.190741
       },
       "mira": {
-        "x": 0.505729,
-        "y": 0.464815,
-        "width": 0.054688,
-        "height": 0.277778
+        "x": 0.252865,
+        "y": 0.232407,
+        "width": 0.027344,
+        "height": 0.138889
       },
       "sir-cedric": {
-        "x": 0.097917,
-        "y": 0.422222,
-        "width": 0.066667,
-        "height": 0.381481
+        "x": 0.048958,
+        "y": 0.211111,
+        "width": 0.033333,
+        "height": 0.190741
       },
       "sea-sealed-letter": {
-        "x": 0.325,
-        "y": 0.541667,
-        "width": 0.078125,
-        "height": 0.055556
+        "x": 0.1625,
+        "y": 0.270833,
+        "width": 0.039063,
+        "height": 0.027778
       },
       "rusted-locker-key": {
-        "x": 0.539063,
-        "y": 0.517593,
-        "width": 0.053646,
-        "height": 0.037963
+        "x": 0.269531,
+        "y": 0.258796,
+        "width": 0.026823,
+        "height": 0.018981
       }
     },
     "effects": [
@@ -8712,72 +8712,72 @@
   },
   "act3-tool-cache": {
     "file": "act3-tool-cache.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "reinforced-braces-appears": {
         "file": "act3-tool-cache.reinforced-braces-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "supply-crate-appears": {
         "file": "act3-tool-cache.supply-crate-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "support-straps-appears": {
         "file": "act3-tool-cache.support-straps-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "wedge-blocks-appears": {
         "file": "act3-tool-cache.wedge-blocks-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "exit-south": {
         "x": 0,
-        "y": 0.82963,
-        "width": 0.332292,
-        "height": 0.17037
+        "y": 0.414815,
+        "width": 0.166146,
+        "height": 0.085185
       },
       "exit-east": {
-        "x": 0.888542,
-        "y": 0.32963,
-        "width": 0.082813,
-        "height": 0.537963
+        "x": 0.444271,
+        "y": 0.164815,
+        "width": 0.041406,
+        "height": 0.268981
       },
       "sir-cedric": {
-        "x": 0.629688,
-        "y": 0.442593,
-        "width": 0.082813,
-        "height": 0.416667
+        "x": 0.314844,
+        "y": 0.221296,
+        "width": 0.041406,
+        "height": 0.208333
       },
       "supply-crate": {
-        "x": 0.390625,
-        "y": 0.763889,
-        "width": 0.117188,
-        "height": 0.164815
+        "x": 0.195313,
+        "y": 0.381944,
+        "width": 0.058594,
+        "height": 0.082407
       },
       "reinforced-braces": {
-        "x": 0.507813,
-        "y": 0.825,
-        "width": 0.185417,
-        "height": 0.164815
+        "x": 0.253906,
+        "y": 0.4125,
+        "width": 0.092708,
+        "height": 0.082407
       },
       "support-straps": {
-        "x": 0.688542,
-        "y": 0.825,
-        "width": 0.136458,
-        "height": 0.121296
+        "x": 0.344271,
+        "y": 0.4125,
+        "width": 0.068229,
+        "height": 0.060648
       },
       "wedge-blocks": {
-        "x": 0.332292,
-        "y": 0.876852,
-        "width": 0.082813,
-        "height": 0.112963
+        "x": 0.166146,
+        "y": 0.438426,
+        "width": 0.041406,
+        "height": 0.056481
       }
     },
     "effects": [
@@ -8819,50 +8819,50 @@
   },
   "act4-chamber-of-whispers": {
     "file": "act4-chamber-of-whispers.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-north-open": {
         "file": "act4-chamber-of-whispers.exit-north-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "sorceress-of-lies-unmasked": {
         "file": "act4-chamber-of-whispers.sorceress-of-lies-unmasked.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "sorceress-staff": {
-        "x": 0.415104,
-        "y": 0.32963,
-        "width": 0.055729,
-        "height": 0.590741
+        "x": 0.207552,
+        "y": 0.164815,
+        "width": 0.027865,
+        "height": 0.29537
       },
       "crystal-whispers": {
-        "x": 0.810417,
-        "y": 0.208333,
-        "width": 0.189583,
-        "height": 0.712037
+        "x": 0.405208,
+        "y": 0.104167,
+        "width": 0.094792,
+        "height": 0.356019
       },
       "sorceress-of-lies": {
-        "x": 0.458854,
-        "y": 0.303704,
-        "width": 0.190625,
-        "height": 0.590741
+        "x": 0.229427,
+        "y": 0.151852,
+        "width": 0.095313,
+        "height": 0.29537
       },
       "exit-down": {
-        "x": 0.146354,
-        "y": 0.876852,
-        "width": 0.703125,
-        "height": 0.123148
+        "x": 0.073177,
+        "y": 0.438426,
+        "width": 0.351563,
+        "height": 0.061574
       },
       "exit-north": {
-        "x": 0.756771,
-        "y": 0.260185,
-        "width": 0.117188,
-        "height": 0.390741
+        "x": 0.378385,
+        "y": 0.130093,
+        "width": 0.058594,
+        "height": 0.19537
       }
     },
     "effects": [
@@ -9092,118 +9092,118 @@
   },
   "act4-fortress-gates": {
     "file": "act4-fortress-gates.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-east-open": {
         "file": "act4-fortress-gates.exit-east-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "exit-north-open": {
         "file": "act4-fortress-gates.exit-north-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "guardians-chain-appears": {
         "file": "act4-fortress-gates.guardians-chain-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "guardians-essence-appears": {
         "file": "act4-fortress-gates.guardians-essence-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "ward-stone-fragment-appears": {
         "file": "act4-fortress-gates.ward-stone-fragment-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "ward-stones-dark": {
         "file": "act4-fortress-gates.ward-stones-dark.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "ward-stone-left": {
-        "x": 0.255729,
-        "y": 0.599074,
-        "width": 0.09375,
-        "height": 0.277778
+        "x": 0.127865,
+        "y": 0.299537,
+        "width": 0.046875,
+        "height": 0.138889
       },
       "ward-stone-middle": {
-        "x": 0.66875,
-        "y": 0.607407,
-        "width": 0.090625,
-        "height": 0.277778
+        "x": 0.334375,
+        "y": 0.303704,
+        "width": 0.045313,
+        "height": 0.138889
       },
       "ward-stone-right": {
-        "x": 0.778125,
-        "y": 0.628704,
-        "width": 0.063542,
-        "height": 0.218519
+        "x": 0.389063,
+        "y": 0.314352,
+        "width": 0.031771,
+        "height": 0.109259
       },
       "ward-stones": {
-        "x": 0.248958,
-        "y": 0.590741,
-        "width": 0.600521,
-        "height": 0.303704
+        "x": 0.124479,
+        "y": 0.29537,
+        "width": 0.30026,
+        "height": 0.151852
       },
       "barriers": {
-        "x": 0.039063,
-        "y": 0.069444,
-        "width": 0.216667,
-        "height": 0.781481
+        "x": 0.019531,
+        "y": 0.034722,
+        "width": 0.108333,
+        "height": 0.390741
       },
       "guardians": {
-        "x": 0.273438,
-        "y": 0.381481,
-        "width": 0.644792,
-        "height": 0.260185
+        "x": 0.136719,
+        "y": 0.190741,
+        "width": 0.322396,
+        "height": 0.130093
       },
       "mira-at-the-gate": {
-        "x": 0.421875,
-        "y": 0.491667,
-        "width": 0.069271,
-        "height": 0.362963
+        "x": 0.210938,
+        "y": 0.245833,
+        "width": 0.034635,
+        "height": 0.181481
       },
       "sir-cedric-at-the-gate": {
-        "x": 0.503125,
-        "y": 0.45463,
-        "width": 0.078125,
-        "height": 0.399074
+        "x": 0.251563,
+        "y": 0.227315,
+        "width": 0.039063,
+        "height": 0.199537
       },
       "ward-stone-fragment": {
-        "x": 0.78125,
-        "y": 0.763889,
-        "width": 0.127083,
-        "height": 0.174074
+        "x": 0.390625,
+        "y": 0.381944,
+        "width": 0.063542,
+        "height": 0.087037
       },
       "guardians-chain": {
-        "x": 0.127083,
-        "y": 0.833333,
-        "width": 0.15625,
-        "height": 0.156481
+        "x": 0.063542,
+        "y": 0.416667,
+        "width": 0.078125,
+        "height": 0.078241
       },
       "guardians-essence": {
-        "x": 0.576042,
-        "y": 0.763889,
-        "width": 0.107292,
-        "height": 0.190741
+        "x": 0.288021,
+        "y": 0.381944,
+        "width": 0.053646,
+        "height": 0.09537
       },
       "exit-north": {
-        "x": 0.058333,
-        "y": 0.277778,
-        "width": 0.185417,
-        "height": 0.573148
+        "x": 0.029167,
+        "y": 0.138889,
+        "width": 0.092708,
+        "height": 0.286574
       },
       "exit-east": {
-        "x": 0.849479,
-        "y": 0.434259,
-        "width": 0.150521,
-        "height": 0.565741
+        "x": 0.42474,
+        "y": 0.21713,
+        "width": 0.07526,
+        "height": 0.28287
       }
     },
     "effects": [
@@ -9436,78 +9436,78 @@
   },
   "act4-hall-of-echoes": {
     "file": "act4-hall-of-echoes.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "echo-stone-taken": {
         "file": "act4-hall-of-echoes.echo-stone-taken.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "exit-east-open": {
         "file": "act4-hall-of-echoes.exit-east-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "ghostly-warriors-appears": {
         "file": "act4-hall-of-echoes.ghostly-warriors-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "knight-of-despair-redeemed": {
         "file": "act4-hall-of-echoes.knight-of-despair-redeemed.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "echoes": {
-        "x": 0.273438,
-        "y": 0.069444,
-        "width": 0.448958,
-        "height": 0.486111
+        "x": 0.136719,
+        "y": 0.034722,
+        "width": 0.224479,
+        "height": 0.243056
       },
       "echo-stone": {
-        "x": 0.576042,
-        "y": 0.833333,
-        "width": 0.088021,
-        "height": 0.112963
+        "x": 0.288021,
+        "y": 0.416667,
+        "width": 0.04401,
+        "height": 0.056481
       },
       "banners": {
-        "x": 0.117188,
+        "x": 0.058594,
         "y": 0,
-        "width": 0.830208,
-        "height": 0.590741
+        "width": 0.415104,
+        "height": 0.29537
       },
       "knight-of-despair": {
-        "x": 0.466667,
-        "y": 0.551852,
-        "width": 0.082292,
-        "height": 0.307407
+        "x": 0.233333,
+        "y": 0.275926,
+        "width": 0.041146,
+        "height": 0.153704
       },
       "sir-cedric-in-the-hall": {
-        "x": 0.029167,
-        "y": 0.32963,
-        "width": 0.180729,
-        "height": 0.67037
+        "x": 0.014583,
+        "y": 0.164815,
+        "width": 0.090365,
+        "height": 0.335185
       },
       "exit-south": {
-        "x": 0.292708,
-        "y": 0.82963,
-        "width": 0.448958,
-        "height": 0.17037
+        "x": 0.146354,
+        "y": 0.414815,
+        "width": 0.224479,
+        "height": 0.085185
       },
       "ghostly-warriors": {
-        "x": 0.351563,
-        "y": 0.190741,
-        "width": 0.292708,
-        "height": 0.347222
+        "x": 0.175781,
+        "y": 0.09537,
+        "width": 0.146354,
+        "height": 0.173611
       },
       "exit-east": {
-        "x": 0.722917,
-        "y": 0.503704,
-        "width": 0.080208,
-        "height": 0.408333
+        "x": 0.361458,
+        "y": 0.251852,
+        "width": 0.040104,
+        "height": 0.204167
       }
     },
     "effects": [
@@ -9667,55 +9667,55 @@
   },
   "act4-memory-vault": {
     "file": "act4-memory-vault.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-east-open": {
         "file": "act4-memory-vault.exit-east-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "memory-orbs-whole": {
         "file": "act4-memory-vault.memory-orbs-whole.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "shadow-of-the-past-revealed": {
         "file": "act4-memory-vault.shadow-of-the-past-revealed.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "memory-orbs": {
-        "x": 0.058333,
+        "x": 0.029167,
         "y": 0,
-        "width": 0.898438,
-        "height": 0.781481
+        "width": 0.449219,
+        "height": 0.390741
       },
       "vault-door": {
-        "x": 0.546875,
-        "y": 0.251852,
-        "width": 0.248958,
-        "height": 0.581481
+        "x": 0.273438,
+        "y": 0.125926,
+        "width": 0.124479,
+        "height": 0.290741
       },
       "shadow-of-the-past": {
-        "x": 0.457292,
-        "y": 0.364815,
-        "width": 0.114063,
-        "height": 0.559259
+        "x": 0.228646,
+        "y": 0.182407,
+        "width": 0.057031,
+        "height": 0.27963
       },
       "exit-south": {
-        "x": 0.195313,
-        "y": 0.82963,
-        "width": 0.683333,
-        "height": 0.17037
+        "x": 0.097656,
+        "y": 0.414815,
+        "width": 0.341667,
+        "height": 0.085185
       },
       "exit-east": {
-        "x": 0.585938,
-        "y": 0.347222,
-        "width": 0.176042,
-        "height": 0.434259
+        "x": 0.292969,
+        "y": 0.173611,
+        "width": 0.088021,
+        "height": 0.21713
       }
     },
     "effects": [
@@ -9867,66 +9867,66 @@
   },
   "act4-mirror-labyrinth": {
     "file": "act4-mirror-labyrinth.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-east-closed": {
         "file": "act4-mirror-labyrinth.exit-east-closed.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "exit-north-closed": {
         "file": "act4-mirror-labyrinth.exit-north-closed.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "exit-west-closed": {
         "file": "act4-mirror-labyrinth.exit-west-closed.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "true-self-appears": {
         "file": "act4-mirror-labyrinth.true-self-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "mirrors": {
         "x": 0,
         "y": 0,
-        "width": 1,
-        "height": 1
+        "width": 0.5,
+        "height": 0.5
       },
       "exit-north": {
-        "x": 0.429688,
-        "y": 0.260185,
-        "width": 0.15625,
-        "height": 0.434259
+        "x": 0.214844,
+        "y": 0.130093,
+        "width": 0.078125,
+        "height": 0.21713
       },
       "exit-east": {
-        "x": 0.766667,
-        "y": 0.051852,
-        "width": 0.176042,
-        "height": 0.92037
+        "x": 0.383333,
+        "y": 0.025926,
+        "width": 0.088021,
+        "height": 0.460185
       },
       "exit-west": {
-        "x": 0.082813,
-        "y": 0.051852,
-        "width": 0.170833,
-        "height": 0.885185
+        "x": 0.041406,
+        "y": 0.025926,
+        "width": 0.085417,
+        "height": 0.442593
       },
       "exit-south": {
-        "x": 0.244271,
-        "y": 0.82963,
-        "width": 0.517708,
-        "height": 0.17037
+        "x": 0.122135,
+        "y": 0.414815,
+        "width": 0.258854,
+        "height": 0.085185
       },
       "true-self": {
-        "x": 0.454167,
-        "y": 0.408333,
-        "width": 0.097917,
-        "height": 0.486111
+        "x": 0.227083,
+        "y": 0.204167,
+        "width": 0.048958,
+        "height": 0.243056
       }
     },
     "effects": [
@@ -10095,55 +10095,55 @@
   },
   "act4-outer-courtyard": {
     "file": "act4-outer-courtyard.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-north-open": {
         "file": "act4-outer-courtyard.exit-north-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "servants-pendant-appears": {
         "file": "act4-outer-courtyard.servants-pendant-appears.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "trapped-servants-freed": {
         "file": "act4-outer-courtyard.trapped-servants-freed.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "trapped-servants": {
-        "x": 0.085938,
-        "y": 0.444444,
-        "width": 0.867188,
-        "height": 0.472222
+        "x": 0.042969,
+        "y": 0.222222,
+        "width": 0.433594,
+        "height": 0.236111
       },
       "captain-of-the-guard": {
-        "x": 0.585938,
-        "y": 0.388889,
-        "width": 0.109375,
-        "height": 0.5
+        "x": 0.292969,
+        "y": 0.194444,
+        "width": 0.054688,
+        "height": 0.25
       },
       "exit-west": {
         "x": 0,
-        "y": 0.763889,
-        "width": 0.292708,
-        "height": 0.236111
+        "y": 0.381944,
+        "width": 0.146354,
+        "height": 0.118056
       },
       "servants-pendant": {
-        "x": 0.244271,
-        "y": 0.659259,
-        "width": 0.117188,
-        "height": 0.138889
+        "x": 0.122135,
+        "y": 0.32963,
+        "width": 0.058594,
+        "height": 0.069444
       },
       "exit-north": {
-        "x": 0.710938,
-        "y": 0.416667,
-        "width": 0.101563,
-        "height": 0.236111
+        "x": 0.355469,
+        "y": 0.208333,
+        "width": 0.050781,
+        "height": 0.118056
       }
     },
     "effects": [
@@ -10304,44 +10304,44 @@
   },
   "act4-parents-vault": {
     "file": "act4-parents-vault.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-north-open": {
         "file": "act4-parents-vault.exit-north-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "memories-dimmed": {
         "file": "act4-parents-vault.memories-dimmed.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "memories": {
-        "x": 0.166146,
+        "x": 0.083073,
         "y": 0,
-        "width": 0.585938,
-        "height": 0.451852
+        "width": 0.292969,
+        "height": 0.225926
       },
       "memory-echoes": {
-        "x": 0.488542,
-        "y": 0.069444,
-        "width": 0.254167,
-        "height": 0.32963
+        "x": 0.244271,
+        "y": 0.034722,
+        "width": 0.127083,
+        "height": 0.164815
       },
       "exit-west": {
         "x": 0,
-        "y": 0.868519,
-        "width": 0.410417,
-        "height": 0.131481
+        "y": 0.434259,
+        "width": 0.205208,
+        "height": 0.065741
       },
       "exit-north": {
-        "x": 0.429688,
-        "y": 0.312963,
-        "width": 0.102604,
-        "height": 0.416667
+        "x": 0.214844,
+        "y": 0.156481,
+        "width": 0.051302,
+        "height": 0.208333
       }
     },
     "effects": [
@@ -10548,82 +10548,82 @@
   },
   "act4-throne-chamber": {
     "file": "act4-throne-chamber.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "crystal-prison-shattered": {
         "file": "act4-throne-chamber.crystal-prison-shattered.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "exit-north-open": {
         "file": "act4-throne-chamber.exit-north-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "malakar-healed": {
         "file": "act4-throne-chamber.malakar-healed.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "malakar-kneeling": {
         "file": "act4-throne-chamber.malakar-kneeling.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "wound-closed": {
         "file": "act4-throne-chamber.wound-closed.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "wound-sealed": {
         "file": "act4-throne-chamber.wound-sealed.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "crystal-prison": {
-        "x": 0.439583,
-        "y": 0.138889,
-        "width": 0.146354,
-        "height": 0.607407
+        "x": 0.219792,
+        "y": 0.069444,
+        "width": 0.073177,
+        "height": 0.303704
       },
       "wound": {
-        "x": 0.610417,
+        "x": 0.305208,
         "y": 0,
-        "width": 0.088021,
-        "height": 0.52037
+        "width": 0.04401,
+        "height": 0.260185
       },
       "throne": {
-        "x": 0.127083,
-        "y": 0.32963,
-        "width": 0.332292,
-        "height": 0.607407
+        "x": 0.063542,
+        "y": 0.164815,
+        "width": 0.166146,
+        "height": 0.303704
       },
       "malakar": {
-        "x": 0.625,
-        "y": 0.468519,
-        "width": 0.176042,
-        "height": 0.442593
+        "x": 0.3125,
+        "y": 0.234259,
+        "width": 0.088021,
+        "height": 0.221296
       },
       "king-alden": {
-        "x": 0.470833,
-        "y": 0.364815,
-        "width": 0.076042,
-        "height": 0.29537
+        "x": 0.235417,
+        "y": 0.182407,
+        "width": 0.038021,
+        "height": 0.147685
       },
       "exit-south": {
-        "x": 0.146354,
-        "y": 0.82963,
-        "width": 0.732292,
-        "height": 0.17037
+        "x": 0.073177,
+        "y": 0.414815,
+        "width": 0.366146,
+        "height": 0.085185
       },
       "exit-north": {
-        "x": 0.801042,
-        "y": 0.29537,
-        "width": 0.127083,
-        "height": 0.52037
+        "x": 0.400521,
+        "y": 0.147685,
+        "width": 0.063542,
+        "height": 0.260185
       }
     },
     "effects": [
@@ -10749,38 +10749,38 @@
   },
   "act4-tower-of-shadows": {
     "file": "act4-tower-of-shadows.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "patches": {
       "exit-up-open": {
         "file": "act4-tower-of-shadows.exit-up-open.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       },
       "whispers-gone": {
         "file": "act4-tower-of-shadows.whispers-gone.png",
-        "width": 1920,
-        "height": 1080
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {
       "whispers": {
-        "x": 0.370833,
-        "y": 0.069444,
-        "width": 0.507813,
-        "height": 0.930556
+        "x": 0.185417,
+        "y": 0.034722,
+        "width": 0.253906,
+        "height": 0.465278
       },
       "exit-west": {
         "x": 0,
-        "y": 0.82963,
-        "width": 1,
-        "height": 0.17037
+        "y": 0.414815,
+        "width": 0.5,
+        "height": 0.085185
       },
       "exit-up": {
-        "x": 0.410417,
-        "y": 0.103704,
-        "width": 0.176042,
-        "height": 0.32963
+        "x": 0.205208,
+        "y": 0.051852,
+        "width": 0.088021,
+        "height": 0.164815
       }
     },
     "effects": [
@@ -10933,38 +10933,38 @@
   },
   "act4-willowbrook-field": {
     "file": "act4-willowbrook-field.png",
-    "width": 1920,
-    "height": 1080,
+    "width": 3840,
+    "height": 2160,
     "areas": {
       "field": {
         "x": 0,
-        "y": 0.208333,
-        "width": 0.361458,
-        "height": 0.791667
+        "y": 0.104167,
+        "width": 0.180729,
+        "height": 0.395833
       },
       "grandmother": {
-        "x": 0.451042,
-        "y": 0.390741,
-        "width": 0.090625,
-        "height": 0.418519
+        "x": 0.225521,
+        "y": 0.19537,
+        "width": 0.045313,
+        "height": 0.209259
       },
       "mira": {
-        "x": 0.363542,
-        "y": 0.385185,
-        "width": 0.088021,
-        "height": 0.426852
+        "x": 0.181771,
+        "y": 0.192593,
+        "width": 0.04401,
+        "height": 0.213426
       },
       "sir-cedric": {
-        "x": 0.546875,
-        "y": 0.303704,
-        "width": 0.127083,
-        "height": 0.52037
+        "x": 0.273438,
+        "y": 0.151852,
+        "width": 0.063542,
+        "height": 0.260185
       },
       "nyx": {
-        "x": 0.761458,
-        "y": 0.451852,
-        "width": 0.068229,
-        "height": 0.121296
+        "x": 0.380729,
+        "y": 0.225926,
+        "width": 0.034115,
+        "height": 0.060648
       }
     },
     "effects": [
