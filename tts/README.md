@@ -207,9 +207,10 @@ it is said as "no …" in the look instead) and an optional addition per act (`p
 the act additions say only light, colour and mood, never a thing: whatever they name is drawn in
 every room (an early "lantern light" put a lantern in each one), and each room's own description
 sets its light. It lists no `palette`: the images keep full colour and the studio only brings each
-take to size. New takes are painted with a
-longer side of 1920 pixels (`images.takeSize`; the studio's own default is 1024), so a remade room
-has real detail on a 4K screen. The `images` section of `content-studio.json` points at the lists
+take to size. New takes are painted with a longer side of 1920 pixels (`images.takeSize`; the
+studio's own default is 1024), so a remade room has real detail on a 4K screen. The size covers
+every new take, so portraits and belt pictures are painted that large too, and more slowly, before
+they are brought down. The `images` section of `content-studio.json` points at the lists
 (`from.part`). Prompt overrides are the studio's, in the same edits file (`images`), never in the
 game's code, and the chosen take of each image is in `content-studio/images/lock.json`; the lists
 come from `web/src/lantern/imageLists.ts` and a vitest test fails when a committed list is stale.
