@@ -42,6 +42,14 @@ describe('madeAreaBoxes', () => {
     }
     expect(Object.keys(madeAreaBoxes(manifest, 'a'))).toEqual(['ok'])
   })
+
+  // The studio rounds x and width apart, so an edge box can sum past 1 (rq-emwi).
+  it('ends a box rounded a millionth past the right or bottom edge at the edge', () => {
+    const past = { x: 0.879688, y: 0.879688, width: 0.120313, height: 0.120313 }
+    expect(madeAreaBoxes({ a: { areas: { t: past } } }, 'a')).toEqual({
+      t: { x: 0.879688, y: 0.879688, width: 0.120312, height: 0.120312 },
+    })
+  })
 })
 
 describe('madeAreaBoxes mark points', () => {
