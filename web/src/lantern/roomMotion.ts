@@ -79,7 +79,13 @@ export function isSpotKind(kind: MotionKind): kind is SpotKind {
   return (SPOT_KINDS as readonly string[]).includes(kind)
 }
 
-/** Whether `value` is a box wholly inside the picture, with some size. */
+/**
+ * How far past the right or bottom edge a box of the manifest may end and still
+ * be read: the studio rounds a box's place and size apart, to six decimals.
+ */
+const EDGE_ROUNDING = 2e-6
+
+/** Whether `value` is a box inside the picture (give or take the studio's rounding), with some size. */
 function isBox(value: unknown): value is AreaBox {
   if (typeof value !== 'object' || value === null) return false
   const { x, y, width, height } = value as Record<string, unknown>
@@ -96,9 +102,14 @@ function isBox(value: unknown): value is AreaBox {
     y >= 0 &&
     width > 0 &&
     height > 0 &&
-    x + width <= 1 &&
-    y + height <= 1
+    x + width <= 1 + EDGE_ROUNDING &&
+    y + height <= 1 + EDGE_ROUNDING
   )
+}
+
+/** `size` from `start`, ended at the picture's edge when it reaches past it. */
+function withinEdge(start: number, size: number): number {
+  return start + size > 1 ? Math.round((1 - start) * 1e6) / 1e6 : size
 }
 
 /** The mark point of `value` (a fraction pair inside the picture), or undefined when it is missing or broken. */
@@ -114,7 +125,7 @@ function madeMark(value: unknown): AreaBox['mark'] {
  * The boxes the images manifest lists under image `imageId`, by area id.
  * Tolerant of anything: a manifest that is not an object, an image with no
  * `areas` key (none placed) or a box that is not wholly inside the picture
- * is left out.
+ * is left out. A box only the studio's rounding puts past an edge ends there.
  */
 export function madeAreaBoxes(
   manifest: unknown,
@@ -128,7 +139,9 @@ export function madeAreaBoxes(
   const boxes: Record<string, AreaBox> = {}
   for (const [id, box] of Object.entries(areas)) {
     if (!isBox(box)) continue
-    const { x, y, width, height } = box
+    const { x, y } = box
+    const width = withinEdge(x, box.width)
+    const height = withinEdge(y, box.height)
     const mark = madeMark((box as { mark?: unknown }).mark)
     boxes[id] = mark ? { x, y, width, height, mark } : { x, y, width, height }
   }

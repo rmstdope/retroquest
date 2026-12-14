@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { Act1 } from '@/act1/Act1'
 import { Act2 } from '@/act2/Act2'
 import { EFFECT_TYPES } from './motionEffects'
-import { madeEffects } from './roomMotion'
+import { madeAreaBoxes, madeEffects } from './roomMotion'
 import { roomTrackId } from './musicLists'
 import type { Act } from '@/engine'
 
@@ -117,6 +117,17 @@ describe('the movement the images manifest carries', () => {
           for (const patch of [e.whilePatch, e.unlessPatch])
             if (patch) expect(patches, id).toContain(patch)
       }
+  })
+
+  // An area the game cannot read is a way out or a thing gone from the picture (rq-emwi).
+  it('has every placed area read by the game', () => {
+    const lost = Object.entries(MANIFEST).flatMap(([id, image]) => {
+      const read = madeAreaBoxes(MANIFEST, id)
+      return Object.keys((image.areas ?? {}) as object)
+        .filter((area) => !(area in read))
+        .map((area) => `${id} ${area}`)
+    })
+    expect(lost).toEqual([])
   })
 
   it('no longer lists the spots as named areas', () => {
