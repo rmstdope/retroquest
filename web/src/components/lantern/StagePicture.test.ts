@@ -147,6 +147,27 @@ describe('StagePicture during a change of scene', () => {
     ])
   })
 
+  it('keeps the picture up when a late load event comes from a loader already gone (rq-okzd)', async () => {
+    const scene = useSceneStore()
+    const w = mount(StagePicture, { props: { src: '/a.png' } })
+    await w.get('img.lq-loading').trigger('load')
+    scene.begin(1, '/b.png', () => {})
+    await w.setProps({ src: '/b.png' })
+    const loader = w.get('img.lq-loading')
+    await loader.trigger('load')
+    // Another command cuts the change short: the picture is put in place.
+    scene.skip()
+    await nextTick()
+    expect(w.find('img.lq-loading').exists()).toBe(false)
+    // The browser still delivers a second load event for the removed loader.
+    await loader.trigger('load')
+    vi.advanceTimersByTime(5 * SCENE_HALF_MS)
+    await nextTick()
+    expect(w.findAll('img.lq-pic').map((i) => i.attributes('src'))).toEqual([
+      '/b.png',
+    ])
+  })
+
   it('reports a missing picture and rises as the backdrop', async () => {
     const scene = useSceneStore()
     const w = mount(StagePicture, { props: { src: '/a.png' } })

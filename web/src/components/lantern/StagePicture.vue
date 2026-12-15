@@ -53,7 +53,7 @@ import { useSceneStore } from '@/stores/useSceneStore'
  * movement whose spot has no placed box is simply not in `motion`. Under
  * Reduce motion there is neither drift nor canvas, as the room looked before.
  * A change begun for the picture that is up is ready at once: no load will
- * say so again. It says (`pictured`) whether a picture is up or only the
+ * say so again. A late load event from a loader already gone says nothing. It says (`pictured`) whether a picture is up or only the
  * backdrop, for the text told over it. Purely decorative: hidden from assistive technology, and
  * nothing in it takes a click or the keyboard.
  */
@@ -340,6 +340,8 @@ function putInPlace(target: string): void {
 /** The picture being loaded is ready: it fades in over the shown one, or waits for the dark. */
 function onLoaded(): void {
   const next = loading.value
+  // A late event from a loader already gone (a change cut short): nothing is loading, and the picture up stays.
+  if (!next) return
   if (scene.turn !== null) {
     waiting.value = next
     // The dark waits a little for the room's patches, so they are there as it rises.
