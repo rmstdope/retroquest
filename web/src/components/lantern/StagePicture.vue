@@ -4,6 +4,13 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useSizeWatch } from '@/composables/useSizeWatch'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { isWhole, pictureFrame } from '@/lantern/pictureFit'
+import {
+  forgetMissing,
+  pictureUp,
+  recordFact,
+  stepFor,
+  type PictureFacts,
+} from '@/lantern/pictureStage'
 import type { MotionSpec } from '@/lantern/roomMotion'
 import {
   createMotionScene,
@@ -52,10 +59,9 @@ import { useSceneStore } from '@/stores/useSceneStore'
  * changes in the room Elior stands in fades out and in (about a second). A
  * movement whose spot has no placed box is simply not in `motion`. Under
  * Reduce motion there is neither drift nor canvas, as the room looked before.
- * A change begun for the picture that is up is ready at once: no load will
- * say so again. A load or error event counts only for the picture being
- * loaded: a late one from a loader already gone (a change cut short) says
- * nothing. It says (`pictured`) whether a picture is up or only the
+ * What each picture's loader has said is kept by its URL (`pictureStage`), so
+ * a change begun for a picture already loaded or up is ready at once and a
+ * late or repeated load event only records a fact. It says (`pictured`) whether a picture is up or only the
  * backdrop, for the text told over it. Purely decorative: hidden from assistive technology, and
  * nothing in it takes a click or the keyboard.
  */
@@ -86,9 +92,18 @@ const PATCH_START_MS = 20
 const scene = useSceneStore()
 const shown = ref('')
 const leaving = ref('')
-const loading = ref(props.src)
-/** The picture that has loaded during a change of scene and waits for the dark. */
-const waiting = ref<string | null>(null)
+/** What the pictures' loaders have said, by URL (`pictureStage`): a load only records a fact. */
+const facts = ref<PictureFacts>({})
+/** The picture asked for that is not up yet and has not been given up: the paper backdrop stays meanwhile. */
+const loading = computed(() =>
+  props.src && shown.value !== props.src && facts.value[props.src] !== 'missing'
+    ? props.src
+    : '',
+)
+/** The picture whose hidden loader is out: asked for, and not heard from. */
+const loaderSrc = computed(() =>
+  props.src && facts.value[props.src] === undefined ? props.src : '',
+)
 let leaveTimer: ReturnType<typeof setTimeout> | undefined
 
 /** One patch laid over the picture: `on` is its full strength, `still` that it came with the picture. */
@@ -286,39 +301,71 @@ watch(
   { immediate: true },
 )
 
-// After the layout's watchers, so a change of scene it begins is seen here.
-watch(
-  () => props.src,
-  (src) => {
-    loading.value = src
-    waiting.value = null
-    // The next room has no picture: the backdrop is back at once, or in the dark.
-    if (!src && scene.turn === null) {
-      shown.value = ''
-      leaving.value = ''
-    }
-  },
-  { flush: 'post' },
-)
+/** What the stage does now about the picture the room asks for (`stepFor`), as the scene stands. */
+function currentStep(): ReturnType<typeof stepFor> {
+  return stepFor({
+    src: props.src,
+    shown: shown.value,
+    fact: facts.value[props.src],
+    changing: scene.turn !== null,
+    ready: scene.ready,
+  })
+}
 
-// A change of scene that asks for the picture already up, which no load will
-// announce again: it is ready now.
-watch(
-  () => scene.turn,
-  (turn) => {
-    const target = scene.target
-    if (turn === null || !target || scene.ready !== null) return
-    if (shown.value !== target || loading.value) return
-    // The picture that is up goes back in place in the dark, not the backdrop.
-    waiting.value = target
+/**
+ * Carry out what is to be done about the picture asked for. Called whenever
+ * something it depends on may have changed: its load, the room asking for it,
+ * a change of scene beginning. Which picture is up is decided here and in
+ * `putInPlace` alone, so no order of those can leave a room without its picture.
+ */
+function settle(): void {
+  const next = props.src
+  const step = currentStep()
+  if (step === 'ready') {
+    // The dark waits a little for the room's patches, so they are there as it rises.
     whenPatchesSettled(
       () => scene.targetReady(true),
       () => scene.awaitMore(PATCH_WAIT_MS * 2),
       true,
     )
+  } else if (step === 'fade') {
+    // The picture comes up with its patches, or without those that are slow.
+    whenPatchesSettled(() => {
+      if (props.src !== next || currentStep() !== 'fade') return
+      clearTimeout(leaveTimer)
+      leaving.value = shown.value
+      shown.value = next
+      leaveTimer = setTimeout(() => {
+        leaving.value = ''
+      }, FADE_MS)
+    })
+  } else if (step === 'absent') {
+    if (scene.turn !== null) scene.targetReady(false)
+    else {
+      shown.value = ''
+      leaving.value = ''
+    }
+  }
+}
+
+// After the layout's watchers, so a change of scene it begins is seen here.
+watch(
+  () => props.src,
+  (src) => {
+    // A picture that was not there is asked for again.
+    facts.value = forgetMissing(facts.value, src)
+    // The next room has no picture: the backdrop is back at once, or in the dark.
+    if (!src && scene.turn === null) {
+      shown.value = ''
+      leaving.value = ''
+    }
+    settle()
   },
   { flush: 'post' },
 )
+
+// A change of scene begins: the picture asked for may be there already, which no load will announce again.
+watch(() => scene.turn, settle, { flush: 'post' })
 
 // The dark is reached: the new picture (or the backdrop) takes its place.
 watch(
@@ -330,66 +377,31 @@ watch(
 
 /** Put the picture the change of scene brought (or the backdrop) in place, without a dissolve. */
 function putInPlace(target: string): void {
-  if (waiting.value === null && shown.value === target) return
   // A picture not loaded yet (a skip) leaves the backdrop until it is, never the old room.
   clearTimeout(leaveTimer)
   leaving.value = ''
-  shown.value = waiting.value ?? ''
-  waiting.value = null
-  if (shown.value === loading.value) loading.value = ''
+  shown.value = pictureUp(target, facts.value)
 }
 
-/**
- * Whether `event` comes from the loader of `src`, the picture being loaded. A
- * loader already gone (a change cut short) may still report late, and is
- * not the picture being loaded now.
- */
-function isLoaderOf(event: Event, src: string): boolean {
+/** Record what the loader of `src` said, if it is a loader of ours; then see what is to be done. */
+function onHeard(event: Event, fact: 'loaded' | 'missing'): void {
   const loader = event.target
-  return (
-    !!src &&
-    loader instanceof HTMLImageElement &&
-    loader.getAttribute('src') === src
-  )
+  if (!(loader instanceof HTMLImageElement)) return
+  const src = loader.getAttribute('src')
+  if (!src) return
+  const known = facts.value
+  facts.value = recordFact(known, src, fact)
+  if (facts.value !== known) settle()
 }
 
-/** The picture being loaded is ready: it fades in over the shown one, or waits for the dark. */
+/** The picture asked for is ready: it fades in over the shown one, or waits for the dark. */
 function onLoaded(event: Event): void {
-  const next = loading.value
-  if (!isLoaderOf(event, next)) return
-  if (scene.turn !== null) {
-    waiting.value = next
-    // The dark waits a little for the room's patches, so they are there as it rises.
-    whenPatchesSettled(
-      () => scene.targetReady(true),
-      () => scene.awaitMore(PATCH_WAIT_MS * 2),
-      true,
-    )
-    return
-  }
-  // The picture comes up with its patches, or without those that are slow.
-  whenPatchesSettled(() => {
-    if (loading.value !== next) return
-    clearTimeout(leaveTimer)
-    leaving.value = shown.value
-    shown.value = loading.value
-    loading.value = ''
-    leaveTimer = setTimeout(() => {
-      leaving.value = ''
-    }, FADE_MS)
-  })
+  onHeard(event, 'loaded')
 }
 
 /** The picture is not there (yet): the backdrop stays. */
 function onMissing(event: Event): void {
-  if (!isLoaderOf(event, loading.value)) return
-  loading.value = ''
-  if (scene.turn !== null) {
-    scene.targetReady(false)
-    return
-  }
-  shown.value = ''
-  leaving.value = ''
+  onHeard(event, 'missing')
 }
 
 const reduced = useReducedMotion()
@@ -621,10 +633,10 @@ onUnmounted(() => {
       <slot></slot>
     </div>
     <img
-      v-if="loading"
-      :key="`load-${loading}`"
+      v-if="loaderSrc"
+      :key="`load-${loaderSrc}`"
       class="lq-loading"
-      :src="loading"
+      :src="loaderSrc"
       alt=""
       @load="onLoaded"
       @error="onMissing"
