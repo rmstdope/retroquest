@@ -126,6 +126,27 @@ describe('StagePicture during a change of scene', () => {
     expect(scene.shown).toBe('/b.png')
   })
 
+  it('keeps the picture up when a newer change of scene asks for the one already shown (rq-okzd)', async () => {
+    const scene = useSceneStore()
+    const w = mount(StagePicture, { props: { src: '/a.png' } })
+    await w.get('img.lq-loading').trigger('load')
+    scene.begin(1, '/b.png', () => {})
+    await w.setProps({ src: '/b.png' })
+    await w.get('img.lq-loading').trigger('load')
+    vi.advanceTimersByTime(2 * SCENE_HALF_MS)
+    await nextTick()
+    expect(scene.turn).toBeNull()
+    // The story's own change, begun again for the picture that is up.
+    scene.begin(2, '/b.png', () => {})
+    await nextTick()
+    vi.advanceTimersByTime(4 * SCENE_HALF_MS)
+    await nextTick()
+    expect(scene.turn).toBeNull()
+    expect(w.findAll('img.lq-pic').map((i) => i.attributes('src'))).toEqual([
+      '/b.png',
+    ])
+  })
+
   it('reports a missing picture and rises as the backdrop', async () => {
     const scene = useSceneStore()
     const w = mount(StagePicture, { props: { src: '/a.png' } })
