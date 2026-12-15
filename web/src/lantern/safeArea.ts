@@ -1,9 +1,9 @@
 /**
  * The part of a room's picture that a window of any shape shows: nothing that
  * matters (a named area, a way out, a story object) should lie in the margins
- * a cropped picture (`pictureFit`) can lose. The side margin is the narrowest
- * cropped shape (1.5:1) takes 7.8% a side, so the margin is a little wider. The areas are placed by hand in Content Studio, so
- * this reports and never refuses.
+ * a cropped picture (`pictureFit`) can lose. The side margin is 7.9%: the
+ * narrowest cropped shape (1.5:1) takes 7.8% a side. The areas are placed by
+ * hand in Content Studio, so this reports and never refuses.
  */
 import type { AreaBox } from './roomMotion'
 
