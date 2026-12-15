@@ -1,8 +1,9 @@
 /** Pond ripples: the painting of a pond redrawn in rows, each pushed sideways by waves. */
 import { defineKind } from '../motionKind'
+import { drawStrip } from '../motionDrawing'
 import { AMOUNT, SPEED, STRENGTH } from '../motionSettings'
 
-/** Ripples' module: redraws the picture, so it lies under every other layer but the lightning's flash. */
+/** Ripples' module: redraws the picture, patches included, so it lies under every other layer but the lightning's flash. */
 export const ripples = defineKind({
   type: 'ripples',
   title: 'Pond ripples',
@@ -14,6 +15,7 @@ export const ripples = defineKind({
     const source = env.source
     if (!source) return
     if (amount <= 0) return
+    const patches = source.patches?.() ?? []
     const t = env.clock
     const strength = env.setting(layer, 'strength')
     const drawnW = env.picture.width * env.cover()
@@ -27,16 +29,22 @@ export const ripples = defineKind({
         Math.sin(y * 0.11 * amount - (t * speed) / 650) * (0.6 + depth * 3.2) +
         Math.sin(y * 0.031 * amount + (t * speed) / 1700) * (0.4 + depth * 1.5)
       const sy = ((y - top) / drawnH) * source.height
-      c.drawImage(
-        source.image,
-        0,
-        sy,
-        source.width,
-        (step / drawnH) * source.height,
-        left + wave * strength * env.k(),
-        y,
-        drawnW,
-        step + 0.2,
+      drawStrip(
+        c,
+        source,
+        patches,
+        {
+          sx: 0,
+          sy,
+          sw: source.width,
+          sh: (step / drawnH) * source.height,
+        },
+        {
+          dx: left + wave * strength * env.k(),
+          dy: y,
+          dw: drawnW,
+          dh: step + 0.2,
+        },
       )
     }
   },

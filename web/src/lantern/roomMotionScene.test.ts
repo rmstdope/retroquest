@@ -367,6 +367,46 @@ describe("the title picture's kinds", () => {
     }
   })
 
+  it('draws the patches that are on over the picture in every strip of the ripples and the heat haze', () => {
+    const patch = { name: 'patch' } as unknown as CanvasImageSource
+    for (const kind of ['ripples', 'heathaze'] as const) {
+      const scene = sceneOf(1280, 720)
+      scene.setSource({ ...SOURCE, patches: () => [patch] })
+      scene.setEffects([{ kind, ...SPOT }], true)
+      scene.step(500)
+      const drawImage = vi.fn()
+      scene.draw(fakeContext({ drawImage }))
+      const strips = drawImage.mock.calls.filter((c) => c[0] === SOURCE.image)
+      const patched = drawImage.mock.calls.filter((c) => c[0] === patch)
+      expect(strips.length, kind).toBeGreaterThan(0)
+      expect(patched.length, kind).toBe(strips.length)
+      expect(patched[0].slice(1), kind).toEqual(strips[0].slice(1))
+    }
+  })
+
+  it('cuts a patch at its own pixel size, not the size it is shown at, and reads the patches once a frame', () => {
+    const patch = {
+      width: 1050,
+      height: 700,
+      naturalWidth: 3840,
+      naturalHeight: 2160,
+    } as unknown as CanvasImageSource
+    for (const kind of ['ripples', 'heathaze'] as const) {
+      const scene = sceneOf(1280, 720)
+      const patches = vi.fn(() => [patch])
+      scene.setSource({ ...SOURCE, patches })
+      scene.setEffects([{ kind, ...SPOT }], true)
+      scene.step(500)
+      const drawImage = vi.fn()
+      scene.draw(fakeContext({ drawImage }))
+      const strip = drawImage.mock.calls.find((c) => c[0] === SOURCE.image)
+      const cut = drawImage.mock.calls.find((c) => c[0] === patch)
+      expect(cut?.[2], kind).toBeCloseTo((strip?.[2] as number) * 2, 5)
+      expect(cut?.[4], kind).toBeCloseTo((strip?.[4] as number) * 2, 5)
+      expect(patches, kind).toHaveBeenCalledTimes(1)
+    }
+  })
+
   it('draws the ripples under the glints, whatever order the manifest lists them in', () => {
     const scene = run(['glints', 'ripples'], undefined, 400)
     const calls: string[] = []
