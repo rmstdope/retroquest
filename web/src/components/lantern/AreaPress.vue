@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useSizeWatch } from '@/composables/useSizeWatch'
-import { nameAt, placeNames, type PlacedName } from '@/lantern/areaNames'
+import {
+  nameAt,
+  placeNames,
+  stackSize,
+  type PlacedName,
+} from '@/lantern/areaNames'
 import type { AreaThing } from '@/lantern/areaThings'
 import type { AreaBox } from '@/lantern/roomMotion'
 import type { PictureSize } from '@/lantern/roomMotionScene'
@@ -71,9 +76,7 @@ const stops = computed(() => {
     props.pictureSize,
     props.keepInView,
   )
-  const bySize = [...placed].sort(
-    (a, b) => b.rect.w * b.rect.h - a.rect.w * a.rect.h,
-  )
+  const bySize = [...placed].sort((a, b) => stackSize(b) - stackSize(a))
   const leftToRight = (list: PlacedName[]): PlacedName[] =>
     [...list].sort((a, b) => a.rect.x - b.rect.x)
   return [
@@ -120,7 +123,7 @@ function onClick(entry: PlacedName, event: MouseEvent): void {
       ? { x: box.left + box.width / 2, y: box.top + box.height / 2 }
       : { x: event.clientX, y: event.clientY }
   const target = byKey || !el ? entry : pressedThing(entry, el, at)
-  const { x: _x, y: _y, rect: _rect, outline, ...thing } = target
+  const { x: _x, y: _y, rect: _rect, whole: _whole, outline, ...thing } = target
   emit('press', thing, at, !outline, event)
 }
 </script>

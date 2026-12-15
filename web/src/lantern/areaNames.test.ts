@@ -17,6 +17,7 @@ import {
   ON_EDGE,
   markInside,
   nameAt,
+  stackSize,
   placeNames,
   pressAt,
   visiblePart,
@@ -1762,5 +1763,80 @@ describe('placeNames: a way kept in view', () => {
     expect(placeNames([way], boxes, view, picture)).toEqual([])
     const [kept] = placeNames([way], boxes, view, picture, ['exit-east'])
     expect(kept.rect.x).toBe(1306)
+  })
+})
+
+const PICTURE_1080 = { width: 1920, height: 1080 }
+
+describe('nameAt where the crop cuts a way out smaller than the thing it lies on (rq-lrxp)', () => {
+  /** The Vegetable Field's studio boxes (a 1920x1080 picture), at the narrowest window. */
+  const boxes: Record<string, AreaBox> = {
+    'dull-knife': {
+      x: 1339 / 1920,
+      y: 807 / 1080,
+      width: 502 / 1920,
+      height: 195 / 1080,
+    },
+    'exit-east': {
+      x: 1641 / 1920,
+      y: 238 / 1080,
+      width: 273 / 1920,
+      height: 630 / 1080,
+    },
+  }
+  const knife: AreaThing = {
+    areaId: 'dull-knife',
+    name: 'dull knife',
+    label: 'Dull Knife',
+    kind: 'item',
+  }
+  const east: AreaThing = {
+    areaId: 'exit-east',
+    name: 'east',
+    label: 'East',
+    kind: 'exit',
+    direction: 'east',
+  }
+  const placed = placeNames(
+    [knife, east],
+    boxes,
+    { width: 1050, height: 700 },
+    PICTURE_1080,
+  )
+  const rectOf = (id: string) => placed.find((p) => p.areaId === id)!.rect
+
+  it('starts from a way whose visible strip is smaller than the knife', () => {
+    const k = rectOf('dull-knife')
+    const e = rectOf('exit-east')
+    expect(e.w * e.h).toBeLessThan(k.w * k.h)
+  })
+
+  it('gives a press on the knife’s handle to the knife', () => {
+    const e = rectOf('exit-east')
+    const k = rectOf('dull-knife')
+    const x = e.x + e.w / 2
+    const y = k.y + 10
+    expect(nameAt(placed, x, y)?.areaId).toBe('dull-knife')
+  })
+
+  it('still gives a press on the way above the knife to the way', () => {
+    const e = rectOf('exit-east')
+    expect(nameAt(placed, e.x + e.w / 2, e.y + 20)?.areaId).toBe('exit-east')
+  })
+
+  it('stacks a way kept in view as a small edge square by that square, not by its box off screen', () => {
+    const kept = placeNames(
+      [knife, east],
+      {
+        'dull-knife': { x: 0.8, y: 0.5, width: 0.1, height: 0.1 },
+        'exit-east': { x: 1.2, y: 0, width: 0.5, height: 1 },
+      },
+      { width: 1050, height: 700 },
+      PICTURE_1080,
+      ['exit-east'],
+    )
+    const edge = kept.find((p) => p.areaId === 'exit-east')!
+    expect(edge.whole).toBeUndefined()
+    expect(stackSize(edge)).toBe(edge.rect.w * edge.rect.h)
   })
 })

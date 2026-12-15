@@ -23,6 +23,8 @@ export interface PlacedName extends AreaThing {
   y: number
   /** The area's box as far as it is in view: what is laid out, stacked and searched by `nameAt`. Whether the pointer is on the thing itself is `outline`'s to say. */
   rect: Rect
+  /** The area of the whole box in px², before a crop cut it to `rect`: what stacks it over or under another (`stackSize`). Absent where `rect` is no crop of the box (a way kept in view as a square at the edge). */
+  whole?: number
   /** The thing itself in the picture: a pointer in it is on the thing, and its middle is the thing's. Null when the box is no outline of it (`outlineOr`): it is then pressed and named at its mark and name only. */
   outline: Rect | null
   point?: { x: number; y: number }
@@ -123,6 +125,9 @@ export function placeNames(
       x: rect.x + rect.w / 2,
       y: rect.y + rect.h / 2,
       rect,
+      ...(onFrame
+        ? { whole: box.width * drawn.width * box.height * drawn.height }
+        : {}),
       outline: outlineOr(thing.areaId, rect, null),
       ...(box.mark
         ? { point: inView(pointPosition(box.mark, drawn, picture)) }
@@ -575,6 +580,15 @@ function fromHeart(entry: PlacedName, x: number, y: number): number {
 }
 
 /**
+ * How large an area counts when areas lie on each other: the whole box, not
+ * the part a crop leaves in view, so a way out cut to a sliver by the crop
+ * does not lie over a thing it is larger than.
+ */
+export function stackSize(entry: PlacedName): number {
+  return entry.whole ?? entry.rect.w * entry.rect.h
+}
+
+/**
  * The placed thing under (`x`, `y`), null over nothing. Where several overlap
  * the smallest wins, except that among things (never ways out) the one whose
  * middle or mark point is nearest wins if that is within `HEART_REACH`, so a
@@ -595,7 +609,7 @@ export function nameAt(
         y >= rect.y &&
         y <= rect.y + rect.h,
     )
-    .sort((a, b) => a.rect.w * a.rect.h - b.rect.w * b.rect.h)
+    .sort((a, b) => stackSize(a) - stackSize(b))
   let found = under[0] ?? null
   if (found?.kind === 'exit') return found
   let nearest = HEART_REACH
