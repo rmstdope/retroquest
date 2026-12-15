@@ -1,16 +1,30 @@
 /**
  * The part of a room's picture that a window of any shape shows: nothing that
  * matters (a named area, a way out, a story object) should lie in the margins
- * a cropped picture (`pictureFit`) can lose. The side margin is the agreed
- * "about 9.5%": at the narrowest cropped shape the crop takes 7.9% a side, and
- * the drift (scale 1.03, a shift of 0.5%) a little more, to x 0.0946 to 0.9138
- * at its peak. The areas are placed by hand in Content Studio, so
- * this reports and never refuses.
+ * a cropped picture (`pictureFit`) can lose. The side margin is worked out, not
+ * typed: the narrowest cropped shape (`CROP_NARROWEST`) takes a share of the
+ * 16:9 picture from each side, and the drift at its peak (`DRIFT_PEAK`) pulls
+ * the left edge in a little more; the sum is rounded up to a thousandth. The
+ * top and bottom margin is the agreed 12%, against the 2:1 crop. The areas are
+ * placed by hand in Content Studio, so this reports and never refuses.
  */
+import { atDriftPeak, DRIFT_PEAK } from './driftPeak'
+import { CROP_NARROWEST, PICTURE_SHAPE } from './pictureFit'
 import type { AreaBox } from './roomMotion'
 
+/**
+ * How much of the picture's width is out of sight at the left (the drift pulls
+ * the left edge in further than the right) at the narrowest crop and the
+ * drift's peak, as a share of the picture, rounded up to a thousandth.
+ */
+function sideMargin(): number {
+  const crop = (1 - CROP_NARROWEST / PICTURE_SHAPE) / 2
+  const drifted = atDriftPeak(0, 1, DRIFT_PEAK.shiftX)
+  return Math.ceil((crop + drifted * (1 - 2 * crop)) * 1000) / 1000
+}
+
 /** The margin kept free at each side and at the top and bottom, as shares of the picture's size. */
-export const SAFE_AREA = { side: 0.095, end: 0.12 }
+export const SAFE_AREA = { side: sideMargin(), end: 0.12 }
 
 /** What is read of the image manifest: the placed areas of each picture. */
 export type PlacedAreas = Readonly<

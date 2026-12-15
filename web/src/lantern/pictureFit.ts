@@ -10,6 +10,8 @@ import type { PictureSize, Rect } from './motionKind'
 
 /** The narrowest shape (width over height) the picture is cropped to fill. */
 export const CROP_NARROWEST = 1.5
+/** The shape (width over height) the room pictures are painted in: 16:9. */
+export const PICTURE_SHAPE = 16 / 9
 /** The widest shape (width over height) the picture is cropped to fill. */
 export const CROP_WIDEST = 2
 

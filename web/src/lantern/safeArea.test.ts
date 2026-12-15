@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { DRIFT_PEAK, atDriftPeak } from './driftPeak'
+import { CROP_NARROWEST, PICTURE_SHAPE } from './pictureFit'
 import { SAFE_AREA, safeAreaReport, type PlacedAreas } from './safeArea'
 
 /** A manifest entry with one area of this box. */
@@ -34,10 +36,14 @@ describe('the safe area of a room picture', () => {
     ])
   })
 
-  // The narrowest crop (1.5:1) and the drift's peak hide x up to 0.0946 (rq-mq03).
+  // The narrowest crop and the drift's peak hide the picture's left edge (rq-mq03).
+  // The sum is restated on purpose: the test keeps the margin in step with its sources, whichever one moves.
   it('keeps a side margin wider than the crop and the drift take', () => {
-    expect(SAFE_AREA.side).toBeGreaterThanOrEqual(0.0946)
-    expect(safeAreaReport(entry(0, 0.2, 0.0946, 0.4))).toEqual([
+    const crop = (1 - CROP_NARROWEST / PICTURE_SHAPE) / 2
+    const hidden = crop + atDriftPeak(0, 1, DRIFT_PEAK.shiftX) * (1 - 2 * crop)
+    expect(SAFE_AREA.side).toBeGreaterThanOrEqual(hidden)
+    expect(SAFE_AREA.side - hidden).toBeLessThan(0.001)
+    expect(safeAreaReport(entry(0, 0.2, hidden, 0.4))).toEqual([
       { picture: 'room', area: 'thing', outside: 'wholly' },
     ])
   })
