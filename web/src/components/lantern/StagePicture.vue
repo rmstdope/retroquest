@@ -61,9 +61,10 @@ import { useSceneStore } from '@/stores/useSceneStore'
  * Reduce motion there is neither drift nor canvas, as the room looked before.
  * What each picture's loader has said is kept by its URL (`pictureStage`), so
  * a change begun for a picture already loaded or up is ready at once and a
- * late or repeated load event only records a fact. It says (`pictured`) whether a picture is up or only the
- * backdrop, for the text told over it. Purely decorative: hidden from assistive technology, and
- * nothing in it takes a click or the keyboard.
+ * late or repeated load event only records a fact. It says (`pictured`)
+ * whether a picture is up or only the backdrop, for the text told over it.
+ * Purely decorative: hidden from assistive technology, and nothing in it takes
+ * a click or the keyboard.
  */
 const props = withDefaults(
   defineProps<{
@@ -391,7 +392,8 @@ function onHeard(event: Event, fact: 'loaded' | 'missing'): void {
   if (!src) return
   const known = facts.value
   facts.value = recordFact(known, src, fact)
-  if (facts.value !== known) settle()
+  // Only the picture asked for has anything to do; another's fact just waits.
+  if (facts.value !== known && src === props.src) settle()
 }
 
 /** The picture asked for is ready: it fades in over the shown one, or waits for the dark. */
