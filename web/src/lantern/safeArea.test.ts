@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { safeAreaReport, type PlacedAreas } from './safeArea'
+import { SAFE_AREA, safeAreaReport, type PlacedAreas } from './safeArea'
 
 /** A manifest entry with one area of this box. */
 function entry(
@@ -14,7 +14,7 @@ function entry(
 
 describe('the safe area of a room picture', () => {
   it('accepts an area up to its limits', () => {
-    expect(safeAreaReport(entry(0.07, 0.12, 0.86, 0.76))).toEqual([])
+    expect(safeAreaReport(entry(0.079, 0.12, 0.842, 0.76))).toEqual([])
   })
 
   it.each([
@@ -30,6 +30,14 @@ describe('the safe area of a room picture', () => {
 
   it('tells an area with nothing inside from one partly outside', () => {
     expect(safeAreaReport(entry(0.4, 0.9, 0.2, 0.1))).toEqual([
+      { picture: 'room', area: 'thing', outside: 'wholly' },
+    ])
+  })
+
+  // The narrowest crop (1.5:1 of 16:9) takes 7.8% a side (rq-44kt).
+  it('keeps a side margin wider than the narrowest crop takes', () => {
+    expect(SAFE_AREA.side).toBeGreaterThanOrEqual(0.079)
+    expect(safeAreaReport(entry(0, 0.2, 0.0781, 0.4))).toEqual([
       { picture: 'room', area: 'thing', outside: 'wholly' },
     ])
   })
@@ -55,6 +63,8 @@ describe('the safe area of a room picture', () => {
       ).toBe(true)
     }
     expect(report.length).toBeLessThanOrEqual(placed.length)
+    // Every way out and story object shows at the narrowest window (rq-44kt).
+    expect(report.filter(({ outside }) => outside === 'wholly')).toEqual([])
     process.stdout.write(
       [
         `Safe area: ${report.length} of ${placed.length} placed areas reach outside it.`,
