@@ -51,6 +51,29 @@ describe('StageFigure', () => {
     expect(w.emitted('error')).toEqual([['/blacksmith.png']])
   })
 
+  it('raises no error when the painting loads or fails after the talk has ended', async () => {
+    const errorHandler = vi.fn()
+    const w = mount(StageFigure, {
+      props: { figure: smith, loaded: false },
+      global: { config: { errorHandler } },
+    })
+    const img = w.get('img').element
+    await w.setProps({ figure: null })
+    img.dispatchEvent(new Event('load'))
+    img.dispatchEvent(new Event('error'))
+    expect(errorHandler).not.toHaveBeenCalled()
+  })
+
+  it('reports the painting that finished, not the speaker who stands now', async () => {
+    const w = figure({ loaded: false })
+    const old = w.get('img').element
+    await w.setProps({ figure: { name: 'Mira', src: '/mira.png' } })
+    old.dispatchEvent(new Event('load'))
+    old.dispatchEvent(new Event('error'))
+    expect(w.emitted('load')).toEqual([['/blacksmith.png']])
+    expect(w.emitted('error')).toEqual([['/blacksmith.png']])
+  })
+
   it('is away while the words are hidden', () => {
     expect(at(figure({ away: true })).classes()).toContain('lq-figure-away')
     expect(at(figure()).classes()).not.toContain('lq-figure-away')
