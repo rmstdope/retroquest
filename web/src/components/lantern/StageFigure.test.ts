@@ -51,16 +51,27 @@ describe('StageFigure', () => {
     expect(w.emitted('error')).toEqual([['/blacksmith.png']])
   })
 
-  it('stays quiet when the painting loads or fails after the talk has ended', async () => {
-    const w = figure({ loaded: false })
+  it('raises no error when the painting loads or fails after the talk has ended', async () => {
+    const errorHandler = vi.fn()
+    const w = mount(StageFigure, {
+      props: { figure: smith, loaded: false },
+      global: { config: { errorHandler } },
+    })
     const img = w.get('img').element
     await w.setProps({ figure: null })
-    expect(() => {
-      img.dispatchEvent(new Event('load'))
-      img.dispatchEvent(new Event('error'))
-    }).not.toThrow()
-    expect(w.emitted('load')).toBeUndefined()
-    expect(w.emitted('error')).toBeUndefined()
+    img.dispatchEvent(new Event('load'))
+    img.dispatchEvent(new Event('error'))
+    expect(errorHandler).not.toHaveBeenCalled()
+  })
+
+  it('reports the painting that finished, not the speaker who stands now', async () => {
+    const w = figure({ loaded: false })
+    const old = w.get('img').element
+    await w.setProps({ figure: { name: 'Mira', src: '/mira.png' } })
+    old.dispatchEvent(new Event('load'))
+    old.dispatchEvent(new Event('error'))
+    expect(w.emitted('load')).toEqual([['/blacksmith.png']])
+    expect(w.emitted('error')).toEqual([['/blacksmith.png']])
   })
 
   it('is away while the words are hidden', () => {

@@ -10,8 +10,8 @@ import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
  * Reduce motion), shows only once the painting has loaded and hides with the
  * words (`away`). Decorative, as the talk is (the story band has every word):
  * it takes no focus and is not read out. A press does what a press on the
- * talk does. A painting that loads or fails after the talk has ended says
- * nothing. The layout places and sizes it.
+ * talk does. A painting that loads or fails after the talk has moved on
+ * reports its own `src`, never the new speaker's. The layout places and sizes it.
  */
 defineProps<{
   /** Who stands, or null for nobody. */
@@ -23,12 +23,24 @@ defineProps<{
   /** Where the layout stands it: its size and the height of its foot. */
   box?: Record<string, string>
 }>()
-defineEmits<{
+const emit = defineEmits<{
   load: [src: string]
   error: [src: string]
 }>()
 const speech = useStageSpeechStore()
 const narration = useNarrationStore()
+
+/**
+ * Say which painting finished loading, or failed to: the one that fired, read
+ * from its own `src`. Not the figure who stands now, who may be someone else
+ * or nobody once the talk has moved on.
+ */
+function report(kind: 'load' | 'error', event: Event): void {
+  const src = (event.target as HTMLImageElement).getAttribute('src')
+  if (!src) return
+  if (kind === 'load') emit('load', src)
+  else emit('error', src)
+}
 
 /** Show the rest of an unnarrated turn, or tap a narrated one, as a press on the talk does. */
 function hurry(): void {
@@ -53,8 +65,8 @@ function hurry(): void {
       <img
         :src="figure.src"
         alt=""
-        @load="figure && $emit('load', figure.src)"
-        @error="figure && $emit('error', figure.src)"
+        @load="report('load', $event)"
+        @error="report('error', $event)"
       />
       <b>{{ figure.name }}</b>
     </div>
