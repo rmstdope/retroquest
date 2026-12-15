@@ -15,6 +15,7 @@ export const ripples = defineKind({
     const source = env.source
     if (!source) return
     if (amount <= 0) return
+    const patches = source.patches?.() ?? []
     const t = env.clock
     const strength = env.setting(layer, 'strength')
     const drawnW = env.picture.width * env.cover()
@@ -31,6 +32,7 @@ export const ripples = defineKind({
       drawStrip(
         c,
         source,
+        patches,
         {
           sx: 0,
           sy,

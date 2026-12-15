@@ -32,6 +32,7 @@ export const heathaze = defineKind({
     const source = env.source
     if (!source) return
     if (amount <= 0) return
+    const patches = source.patches?.() ?? []
     const { width, height } = env
     const drawnW = env.picture.width * env.cover()
     const drawnH = env.picture.height * env.cover()
@@ -67,6 +68,7 @@ export const heathaze = defineKind({
         drawStrip(
           c,
           source,
+          patches,
           {
             sx: ((x - left) / drawnW) * source.width,
             sy,

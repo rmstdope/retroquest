@@ -1,7 +1,7 @@
 /**
  * What several kinds of movement need of the scene they play in: the area a
  * layer's specks are counted for, where a speck may be placed or stay, where a
- * layer's light is, and the painting redrawn (the flash and the heat haze). Each takes the
+ * layer's light is, and the painting redrawn (the flash, the heat haze and the ripples). Each takes the
  * scene's `SceneEnv`; none knows of any one kind.
  */
 import {
@@ -137,26 +137,35 @@ export function paintPicture(
     c.drawImage(patch, left, top, drawnW, drawnH)
 }
 
+/** A patch's own pixel size: an image's natural size (its `width` is how big it is shown), else its `width` and `height`; 0 when unknown. */
+function pixelSize(image: CanvasImageSource): { w: number; h: number } {
+  if ('naturalWidth' in image)
+    return { w: Number(image.naturalWidth), h: Number(image.naturalHeight) }
+  const sized = image as { width?: unknown; height?: unknown }
+  return { w: Number(sized.width) || 0, h: Number(sized.height) || 0 }
+}
+
 /**
- * One strip of the painting as it is shown, the patches that are on included,
- * drawn onto `c`: `sx`, `sy`, `sw`, `sh` is the strip in the painting's own
- * pixels and `dx`, `dy`, `dw`, `dh` where it goes on the canvas. A patch is
- * cut at the same share of itself as the strip is of the painting, whatever
- * its own pixel size.
+ * One strip of the painting as it is shown, the `patches` that are on
+ * included, drawn onto `c`: `strip` is the strip in the painting's own pixels
+ * and `to` where it goes on the canvas. A patch is cut at the same share of
+ * itself as the strip is of the painting, whatever its own pixel size (one of
+ * unknown size is taken to be the painting's). The caller reads the patches
+ * once per frame (`from.patches?.()`), not once per strip.
  */
 export function drawStrip(
   c: DrawingContext,
   from: PictureSource,
+  patches: readonly CanvasImageSource[],
   strip: { sx: number; sy: number; sw: number; sh: number },
   to: { dx: number; dy: number; dw: number; dh: number },
 ): void {
   const { sx, sy, sw, sh } = strip
   c.drawImage(from.image, sx, sy, sw, sh, to.dx, to.dy, to.dw, to.dh)
-  for (const patch of from.patches?.() ?? []) {
-    const w = 'width' in patch ? Number(patch.width) : from.width
-    const h = 'height' in patch ? Number(patch.height) : from.height
-    const fx = (w || from.width) / from.width
-    const fy = (h || from.height) / from.height
+  for (const patch of patches) {
+    const size = pixelSize(patch)
+    const fx = (size.w || from.width) / from.width
+    const fy = (size.h || from.height) / from.height
     c.drawImage(
       patch,
       sx * fx,
