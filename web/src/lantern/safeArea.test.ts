@@ -37,6 +37,7 @@ describe('the safe area of a room picture', () => {
   })
 
   // The narrowest crop and the drift's peak hide the picture's left edge (rq-mq03).
+  // The sum is restated on purpose: the test keeps the margin in step with its sources, whichever one moves.
   it('keeps a side margin wider than the crop and the drift take', () => {
     const crop = (1 - CROP_NARROWEST / PICTURE_SHAPE) / 2
     const hidden = crop + atDriftPeak(0, 1, DRIFT_PEAK.shiftX) * (1 - 2 * crop)
