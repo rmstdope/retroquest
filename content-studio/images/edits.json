@@ -633,9 +633,9 @@
             "height": 71
           },
           "exit-east": {
-            "x": 1757,
+            "x": 1641,
             "y": 199,
-            "width": 158,
+            "width": 274,
             "height": 658
           },
           "exit-south": {
@@ -737,9 +737,9 @@
             "height": 71
           },
           "exit-east": {
-            "x": 1757,
+            "x": 1641,
             "y": 199,
-            "width": 158,
+            "width": 274,
             "height": 658
           },
           "exit-south": {
@@ -1128,7 +1128,7 @@
           "exit-west": {
             "x": 0,
             "y": 177,
-            "width": 248,
+            "width": 279,
             "height": 656
           },
           "matches": {
@@ -1490,7 +1490,7 @@
           "exit-west": {
             "x": 0,
             "y": 134,
-            "width": 182,
+            "width": 279,
             "height": 476
           },
           "fisherman": {
@@ -1562,7 +1562,7 @@
           "exit-west": {
             "x": 0,
             "y": 134,
-            "width": 182,
+            "width": 279,
             "height": 476
           },
           "fisherman": {
@@ -1634,7 +1634,7 @@
           "exit-west": {
             "x": 0,
             "y": 134,
-            "width": 182,
+            "width": 279,
             "height": 476
           },
           "fisherman": {
@@ -1942,9 +1942,9 @@
             "height": 195
           },
           "exit-east": {
-            "x": 1759,
+            "x": 1641,
             "y": 238,
-            "width": 155,
+            "width": 273,
             "height": 630
           },
           "exit-north": {
@@ -2000,9 +2000,9 @@
             "height": 195
           },
           "exit-east": {
-            "x": 1759,
+            "x": 1641,
             "y": 238,
-            "width": 155,
+            "width": 273,
             "height": 630
           },
           "exit-north": {
@@ -2058,9 +2058,9 @@
             "height": 195
           },
           "exit-east": {
-            "x": 1759,
+            "x": 1641,
             "y": 238,
-            "width": 155,
+            "width": 273,
             "height": 630
           },
           "exit-north": {
@@ -2218,7 +2218,7 @@
           "exit-west": {
             "x": 0,
             "y": 233,
-            "width": 248,
+            "width": 279,
             "height": 672
           },
           "locket": {
@@ -2292,7 +2292,7 @@
           "exit-west": {
             "x": 0,
             "y": 233,
-            "width": 248,
+            "width": 279,
             "height": 672
           },
           "locket": {
@@ -2366,7 +2366,7 @@
           "exit-west": {
             "x": 0,
             "y": 233,
-            "width": 248,
+            "width": 279,
             "height": 672
           },
           "locket": {
@@ -2440,7 +2440,7 @@
           "exit-west": {
             "x": 0,
             "y": 233,
-            "width": 248,
+            "width": 279,
             "height": 672
           },
           "locket": {
@@ -2589,9 +2589,9 @@
       "takeAreas": {
         "25": {
           "bucket": {
-            "x": 1672,
+            "x": 1641,
             "y": 871,
-            "width": 248,
+            "width": 279,
             "height": 169
           },
           "exit-east": {
@@ -2731,9 +2731,9 @@
       "takeAreas": {
         "16": {
           "exit-east": {
-            "x": 1672,
+            "x": 1641,
             "y": 233,
-            "width": 248,
+            "width": 279,
             "height": 660
           },
           "exit-south": {
@@ -3699,7 +3699,7 @@
           "city-map": {
             "x": 41,
             "y": 722,
-            "width": 207,
+            "width": 238,
             "height": 90
           },
           "exit-north": {
@@ -5731,7 +5731,7 @@
           "exit-west": {
             "x": 0,
             "y": 356,
-            "width": 169,
+            "width": 279,
             "height": 188
           },
           "locker": {
@@ -6396,7 +6396,7 @@
           "exit-west": {
             "x": 0,
             "y": 300,
-            "width": 169,
+            "width": 279,
             "height": 488
           },
           "sir-cedric": {
@@ -7744,9 +7744,9 @@
             "height": 283
           },
           "sir-cedric": {
-            "x": 1762,
+            "x": 1641,
             "y": 532,
-            "width": 146,
+            "width": 267,
             "height": 442
           },
           "warding-pillars": {
@@ -8917,9 +8917,9 @@
             "height": 431
           },
           "exit-east": {
-            "x": 1744,
+            "x": 1641,
             "y": 600,
-            "width": 176,
+            "width": 279,
             "height": 412
           },
           "exit-north": {
