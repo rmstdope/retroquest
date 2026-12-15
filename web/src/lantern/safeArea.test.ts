@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { safeAreaReport, type PlacedAreas } from './safeArea'
+import { SAFE_AREA, safeAreaReport, type PlacedAreas } from './safeArea'
 
 /** A manifest entry with one area of this box. */
 function entry(
@@ -30,6 +30,14 @@ describe('the safe area of a room picture', () => {
 
   it('tells an area with nothing inside from one partly outside', () => {
     expect(safeAreaReport(entry(0.4, 0.9, 0.2, 0.1))).toEqual([
+      { picture: 'room', area: 'thing', outside: 'wholly' },
+    ])
+  })
+
+  // The narrowest crop (1.5:1) and the drift's peak hide x up to 0.0946 (rq-mq03).
+  it('keeps a side margin wider than the crop and the drift take', () => {
+    expect(SAFE_AREA.side).toBeGreaterThanOrEqual(0.0946)
+    expect(safeAreaReport(entry(0, 0.2, 0.0946, 0.4))).toEqual([
       { picture: 'room', area: 'thing', outside: 'wholly' },
     ])
   })
