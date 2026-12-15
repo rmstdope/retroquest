@@ -340,6 +340,14 @@ describe('pressedThingAt', () => {
     expect(pressedThingAt(placed, 300, 170)?.areaId).toBe('scenery-board')
   })
 
+  it('passes over a thing with no outline, which is pressed by its mark or name', () => {
+    const unpointed = placed.map((entry) =>
+      entry.areaId === 'old-notice' ? { ...entry, outline: null } : entry,
+    )
+    expect(nameAt(unpointed, 500, 283)?.areaId).toBe('old-notice')
+    expect(pressedThingAt(unpointed, 500, 283)?.areaId).toBe('scenery-board')
+  })
+
   it('is null over nothing', () => {
     expect(pressedThingAt(placed, 900, 500)).toBeNull()
   })

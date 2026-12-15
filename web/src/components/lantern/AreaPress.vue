@@ -20,8 +20,8 @@ import type { PictureSize } from '@/lantern/roomMotionScene'
  * names come in only when the player moves over the picture, taps it or presses a key. They read
  * their thing's name as a menu opener; where one thing lies on another a
  * press goes to the smaller unless it is on the middle or mark point of the
- * thing beneath (`pressedThingAt`; the buttons carry no order of their own). A press says which thing and where
- * (the screen's pixels); one made by a key on a thing that holds focus, as
+ * thing beneath (`pressedThingAt`; the buttons carry no order of their own).
+ * A press says which thing and where (the screen's pixels); one made by a key on a thing that holds focus, as
  * when a ring closes and gives it back, opens at the middle of the thing. The
  * words and buttons over the picture cover it as they cover the picture.
  * A thing with no outline (the Dream's voice) takes no pointer here: its button is
