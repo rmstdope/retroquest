@@ -157,16 +157,11 @@ describe('AreaPress', () => {
     )
   })
 
-  it('puts a smaller thing over the larger one it lies on', async () => {
+  it('gives the buttons no stacking order of their own: a press is decided by the placed list', async () => {
     const w = mountPress()
     await nextTick()
-    const z = (id: string): number =>
-      Number(
-        /z-index: (\d+)/.exec(
-          w.get(`[data-area-press="${id}"]`).attributes('style') ?? '',
-        )?.[1],
-      )
-    expect(z('old-notice')).toBeGreaterThan(z('scenery-board'))
+    for (const button of w.findAll('[data-area-press]'))
+      expect(button.attributes('style') ?? '').not.toContain('z-index')
   })
 
   it('lies over the middle of each thing in view', async () => {
@@ -275,5 +270,30 @@ describe('AreaPress where a smaller thing lies over a larger one', () => {
 
   it('keeps a press on its own middle', async () => {
     expect(await pressNotice(485, 184)).toMatchObject({ areaId: 'old-notice' })
+  })
+})
+
+describe('AreaPress where a way out lies on a thing', () => {
+  it('gives a press under the smaller way out to the thing beneath it', async () => {
+    const wrapper = mount(AreaPress, {
+      attachTo: document.body,
+      props: {
+        things,
+        boxes: {
+          'scenery-board': { x: 0.4, y: 0.2, width: 0.2, height: 0.3 },
+          'exit-north': { x: 0.45, y: 0.25, width: 0.05, height: 0.08 },
+        },
+        pictureSize: { width: 1920, height: 1080 },
+      },
+    })
+    wrappers.push(wrapper)
+    await nextTick()
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(384, 108, 192, 162),
+    )
+    click(wrapper, 'scenery-board', 1, 400, 120)
+    expect(wrapper.emitted('press')?.[0]?.[0]).toMatchObject({
+      areaId: 'scenery-board',
+    })
   })
 })

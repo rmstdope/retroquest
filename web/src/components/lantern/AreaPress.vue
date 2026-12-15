@@ -2,9 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useSizeWatch } from '@/composables/useSizeWatch'
 import {
-  nameAt,
   placeNames,
-  stackSize,
+  pressedThingAt,
   type PlacedName,
 } from '@/lantern/areaNames'
 import type { AreaThing } from '@/lantern/areaThings'
@@ -19,9 +18,9 @@ import type { PictureSize } from '@/lantern/roomMotionScene'
  * they are not Tab stops (a player at the keyboard has F1 and the typing box),
  * and taking focus shows nothing, neither a box nor a mark, since the
  * names come in only when the player moves over the picture, taps it or presses a key. They read
- * their thing's name as a menu opener; where one thing lies on another the
- * smaller lies over, and a press goes to it unless it is on the middle or
- * mark point of the thing beneath (`nameAt`). A press says which thing and where
+ * their thing's name as a menu opener; where one thing lies on another a
+ * press goes to the smaller unless it is on the middle or mark point of the
+ * thing beneath (`pressedThingAt`; the buttons carry no order of their own). A press says which thing and where
  * (the screen's pixels); one made by a key on a thing that holds focus, as
  * when a ring closes and gives it back, opens at the middle of the thing. The
  * words and buttons over the picture cover it as they cover the picture.
@@ -66,7 +65,7 @@ onMounted(() => {
   if (root.value) sizeWatch.observe(root.value)
 })
 
-/** The things that can be pressed and are in view, left to right, each with its stacking: smaller over larger. */
+/** The things that can be pressed and are in view, left to right, in the order the placed list gives them (the buttons carry no stacking: `pressedThingAt` decides every press). */
 const stops = computed(() => {
   if (view.value.width < 1 || view.value.height < 1) return []
   const placed: PlacedName[] = placeNames(
@@ -76,13 +75,12 @@ const stops = computed(() => {
     props.pictureSize,
     props.keepInView,
   )
-  const bySize = [...placed].sort((a, b) => stackSize(b) - stackSize(a))
   const leftToRight = (list: PlacedName[]): PlacedName[] =>
     [...list].sort((a, b) => a.rect.x - b.rect.x)
   return [
     ...leftToRight(placed.filter((entry) => entry.kind !== 'exit')),
     ...leftToRight(placed.filter((entry) => entry.kind === 'exit')),
-  ].map((entry) => ({ entry, layer: bySize.indexOf(entry) + 1 }))
+  ].map((entry) => ({ entry }))
 })
 
 /** What a screen reader hears for a stop: a thing's name, or where a way out goes. */
@@ -93,7 +91,7 @@ function labelOf(entry: PlacedName): string {
 }
 
 /**
- * The thing a pointer press on `entry`'s button `el` is for: the one `nameAt`
+ * The thing a pointer press on `entry`'s button `el` is for: the one `pressedThingAt`
  * finds under it, which may lie beneath this button. The button's own place on
  * the screen against its place in the layer maps the press, drift and all.
  */
@@ -106,10 +104,13 @@ function pressedThing(
   if (box.width <= 0 || box.height <= 0) return entry
   const x = entry.rect.x + ((at.x - box.left) / box.width) * entry.rect.w
   const y = entry.rect.y + ((at.y - box.top) / box.height) * entry.rect.h
-  const things = stops.value
-    .map((stop) => stop.entry)
-    .filter((e) => e.kind !== 'exit' && e.outline)
-  return nameAt(things, x, y) ?? entry
+  return (
+    pressedThingAt(
+      stops.value.map((stop) => stop.entry),
+      x,
+      y,
+    ) ?? entry
+  )
 }
 
 /** A press or a key on a thing; a key (no pointer, `detail` 0) opens at the middle of the thing. */
@@ -149,7 +150,6 @@ function onClick(entry: PlacedName, event: MouseEvent): void {
         top: `${stop.entry.rect.y}px`,
         width: `${stop.entry.rect.w}px`,
         height: `${stop.entry.rect.h}px`,
-        zIndex: stop.layer /* local */,
       }"
       @click="stop.entry.kind === 'exit' || onClick(stop.entry, $event)"
     ></button>
