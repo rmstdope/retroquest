@@ -20,6 +20,7 @@ import {
   stackSize,
   placeNames,
   pressAt,
+  pressedThingAt,
   visiblePart,
 } from './areaNames'
 import type { AreaBox } from './roomMotion'
@@ -295,6 +296,60 @@ describe('nameAt where a thing lies on the middle of a way out', () => {
   it('leaves the press to the smaller thing', () => {
     expect(nameAt(placed, 432, 243)?.areaId).toBe('captain')
     expect(pressAt(placed, [], 432, 243)).toBeNull()
+  })
+})
+
+describe('pressedThingAt', () => {
+  const way = {
+    areaId: 'exit-north',
+    name: 'north',
+    label: 'North',
+    kind: 'exit' as const,
+    direction: 'north',
+  }
+  const board = {
+    areaId: 'scenery-board',
+    name: 'board',
+    label: 'Board',
+    kind: 'scenery' as const,
+  }
+  const notice = {
+    areaId: 'old-notice',
+    name: 'old notice',
+    label: 'Old Notice',
+    kind: 'item' as const,
+  }
+  const placed = placeNames(
+    [board, notice, way],
+    {
+      'scenery-board': { x: 0.3, y: 0.3, width: 0.3, height: 0.3 },
+      'old-notice': { x: 0.5, y: 0.5, width: 0.05, height: 0.05 },
+      'exit-north': { x: 0.4, y: 0.4, width: 0.05, height: 0.05 },
+    },
+    VIEW,
+    PICTURE,
+  )
+
+  it('goes past a smaller way out to the thing beneath it, asked with the list as it is', () => {
+    expect(nameAt(placed, 400, 230)?.areaId).toBe('exit-north')
+    expect(pressedThingAt(placed, 400, 230)?.areaId).toBe('scenery-board')
+  })
+
+  it('chooses among things as nameAt does', () => {
+    expect(pressedThingAt(placed, 500, 283)?.areaId).toBe('old-notice')
+    expect(pressedThingAt(placed, 300, 170)?.areaId).toBe('scenery-board')
+  })
+
+  it('passes over a thing with no outline, which is pressed by its mark or name', () => {
+    const unpointed = placed.map((entry) =>
+      entry.areaId === 'old-notice' ? { ...entry, outline: null } : entry,
+    )
+    expect(nameAt(unpointed, 500, 283)?.areaId).toBe('old-notice')
+    expect(pressedThingAt(unpointed, 500, 283)?.areaId).toBe('scenery-board')
+  })
+
+  it('is null over nothing', () => {
+    expect(pressedThingAt(placed, 900, 500)).toBeNull()
   })
 })
 

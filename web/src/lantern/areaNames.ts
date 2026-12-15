@@ -588,20 +588,13 @@ export function stackSize(entry: PlacedName): number {
   return entry.whole ?? entry.rect.w * entry.rect.h
 }
 
-/**
- * The placed thing under (`x`, `y`), null over nothing. Where several overlap
- * the smallest wins, except that among things (never ways out) the one whose
- * middle or mark point is nearest wins if that is within `HEART_REACH`, so a
- * larger thing is not lost under a smaller one lying on its middle. A way out
- * that is the smallest there keeps the press, and one that is not never takes
- * it.
- */
-export function nameAt(
+/** The placed areas whose box holds (`x`, `y`), smallest first by `stackSize`. */
+function overlapping(
   placed: readonly PlacedName[],
   x: number,
   y: number,
-): PlacedName | null {
-  const under = placed
+): PlacedName[] {
+  return placed
     .filter(
       ({ rect }) =>
         x >= rect.x &&
@@ -610,6 +603,21 @@ export function nameAt(
         y <= rect.y + rect.h,
     )
     .sort((a, b) => stackSize(a) - stackSize(b))
+}
+
+/**
+ * The one rule for which of several overlapping areas takes a press at
+ * (`x`, `y`): `under` is `overlapping`'s answer. The smallest wins, except that
+ * among things (never ways out) the one whose middle or mark point is nearest
+ * wins if that is within `HEART_REACH`, so a larger thing is not lost under a
+ * smaller one lying on its middle. A way out that is the smallest there keeps
+ * the press, and one that is not never takes it.
+ */
+function chooseAt(
+  under: readonly PlacedName[],
+  x: number,
+  y: number,
+): PlacedName | null {
   let found = under[0] ?? null
   if (found?.kind === 'exit') return found
   let nearest = HEART_REACH
@@ -622,6 +630,36 @@ export function nameAt(
     }
   }
   return found
+}
+
+/** The placed thing or way out under (`x`, `y`) by the overlap rule (`chooseAt`), null over nothing. */
+export function nameAt(
+  placed: readonly PlacedName[],
+  x: number,
+  y: number,
+): PlacedName | null {
+  return chooseAt(overlapping(placed, x, y), x, y)
+}
+
+/**
+ * The thing a pointer press at (`x`, `y`) is for, asked with the placed list as
+ * it is: the overlap rule (`chooseAt`) over the things that take a pointer, so
+ * a way out, which the stage walks, and a thing with no outline, which is
+ * pressed by its mark or name, never take it from a thing beneath. Null over
+ * none.
+ */
+export function pressedThingAt(
+  placed: readonly PlacedName[],
+  x: number,
+  y: number,
+): PlacedName | null {
+  return chooseAt(
+    overlapping(placed, x, y).filter(
+      (entry) => entry.kind !== 'exit' && entry.outline,
+    ),
+    x,
+    y,
+  )
 }
 
 /** What a press on the picture goes to: the direction of a way out, and whether the way is open right now. */
