@@ -168,6 +168,42 @@ describe('StagePicture during a change of scene', () => {
     ])
   })
 
+  it('puts the last room up after three moves with no pause, however the loads arrive (rq-okzd)', async () => {
+    const scene = useSceneStore()
+    const w = mount(StagePicture, { props: { src: '/a.png' } })
+    await w.get('img.lq-loading').trigger('load')
+    scene.begin(1, '/b.png', () => {})
+    await w.setProps({ src: '/b.png' })
+    const first = w.get('img.lq-loading')
+    scene.begin(2, '/c.png', () => {})
+    await w.setProps({ src: '/c.png' })
+    const second = w.get('img.lq-loading')
+    // The earlier room's loader reports while the last room is still loading.
+    await first.trigger('load')
+    expect(scene.ready).toBeNull()
+    // The next command cuts the change short, then the last room loads.
+    scene.skip()
+    await nextTick()
+    await second.trigger('load')
+    vi.advanceTimersByTime(5 * SCENE_HALF_MS)
+    await nextTick()
+    expect(w.findAll('img.lq-pic').map((i) => i.attributes('src'))).toEqual([
+      '/c.png',
+    ])
+  })
+
+  it('does not swap in a picture another loader reported when no change of scene runs (rq-okzd)', async () => {
+    const w = mount(StagePicture, { props: { src: '/a.png' } })
+    await w.get('img.lq-loading').trigger('load')
+    await w.setProps({ src: '/b.png' })
+    const first = w.get('img.lq-loading')
+    await w.setProps({ src: '/c.png' })
+    await first.trigger('load')
+    expect(w.findAll('img.lq-pic').map((i) => i.attributes('src'))).toEqual([
+      '/a.png',
+    ])
+  })
+
   it('reports a missing picture and rises as the backdrop', async () => {
     const scene = useSceneStore()
     const w = mount(StagePicture, { props: { src: '/a.png' } })

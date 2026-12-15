@@ -53,7 +53,9 @@ import { useSceneStore } from '@/stores/useSceneStore'
  * movement whose spot has no placed box is simply not in `motion`. Under
  * Reduce motion there is neither drift nor canvas, as the room looked before.
  * A change begun for the picture that is up is ready at once: no load will
- * say so again. A late load event from a loader already gone says nothing. It says (`pictured`) whether a picture is up or only the
+ * say so again. A load or error event counts only for the picture being
+ * loaded: a late one from a loader already gone (a change cut short) says
+ * nothing. It says (`pictured`) whether a picture is up or only the
  * backdrop, for the text told over it. Purely decorative: hidden from assistive technology, and
  * nothing in it takes a click or the keyboard.
  */
@@ -337,11 +339,24 @@ function putInPlace(target: string): void {
   if (shown.value === loading.value) loading.value = ''
 }
 
+/**
+ * Whether `event` comes from the loader of `src`, the picture being loaded. A
+ * loader already gone (a change cut short) may still report late, and is
+ * not the picture being loaded now.
+ */
+function isLoaderOf(event: Event, src: string): boolean {
+  const loader = event.target
+  return (
+    !!src &&
+    loader instanceof HTMLImageElement &&
+    loader.getAttribute('src') === src
+  )
+}
+
 /** The picture being loaded is ready: it fades in over the shown one, or waits for the dark. */
-function onLoaded(): void {
+function onLoaded(event: Event): void {
   const next = loading.value
-  // A late event from a loader already gone (a change cut short): nothing is loading, and the picture up stays.
-  if (!next) return
+  if (!isLoaderOf(event, next)) return
   if (scene.turn !== null) {
     waiting.value = next
     // The dark waits a little for the room's patches, so they are there as it rises.
@@ -366,7 +381,8 @@ function onLoaded(): void {
 }
 
 /** The picture is not there (yet): the backdrop stays. */
-function onMissing(): void {
+function onMissing(event: Event): void {
+  if (!isLoaderOf(event, loading.value)) return
   loading.value = ''
   if (scene.turn !== null) {
     scene.targetReady(false)
