@@ -10,7 +10,8 @@ import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
  * Reduce motion), shows only once the painting has loaded and hides with the
  * words (`away`). Decorative, as the talk is (the story band has every word):
  * it takes no focus and is not read out. A press does what a press on the
- * talk does. The layout places and sizes it.
+ * talk does. A painting that loads or fails after the talk has ended says
+ * nothing. The layout places and sizes it.
  */
 defineProps<{
   /** Who stands, or null for nobody. */
@@ -52,8 +53,8 @@ function hurry(): void {
       <img
         :src="figure.src"
         alt=""
-        @load="$emit('load', figure.src)"
-        @error="$emit('error', figure.src)"
+        @load="figure && $emit('load', figure.src)"
+        @error="figure && $emit('error', figure.src)"
       />
       <b>{{ figure.name }}</b>
     </div>

@@ -51,6 +51,18 @@ describe('StageFigure', () => {
     expect(w.emitted('error')).toEqual([['/blacksmith.png']])
   })
 
+  it('stays quiet when the painting loads or fails after the talk has ended', async () => {
+    const w = figure({ loaded: false })
+    const img = w.get('img').element
+    await w.setProps({ figure: null })
+    expect(() => {
+      img.dispatchEvent(new Event('load'))
+      img.dispatchEvent(new Event('error'))
+    }).not.toThrow()
+    expect(w.emitted('load')).toBeUndefined()
+    expect(w.emitted('error')).toBeUndefined()
+  })
+
   it('is away while the words are hidden', () => {
     expect(at(figure({ away: true })).classes()).toContain('lq-figure-away')
     expect(at(figure()).classes()).not.toContain('lq-figure-away')
