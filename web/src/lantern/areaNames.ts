@@ -6,6 +6,7 @@
  * of the picture that can be seen. Knows nothing of Vue or the game.
  */
 import type { AreaThing } from './areaThings'
+import { atDriftPeak, DRIFT_PEAK } from './driftPeak'
 import { pictureFrame } from './pictureFit'
 import { outlineOr } from './roomAreas'
 import type { AreaBox } from './roomMotion'
@@ -42,10 +43,6 @@ export interface NamedSpot extends PlacedName {
   leftOff?: true
 }
 
-/** The peak of the picture's drift (`lq-drift` in `StagePicture.vue`): how much larger, and how far over as a share of its size. */
-const DRIFT_SCALE = 1.03
-const DRIFT_SHIFT_X = -0.005
-const DRIFT_SHIFT_Y = -0.003
 /** How far a mark's middle is kept in from the edge of the visible part: half the 12 px mark and a little of its glow. */
 const MARK_RADIUS = 8
 
@@ -143,16 +140,17 @@ export function placeNames(
  * sight, furthest at its peak.
  */
 export function visiblePart(view: PictureSize, footCover: number): Rect {
-  const atPeak = (at: number, size: number, shift: number): number =>
-    size / 2 + (at - size / 2) / DRIFT_SCALE - shift * size
-  const x = Math.max(0, atPeak(0, view.width, DRIFT_SHIFT_X))
-  const y = Math.max(0, atPeak(0, view.height, DRIFT_SHIFT_Y))
+  const x = Math.max(0, atDriftPeak(0, view.width, DRIFT_PEAK.shiftX))
+  const y = Math.max(0, atDriftPeak(0, view.height, DRIFT_PEAK.shiftY))
   const right = Math.min(
     view.width,
-    atPeak(view.width, view.width, DRIFT_SHIFT_X),
+    atDriftPeak(view.width, view.width, DRIFT_PEAK.shiftX),
   )
   const foot = view.height - footCover
-  const bottom = Math.min(foot, atPeak(foot, view.height, DRIFT_SHIFT_Y))
+  const bottom = Math.min(
+    foot,
+    atDriftPeak(foot, view.height, DRIFT_PEAK.shiftY),
+  )
   return { x, y, w: Math.max(0, right - x), h: Math.max(0, bottom - y) }
 }
 
