@@ -1128,7 +1128,7 @@
           "exit-west": {
             "x": 0,
             "y": 177,
-            "width": 136,
+            "width": 248,
             "height": 656
           },
           "matches": {
@@ -2218,7 +2218,7 @@
           "exit-west": {
             "x": 0,
             "y": 233,
-            "width": 150,
+            "width": 248,
             "height": 672
           },
           "locket": {
@@ -2292,7 +2292,7 @@
           "exit-west": {
             "x": 0,
             "y": 233,
-            "width": 150,
+            "width": 248,
             "height": 672
           },
           "locket": {
@@ -2366,7 +2366,7 @@
           "exit-west": {
             "x": 0,
             "y": 233,
-            "width": 150,
+            "width": 248,
             "height": 672
           },
           "locket": {
@@ -2440,7 +2440,7 @@
           "exit-west": {
             "x": 0,
             "y": 233,
-            "width": 150,
+            "width": 248,
             "height": 672
           },
           "locket": {
@@ -2589,9 +2589,9 @@
       "takeAreas": {
         "25": {
           "bucket": {
-            "x": 1781,
+            "x": 1672,
             "y": 871,
-            "width": 139,
+            "width": 248,
             "height": 169
           },
           "exit-east": {
@@ -2731,9 +2731,9 @@
       "takeAreas": {
         "16": {
           "exit-east": {
-            "x": 1780,
+            "x": 1672,
             "y": 233,
-            "width": 140,
+            "width": 248,
             "height": 660
           },
           "exit-south": {
@@ -3699,7 +3699,7 @@
           "city-map": {
             "x": 41,
             "y": 722,
-            "width": 94,
+            "width": 207,
             "height": 90
           },
           "exit-north": {
