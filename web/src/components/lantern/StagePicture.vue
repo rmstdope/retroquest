@@ -52,9 +52,9 @@ import { useSceneStore } from '@/stores/useSceneStore'
  * changes in the room Elior stands in fades out and in (about a second). A
  * movement whose spot has no placed box is simply not in `motion`. Under
  * Reduce motion there is neither drift nor canvas, as the room looked before.
- * A change begun for a picture that has loaded already, or is up, is ready
- * at once: no load will say so again. It says (`pictured`) whether a picture is up or only the backdrop, for the
- * text told over it. Purely decorative: hidden from assistive technology, and
+ * A change begun for the picture that is up is ready at once: no load will
+ * say so again. It says (`pictured`) whether a picture is up or only the
+ * backdrop, for the text told over it. Purely decorative: hidden from assistive technology, and
  * nothing in it takes a click or the keyboard.
  */
 const props = withDefaults(
@@ -299,16 +299,14 @@ watch(
   { flush: 'post' },
 )
 
-// A change of scene that asks for the picture already loaded (or already up),
-// which no load will announce again: it is ready now.
+// A change of scene that asks for the picture already up, which no load will
+// announce again: it is ready now.
 watch(
   () => scene.turn,
   (turn) => {
     const target = scene.target
     if (turn === null || !target || scene.ready !== null) return
-    const loaded = waiting.value === target
-    const up = shown.value === target && !loading.value
-    if (!loaded && !up) return
+    if (shown.value !== target || loading.value) return
     // The picture that is up goes back in place in the dark, not the backdrop.
     waiting.value = target
     whenPatchesSettled(

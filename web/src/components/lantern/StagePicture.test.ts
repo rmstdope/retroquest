@@ -126,24 +126,6 @@ describe('StagePicture during a change of scene', () => {
     expect(scene.shown).toBe('/b.png')
   })
 
-  it('brings a picture that has already loaded up when a newer change of scene asks for it again (rq-okzd)', async () => {
-    const scene = useSceneStore()
-    const w = mount(StagePicture, { props: { src: '/a.png' } })
-    await w.get('img.lq-loading').trigger('load')
-    scene.begin(1, '/b.png', () => {})
-    await w.setProps({ src: '/b.png' })
-    await w.get('img.lq-loading').trigger('load')
-    // A command typed before the first change ends begins another for the same picture.
-    scene.begin(2, '/b.png', () => {})
-    await nextTick()
-    vi.advanceTimersByTime(4 * SCENE_HALF_MS)
-    await nextTick()
-    expect(scene.turn).toBeNull()
-    expect(w.findAll('img.lq-pic').map((i) => i.attributes('src'))).toEqual([
-      '/b.png',
-    ])
-  })
-
   it('keeps the picture up when a newer change of scene asks for the one already shown (rq-okzd)', async () => {
     const scene = useSceneStore()
     const w = mount(StagePicture, { props: { src: '/a.png' } })
