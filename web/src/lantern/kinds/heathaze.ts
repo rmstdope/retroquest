@@ -1,5 +1,6 @@
 /** Heat haze: the painting redrawn in rows pushed sideways by climbing waves. */
 import { defineKind } from '../motionKind'
+import { drawStrip } from '../motionDrawing'
 import { AMOUNT, SPEED } from '../motionSettings'
 import { hazeEnvelope, hazePush, hazeSide } from '../heatHaze'
 
@@ -63,16 +64,21 @@ export const heathaze = defineKind({
           ) *
           vertical *
           horizontal
-        c.drawImage(
-          source.image,
-          ((x - left) / drawnW) * source.width,
-          sy,
-          (w / drawnW) * source.width,
-          (HAZE_ROW_PX / drawnH) * source.height,
-          x + push,
-          y,
-          w + HAZE_COLUMN_OVERLAP_PX,
-          HAZE_ROW_PX + 0.2,
+        drawStrip(
+          c,
+          source,
+          {
+            sx: ((x - left) / drawnW) * source.width,
+            sy,
+            sw: (w / drawnW) * source.width,
+            sh: (HAZE_ROW_PX / drawnH) * source.height,
+          },
+          {
+            dx: x + push,
+            dy: y,
+            dw: w + HAZE_COLUMN_OVERLAP_PX,
+            dh: HAZE_ROW_PX + 0.2,
+          },
         )
       }
     }

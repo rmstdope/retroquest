@@ -137,6 +137,40 @@ export function paintPicture(
     c.drawImage(patch, left, top, drawnW, drawnH)
 }
 
+/**
+ * One strip of the painting as it is shown, the patches that are on included,
+ * drawn onto `c`: `sx`, `sy`, `sw`, `sh` is the strip in the painting's own
+ * pixels and `dx`, `dy`, `dw`, `dh` where it goes on the canvas. A patch is
+ * cut at the same share of itself as the strip is of the painting, whatever
+ * its own pixel size.
+ */
+export function drawStrip(
+  c: DrawingContext,
+  from: PictureSource,
+  strip: { sx: number; sy: number; sw: number; sh: number },
+  to: { dx: number; dy: number; dw: number; dh: number },
+): void {
+  const { sx, sy, sw, sh } = strip
+  c.drawImage(from.image, sx, sy, sw, sh, to.dx, to.dy, to.dw, to.dh)
+  for (const patch of from.patches?.() ?? []) {
+    const w = 'width' in patch ? Number(patch.width) : from.width
+    const h = 'height' in patch ? Number(patch.height) : from.height
+    const fx = (w || from.width) / from.width
+    const fy = (h || from.height) / from.height
+    c.drawImage(
+      patch,
+      sx * fx,
+      sy * fy,
+      sw * fx,
+      sh * fy,
+      to.dx,
+      to.dy,
+      to.dw,
+      to.dh,
+    )
+  }
+}
+
 /** The painting added to itself `passes` times at `alpha` over what `c` holds, so bright paint flares towards white and dark paint stays deep. */
 export function addPicture(
   c: DrawingContext,

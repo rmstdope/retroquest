@@ -367,6 +367,23 @@ describe("the title picture's kinds", () => {
     }
   })
 
+  it('draws the patches that are on over the picture in every strip of the ripples and the heat haze', () => {
+    const patch = { name: 'patch' } as unknown as CanvasImageSource
+    for (const kind of ['ripples', 'heathaze'] as const) {
+      const scene = sceneOf(1280, 720)
+      scene.setSource({ ...SOURCE, patches: () => [patch] })
+      scene.setEffects([{ kind, ...SPOT }], true)
+      scene.step(500)
+      const drawImage = vi.fn()
+      scene.draw(fakeContext({ drawImage }))
+      const strips = drawImage.mock.calls.filter((c) => c[0] === SOURCE.image)
+      const patched = drawImage.mock.calls.filter((c) => c[0] === patch)
+      expect(strips.length, kind).toBeGreaterThan(0)
+      expect(patched.length, kind).toBe(strips.length)
+      expect(patched[0].slice(1), kind).toEqual(strips[0].slice(1))
+    }
+  })
+
   it('draws the ripples under the glints, whatever order the manifest lists them in', () => {
     const scene = run(['glints', 'ripples'], undefined, 400)
     const calls: string[] = []
