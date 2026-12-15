@@ -17,6 +17,7 @@ import {
   ON_EDGE,
   markInside,
   nameAt,
+  stackSize,
   placeNames,
   pressAt,
   visiblePart,
@@ -1821,5 +1822,21 @@ describe('nameAt where the crop cuts a way out smaller than the thing it lies on
   it('still gives a press on the way above the knife to the way', () => {
     const e = rectOf('exit-east')
     expect(nameAt(placed, e.x + e.w / 2, e.y + 20)?.areaId).toBe('exit-east')
+  })
+
+  it('stacks a way kept in view as a small edge square by that square, not by its box off screen', () => {
+    const kept = placeNames(
+      [knife, east],
+      {
+        'dull-knife': { x: 0.8, y: 0.5, width: 0.1, height: 0.1 },
+        'exit-east': { x: 1.2, y: 0, width: 0.5, height: 1 },
+      },
+      { width: 1050, height: 700 },
+      PICTURE_1080,
+      ['exit-east'],
+    )
+    const edge = kept.find((p) => p.areaId === 'exit-east')!
+    expect(edge.whole).toBeUndefined()
+    expect(stackSize(edge)).toBe(edge.rect.w * edge.rect.h)
   })
 })

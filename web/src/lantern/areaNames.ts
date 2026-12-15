@@ -22,7 +22,7 @@ export interface PlacedName extends AreaThing {
   y: number
   /** The area's box as far as it is in view: what is laid out, stacked and searched by `nameAt`. Whether the pointer is on the thing itself is `outline`'s to say. */
   rect: Rect
-  /** The area of the whole box in px², before a crop cut it to `rect`: what stacks it over or under another (`stackSize`). Absent where `rect` is the whole box. */
+  /** The area of the whole box in px², before a crop cut it to `rect`: what stacks it over or under another (`stackSize`). Absent where `rect` is no crop of the box (a way kept in view as a square at the edge). */
   whole?: number
   /** The thing itself in the picture: a pointer in it is on the thing, and its middle is the thing's. Null when the box is no outline of it (`outlineOr`): it is then pressed and named at its mark and name only. */
   outline: Rect | null
@@ -128,7 +128,9 @@ export function placeNames(
       x: rect.x + rect.w / 2,
       y: rect.y + rect.h / 2,
       rect,
-      whole: box.width * drawn.width * box.height * drawn.height,
+      ...(onFrame
+        ? { whole: box.width * drawn.width * box.height * drawn.height }
+        : {}),
       outline: outlineOr(thing.areaId, rect, null),
       ...(box.mark
         ? { point: inView(pointPosition(box.mark, drawn, picture)) }
