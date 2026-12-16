@@ -6,16 +6,18 @@ import { hazeEnvelope, hazePush, hazeSide } from '../heatHaze'
 
 /** How tall a strip of the heat haze's picture is, in canvas pixels. */
 const HAZE_ROW_PX = 4
-/** How wide a column of a strip is, in canvas pixels: each is pushed on its own so the sides can fade. */
+/** How wide a column of a strip is, in canvas pixels: the push is taken at each column's two sides so it can vary along the row. */
 const HAZE_COLUMN_PX = 32
-/** How far a column reaches under its right-hand neighbour, so a push that differs between them leaves no gap. */
-const HAZE_COLUMN_OVERLAP_PX = 4
+/** How far a column carries on under its right-hand neighbour, so no hairline shows where the two meet. */
+const HAZE_COLUMN_OVERLAP_PX = 1
 /** How close a shape's side must lie to the picture's edge to count as running to it, in canvas pixels. */
 const HAZE_EDGE_PX = 1.5
 
 /**
- * Heat haze's module: the picture inside the layer's shape redrawn in rows,
- * each cut into short columns that are pushed sideways by the climbing waves.
+ * Heat haze's module: the picture inside the layer's shape redrawn in rows
+ * pushed sideways by the climbing waves. Each row is drawn in short columns,
+ * each stretched or squeezed between the push at its two sides, which it
+ * shares with its neighbours, so the row stays in one piece.
  * The push is strongest low in the shape and fades towards its top, its sides
  * and its very bottom, except along a side or the bottom that lies on the
  * picture's own visible edge, where it stays strong. It redraws the picture,
@@ -47,24 +49,25 @@ export const heathaze = defineKind({
     for (let y = rect.y; y < rect.y + rect.h; y += HAZE_ROW_PX) {
       const vertical = hazeEnvelope((y - rect.y) / rect.h, fadeBottom)
       const sy = ((y - top) / drawnH) * source.height
-      for (let x = rect.x; x < rect.x + rect.w; x += HAZE_COLUMN_PX) {
-        const w = Math.min(HAZE_COLUMN_PX, rect.x + rect.w - x)
-        const mid = x + w / 2
+      // How far the picture at `x` in this row is pushed.
+      const pushAt = (x: number): number => {
         const horizontal = Math.min(
-          fadeLeft ? hazeSide((mid - rect.x) / rect.w) : 1,
-          fadeRight ? hazeSide((rect.x + rect.w - mid) / rect.w) : 1,
+          fadeLeft ? hazeSide((x - rect.x) / rect.w) : 1,
+          fadeRight ? hazeSide((rect.x + rect.w - x) / rect.w) : 1,
         )
-        const push =
-          hazePush(
-            y - rect.y,
-            mid - rect.x,
-            env.clock,
-            amount,
-            env.k(),
-            speed,
-          ) *
+        return (
+          hazePush(y - rect.y, x - rect.x, env.clock, amount, env.k(), speed) *
           vertical *
           horizontal
+        )
+      }
+      let startPush = pushAt(rect.x)
+      for (let x = rect.x; x < rect.x + rect.w; x += HAZE_COLUMN_PX) {
+        const w = Math.min(HAZE_COLUMN_PX, rect.x + rect.w - x)
+        const endPush = pushAt(x + w)
+        const dw = w + endPush - startPush
+        // The overlap takes as much more of the painting, so it stretches nothing.
+        const reach = 1 + HAZE_COLUMN_OVERLAP_PX / w
         drawStrip(
           c,
           source,
@@ -72,16 +75,17 @@ export const heathaze = defineKind({
           {
             sx: ((x - left) / drawnW) * source.width,
             sy,
-            sw: (w / drawnW) * source.width,
+            sw: ((w * reach) / drawnW) * source.width,
             sh: (HAZE_ROW_PX / drawnH) * source.height,
           },
           {
-            dx: x + push,
+            dx: x + startPush,
             dy: y,
-            dw: w + HAZE_COLUMN_OVERLAP_PX,
+            dw: dw * reach,
             dh: HAZE_ROW_PX + 0.2,
           },
         )
+        startPush = endPush
       }
     }
   },

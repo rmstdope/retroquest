@@ -554,6 +554,39 @@ describe("the title picture's kinds", () => {
     })
   })
 
+  it('cuts no column edges into the heat haze: each column meets the next without a jump', () => {
+    const scene = sceneOf(1280, 720)
+    scene.setSource(SOURCE)
+    scene.setEffects([{ kind: 'heathaze', ...SPOT }], true)
+    let compared = 0
+    let pushedApart = 0
+    for (let t = 0; t < 20; t++) {
+      scene.step(70)
+      const drawImage = vi.fn()
+      scene.draw(fakeContext({ drawImage }))
+      const columns = drawImage.mock.calls.map((c) => ({
+        sx: c[1] as number,
+        sw: c[3] as number,
+        dx: c[5] as number,
+        dy: c[6] as number,
+        dw: c[7] as number,
+      }))
+      for (let i = 1; i < columns.length; i++) {
+        const before = columns[i - 1]
+        const next = columns[i]
+        if (next.dy !== before.dy) continue
+        // Where the column before puts the painting that the next one starts with.
+        const met = before.dx + ((next.sx - before.sx) / before.sw) * before.dw
+        expect(met).toBeCloseTo(next.dx, 6)
+        expect(before.dx + before.dw).toBeGreaterThanOrEqual(next.dx)
+        compared++
+        if (Math.abs(next.dx - (next.sx * 1280) / 1920) > 1) pushedApart++
+      }
+    }
+    expect(compared).toBeGreaterThan(100)
+    expect(pushedApart).toBeGreaterThan(0)
+  })
+
   it('draws the heat haze under the glints, whatever order the manifest lists them in', () => {
     const scene = run(['glints', 'heathaze'], undefined, 400)
     const calls: string[] = []
