@@ -11,8 +11,12 @@
  * said there once (`ImagePatch` in the engine): `on` the patch it is painted
  * on, `above` those it only lies over, `coversPicture` on a patch that repaints
  * most of the picture, and `alsoOn` for a change that can happen under or over
- * such a cover. `roomPatches.test.ts` fails for a patch not placed against a
- * cover. Declaration order means nothing. A patch not made
+ * such a cover, and `apart` for two that are never on together.
+ * `roomPatches.test.ts` fails for a patch not placed against a cover, and for
+ * two patches whose areas overlap (as the images manifest places them) with
+ * neither on or above the other nor declared apart: move an area onto another
+ * in the studio and the failure names the room and the pair to place.
+ * Declaration order means nothing. A patch not made
  * yet is not a defect. The base picture shows the room as the game starts: a
  * thing there at the start has a taken or gone patch, a thing or a way that
  * only turns up later an appears or open patch, unless the change needs no

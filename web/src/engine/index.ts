@@ -1,5 +1,5 @@
 export { Act, type ActOptions } from './Act'
-export { stackPatches, stackProblems } from './ImagePatch'
+export { overlapProblems, stackPatches, stackProblems } from './ImagePatch'
 export type {
   ImagePatch,
   PatchContext,

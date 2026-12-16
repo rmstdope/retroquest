@@ -29,6 +29,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Remove Mira from the picture.',
       area: 'mira',
       when: 'absent',
+      above: ['healing-herbs-gone'],
     },
     {
       id: 'lifelight-elixir-appears',
@@ -59,6 +60,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the rusted locker key to the picture.',
       area: 'rusted-locker-key',
       when: 'present',
+      above: ['mira-appears'],
     },
   ],
   ShorelineMarkers: [
@@ -288,6 +290,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the reinforced braces to the picture.',
       area: 'reinforced-braces',
       when: 'present',
+      above: ['support-straps-appears'],
     },
     {
       id: 'support-straps-appears',
@@ -302,6 +305,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the wedge blocks to the picture.',
       area: 'wedge-blocks',
       when: 'present',
+      above: ['supply-crate-appears'],
     },
   ],
   CollapsedGalleries: [
@@ -311,6 +315,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Remove the fallen rock from the picture.',
       area: 'fallen-rock',
       when: 'absent',
+      above: ['exit-east-open'],
     },
     {
       id: 'exit-east-open',
@@ -325,6 +330,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add Miners to the picture.',
       area: 'miners',
       when: 'present',
+      above: ['fallen-rock-gone', 'exit-east-open'],
     },
     {
       id: 'tobin-appears',
@@ -371,6 +377,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Remove Wandering Phantoms from the picture.',
       area: 'wandering-phantoms',
       when: 'absent',
+      above: ['exit-east-open'],
     },
     {
       id: 'exit-east-open',
@@ -387,6 +394,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: "Add the dragon's scale to the picture.",
       area: 'dragons-scale',
       when: 'present',
+      above: ['sigils-dimmed'],
     },
     {
       id: 'sigils-dimmed',

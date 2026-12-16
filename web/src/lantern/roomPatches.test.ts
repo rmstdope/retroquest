@@ -2,13 +2,14 @@
  * The patches of the room pictures: the declared lists against the areas, and
  * the golden path of every act met against them.
  */
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { Act1 } from '@/act1/Act1'
 import { Key } from '@/act1/items/Key'
 import { Act2 } from '@/act2/Act2'
 import { Act3 } from '@/act3/Act3'
 import { Act4 } from '@/act4/Act4'
-import { Game, Item, stackProblems, type Act } from '@/engine'
+import { Game, Item, overlapProblems, stackProblems, type Act } from '@/engine'
 import { allImages, characterImages } from './imageLists'
 import {
   declaredAreas,
@@ -16,6 +17,7 @@ import {
   thingAreaId,
   unpatchedAreas,
 } from './roomAreas'
+import { roomTrackId } from './musicLists'
 import type { ImagePatch } from '@/engine'
 import { ACT1_ROOM_PATCHES } from '@/act1/roomPatches'
 import { ACT2_ROOM_PATCHES } from '@/act2/roomPatches'
@@ -36,6 +38,30 @@ const ACT_TABLES: Record<string, Record<string, unknown>> = {
   Act2: ACT2_ROOM_PATCHES,
   Act3: ACT3_ROOM_PATCHES,
   Act4: ACT4_ROOM_PATCHES,
+}
+
+/** An area's box, in fractions of the picture, as the images manifest keeps it. */
+interface Box {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Where the navigator has placed each picture's areas, by image id then area id. */
+const PLACED = JSON.parse(
+  readFileSync('public/images/generated/manifest.json', 'utf8'),
+) as Record<string, { areas?: Record<string, Box> }>
+
+/** Whether the two boxes share any of the picture; an area not placed yet shares none. */
+function boxesOverlap(a: Box | undefined, b: Box | undefined): boolean {
+  if (!a || !b) return false
+  return (
+    a.x < b.x + b.width &&
+    b.x < a.x + a.width &&
+    a.y < b.y + b.height &&
+    b.y < a.y + a.height
+  )
 }
 
 /** The picture variant room `key` shows now. */
@@ -121,6 +147,35 @@ describe('room image patches', () => {
         ),
       )
       expect(problems).toEqual([])
+    },
+  )
+
+  it.each(ACTS.map((make) => [make().name, make] as const))(
+    'of %s leave no overlapping pair to be ordered by its ids',
+    (_name, make) => {
+      const act = make()
+      let compared = 0
+      const problems = Object.entries(act.rooms).flatMap(([key, room]) =>
+        ['', ...room.pictureVariants()].flatMap((variant) => {
+          const image = roomTrackId(act.name, key)
+          const id = variant ? `${image}-${variant}` : image
+          const areas = PLACED[id]?.areas ?? {}
+          return overlapProblems(act.declaredPatches(key, variant), (a, b) => {
+            const overlap = boxesOverlap(
+              areas[a.area ?? ''],
+              areas[b.area ?? ''],
+            )
+            if (overlap) compared += 1
+            return overlap
+          }).map(
+            (problem) =>
+              `${act.name} ${key}${variant && ` (${variant})`}: ${problem}`,
+          )
+        }),
+      )
+      expect(problems).toEqual([])
+      // The manifest was read and matched: an empty comparison proves nothing.
+      expect(compared).toBeGreaterThan(0)
     },
   )
 

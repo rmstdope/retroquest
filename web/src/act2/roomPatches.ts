@@ -17,6 +17,7 @@ export const ACT2_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Remove the mountain flower from the picture.',
       area: 'mountain-flower',
       when: 'absent',
+      above: ['walking-stick-taken'],
     },
     {
       id: 'walking-stick-taken',
@@ -92,6 +93,7 @@ export const ACT2_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the quality rope to the picture.',
       area: 'quality-rope',
       when: 'present',
+      above: ['forest-survival-kit-appears'],
     },
   ],
   SilverStagInn: [

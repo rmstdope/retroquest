@@ -108,6 +108,8 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
         const carrot = c.things.get('withered-carrot')
         return carrot instanceof WitheredCarrot && carrot.isFresh()
       },
+      // Never on with the taken carrot: this one needs it still in the field.
+      apart: ['withered-carrot-taken'],
     },
   ],
   ChickenCoop: [
@@ -117,6 +119,7 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Remove the egg from the picture.',
       area: 'egg',
       when: 'absent',
+      above: ['feather-taken'],
     },
     {
       id: 'feather-taken',
@@ -260,6 +263,7 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the wild berries to the picture.',
       area: 'wild-berries',
       when: 'present',
+      above: ['vines-cut'],
     },
   ],
   HiddenGlade: [

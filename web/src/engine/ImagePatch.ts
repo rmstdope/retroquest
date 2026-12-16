@@ -5,7 +5,8 @@
  * changes under either picture, the covering patch it is painted on too
  * (`alsoOn`). `stackPatches` turns that into what `Act.roomPatches` answers,
  * for the lantern (`lantern/roomPatchState.ts`) and Content Studio's list
- * alike, and `stackProblems` says what of it is not placed.
+ * alike, `stackProblems` says what of it is not placed against a cover, and
+ * `overlapProblems` which overlapping patches have no order.
  */
 import type { Character } from './Character'
 import type { GameState } from './GameState'
@@ -58,6 +59,12 @@ export interface ImagePatch {
    */
   alsoOn?: string
   /**
+   * The ids of patches of the same image that this one overlaps and whose
+   * order does not matter, as the two are never on together. Said on either
+   * patch of the pair (see `overlapProblems`).
+   */
+  apart?: readonly string[]
+  /**
    * Whether the patch repaints most of the picture. Every other patch of the
    * image must then be placed against it: painted on it, under it (its own
    * `on` or `above`) or `alsoOn` it.
@@ -67,7 +74,11 @@ export interface ImagePatch {
 
 /** A patch with its place in the picture's stack worked out. */
 export interface StackedPatch extends Omit<ImagePatch, 'alsoOn'> {
-  /** Where the patch lies when several apply: a higher layer over a lower, equal layers in no order. */
+  /**
+   * Where the patch lies when several apply: a higher layer over a lower.
+   * Equal layers lie in order of id, so two that overlap say which is on top
+   * (`overlapProblems`).
+   */
   layer: number
   /** A twin's cover: the twin applies only while this patch does too. */
   alsoNeeds?: StackedPatch
@@ -164,7 +175,12 @@ export function stackProblems(declared: readonly ImagePatch[]): string[] {
   const below = directlyBelow(declared)
   const problems: string[] = []
   for (const patch of declared) {
-    for (const id of [patch.on, ...(patch.above ?? []), patch.alsoOn])
+    for (const id of [
+      patch.on,
+      ...(patch.above ?? []),
+      patch.alsoOn,
+      ...(patch.apart ?? []),
+    ])
       if (id !== undefined && !byId.has(id))
         problems.push(`${patch.id} names ${id}, which is no patch here`)
     const cover = byId.get(patch.alsoOn ?? '')
@@ -197,4 +213,37 @@ export function stackProblems(declared: readonly ImagePatch[]): string[] {
     }
   }
   return problems
+}
+
+/**
+ * The pairs of a picture's patches, twins included, that `overlaps` says share
+ * a part of the picture while neither is placed on or above the other, nor
+ * declared `apart`: one sentence each. Such a pair would be laid in order of
+ * id, which can hide one under the other. The engine does not know where an
+ * area lies, so `overlaps` is the caller's.
+ */
+export function overlapProblems(
+  declared: readonly ImagePatch[],
+  overlaps: (a: ImagePatch, b: ImagePatch) => boolean,
+): string[] {
+  const stacked = stackPatches(declared)
+  const below = new Map(directlyBelow(declared))
+  // A twin lies on its cover, and so above all that the cover lies above.
+  for (const twin of stacked)
+    if (twin.alsoNeeds) below.set(twin.id, [twin.alsoNeeds.id])
+  const under = new Map(
+    stacked.map((patch) => [patch.id, allBelow(patch.id, below)]),
+  )
+  /** Whether `a` says, itself or through others, that it lies above `b`, or says their order does not matter. */
+  const settled = (a: StackedPatch, b: StackedPatch): boolean =>
+    under.get(a.id)?.has(b.id) === true || a.apart?.includes(b.id) === true
+  return stacked.flatMap((a, at) =>
+    stacked
+      .slice(at + 1)
+      .filter((b) => overlaps(a, b) && !settled(a, b) && !settled(b, a))
+      .map(
+        (b) =>
+          `${a.id} and ${b.id} overlap, and neither is placed on or above the other`,
+      ),
+  )
 }
