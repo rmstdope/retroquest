@@ -92,6 +92,15 @@ export interface SceneEnv {
   readonly picture: PictureSize
   /** The picture itself, for the kinds that redraw it; null while it is not there. */
   readonly source: PictureSource | null
+  /**
+   * The picture with the patches that are on flattened into it, for a kind that
+   * redraws it strip by strip: a strip drawn from the picture and then from
+   * each patch costs several times as much as one drawn from a single image.
+   * With no offscreen canvas it is the picture as `source` has it, its
+   * `patches` still to be laid. It reads the patches once, so a kind that asks
+   * for it need not ask `source` for them.
+   */
+  flatSource(): PictureSource | null
   /** The scene's clock, in milliseconds. */
   readonly clock: number
   /** Every layer of the scene, in the order they were laid. */

@@ -2412,3 +2412,93 @@ describe('lamp glow', () => {
     expect(new Set(radii).size).toBe(1)
   })
 })
+
+describe('the painting redrawn with patches on', () => {
+  const POLYGON = [
+    { x: 0.2, y: 0.4 },
+    { x: 0.8, y: 0.4 },
+    { x: 0.8, y: 0.85 },
+    { x: 0.2, y: 0.85 },
+  ]
+  const SPOT = {
+    box: { x: 0.2, y: 0.4, width: 0.6, height: 0.45 },
+    polygon: POLYGON,
+  }
+  const PAINTING = {} as CanvasImageSource
+  const PATCH = { name: 'patch' } as unknown as CanvasImageSource
+  const OTHER = { name: 'other patch' } as unknown as CanvasImageSource
+
+  /** Every draw onto every offscreen canvas, as the canvas and the arguments. */
+  let flattened: unknown[][] = []
+
+  /** An offscreen canvas that records what is drawn onto it. */
+  class Recording {
+    constructor(
+      readonly width: number,
+      readonly height: number,
+    ) {}
+    getContext(): unknown {
+      return {
+        drawImage: (...args: unknown[]) => flattened.push([this, ...args]),
+      }
+    }
+  }
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  /** A haze or ripple scene over a painting with the patches `on` holds, and a way to draw one frame of it. */
+  function patched(kind: 'heathaze' | 'ripples', on: CanvasImageSource[]) {
+    flattened = []
+    vi.stubGlobal('OffscreenCanvas', Recording)
+    const scene = sceneOf(1280, 720)
+    scene.setSource({
+      image: PAINTING,
+      width: 3840,
+      height: 2160,
+      patches: () => [...on],
+    })
+    scene.setEffects([{ kind, ...SPOT }], true)
+    return (): unknown[][] => {
+      scene.step(70)
+      const drawImage = vi.fn()
+      scene.draw(fakeContext({ drawImage }))
+      return drawImage.mock.calls
+    }
+  }
+
+  it.each(['heathaze', 'ripples'] as const)(
+    'draws every strip of the %s once, from one copy of the painting and its patches',
+    (kind) => {
+      const bare = patched(kind, [])().length
+      const frame = patched(kind, [PATCH, OTHER])
+      const strips = frame()
+      frame()
+      expect(strips.length).toBe(bare)
+      const copy = flattened[0]?.[0]
+      expect(strips.every((call) => call[0] === copy)).toBe(true)
+      // The copy is made once, not once a frame: painting, then patches in order.
+      expect(flattened.map((call) => call.slice(1))).toEqual([
+        [PAINTING, 0, 0, 3840, 2160],
+        [PATCH, 0, 0, 3840, 2160],
+        [OTHER, 0, 0, 3840, 2160],
+      ])
+    },
+  )
+
+  it('makes the copy anew when a patch is laid or lifted, and draws the painting itself with none', () => {
+    const on = [PATCH]
+    const frame = patched('heathaze', on)
+    const first = frame()[0]?.[0]
+    on.push(OTHER)
+    frame()
+    expect(flattened.slice(2).map((call) => call[1])).toEqual([
+      PAINTING,
+      PATCH,
+      OTHER,
+    ])
+    on.length = 0
+    const bare = frame()
+    expect(first).not.toBe(PAINTING)
+    expect(bare.every((call) => call[0] === PAINTING)).toBe(true)
+  })
+})

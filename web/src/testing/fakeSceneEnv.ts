@@ -14,6 +14,7 @@ export function fakeSceneEnv(clock = 0): SceneEnv {
     height: 1080,
     picture: { width: 1920, height: 1080 },
     source: null,
+    flatSource: () => null,
     clock,
     layers: [],
     unit: () => 1,

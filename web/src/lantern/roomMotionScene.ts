@@ -94,6 +94,11 @@ export function createMotionScene(): MotionScene {
   let scratch: OffscreenCanvas | null = null
   /** A small copy of the painting and its patches as RGBA, for the beams' colours; null when it cannot be read, undefined when not yet made. */
   let colours: Uint8ClampedArray | null | undefined
+  /** The painting with its patches laid into one canvas, and what it was made of; null until a redraw needs it. */
+  let flat: {
+    picture: PictureSource
+    patches: CanvasImageSource[]
+  } | null = null
   let clock = 0
   let carry = 0
 
@@ -115,6 +120,34 @@ export function createMotionScene(): MotionScene {
     },
     get source() {
       return source
+    },
+    /** One copy of the painting and its patches, made anew only when the patches that are on change. */
+    flatSource(): PictureSource | null {
+      const patches = source?.patches?.() ?? []
+      if (!source || patches.length === 0) {
+        flat = null
+        return source
+      }
+      const made = flat?.patches
+      if (
+        flat &&
+        made?.length === patches.length &&
+        patches.every((patch, i) => patch === made[i])
+      )
+        return flat.picture
+      const { image, width: w, height: h } = source
+      // The patches as they were just read, for a picture that cannot be copied.
+      const loose = { image, width: w, height: h, patches: () => patches }
+      // A picture that is not decoded yet gives no size to copy at.
+      if (typeof OffscreenCanvas === 'undefined' || w <= 1 || h <= 1)
+        return loose
+      const canvas = new OffscreenCanvas(w, h)
+      const c = canvas.getContext('2d')
+      if (!c) return loose
+      c.drawImage(image, 0, 0, w, h)
+      for (const patch of patches) c.drawImage(patch, 0, 0, w, h)
+      flat = { picture: { image: canvas, width: w, height: h }, patches }
+      return flat.picture
     },
     get clock() {
       return clock
@@ -261,6 +294,7 @@ export function createMotionScene(): MotionScene {
     setSource(next) {
       source = next
       colours = undefined
+      flat = null
     },
     resize(w, h, pic) {
       if (
