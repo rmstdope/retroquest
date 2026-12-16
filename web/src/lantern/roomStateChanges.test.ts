@@ -154,7 +154,12 @@ const STATE_CHANGES: Record<string, Record<string, StateChange>> = {
       patches: ['malakar-healed'],
     },
     'ThroneChamber after "cast forgiveness on wound"': {
-      patches: ['wound-closed', 'crystal-prison-shattered', 'exit-north-open'],
+      patches: [
+        'wound-closed',
+        'crystal-prison-shattered',
+        'malakar-redeemed',
+        'exit-north-open',
+      ],
     },
   },
 }

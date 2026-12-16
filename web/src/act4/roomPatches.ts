@@ -272,6 +272,8 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
           THRONE_CHAMBER_REDEMPTION,
           THRONE_CHAMBER_SACRIFICE,
         ]),
+      // The wound only closes by these roads once the prison is broken.
+      on: 'crystal-prison-shattered',
     },
     {
       id: 'crystal-prison-shattered',
@@ -285,21 +287,29 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
           THRONE_CHAMBER_JUSTICE,
           THRONE_CHAMBER_SACRIFICE,
         ]),
-      // Also shows with the wound still open.
-      above: ['wound-closed'],
     },
     {
       id: 'malakar-healed',
       title: 'Malakar healed',
       text: 'Show Malakar sitting, the grey gone from his face.',
       area: 'malakar',
-      when: (c) =>
-        roomSays(c, 'ThroneChamber', [
-          THRONE_CHAMBER_HEALED,
-          THRONE_CHAMBER_REDEMPTION,
-        ]),
-      // Also shows with the prison still whole.
-      above: ['crystal-prison-shattered'],
+      // Only while the tear is open and the prison whole: its picture has both.
+      when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_HEALED]),
+      apart: [
+        'crystal-prison-shattered',
+        'wound-closed',
+        'wound-sealed',
+        'malakar-redeemed',
+        'malakar-kneeling',
+      ],
+    },
+    {
+      id: 'malakar-redeemed',
+      title: 'Malakar healed, wound closed',
+      text: 'Show Malakar sitting, the grey gone from his face.',
+      area: 'malakar',
+      when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_REDEMPTION]),
+      on: 'wound-closed',
       // Each of the three is an ending of its own.
       apart: ['wound-sealed', 'malakar-kneeling'],
     },
@@ -310,7 +320,7 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       area: 'wound',
       when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_JUSTICE]),
       on: 'crystal-prison-shattered',
-      apart: ['malakar-kneeling'],
+      apart: ['wound-closed', 'malakar-kneeling'],
     },
     {
       id: 'malakar-kneeling',
@@ -318,7 +328,7 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Show Malakar kneeling before the king, grey and powerless.',
       area: 'malakar',
       when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_SACRIFICE]),
-      on: 'crystal-prison-shattered',
+      on: 'wound-closed',
     },
   ],
 }

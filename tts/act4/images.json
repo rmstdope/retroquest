@@ -529,7 +529,8 @@
         "id": "wound-closed",
         "title": "Wound closed",
         "text": "Close the wound in the air: only clear air where it was.",
-        "area": "wound"
+        "area": "wound",
+        "over": "crystal-prison-shattered"
       },
       {
         "id": "crystal-prison-shattered",
@@ -544,6 +545,13 @@
         "area": "malakar"
       },
       {
+        "id": "malakar-redeemed",
+        "title": "Malakar healed, wound closed",
+        "text": "Show Malakar sitting, the grey gone from his face.",
+        "area": "malakar",
+        "over": "wound-closed"
+      },
+      {
         "id": "wound-sealed",
         "title": "Wound sealed",
         "text": "Replace the wound with a seal of gold and pale light hanging in the air, Malakar held inside it.",
@@ -555,7 +563,7 @@
         "title": "Malakar kneeling",
         "text": "Show Malakar kneeling before the king, grey and powerless.",
         "area": "malakar",
-        "over": "crystal-prison-shattered"
+        "over": "wound-closed"
       }
     ]
   },
