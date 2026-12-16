@@ -108,7 +108,8 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
         const carrot = c.things.get('withered-carrot')
         return carrot instanceof WitheredCarrot && carrot.isFresh()
       },
-      above: ['withered-carrot-taken'],
+      // Never on with the taken carrot: this one needs it still in the field.
+      apart: ['withered-carrot-taken'],
     },
   ],
   ChickenCoop: [

@@ -480,7 +480,6 @@ describe('appliedPatchIds', () => {
 
 describe('overlapping patches', () => {
   it.each([
-    [Act1, 'VegetableField', 'withered-carrot-taken', 'withered-carrot-fresh'],
     [Act1, 'ChickenCoop', 'feather-taken', 'egg-taken'],
     [Act2, 'MountainPath', 'walking-stick-taken', 'mountain-flower-taken'],
     [Act3, 'DragonsHall', 'sigils-dimmed', 'dragons-scale-appears'],
