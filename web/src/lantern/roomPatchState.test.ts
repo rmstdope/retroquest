@@ -20,6 +20,8 @@ import { WitheredCarrot } from '@/act1/items/WitheredCarrot'
 import { Act2 } from '@/act2/Act2'
 import { Act3 } from '@/act3/Act3'
 import { Act4 } from '@/act4/Act4'
+import { FLAG_ACT4_SERVANTS_TRUST_EARNED } from '@/act4/Act4StoryFlags'
+import { OuterCourtyard } from '@/act4/rooms/OuterCourtyard'
 import { Game, type Act } from '@/engine'
 import { executeCommands } from '@/testing/gameHelpers'
 import type { StackedPatch } from '@/engine'
@@ -60,6 +62,27 @@ describe('appliedPatchIds', () => {
     expect(appliedPatchIds(act, 'HiddenGlade', game.state)).toContain(
       'darkness-lifted',
     )
+  })
+
+  it("lays the servant's pendant over the freed servants, until it is taken", () => {
+    const act = new Act4()
+    const game = new Game([act])
+    const courtyard = game.state.allRooms.OuterCourtyard
+    if (!(courtyard instanceof OuterCourtyard))
+      throw new Error('Expected the courtyard')
+    game.state.setStoryFlag(FLAG_ACT4_SERVANTS_TRUST_EARNED, true)
+    courtyard.castBless(game.state)
+    expect(appliedPatchIds(act, 'OuterCourtyard', game.state)).toEqual([
+      'exit-north-open',
+      'trapped-servants-freed',
+      'servants-pendant-appears',
+    ])
+    game.state.currentRoom = courtyard
+    executeCommands(game, ["take servant's pendant"])
+    expect(appliedPatchIds(act, 'OuterCourtyard', game.state)).toEqual([
+      'exit-north-open',
+      'trapped-servants-freed',
+    ])
   })
 
   it('paints the lit glade over the deer, so the deer stays, and the taken pebble over the lit glade', () => {
