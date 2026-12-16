@@ -1,6 +1,5 @@
 /** Heat haze: the painting redrawn in rows pushed sideways by climbing waves. */
 import { defineKind } from '../motionKind'
-import { drawStrip } from '../motionDrawing'
 import { AMOUNT, SPEED } from '../motionSettings'
 import { hazeEnvelope, hazePush, hazeSide } from '../heatHaze'
 
@@ -34,9 +33,8 @@ export const heathaze = defineKind({
   pass: 'redraw',
   draw(c, _layer, rect, env, { amount, speed }) {
     if (amount <= 0) return
-    const source = env.flatSource()
-    if (!source) return
-    const patches = source.patches?.() ?? []
+    const strips = env.shown?.strips()
+    if (!strips) return
     const { width, height } = env
     const drawnW = env.picture.width * env.cover()
     const drawnH = env.picture.height * env.cover()
@@ -49,7 +47,7 @@ export const heathaze = defineKind({
     const fadeRight = !onEdge(rect.x + rect.w, Math.min(width, left + drawnW))
     const fadeBottom = !onEdge(rect.y + rect.h, Math.min(height, top + drawnH))
     for (let y = rect.y; y < rect.y + rect.h; y += HAZE_ROW_PX) {
-      const sy = ((y - top) / drawnH) * source.height
+      const sy = ((y - top) / drawnH) * strips.height
       // How far the picture at `x` on the line `atY` is pushed.
       const pushAt = (x: number, atY: number): number => {
         const vertical = hazeEnvelope((atY - rect.y) / rect.h, fadeBottom)
@@ -87,15 +85,13 @@ export const heathaze = defineKind({
         const reach = 1 + HAZE_COLUMN_OVERLAP_PX / w
         c.save()
         c.transform(1, 0, lean, 1, -lean * (y + HAZE_ROW_PX / 2), 0)
-        drawStrip(
+        strips.draw(
           c,
-          source,
-          patches,
           {
-            sx: ((x - left) / drawnW) * source.width,
+            sx: ((x - left) / drawnW) * strips.width,
             sy,
-            sw: ((w * reach) / drawnW) * source.width,
-            sh: (HAZE_ROW_PX / drawnH) * source.height,
+            sw: ((w * reach) / drawnW) * strips.width,
+            sh: (HAZE_ROW_PX / drawnH) * strips.height,
           },
           {
             dx: x + startPush,

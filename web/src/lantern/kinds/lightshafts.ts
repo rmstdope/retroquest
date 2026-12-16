@@ -2,7 +2,7 @@
 import { defineKind } from '../motionKind'
 import { AMOUNT, SPEED } from '../motionSettings'
 import { pointPosition, spanAcross } from '../motionGeometry'
-import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from '../motionDrawing'
+import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from '../shownPicture'
 import {
   beamPhase,
   breathLevel,

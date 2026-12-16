@@ -3,12 +3,14 @@
  * canvas, the frame its first side gives (the side that holds still for
  * sway, the upstream side for flowing water), the picture's colour under a
  * point, and the copies of the painting they redraw from (as shown, and
- * turned into a shape's frame), each made once for a picture and the patches
- * over it, and never before the picture has decoded.
+ * turned into a shape's frame), each kept as long as the picture as shown
+ * says it stands (`shownPicture.ts`).
  */
 import { pointPosition } from './motionGeometry'
-import { SAMPLE_HEIGHT, SAMPLE_WIDTH, paintPicture } from './motionDrawing'
-import type { Layer, PictureSource, Pt, SceneEnv } from './motionKind'
+import { paintPicture } from './motionDrawing'
+import type { Layer, Pt, SceneEnv } from './motionKind'
+import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from './shownPicture'
+import type { Kept, ShownPicture } from './shownPicture'
 
 /** A colour as red, green and blue, 0 to 255. */
 export type Rgb = [number, number, number]
@@ -98,36 +100,7 @@ export function towardsWhite(rgb: Rgb, share: number): string {
   return `${lift(rgb[0])},${lift(rgb[1])},${lift(rgb[2])}`
 }
 
-const imageIds = new WeakMap<object, number>()
-let nextImageId = 1
-
-/** A number for the image `image`, the same each time it is asked for. */
-function imageId(image: CanvasImageSource): number {
-  let id = imageIds.get(image)
-  if (id === undefined) {
-    id = nextImageId++
-    imageIds.set(image, id)
-  }
-  return id
-}
-
-/** What the picture as shown is: its image and the patches over it now, so a copy of it is made again when either changes. */
-export function pictureKey(source: PictureSource): string {
-  const patches = source.patches?.() ?? []
-  return [source.image, ...patches].map(imageId).join('+')
-}
-
-/** Whether the picture can be copied: not while an image of it (or a patch over it) has not decoded. */
-export function pictureReady(source: PictureSource): boolean {
-  return [source.image, ...(source.patches?.() ?? [])].every(
-    (image) => !('naturalWidth' in image) || image.naturalWidth > 0,
-  )
-}
-
-const shownCopies = new WeakMap<
-  PictureSource,
-  { key: string; canvas: OffscreenCanvas }
->()
+const fittedCopies = new WeakMap<ShownPicture, Kept<OffscreenCanvas>>()
 
 /**
  * The painting as shown (patches laid) on a canvas the scene's size, at
@@ -135,30 +108,25 @@ const shownCopies = new WeakMap<
  * size. Null where the browser has no offscreen canvas or the picture is not
  * there or not decoded yet.
  */
-export function shownPicture(
+export function fittedPicture(
   env: SceneEnv,
   pixels: number,
 ): OffscreenCanvas | null {
-  const source = env.source
-  if (
-    !source ||
-    typeof OffscreenCanvas === 'undefined' ||
-    !pictureReady(source)
-  )
-    return null
-  const key = `${pictureKey(source)}@${env.width}x${env.height}x${pixels}`
-  const kept = shownCopies.get(source)
-  if (kept && kept.key === key) return kept.canvas
-  const canvas = new OffscreenCanvas(
-    Math.max(1, Math.round(env.width * pixels)),
-    Math.max(1, Math.round(env.height * pixels)),
-  )
-  const o = canvas.getContext('2d')
-  if (!o) return null
-  o.setTransform(pixels, 0, 0, pixels, 0, 0)
-  paintPicture(o, source, env)
-  shownCopies.set(source, { key, canvas })
-  return canvas
+  const shown = env.shown
+  if (!shown || typeof OffscreenCanvas === 'undefined') return null
+  const kept = fittedCopies.get(shown) ?? {}
+  fittedCopies.set(shown, kept)
+  return shown.keep(kept, `${env.width}x${env.height}x${pixels}`, () => {
+    const canvas = new OffscreenCanvas(
+      Math.max(1, Math.round(env.width * pixels)),
+      Math.max(1, Math.round(env.height * pixels)),
+    )
+    const o = canvas.getContext('2d')
+    if (!o) return undefined
+    o.setTransform(pixels, 0, 0, pixels, 0, 0)
+    paintPicture(o, env)
+    return canvas
+  })
 }
 
 /** Where a framed copy of the painting starts and how big it is, in the frame (x into the shape, y along its first side). */
@@ -176,10 +144,7 @@ export function framedBox(f: ShapeFrame, reach: number): FramedBox {
   return { x, y, w: f.depth - x + 2, h: f.to - f.from + 2 * reach + 4 }
 }
 
-const framedCopies = new WeakMap<
-  Layer,
-  { key: string; canvas: OffscreenCanvas }
->()
+const framedCopies = new WeakMap<Layer, Kept<OffscreenCanvas>>()
 
 /**
  * The painting as shown, turned into the frame of the layer's shape and cut to
@@ -194,33 +159,29 @@ export function framedPicture(
   box: FramedBox,
   pixels: number,
 ): OffscreenCanvas | null {
-  const source = env.source
-  if (
-    !source ||
-    typeof OffscreenCanvas === 'undefined' ||
-    !pictureReady(source)
-  )
-    return null
-  const key = `${pictureKey(source)}@${env.width}x${env.height}x${pixels}x${box.w}x${box.h}`
-  const kept = framedCopies.get(layer)
-  if (kept && kept.key === key) return kept.canvas
-  const canvas = new OffscreenCanvas(
-    Math.max(1, Math.ceil(box.w * pixels)),
-    Math.max(1, Math.ceil(box.h * pixels)),
-  )
-  const o = canvas.getContext('2d')
-  if (!o) return null
-  const { anchor: a, along: t, into: n } = f
-  // A scene point p lands at ((p − a)·n − box.x, (p − a)·t − box.y).
-  o.setTransform(
-    pixels * n.x,
-    pixels * t.x,
-    pixels * n.y,
-    pixels * t.y,
-    pixels * (-(n.x * a.x + n.y * a.y) - box.x),
-    pixels * (-(t.x * a.x + t.y * a.y) - box.y),
-  )
-  paintPicture(o, source, env)
-  framedCopies.set(layer, { key, canvas })
-  return canvas
+  const shown = env.shown
+  if (!shown || typeof OffscreenCanvas === 'undefined') return null
+  const kept = framedCopies.get(layer) ?? {}
+  framedCopies.set(layer, kept)
+  const size = `${env.width}x${env.height}x${pixels}x${box.w}x${box.h}`
+  return shown.keep(kept, size, () => {
+    const canvas = new OffscreenCanvas(
+      Math.max(1, Math.ceil(box.w * pixels)),
+      Math.max(1, Math.ceil(box.h * pixels)),
+    )
+    const o = canvas.getContext('2d')
+    if (!o) return undefined
+    const { anchor: a, along: t, into: n } = f
+    // A scene point p lands at ((p − a)·n − box.x, (p − a)·t − box.y).
+    o.setTransform(
+      pixels * n.x,
+      pixels * t.x,
+      pixels * n.y,
+      pixels * t.y,
+      pixels * (-(n.x * a.x + n.y * a.y) - box.x),
+      pixels * (-(t.x * a.x + t.y * a.y) - box.y),
+    )
+    paintPicture(o, env)
+    return canvas
+  })
 }

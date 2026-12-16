@@ -4,7 +4,7 @@
  * band is in which it thins away towards the edge of the shape drawn for it.
  * The drawing is in `kinds/clouds.ts`.
  */
-import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from './motionDrawing'
+import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from './shownPicture'
 import { insideShape, rnd } from './motionGeometry'
 import type { Rgb } from './lightShafts'
 import type { Pt } from './motionKind'

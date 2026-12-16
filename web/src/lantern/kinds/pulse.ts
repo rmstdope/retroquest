@@ -5,11 +5,11 @@
  * bright paint lights up, so a generous shape is fine; its edge is soft.
  */
 import { defineKind } from '../motionKind'
-import type { PictureSource, SceneEnv } from '../motionKind'
+import type { SceneEnv } from '../motionKind'
 import { AMOUNT, FLOW, SPEED } from '../motionSettings'
 import { paintPicture } from '../motionDrawing'
 import { softLine } from '../shapeEdge'
-import { pictureKey, shownPicture } from '../spotFrame'
+import { fittedPicture } from '../spotFrame'
 
 /** How long one breath takes, as the period of its sine, in milliseconds at speed 1. */
 const BREATH_MS = 1100
@@ -35,19 +35,14 @@ export function flowBand(phase: number, t: number, flow: number): number {
   return 1 - Math.min(1, flow) * 0.85 * (1 - wave)
 }
 
-const hotCopies = new WeakMap<
-  PictureSource,
-  { key: string; canvas: OffscreenCanvas }
->()
+const hotCopies = new WeakMap<OffscreenCanvas, OffscreenCanvas>()
 
-/** The painting as shown multiplied by itself twice, so its bright paint stays bright and the rest falls away; made once a picture, its patches and size. */
+/** The painting as shown multiplied by itself twice, so its bright paint stays bright and the rest falls away; made once for each fitted copy of the picture. */
 function hotPicture(env: SceneEnv, pixels: number): OffscreenCanvas | null {
-  const source = env.source
-  const shown = shownPicture(env, pixels)
-  if (!source || !shown) return null
-  const key = `${pictureKey(source)}@${shown.width}x${shown.height}`
-  const kept = hotCopies.get(source)
-  if (kept && kept.key === key) return kept.canvas
+  const shown = fittedPicture(env, pixels)
+  if (!shown) return null
+  const kept = hotCopies.get(shown)
+  if (kept) return kept
   const hot = new OffscreenCanvas(shown.width, shown.height)
   const h = hot.getContext('2d')
   if (!h) return null
@@ -55,7 +50,7 @@ function hotPicture(env: SceneEnv, pixels: number): OffscreenCanvas | null {
   h.globalCompositeOperation = 'multiply'
   h.drawImage(shown, 0, 0)
   h.drawImage(shown, 0, 0)
-  hotCopies.set(source, { key, canvas: hot })
+  hotCopies.set(shown, hot)
   return hot
 }
 
@@ -68,8 +63,7 @@ export const pulse = defineKind({
   settings: [AMOUNT, SPEED, FLOW],
   pass: 'redraw',
   draw(c, layer, rect, env, { amount, speed, edge }) {
-    const source = env.source
-    if (!source || amount <= 0) return
+    if (!env.shown || amount <= 0) return
     const pixels = c.canvas ? c.canvas.width / env.width : 1
     const hot = hotPicture(env, pixels)
     const o = env.scratchContext(
@@ -83,7 +77,7 @@ export const pulse = defineKind({
     o.globalCompositeOperation = 'source-over'
     o.globalAlpha = 1
     o.clearRect(0, 0, env.width, env.height)
-    paintPicture(o, source, env)
+    paintPicture(o, env)
     o.globalCompositeOperation = 'lighter'
     o.globalAlpha = Math.min(1, strength * 0.6)
     o.drawImage(hot, 0, 0, env.width, env.height)

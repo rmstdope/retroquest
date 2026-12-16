@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectType } from '../motionEffects'
 import { createMotionScene } from '../roomMotionScene'
 import type { MotionSpec } from '../roomMotion'
-import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from '../motionDrawing'
+import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from '../shownPicture'
 import { seedRandom } from '@/testing/seededRandom'
 
 /** The top half of the picture, as the fortress entrance draws it. */
