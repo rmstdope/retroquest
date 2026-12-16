@@ -71,15 +71,15 @@
     },
     "act1-abandoned-shed-inside": {
       "text": "The inside of a small tool shed with wooden plan walls. In the room there is a broken shovel, a workbench, a number of crates. On top of the workbench stands a very small mysterious box. The shed door is ajar. There are shelves on one of the walls.",
-      "gameWas": "A rickety shed leans precariously at the edge of Willowbrook, its weathered boards creaking in the wind. Rusty tools and broken crates are scattered about a long workbench, and a thick layer of dust covers everything. Little light gets past the grimy boards, and the air smells of old earth and lamp oil.",
+      "gameWas": "The inside of a rickety shed at the edge of Willowbrook, in near-darkness: light comes only through thin cracks between the grimy boards. Rusty tools and broken crates are scattered about a long workbench, and a thick layer of dust covers everything. The air smells of old earth and lamp oil. No cat lies in view; at most a pair of eyes glints behind the crates.",
       "patches": {
         "fishing-rod-appears": {
           "text": "Add a simple wooden fishing rod on top of the shelf",
-          "gameWas": "Add the fishing rod to the picture."
+          "gameWas": "Add the fishing rod up on the dusty shelves."
         },
         "magnet-appears": {
           "text": "Add a small horseshoe shaped red and white magnet on the shelf",
-          "gameWas": "Add the magnet to the picture."
+          "gameWas": "Add the magnet up on the dusty shelves."
         }
       },
       "takeAreas": {
@@ -231,7 +231,7 @@
     },
     "act1-blacksmiths-forge": {
       "text": "A smoky forge. Coals glow in the hearth. The blacksmith stands next to an anvil with a hammer in his hand. He wears a rough undyed linen shirt, sleeves rolled past the elbow, under a scorched leather apron; forearms like fence posts, old burns on his knuckles. There is a small horseshoe on the wall.",
-      "gameWas": "A hot, smoky forge. Coals glow in the hearth and the anvil rings. Hinges, ploughshares and horseshoes hang from the walls, waiting to be mended or fetched, and Borin wipes his brow without putting down the hammer.",
+      "gameWas": "A hot, smoky forge. A log fire burns on the hearthstone, and not all of its smoke finds the chimney. A single horseshoe hangs on the wall. Borin stands between the fire and the anvil, his hammer in his hand, watching the fire.",
       "takeAreas": {
         "95": {
           "blacksmith": {
@@ -507,7 +507,7 @@
       "patches": {
         "key-appears": {
           "text": "Add a key on the rafter.",
-          "gameWas": "Add the key to the picture."
+          "gameWas": "Add the key lying in the straw on the floor, where it fell."
         }
       },
       "takeAreas": {
@@ -542,6 +542,180 @@
             "point": {
               "x": 1110,
               "y": 961
+            }
+          },
+          "key": {
+            "x": 966,
+            "y": 214,
+            "width": 62,
+            "height": 61
+          },
+          "scenery-chicken-coop-coop": {
+            "x": 444,
+            "y": 75,
+            "width": 1337,
+            "height": 578
+          },
+          "scenery-chicken-coop-nests": {
+            "x": 1140,
+            "y": 611,
+            "width": 348,
+            "height": 327
+          },
+          "scenery-chicken-coop-rafter": {
+            "x": 717,
+            "y": 230,
+            "width": 765,
+            "height": 77
+          }
+        },
+        "15": {
+          "chicken": {
+            "x": 254,
+            "y": 601,
+            "width": 716,
+            "height": 342
+          },
+          "egg": {
+            "x": 929,
+            "y": 906,
+            "width": 109,
+            "height": 120,
+            "point": {
+              "x": 997,
+              "y": 926
+            }
+          },
+          "exit-north": {
+            "x": 190,
+            "y": 309,
+            "width": 258,
+            "height": 276
+          },
+          "feather": {
+            "x": 1021,
+            "y": 939,
+            "width": 169,
+            "height": 94,
+            "point": {
+              "x": 1110,
+              "y": 961
+            }
+          },
+          "key": {
+            "x": 966,
+            "y": 214,
+            "width": 62,
+            "height": 61
+          },
+          "scenery-chicken-coop-coop": {
+            "x": 444,
+            "y": 75,
+            "width": 1337,
+            "height": 578
+          },
+          "scenery-chicken-coop-nests": {
+            "x": 1140,
+            "y": 611,
+            "width": 348,
+            "height": 327
+          },
+          "scenery-chicken-coop-rafter": {
+            "x": 717,
+            "y": 230,
+            "width": 765,
+            "height": 77
+          }
+        },
+        "16": {
+          "chicken": {
+            "x": 254,
+            "y": 601,
+            "width": 716,
+            "height": 342
+          },
+          "egg": {
+            "x": 929,
+            "y": 906,
+            "width": 109,
+            "height": 120,
+            "point": {
+              "x": 997,
+              "y": 926
+            }
+          },
+          "exit-north": {
+            "x": 190,
+            "y": 309,
+            "width": 258,
+            "height": 276
+          },
+          "feather": {
+            "x": 1021,
+            "y": 939,
+            "width": 169,
+            "height": 94,
+            "point": {
+              "x": 1110,
+              "y": 961
+            }
+          },
+          "key": {
+            "x": 966,
+            "y": 214,
+            "width": 62,
+            "height": 61
+          },
+          "scenery-chicken-coop-coop": {
+            "x": 444,
+            "y": 75,
+            "width": 1337,
+            "height": 578
+          },
+          "scenery-chicken-coop-nests": {
+            "x": 1140,
+            "y": 611,
+            "width": 348,
+            "height": 327
+          },
+          "scenery-chicken-coop-rafter": {
+            "x": 717,
+            "y": 230,
+            "width": 765,
+            "height": 77
+          }
+        },
+        "17": {
+          "chicken": {
+            "x": 254,
+            "y": 601,
+            "width": 716,
+            "height": 342
+          },
+          "egg": {
+            "x": 929,
+            "y": 906,
+            "width": 109,
+            "height": 120,
+            "point": {
+              "x": 997,
+              "y": 926
+            }
+          },
+          "exit-north": {
+            "x": 190,
+            "y": 309,
+            "width": 258,
+            "height": 276
+          },
+          "feather": {
+            "x": 641,
+            "y": 459,
+            "width": 264,
+            "height": 203,
+            "of": {
+              "width": 1920,
+              "height": 1080
             }
           },
           "key": {
@@ -607,7 +781,7 @@
         },
         "patches-appears": {
           "text": "Add a black cat to the picture.",
-          "gameWas": "Add Patches to the picture."
+          "gameWas": "Add Patches, a small cat with ginger, black and white patchwork fur."
         }
       },
       "takeAreas": {
@@ -1036,10 +1210,14 @@
             }
           },
           "stick": {
-            "x": 530,
-            "y": 825,
-            "width": 368,
-            "height": 103
+            "x": 878,
+            "y": 893,
+            "width": 282,
+            "height": 108,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
           },
           "vines": {
             "x": 289,
@@ -1080,7 +1258,7 @@
     },
     "act1-general-store": {
       "text": "A well stocked shop with the shutters half down. Rope, apples, armors and weapons are lined up neatly in the shelves in the gloom. There are price tags on everything. The shopkeeper stands by the shelves, stacking apples.\nThere is a box of matches on the bench.",
-      "gameWas": "A cluttered shop with the shutters half down. Rope, apples and trinkets crowd the shelves in the gloom. Hemlock stands at the window, watching the lane to the chapel.",
+      "gameWas": "A cluttered shop with the shutters half down. Rope, apples and trinkets crowd the shelves in the gloom. Hemlock stands at his counter, sorting apples, and keeps glancing at the lane to the chapel.",
       "patches": {
         "matches-gone": {
           "text": "Remove the box of matches from the picture.",
@@ -1322,7 +1500,7 @@
     },
     "act1-miras-hut": {
       "text": "The inside of a small hut hung with drying herbs: lavender, sage, and roots in bundles from the rafters. Shelves of bottles line the walls, every one labelled. Mira, the mysterious healer, a middle aged woman dressed in a hooded cloak, her face turned away, moves among them without looking, the way you move through your own kitchen.\nThere is a bookshelf against the farther wall. On one of its shelves stands a small, ancient amulet on a string.",
-      "gameWas": "A small hut hung with drying herbs: lavender, sage, and roots in bundles from the rafters. Shelves of bottles line the walls, every one labelled. Mira moves among them without looking, the way you move through your own kitchen.",
+      "gameWas": "A small hut hung with drying herbs: lavender, sage, and roots in bundles from the rafters. Shelves of bottles line the walls, every one labelled. Mira stands at the window with her back to you, tying a bundle of herbs in the light.",
       "takeAreas": {
         "28": {
           "ancient-amulet": {
@@ -1380,7 +1558,7 @@
     },
     "act1-old-mill": {
       "text": "A creaky windmill towers above, its sails turning slowly in the breeze. The scent of flour hangs in the air. Sunlight illuminates sacks of grain and a heavy millstone. The door to the mill is ajar and nside the mill, you notice a strange mechanism of black iron, whirring to itself, that doesn't belong to the mill's original design.",
-      "gameWas": "A creaky windmill towers above, its sails turning slowly in the breeze. Dusty gears and cobwebs fill the interior, and the scent of flour hangs in the air. Sunlight streams through broken windows, illuminating sacks of grain and a heavy millstone. Amidst the old workings, you notice a strange mechanism of black iron, whirring to itself, that doesn't belong to the mill's original design.",
+      "gameWas": "A creaky windmill towers above, its sails turning slowly in the breeze. In the yard below, sacks of grain slump against a stone wall beside a heavy millstone, and the scent of flour hangs in the air. Under the lean-to by the wall, you notice a strange mechanism of black iron, whirring to itself, that doesn't belong to the mill's original design.",
       "takeAreas": {
         "11": {
           "exit-east": {
@@ -1691,6 +1869,78 @@
             "width": 568,
             "height": 187
           }
+        },
+        "17": {
+          "exit-south": {
+            "x": 724,
+            "y": 905,
+            "width": 1196,
+            "height": 175,
+            "point": {
+              "x": 1243,
+              "y": 925
+            }
+          },
+          "exit-west": {
+            "x": 0,
+            "y": 134,
+            "width": 279,
+            "height": 476
+          },
+          "fisherman": {
+            "x": 1421,
+            "y": 377,
+            "width": 221,
+            "height": 429,
+            "point": {
+              "x": 1528,
+              "y": 473
+            }
+          },
+          "mothers-letter": {
+            "x": 1447,
+            "y": 815,
+            "width": 159,
+            "height": 93
+          },
+          "river": {
+            "x": 280,
+            "y": 467,
+            "width": 1076,
+            "height": 613,
+            "point": {
+              "x": 695,
+              "y": 595
+            }
+          },
+          "scenery-riverbank-bend": {
+            "x": 1041,
+            "y": 404,
+            "width": 361,
+            "height": 163
+          },
+          "scenery-riverbank-crate": {
+            "x": 1522,
+            "y": 640,
+            "width": 216,
+            "height": 176
+          },
+          "scenery-riverbank-reeds": {
+            "x": 0,
+            "y": 622,
+            "width": 577,
+            "height": 458,
+            "point": {
+              "x": 130,
+              "y": 844
+            }
+          },
+          "smooth-stone": {
+            "x": 789,
+            "y": 717,
+            "width": 568,
+            "height": 187
+          }
         }
       },
       "effects": {
@@ -1788,7 +2038,7 @@
     },
     "act1-the-dream": {
       "text": "It is dark, and it is raining hard. In the clouds, you can see the outlines of a cloaked man. You hear it beating on shutters, though you cannot see any. Thunder breaks so close that the dark shakes with it. Shadows drift past like smoke. A man’s hand reaches out of the dark, lifts a child and holds it against his shoulder, and then both of them are gone. Somewhere a slow tune climbs three notes and settles home again. A tall figure stands among the shadows. It has no face you can find. It is too far away to reach, and too close to be only a dream. It is whispering, at the very edge of hearing, and what it whispers is your name.",
-      "gameWas": "It is dark, and it is raining hard. You hear it beating on shutters, though you cannot see any. Thunder breaks so close that the dark shakes with it. Shadows drift past like smoke. A man’s hand reaches out of the dark, lifts a child and holds it against his shoulder, and then both of them are gone. Somewhere a slow tune climbs three notes and settles home again. A tall figure stands among the shadows. It has no face you can find. It is too far away to reach, and too close to be only a dream. It is whispering, at the very edge of hearing, and what it whispers is your name.",
+      "gameWas": "It is raining hard on a village street. Thunder breaks so close that the shutters shake with it. Shadows drift through the rain like smoke. In the street a man in a hooded cloak holds a child against his shoulder. His hood hides his face. Somewhere a slow tune climbs three notes and settles home again. Behind him a tall figure stands among the shadows. It has no face you can find. It is too far away to reach, and too close to be only a dream. It is whispering, at the very edge of hearing, and what it whispers is your name.",
       "takeAreas": {
         "13": {
           "dream-voice": {
