@@ -12,9 +12,9 @@ export const ripples = defineKind({
   settings: [AMOUNT, SPEED, STRENGTH],
   pass: 'redraw',
   draw(c, layer, rect, env, { amount, speed }) {
-    const source = env.source
-    if (!source) return
     if (amount <= 0) return
+    const source = env.flatSource()
+    if (!source) return
     const patches = source.patches?.() ?? []
     const t = env.clock
     const strength = env.setting(layer, 'strength')

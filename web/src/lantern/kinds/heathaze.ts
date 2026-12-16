@@ -31,9 +31,9 @@ export const heathaze = defineKind({
   settings: [AMOUNT, SPEED],
   pass: 'redraw',
   draw(c, _layer, rect, env, { amount, speed }) {
-    const source = env.source
-    if (!source) return
     if (amount <= 0) return
+    const source = env.flatSource()
+    if (!source) return
     const patches = source.patches?.() ?? []
     const { width, height } = env
     const drawnW = env.picture.width * env.cover()
