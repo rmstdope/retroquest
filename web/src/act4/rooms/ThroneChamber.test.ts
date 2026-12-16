@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { Game, dialogue } from '@/engine'
+import { appliedPatchIds } from '@/lantern/roomPatchState'
 import { Act4 } from '../Act4'
 import { ACT4_GOLDEN_PATH } from '../Act4GoldenPath'
 import {
@@ -71,6 +72,52 @@ function shattered(): Game {
   executeCommands(game, ['use lifelight elixir on prison'])
   return game
 }
+
+/** Each patch the picture shows now, lowest first, with the patch it is painted on. */
+function picture(game: Game): [string, string | undefined][] {
+  const act = new Act4()
+  const patches = act.roomPatches('ThroneChamber')
+  return appliedPatchIds(act, 'ThroneChamber', game.state).map((id) => [
+    id,
+    patches.find((patch) => patch.id === id)?.on,
+  ])
+}
+
+describe('ThroneChamber picture', () => {
+  it('leaves the tear and the prison as they are while Malakar is healed', () => {
+    expect(picture(healed())).toEqual([['malakar-healed', undefined]])
+  })
+
+  it.each([
+    [
+      'redemption',
+      healed,
+      ['say forgiveness to malakar', 'cast forgiveness on wound'],
+      'malakar-redeemed',
+    ],
+    [
+      'sacrifice',
+      shattered,
+      ['say sacrifice to malakar', 'use ancient amulet on wound'],
+      'malakar-kneeling',
+    ],
+  ])(
+    'paints the closed tear and Malakar over the broken prison after the %s ending',
+    (_ending, make, commands, malakar) => {
+      const game = make()
+      executeCommands(game, commands)
+
+      // Each patch is a part of a whole picture, surroundings and all, so it
+      // must be painted on what is under it or it paints the old state back.
+      expect(picture(game)).toEqual([
+        ['crystal-prison-shattered', undefined],
+        ['exit-north-open', undefined],
+        ['wound-closed', 'crystal-prison-shattered'],
+        [malakar, 'wound-closed'],
+      ])
+    },
+  )
+})
 
 /** The four speech blocks of the first talk, in order. */
 const OFFER_BLOCKS = [

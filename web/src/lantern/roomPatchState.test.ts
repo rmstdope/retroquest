@@ -370,10 +370,10 @@ describe('appliedPatchIds', () => {
       expect(order.indexOf(under), `${under} under ${over}`).toBeLessThan(
         order.indexOf(over),
       )
-    below('wound-closed', 'crystal-prison-shattered')
-    below('crystal-prison-shattered', 'malakar-healed')
+    below('crystal-prison-shattered', 'wound-closed')
     below('crystal-prison-shattered', 'wound-sealed')
-    below('crystal-prison-shattered', 'malakar-kneeling')
+    below('wound-closed', 'malakar-redeemed')
+    below('wound-closed', 'malakar-kneeling')
   })
 
   it('lists the forest path stick and snare as lying over the cut vines, the cut snare over the snare', () => {
