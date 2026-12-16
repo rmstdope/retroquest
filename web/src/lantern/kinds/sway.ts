@@ -53,7 +53,7 @@ export const sway = defineKind({
   settings: [AMOUNT, SPEED, WAVES],
   pass: 'redraw',
   draw(c, layer, _rect, env, { amount, speed, edge }) {
-    if (!env.source || amount <= 0) return
+    if (!env.shown || amount <= 0) return
     const points = spotPoints(layer, env)
     if (points.length < 3) return
     const f = shapeFrame(points)

@@ -38,9 +38,10 @@ import {
   boxRect,
   pointPosition,
 } from './motionGeometry'
-import { SAMPLE_HEIGHT, SAMPLE_WIDTH, shapePath } from './motionDrawing'
+import { shapePath } from './motionDrawing'
 import { layerEdge } from './shapeEdge'
-import { pictureReady } from './spotFrame'
+import { createShownPicture } from './shownPicture'
+import type { ShownPicture } from './shownPicture'
 
 export { boxRect, pointPosition }
 export type { PictureSize, PictureSource, Rect }
@@ -91,15 +92,8 @@ export function createMotionScene(): MotionScene {
   let height = BASE_HEIGHT
   let picture: PictureSize = { width: 16, height: 9 }
   let layers: Layer[] = []
-  let source: PictureSource | null = null
+  let shown: ShownPicture | null = null
   let scratch: OffscreenCanvas | null = null
-  /** A small copy of the painting and its patches as RGBA, for the beams' colours; null when it cannot be read, undefined when not yet made. */
-  let colours: Uint8ClampedArray | null | undefined
-  /** The painting with its patches laid into one canvas, and what it was made of; null until a redraw needs it. */
-  let flat: {
-    picture: PictureSource
-    patches: CanvasImageSource[]
-  } | null = null
   let clock = 0
   let carry = 0
 
@@ -119,38 +113,8 @@ export function createMotionScene(): MotionScene {
     get picture() {
       return picture
     },
-    get source() {
-      return source
-    },
-    /** One copy of the painting and its patches, made anew only when the patches that are on change. */
-    flatSource(): PictureSource | null {
-      const patches = source?.patches?.() ?? []
-      if (!source || patches.length === 0) {
-        flat = null
-        return source
-      }
-      const { image, width: w, height: h } = source
-      const made = flat?.patches
-      if (
-        flat &&
-        flat.picture.width === w &&
-        flat.picture.height === h &&
-        made?.length === patches.length &&
-        patches.every((patch, i) => patch === made[i])
-      )
-        return flat.picture
-      // The patches as they were just read, for a picture that cannot be copied.
-      const loose = { image, width: w, height: h, patches: () => patches }
-      // An image not decoded yet would be left blank in a copy that is kept.
-      if (typeof OffscreenCanvas === 'undefined' || !pictureReady(loose))
-        return loose
-      const canvas = new OffscreenCanvas(w, h)
-      const c = canvas.getContext('2d')
-      if (!c) return loose
-      c.drawImage(image, 0, 0, w, h)
-      for (const patch of patches) c.drawImage(patch, 0, 0, w, h)
-      flat = { picture: { image: canvas, width: w, height: h }, patches }
-      return flat.picture
+    get shown() {
+      return shown
     },
     get clock() {
       return clock
@@ -168,26 +132,8 @@ export function createMotionScene(): MotionScene {
     setting(layer: Layer, id: string): number {
       return settingValue(layer.spec.kind, layer.spec.settings, id)
     },
-    /** The small copy of the picture as shown (patches laid); null where it cannot be read, and not kept while the picture is not decoded yet. */
     pictureColours(): Uint8ClampedArray | null {
-      if (colours !== undefined) return colours
-      if (!source || typeof OffscreenCanvas === 'undefined') return null
-      try {
-        const sampler = new OffscreenCanvas(SAMPLE_WIDTH, SAMPLE_HEIGHT)
-        const c = sampler.getContext('2d')
-        if (!c) return null
-        c.drawImage(source.image, 0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
-        for (const patch of source.patches?.() ?? [])
-          c.drawImage(patch, 0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
-        const { data } = c.getImageData(0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
-        const middle = (SAMPLE_HEIGHT / 2) * SAMPLE_WIDTH + SAMPLE_WIDTH / 2
-        if (data[middle * 4 + 3] === 0) return null
-        colours = data
-        return data
-      } catch {
-        colours = null
-        return null
-      }
+      return shown?.colours() ?? null
     },
     scratchContext(
       w: number,
@@ -295,9 +241,7 @@ export function createMotionScene(): MotionScene {
 
   return {
     setSource(next) {
-      source = next
-      colours = undefined
-      flat = null
+      shown = next ? createShownPicture(next) : null
     },
     resize(w, h, pic) {
       if (
@@ -317,8 +261,8 @@ export function createMotionScene(): MotionScene {
       }
     },
     setEffects(specs, instant) {
-      // A patch may have been laid or lifted, so the beams read the picture anew.
-      colours = undefined
+      // A patch may have been laid or lifted.
+      shown?.refresh()
       const wanted = new Map(specs.map((s) => [keyOf(s), s]))
       for (const layer of layers) {
         layer.target = wanted.has(layer.key) ? 1 : 0
@@ -346,13 +290,14 @@ export function createMotionScene(): MotionScene {
     },
     draw(ctx) {
       ctx.clearRect(0, 0, width, height)
+      shown?.refresh()
       // What redraws the painting itself lies under every other layer, whatever
       // order the manifest lists them in, else it would paint over the glints,
       // mist and specks drawn before it; the flash comes first, so it never
       // hides the ripples' water.
-      const shown = layers.filter((l) => l.alpha > 0)
+      const visible = layers.filter((l) => l.alpha > 0)
       for (const pass of PASSES)
-        for (const layer of shown)
+        for (const layer of visible)
           if ((kindDef(layer.spec.kind).pass ?? 'over') === pass)
             drawLayer(ctx, layer)
     },

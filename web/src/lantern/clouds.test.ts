@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cloudCount, fadeBand, makePuffs, skyTint } from './clouds'
-import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from './motionDrawing'
+import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from './shownPicture'
 
 /** A rectangle as corners. */
 function corners(x0: number, y0: number, x1: number, y1: number) {

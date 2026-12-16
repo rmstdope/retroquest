@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   pictureColour,
-  pictureKey,
-  pictureReady,
   shapeFrame,
   spotPoints,
   towardsWhite,
 } from './spotFrame'
 import { fakeSceneEnv, spotLayer } from '@/testing/fakeSceneEnv'
-import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from './motionDrawing'
+import { SAMPLE_HEIGHT, SAMPLE_WIDTH } from './shownPicture'
 
 describe('shapeFrame', () => {
   const square = [
@@ -70,31 +68,5 @@ describe('towardsWhite', () => {
   it('lifts a colour the given share of the way to white', () => {
     expect(towardsWhite([0, 100, 255], 0.5)).toBe('128,178,255')
     expect(towardsWhite([10, 20, 30], 0)).toBe('10,20,30')
-  })
-})
-
-describe('pictureKey and pictureReady', () => {
-  const image = { naturalWidth: 100 } as unknown as CanvasImageSource
-  const door = {} as CanvasImageSource
-  const lamp = {} as CanvasImageSource
-
-  it('tells one picture, and one set of patches over it, from another', () => {
-    const plain = { image, width: 100, height: 50 }
-    const opened = { ...plain, patches: () => [door] }
-    const lit = { ...plain, patches: () => [door, lamp] }
-    const other = {
-      image: { naturalWidth: 100 } as unknown as CanvasImageSource,
-      width: 100,
-      height: 50,
-    }
-    const keys = [plain, opened, lit, other].map(pictureKey)
-    expect(new Set(keys).size).toBe(4)
-    expect(pictureKey({ ...plain })).toBe(keys[0])
-  })
-
-  it('is not ready while an image has not decoded', () => {
-    const loading = { naturalWidth: 0 } as unknown as CanvasImageSource
-    expect(pictureReady({ image: loading, width: 1, height: 1 })).toBe(false)
-    expect(pictureReady({ image, width: 1, height: 1 })).toBe(true)
   })
 })

@@ -5,7 +5,7 @@
  */
 import { defineKind } from '../motionKind'
 import { AMOUNT, SPEED } from '../motionSettings'
-import { shownPicture } from '../spotFrame'
+import { fittedPicture } from '../spotFrame'
 import { fadeOver } from '../shapeEdge'
 
 /** The height of the rows the shape is redrawn in, and the width of their pieces. */
@@ -36,7 +36,7 @@ export const waver = defineKind({
   draw(c, _layer, rect, env, { amount, speed, edge }) {
     if (amount <= 0) return
     const pixels = c.canvas ? c.canvas.width / env.width : 1
-    const shown = shownPicture(env, pixels)
+    const shown = fittedPicture(env, pixels)
     if (!shown) return
     const k = env.k()
     const t = env.clock * speed

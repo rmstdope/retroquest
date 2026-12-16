@@ -16,6 +16,7 @@ test('the lightning’s flare shows inside its shape and fades past its line', a
   const flare = await page.evaluate(async () => {
     const drawing = await import('/src/lantern/motionDrawing.ts')
     const edges = await import('/src/lantern/shapeEdge.ts')
+    const { createShownPicture } = await import('/src/lantern/shownPicture.ts')
     const { lightning } = await import('/src/lantern/kinds/lightning.ts')
     const width = 400
     const height = 200
@@ -28,7 +29,7 @@ test('the lightning’s flare shows inside its shape and fades past its line', a
       width,
       height,
       picture: { width, height },
-      source: { image: picture, width, height },
+      shown: createShownPicture({ image: picture, width, height }),
       clock: 0,
       layers: [],
       unit: () => 1,
@@ -69,7 +70,6 @@ test('the lightning’s flare shows inside its shape and fades past its line', a
       layer as never,
       layer.rect,
       env as never,
-      env.source,
       0.5,
       edges
         .layerEdge(lightning, layer as never, layer.rect, env as never)
