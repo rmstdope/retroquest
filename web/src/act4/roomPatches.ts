@@ -102,6 +102,8 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: "Add the servant's pendant to the picture.",
       area: 'servants-pendant',
       when: 'present',
+      // The pendant is left as the servants are freed, so it is painted on them.
+      on: 'trapped-servants-freed',
     },
   ],
   MirrorLabyrinth: [

@@ -361,7 +361,8 @@
         "id": "servants-pendant-appears",
         "title": "Servant's Pendant appears",
         "text": "Add the servant's pendant to the picture.",
-        "area": "servants-pendant"
+        "area": "servants-pendant",
+        "over": "trapped-servants-freed"
       }
     ]
   },
