@@ -168,6 +168,28 @@ describe('createShownPicture', () => {
     expect(patches).toHaveBeenCalledTimes(2)
   })
 
+  it('judges the colour sample once between refreshes, not once a speck', () => {
+    let looks = 0
+    const shown = createShownPicture({
+      image: {
+        get naturalWidth(): number {
+          looks++
+          return 100
+        },
+        naturalHeight: 100,
+      } as unknown as CanvasImageSource,
+      width: 100,
+      height: 100,
+    })
+    const first = shown.colours()
+    const once = looks
+    expect(shown.colours()).toBe(first)
+    expect(looks).toBe(once)
+    shown.refresh()
+    shown.colours()
+    expect(looks).toBeGreaterThan(once)
+  })
+
   it('lays the painting and then its patches, in order, over the box given', () => {
     const paint = {} as CanvasImageSource
     const door = {} as CanvasImageSource

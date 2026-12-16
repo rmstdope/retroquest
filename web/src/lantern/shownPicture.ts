@@ -81,6 +81,8 @@ export function createShownPicture(source: PictureSource): ShownPicture {
   let read: CanvasImageSource[] | null = null
   const flat: Kept<OffscreenCanvas> = {}
   const sample: Kept<Uint8ClampedArray | null> = {}
+  /** The colours as answered since the last refresh: they are asked for once a speck a frame. */
+  let answered: Uint8ClampedArray | null | undefined
 
   /** The patches that are on, as last read. */
   function patches(): CanvasImageSource[] {
@@ -92,6 +94,7 @@ export function createShownPicture(source: PictureSource): ShownPicture {
     return [source.image, ...patches()]
   }
 
+  /** `ShownPicture.lay`. */
   function lay(
     c: DrawingContext,
     x: number,
@@ -102,6 +105,7 @@ export function createShownPicture(source: PictureSource): ShownPicture {
     for (const image of images()) c.drawImage(image, x, y, w, h)
   }
 
+  /** `ShownPicture.keep`. */
   function keep<T>(
     kept: Kept<T>,
     size: string,
@@ -128,6 +132,25 @@ export function createShownPicture(source: PictureSource): ShownPicture {
       if (!c) return undefined
       lay(c, 0, 0, canvas.width, canvas.height)
       return canvas
+    })
+  }
+
+  /** The colour sample, made anew when the picture has changed. */
+  function sampled(): Uint8ClampedArray | null {
+    if (typeof OffscreenCanvas === 'undefined') return null
+    return keep(sample, '', () => {
+      try {
+        const sampler = new OffscreenCanvas(SAMPLE_WIDTH, SAMPLE_HEIGHT)
+        const c = sampler.getContext('2d')
+        if (!c) return undefined
+        lay(c, 0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
+        const { data } = c.getImageData(0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
+        // A clear middle means the painting was not there to draw: ask again.
+        const middle = (SAMPLE_HEIGHT / 2) * SAMPLE_WIDTH + SAMPLE_WIDTH / 2
+        return data[middle * 4 + 3] === 0 ? undefined : data
+      } catch {
+        return null
+      }
     })
   }
 
@@ -166,24 +189,12 @@ export function createShownPicture(source: PictureSource): ShownPicture {
       }
     },
     colours() {
-      if (typeof OffscreenCanvas === 'undefined') return null
-      return keep(sample, '', () => {
-        try {
-          const sampler = new OffscreenCanvas(SAMPLE_WIDTH, SAMPLE_HEIGHT)
-          const c = sampler.getContext('2d')
-          if (!c) return undefined
-          lay(c, 0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
-          const { data } = c.getImageData(0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
-          // A clear middle means the painting was not there to draw: ask again.
-          const middle = (SAMPLE_HEIGHT / 2) * SAMPLE_WIDTH + SAMPLE_WIDTH / 2
-          return data[middle * 4 + 3] === 0 ? undefined : data
-        } catch {
-          return null
-        }
-      })
+      if (answered === undefined) answered = sampled()
+      return answered
     },
     refresh() {
       read = null
+      answered = undefined
     },
   }
 }
