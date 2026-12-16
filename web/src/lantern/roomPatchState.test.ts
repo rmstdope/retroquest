@@ -477,3 +477,22 @@ describe('appliedPatchIds', () => {
     },
   )
 })
+
+describe('overlapping patches', () => {
+  it.each([
+    [Act1, 'VegetableField', 'withered-carrot-taken', 'withered-carrot-fresh'],
+    [Act1, 'ChickenCoop', 'feather-taken', 'egg-taken'],
+    [Act2, 'MountainPath', 'walking-stick-taken', 'mountain-flower-taken'],
+    [Act3, 'DragonsHall', 'sigils-dimmed', 'dragons-scale-appears'],
+    [Act4, 'MemoryVault', 'memory-orbs-whole', 'exit-east-open'],
+    [Act4, 'ParentsVault', 'memories-dimmed', 'exit-north-open'],
+  ])(
+    'lay in the order the picture needs (%o %s)',
+    (make, room, under, over) => {
+      const patches = new make()
+        .roomPatches(room)
+        .filter((patch) => patch.id === under || patch.id === over)
+      expect(layeredIds(patches)).toEqual([under, over])
+    },
+  )
+})

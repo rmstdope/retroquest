@@ -1,6 +1,11 @@
 /** A picture's stack of patches: the layers and twins it gives, and what makes it wrong. */
 import { describe, expect, it } from 'vitest'
-import { stackPatches, stackProblems, type ImagePatch } from './ImagePatch'
+import {
+  overlapProblems,
+  stackPatches,
+  stackProblems,
+  type ImagePatch,
+} from './ImagePatch'
 
 /** A patch `id` with `rest` of its declaration. */
 function patch(id: string, rest: Partial<ImagePatch> = {}): ImagePatch {
@@ -106,6 +111,7 @@ describe('stackProblems', () => {
     ['on', patch('a', { on: 'gone' })],
     ['above', patch('a', { above: ['gone'] })],
     ['alsoOn', patch('a', { alsoOn: 'gone' })],
+    ['apart', patch('a', { apart: ['gone'] })],
   ])('names a patch whose %s is no patch of the picture', (_field, a) => {
     expect(stackProblems([a])).toEqual(['a names gone, which is no patch here'])
   })
@@ -122,5 +128,52 @@ describe('stackProblems', () => {
       patch('b', { above: ['a'] }),
     ])
     expect(problems).toContain('a lies above itself')
+  })
+})
+
+describe('overlapProblems', () => {
+  /** Every pair overlaps. */
+  const all = (): boolean => true
+
+  it('names two overlapping patches that neither is placed on or above the other', () => {
+    expect(overlapProblems([patch('a'), patch('b')], all)).toEqual([
+      'a and b overlap, and neither is placed on or above the other',
+    ])
+  })
+
+  it('leaves patches that do not overlap', () => {
+    expect(overlapProblems([patch('a'), patch('b')], () => false)).toEqual([])
+  })
+
+  it.each([
+    ['painted on', patch('b', { on: 'a' })],
+    ['above', patch('b', { above: ['a'] })],
+    ['declared apart from', patch('b', { apart: ['a'] })],
+  ])('accepts a patch %s the other', (_how, b) => {
+    expect(overlapProblems([patch('a'), b], all)).toEqual([])
+    expect(overlapProblems([b, patch('a')], all)).toEqual([])
+  })
+
+  it('accepts a place said through a third patch', () => {
+    const declared = [
+      patch('a'),
+      patch('b', { above: ['a'] }),
+      patch('c', { on: 'b' }),
+    ]
+    expect(overlapProblems(declared, all)).toEqual([])
+  })
+
+  it('asks a twin, which lies on its cover, to be placed against what else is painted on it', () => {
+    const problems = overlapProblems(
+      [
+        patch('pebble', { alsoOn: 'lit' }),
+        patch('lit', { coversPicture: true }),
+        patch('moss', { on: 'lit', above: ['pebble'] }),
+      ],
+      all,
+    )
+    expect(problems).toEqual([
+      'moss and lit-pebble overlap, and neither is placed on or above the other',
+    ])
   })
 })

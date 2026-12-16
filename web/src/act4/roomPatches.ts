@@ -57,6 +57,7 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the ward stone fragment to the picture.',
       area: 'ward-stone-fragment',
       when: 'present',
+      above: ['exit-east-open', 'ward-stones-dark'],
     },
     {
       id: 'guardians-chain-appears',
@@ -64,6 +65,7 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: "Add the guardian's chain to the picture.",
       area: 'guardians-chain',
       when: 'present',
+      above: ['exit-north-open', 'ward-stones-dark'],
     },
     {
       id: 'guardians-essence-appears',
@@ -79,6 +81,8 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       area: 'ward-stones',
       when: (c) =>
         c.state.getStoryFlag(FLAG_ACT4_SHATTERED_WARD_GUARDIANS_COMPLETED),
+      // The essence's glow reaches onto a stone; the darkened stone stays dark.
+      above: ['guardians-essence-appears'],
     },
   ],
   OuterCourtyard: [
@@ -95,6 +99,7 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Show the servants freed from their trap and standing free.',
       area: 'trapped-servants',
       when: (c) => c.state.getStoryFlag(FLAG_ACT4_SERVANTS_FREED),
+      above: ['exit-north-open'],
     },
     {
       id: 'servants-pendant-appears',
@@ -134,6 +139,7 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add True Self to the picture.',
       area: 'true-self',
       when: 'present',
+      above: ['exit-north-closed'],
     },
   ],
   HallOfEchoes: [
@@ -173,6 +179,7 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Remove Whispers from the picture.',
       area: 'whispers',
       when: 'absent',
+      above: ['exit-up-open'],
     },
     {
       id: 'exit-up-open',
@@ -212,6 +219,7 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Show the way east open and passable.',
       area: 'exit-east',
       when: 'present',
+      above: ['memory-orbs-whole'],
     },
     {
       id: 'shadow-of-the-past-revealed',
@@ -219,6 +227,7 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Show the shadow of the past in its full shape.',
       area: 'shadow-of-the-past',
       when: (c) => c.state.getStoryFlag(FLAG_ACT4_SHADOW_REVEAL_HEARD),
+      above: ['memory-orbs-whole'],
     },
     {
       id: 'memory-orbs-whole',
@@ -235,6 +244,7 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Show the way north open and passable.',
       area: 'exit-north',
       when: 'present',
+      above: ['memories-dimmed'],
     },
     {
       id: 'memories-dimmed',
@@ -290,6 +300,8 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
         ]),
       // Also shows with the prison still whole.
       above: ['crystal-prison-shattered'],
+      // Each of the three is an ending of its own.
+      apart: ['wound-sealed', 'malakar-kneeling'],
     },
     {
       id: 'wound-sealed',
@@ -298,6 +310,7 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       area: 'wound',
       when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_JUSTICE]),
       on: 'crystal-prison-shattered',
+      apart: ['malakar-kneeling'],
     },
     {
       id: 'malakar-kneeling',
