@@ -17,7 +17,9 @@ const HAZE_EDGE_PX = 1.5
  * Heat haze's module: the picture inside the layer's shape redrawn in rows
  * pushed sideways by the climbing waves. Each row is drawn in short columns,
  * each stretched or squeezed between the push at its two sides, which it
- * shares with its neighbours, so the row stays in one piece.
+ * shares with its neighbours, so the row stays in one piece. Each column also
+ * leans from the push at its top to the push at its bottom, so upright edges
+ * bend smoothly from one row to the next.
  * The push is strongest low in the shape and fades towards its top, its sides
  * and its very bottom, except along a side or the bottom that lies on the
  * picture's own visible edge, where it stays strong. It redraws the picture,
@@ -47,27 +49,44 @@ export const heathaze = defineKind({
     const fadeRight = !onEdge(rect.x + rect.w, Math.min(width, left + drawnW))
     const fadeBottom = !onEdge(rect.y + rect.h, Math.min(height, top + drawnH))
     for (let y = rect.y; y < rect.y + rect.h; y += HAZE_ROW_PX) {
-      const vertical = hazeEnvelope((y - rect.y) / rect.h, fadeBottom)
       const sy = ((y - top) / drawnH) * source.height
-      // How far the picture at `x` in this row is pushed.
-      const pushAt = (x: number): number => {
+      // How far the picture at `x` on the line `atY` is pushed.
+      const pushAt = (x: number, atY: number): number => {
+        const vertical = hazeEnvelope((atY - rect.y) / rect.h, fadeBottom)
         const horizontal = Math.min(
           fadeLeft ? hazeSide((x - rect.x) / rect.w) : 1,
           fadeRight ? hazeSide((rect.x + rect.w - x) / rect.w) : 1,
         )
         return (
-          hazePush(y - rect.y, x - rect.x, env.clock, amount, env.k(), speed) *
+          hazePush(
+            atY - rect.y,
+            x - rect.x,
+            env.clock,
+            amount,
+            env.k(),
+            speed,
+          ) *
           vertical *
           horizontal
         )
       }
-      let startPush = pushAt(rect.x)
+      let startTop = pushAt(rect.x, y)
+      let startBottom = pushAt(rect.x, y + HAZE_ROW_PX)
       for (let x = rect.x; x < rect.x + rect.w; x += HAZE_COLUMN_PX) {
         const w = Math.min(HAZE_COLUMN_PX, rect.x + rect.w - x)
-        const endPush = pushAt(x + w)
+        const endTop = pushAt(x + w, y)
+        const endBottom = pushAt(x + w, y + HAZE_ROW_PX)
+        // The push half way down the row at the column's two sides, and how far
+        // the column leans for each pixel down, so it meets the rows above and below.
+        const startPush = (startTop + startBottom) / 2
+        const endPush = (endTop + endBottom) / 2
+        const lean =
+          (startBottom - startTop + endBottom - endTop) / (2 * HAZE_ROW_PX)
         const dw = w + endPush - startPush
         // The overlap takes as much more of the painting, so it stretches nothing.
         const reach = 1 + HAZE_COLUMN_OVERLAP_PX / w
+        c.save()
+        c.transform(1, 0, lean, 1, -lean * (y + HAZE_ROW_PX / 2), 0)
         drawStrip(
           c,
           source,
@@ -85,7 +104,9 @@ export const heathaze = defineKind({
             dh: HAZE_ROW_PX + 0.2,
           },
         )
-        startPush = endPush
+        c.restore()
+        startTop = endTop
+        startBottom = endBottom
       }
     }
   },

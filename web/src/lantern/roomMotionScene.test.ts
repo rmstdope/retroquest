@@ -587,6 +587,75 @@ describe("the title picture's kinds", () => {
     expect(pushedApart).toBeGreaterThan(0)
   })
 
+  it('leaves no step in the heat haze between one row and the next', () => {
+    const scene = sceneOf(1280, 720)
+    scene.setSource(SOURCE)
+    scene.setEffects([{ kind: 'heathaze', ...SPOT }], true)
+    /** Where one column of one row lands on the canvas: its two sides at its top and at its bottom. */
+    interface Strip {
+      sx: number
+      top: number
+      topSides: number[]
+      bottomSides: number[]
+    }
+    let worst = 0
+    let compared = 0
+    for (let t = 0; t < 20; t++) {
+      scene.step(70)
+      const strips: Strip[] = []
+      // Follow the canvas's sideways shear, x' = x + shear·y + shift.
+      let shear = 0
+      let shift = 0
+      const saved: [number, number][] = []
+      scene.draw(
+        fakeContext({
+          save: () => saved.push([shear, shift]),
+          restore: () => {
+            ;[shear, shift] = saved.pop() ?? [0, 0]
+          },
+          transform: (
+            a: number,
+            b: number,
+            c: number,
+            d: number,
+            e: number,
+            f: number,
+          ) => {
+            expect([a, b, d, f]).toEqual([1, 0, 1, 0])
+            shift += e
+            shear += c
+          },
+          drawImage: (...call: number[]) => {
+            const [, sx, , , , dx, dy, dw] = call
+            const at = (y: number): number[] =>
+              [dx, dx + dw].map((x) => x + shear * y + shift)
+            // A row is 4 pixels high; what is drawn past that lies under the next.
+            strips.push({
+              sx,
+              top: dy,
+              topSides: at(dy),
+              bottomSides: at(dy + 4),
+            })
+          },
+        }),
+      )
+      for (const upper of strips) {
+        const lower = strips.find(
+          (s) => s.sx === upper.sx && Math.abs(s.top - upper.top - 4) < 1e-6,
+        )
+        if (!lower) continue
+        upper.bottomSides.forEach((x, side) => {
+          worst = Math.max(worst, Math.abs(x - lower.topSides[side]))
+        })
+        compared++
+      }
+    }
+    expect(compared).toBeGreaterThan(100)
+    // A column leans as one, so where its two sides differ about a pixel is
+    // left over; straight rows jumped by more than four.
+    expect(worst).toBeLessThan(1.5)
+  })
+
   it('draws the heat haze under the glints, whatever order the manifest lists them in', () => {
     const scene = run(['glints', 'heathaze'], undefined, 400)
     const calls: string[] = []
