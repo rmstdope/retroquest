@@ -2501,4 +2501,17 @@ describe('the painting redrawn with patches on', () => {
     expect(first).not.toBe(PAINTING)
     expect(bare.every((call) => call[0] === PAINTING)).toBe(true)
   })
+
+  it('keeps no copy while a patch has not decoded, so none is left blank in it', () => {
+    const late = { naturalWidth: 0, naturalHeight: 0 }
+    const patch = late as unknown as CanvasImageSource
+    const frame = patched('heathaze', [patch])
+    const loose = frame()
+    expect(flattened).toEqual([])
+    expect(loose.some((call) => call[0] === patch)).toBe(true)
+    late.naturalWidth = 3840
+    late.naturalHeight = 2160
+    expect(frame().every((call) => call[0] !== patch)).toBe(true)
+    expect(flattened.map((call) => call[1])).toEqual([PAINTING, patch])
+  })
 })

@@ -40,6 +40,7 @@ import {
 } from './motionGeometry'
 import { SAMPLE_HEIGHT, SAMPLE_WIDTH, shapePath } from './motionDrawing'
 import { layerEdge } from './shapeEdge'
+import { pictureReady } from './spotFrame'
 
 export { boxRect, pointPosition }
 export type { PictureSize, PictureSource, Rect }
@@ -128,18 +129,20 @@ export function createMotionScene(): MotionScene {
         flat = null
         return source
       }
+      const { image, width: w, height: h } = source
       const made = flat?.patches
       if (
         flat &&
+        flat.picture.width === w &&
+        flat.picture.height === h &&
         made?.length === patches.length &&
         patches.every((patch, i) => patch === made[i])
       )
         return flat.picture
-      const { image, width: w, height: h } = source
       // The patches as they were just read, for a picture that cannot be copied.
       const loose = { image, width: w, height: h, patches: () => patches }
-      // A picture that is not decoded yet gives no size to copy at.
-      if (typeof OffscreenCanvas === 'undefined' || w <= 1 || h <= 1)
+      // An image not decoded yet would be left blank in a copy that is kept.
+      if (typeof OffscreenCanvas === 'undefined' || !pictureReady(loose))
         return loose
       const canvas = new OffscreenCanvas(w, h)
       const c = canvas.getContext('2d')
