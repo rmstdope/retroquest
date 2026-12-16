@@ -1,6 +1,8 @@
 /** What is in a room right now that a named area of its picture can mark. */
 import { describe, expect, it } from 'vitest'
 import { Act1 } from '@/act1/Act1'
+import { Act3 } from '@/act3/Act3'
+import { FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED } from '@/act3/Act3StoryFlags'
 import { Game } from '@/engine'
 import { SharpKnife } from '@/act1/items/SharpKnife'
 import { Vines } from '@/act1/items/Vines'
@@ -54,6 +56,21 @@ describe('areaThingsOf', () => {
     const declared = declaredAreas('Act1', 'VillageSquare').map((a) => a.id)
     for (const thing of areaThingsOf(act, 'VillageSquare', game.state))
       expect(declared).toContain(thing.areaId)
+  })
+
+  it('lists one thing for an area several of the same things share', () => {
+    const act = new Act3()
+    const game = new Game([act])
+    const things = areaThingsOf(act, 'FumarolePassages', game.state)
+    expect(things.filter((t) => t.areaId === 'vent-stone')).toHaveLength(1)
+
+    game.state.setStoryFlag(FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED, true)
+    game.state.currentRoom = game.state.allRooms.SubmergedAntechamber
+    executeCommands(game, ['search'])
+    const ids = areaThingsOf(act, 'SubmergedAntechamber', game.state).map(
+      (t) => t.areaId,
+    )
+    expect(ids.filter((id) => id === 'lantern-bracket')).toHaveLength(1)
   })
 
   it('drops a thing that has been taken', () => {
