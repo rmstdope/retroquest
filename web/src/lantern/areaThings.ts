@@ -35,7 +35,13 @@ function areaIdOrNull(act: Act, thing: Item | Character): string | null {
   }
 }
 
-/** The things and ways out in room `roomKey` now, for the picture of the room (with a `variant`, that other picture's titles); none for a room the state does not hold. */
+/**
+ * The things and ways out in room `roomKey` now, for the picture of the room
+ * (with a `variant`, that other picture's titles); none for a room the state
+ * does not hold. Each area is listed once: several of the same thing (three
+ * vent stones) share one area of the picture, and the last stands for them,
+ * as it does for the picture's patches (`appliedPatchIds`).
+ */
 export function areaThingsOf(
   act: Act,
   roomKey: string,
@@ -86,5 +92,6 @@ export function areaThingsOf(
       place,
     })
   }
-  return things
+  // A Map keeps each area's first position in the list and its last thing.
+  return [...new Map(things.map((thing) => [thing.areaId, thing])).values()]
 }
