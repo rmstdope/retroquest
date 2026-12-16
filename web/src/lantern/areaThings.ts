@@ -39,7 +39,8 @@ function areaIdOrNull(act: Act, thing: Item | Character): string | null {
  * The things and ways out in room `roomKey` now, for the picture of the room
  * (with a `variant`, that other picture's titles); none for a room the state
  * does not hold. Each area is listed once: several of the same thing (three
- * vent stones) share one area of the picture, and the first stands for them.
+ * vent stones) share one area of the picture, and the last stands for them,
+ * as it does for the picture's patches (`appliedPatchIds`).
  */
 export function areaThingsOf(
   act: Act,
@@ -56,7 +57,6 @@ export function areaThingsOf(
     ]),
   )
   const things: AreaThing[] = []
-  const listed = new Set<string>()
   for (const character of room.characters) {
     const areaId = areaIdOrNull(act, character)
     if (areaId === null) continue
@@ -69,8 +69,7 @@ export function areaThingsOf(
   }
   for (const item of room.items) {
     const areaId = areaIdOrNull(act, item)
-    if (areaId === null || listed.has(areaId)) continue
-    listed.add(areaId)
+    if (areaId === null) continue
     const scenery = areaId.startsWith('scenery-')
     things.push({
       areaId,
@@ -93,5 +92,6 @@ export function areaThingsOf(
       place,
     })
   }
-  return things
+  // A Map keeps each area's first position in the list and its last thing.
+  return [...new Map(things.map((thing) => [thing.areaId, thing])).values()]
 }

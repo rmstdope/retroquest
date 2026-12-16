@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { Act1 } from '@/act1/Act1'
 import { Act3 } from '@/act3/Act3'
+import { PrismLantern } from '@/act3/items/PrismLantern'
 import { FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED } from '@/act3/Act3StoryFlags'
 import { Game } from '@/engine'
 import { SharpKnife } from '@/act1/items/SharpKnife'
@@ -71,6 +72,19 @@ describe('areaThingsOf', () => {
       (t) => t.areaId,
     )
     expect(ids.filter((id) => id === 'lantern-bracket')).toHaveLength(1)
+  })
+
+  it('keeps the bracket unmounted while one is still empty, as the picture does', () => {
+    const act = new Act3()
+    const game = new Game([act])
+    game.state.setStoryFlag(FLAG_ACT3_TIDEWARD_SIGILS_COMPLETED, true)
+    game.state.currentRoom = game.state.allRooms.SubmergedAntechamber
+    game.state.inventory.push(new PrismLantern())
+    executeCommands(game, ['search', 'use prism lantern with bracket'])
+    const things = areaThingsOf(act, 'SubmergedAntechamber', game.state)
+    expect(things.find((t) => t.areaId === 'lantern-bracket')?.name).toBe(
+      'Lantern Bracket',
+    )
   })
 
   it('drops a thing that has been taken', () => {
