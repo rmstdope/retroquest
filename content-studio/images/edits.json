@@ -1944,6 +1944,66 @@
         }
       },
       "effects": {
+        "current": {
+          "title": "Flowing water",
+          "on": true,
+          "settings": {
+            "amount": 0.45,
+            "speed": 1.05
+          },
+          "spot": [
+            [
+              [
+                0.5632,
+                0.3973
+              ],
+              [
+                0.5632,
+                0.4447
+              ],
+              [
+                0.2479,
+                0.5362
+              ],
+              [
+                0.291,
+                0.9102
+              ],
+              [
+                0.376,
+                0.9986
+              ],
+              [
+                0.7689,
+                0.9926
+              ],
+              [
+                0.7604,
+                0.9389
+              ],
+              [
+                0.4038,
+                0.7504
+              ],
+              [
+                0.4085,
+                0.6963
+              ],
+              [
+                0.6658,
+                0.5596
+              ],
+              [
+                0.7417,
+                0.4467
+              ]
+            ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
+        },
         "dust": {
           "title": "Dust",
           "on": true,
@@ -1967,14 +2027,126 @@
             "amount": 1,
             "speed": 1
           }
+        },
+        "ripples": {
+          "title": "Pond ripples",
+          "on": true,
+          "settings": {
+            "amount": 2.4,
+            "speed": 2.3,
+            "strength": 0.55
+          },
+          "spot": [
+            [
+              [
+                0.5601,
+                0.3965
+              ],
+              [
+                0.5654,
+                0.4421
+              ],
+              [
+                0.2447,
+                0.5286
+              ],
+              [
+                0.2791,
+                0.8269
+              ],
+              [
+                0.3857,
+                0.9988
+              ],
+              [
+                0.7885,
+                0.9987
+              ],
+              [
+                0.7871,
+                0.9482
+              ],
+              [
+                0.4043,
+                0.7537
+              ],
+              [
+                0.4126,
+                0.6976
+              ],
+              [
+                0.5196,
+                0.665
+              ],
+              [
+                0.7373,
+                0.4455
+              ]
+            ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "water": {
+          "title": "Running water",
+          "on": false,
+          "settings": {
+            "amount": 1,
+            "speed": 1
+          }
         }
       }
     },
     "act1-road-to-greendale": {
       "text": "The main road out of Willowbrook runs east under old oaks, their branches meeting overhead. The way is well trodden, lined with wildflowers and fallen leaves. A merchant's cart stands beside the road. Next to the card is the merchant and his mare.\nBehind one of the oaks on the left, you can see the tip of a rusty saw blade.",
-      "gameWas": "The main road out of Willowbrook runs east under old oaks, their branches meeting overhead. The way is well trodden, lined with wildflowers and fallen leaves. A merchant's cart stands at the roadside, and his thin grey mare grazes beside it on three good shoes.",
+      "gameWas": "The main road out of Willowbrook runs east under old oaks, their branches meeting overhead. The way is well trodden, lined with wildflowers and fallen leaves. A merchant's cart stands at the roadside, and his thin grey mare grazes beside it on three good shoes. North of the road the land climbs onto the edge of the moor: heather, and still brown pools.",
+      "partStyle": null,
       "takeAreas": {
         "59": {
+          "exit-west": {
+            "x": 0,
+            "y": 271,
+            "width": 231,
+            "height": 582
+          },
+          "merchant": {
+            "x": 1296,
+            "y": 555,
+            "width": 112,
+            "height": 287
+          },
+          "rusty-saw": {
+            "x": 485,
+            "y": 944,
+            "width": 354,
+            "height": 97,
+            "point": {
+              "x": 786,
+              "y": 958
+            }
+          },
+          "scenery-road-to-greendale-cart": {
+            "x": 1117,
+            "y": 569,
+            "width": 281,
+            "height": 195
+          },
+          "scenery-road-to-greendale-mare": {
+            "x": 1109,
+            "y": 592,
+            "width": 113,
+            "height": 261
+          },
+          "scenery-road-to-greendale-oaks": {
+            "x": 0,
+            "y": 0,
+            "width": 1045,
+            "height": 701
+          }
+        },
+        "60": {
           "exit-west": {
             "x": 0,
             "y": 271,
@@ -2835,9 +3007,93 @@
     },
     "act1-village-square": {
       "text": "The heart of Willowbrook, a medieval village: cobblestones around an old stone fountain, and a weathered notice board covered in faded announcements. The text is unreadable. Half the market stalls stand empty. The people at the others keep their voices down, and stop talking when you pass. All the people are dressed in medieval clothes. No one is wearing a hat.",
-      "gameWas": "The heart of Willowbrook: cobblestones around an old stone fountain, and a weathered notice board covered in faded announcements. Half the market stalls stand empty. The people at the others keep their voices down, and stop talking when you pass.",
+      "gameWas": "The heart of Willowbrook: cobblestones around an old stone fountain, and a weathered notice board covered in faded announcements. The market is busy, but the talk at the stalls is low, and it stops when you pass.",
       "takeAreas": {
         "25": {
+          "bucket": {
+            "x": 1641,
+            "y": 871,
+            "width": 279,
+            "height": 169
+          },
+          "exit-east": {
+            "x": 1689,
+            "y": 387,
+            "width": 222,
+            "height": 518
+          },
+          "exit-north": {
+            "x": 799,
+            "y": 270,
+            "width": 299,
+            "height": 185
+          },
+          "exit-west": {
+            "x": 0,
+            "y": 301,
+            "width": 231,
+            "height": 564
+          },
+          "motion-water": {
+            "x": 793,
+            "y": 457,
+            "width": 300,
+            "height": 378
+          },
+          "old-notice": {
+            "x": 1261,
+            "y": 562,
+            "width": 65,
+            "height": 56
+          },
+          "scenery-village-square-cobblestones": {
+            "x": 343,
+            "y": 844,
+            "width": 1358,
+            "height": 206,
+            "point": {
+              "x": 1310,
+              "y": 904
+            }
+          },
+          "scenery-village-square-fountain": {
+            "x": 674,
+            "y": 457,
+            "width": 552,
+            "height": 509
+          },
+          "scenery-village-square-market-stalls": {
+            "x": 1554,
+            "y": 376,
+            "width": 297,
+            "height": 607,
+            "point": {
+              "x": 1650,
+              "y": 511
+            }
+          },
+          "scenery-village-square-notice-board": {
+            "x": 1226,
+            "y": 531,
+            "width": 183,
+            "height": 154,
+            "point": {
+              "x": 1360,
+              "y": 642
+            }
+          },
+          "villager": {
+            "x": 239,
+            "y": 537,
+            "width": 146,
+            "height": 366,
+            "point": {
+              "x": 304,
+              "y": 629
+            }
+          }
+        },
+        "27": {
           "bucket": {
             "x": 1641,
             "y": 871,
@@ -2965,13 +3221,17 @@
                 0.773148
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         }
       }
     },
     "act1-village-well": {
       "text": "An old stone well stands between the field and the forge, its stones worn smooth by countless hands. The water below lies foul, dark and still and have a greenish light over it. Moss creeps up the sides.",
-      "gameWas": "An old stone well stands between the field and the forge, its stones worn smooth by countless hands. The water below lies dark and still, and a faint sour smell hangs in the cool, damp air. Moss creeps up the sides.",
+      "gameWas": "An old stone well stands between the field and the forge, its stones worn smooth by countless hands. A narrow stone shaft drops into darkness, and the water lies far below, out of reach. Moss creeps up the sides.",
       "patches": {
         "well-purified": {
           "text": "Change the greenish color of the water to dark blue",
@@ -11769,7 +12029,11 @@
                 0.6622
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         },
         "glints": {
           "title": "Moon glints",
@@ -11805,7 +12069,11 @@
                 0.9816
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         },
         "leaves": {
           "title": "Leaves",
@@ -11841,7 +12109,44 @@
                 1
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "moonglow": {
+          "title": "The moon's glow",
+          "on": true,
+          "settings": {
+            "amount": 2.7,
+            "glow": 2.45,
+            "speed": 1.25
+          },
+          "spot": [
+            [
+              [
+                0.3512,
+                0.0269
+              ],
+              [
+                0.6358,
+                0.0235
+              ],
+              [
+                0.6371,
+                0.3253
+              ],
+              [
+                0.3538,
+                0.3261
+              ]
+            ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         },
         "ripples": {
           "title": "Pond ripples",
@@ -11878,7 +12183,39 @@
                 1
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "stars": {
+          "title": "Twinkling stars",
+          "on": true,
+          "settings": {
+            "amount": 5,
+            "speed": 3
+          },
+          "spot": [
+            [
+              [
+                0.5121,
+                0.3684
+              ],
+              [
+                0.1845,
+                0.0051
+              ],
+              [
+                0.7467,
+                0.0045
+              ]
+            ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         }
       },
       "zoom": {
