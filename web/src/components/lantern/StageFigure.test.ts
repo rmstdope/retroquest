@@ -9,13 +9,19 @@ import { useNarrationStore } from '@/stores/useNarrationStore'
 const smith = { name: 'Blacksmith', src: '/blacksmith.png' }
 
 function figure(
-  props: Partial<{ loaded: boolean; away: boolean; nobody: boolean }> = {},
+  props: Partial<{
+    loaded: boolean
+    away: boolean
+    nobody: boolean
+    over: boolean
+  }> = {},
 ) {
   return mount(StageFigure, {
     props: {
       figure: props.nobody ? null : smith,
       loaded: props.loaded ?? true,
       away: props.away ?? false,
+      over: props.over ?? false,
     },
   })
 }
@@ -30,6 +36,14 @@ describe('StageFigure', () => {
     const w = figure()
     expect(w.get('img').attributes('src')).toBe('/blacksmith.png')
     expect(w.get('b').text()).toBe('Blacksmith')
+  })
+
+  it.each([
+    [false, 'lq-figure'],
+    [true, 'lq-figure-over'],
+  ])('leaves a finished dialog (%s) by the transition %s', (over, name) => {
+    const w = figure({ over })
+    expect(w.find('transition-stub').attributes('name')).toBe(name)
   })
 
   it('stands nothing when nobody is speaking', () => {

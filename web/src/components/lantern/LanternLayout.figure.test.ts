@@ -12,6 +12,7 @@ import {
   SHORT_QUERY,
   SIDES_QUERY,
 } from '@/composables/useMediaQuery'
+import { READING_TIME_MAX_MS } from '@/lantern/stageSpeech'
 
 /** Where the speaker's figure stands in the layout: which screens show it, and the room the words make for it. */
 describe('LanternLayout: the speaker on the stage', () => {
@@ -118,6 +119,17 @@ describe('LanternLayout: the speaker on the stage', () => {
     await talk()
     expect(figure().exists()).toBe(false)
     expect(madeRoom().exists()).toBe(false)
+  })
+
+  it('takes the speaker away once the dialog is over, keeping the room', async () => {
+    await mountOn(laptop)
+    vi.useFakeTimers()
+    await talk()
+    expect(figure().exists()).toBe(true)
+    await vi.advanceTimersByTimeAsync(READING_TIME_MAX_MS)
+    expect(figure().exists()).toBe(false)
+    expect(madeRoom().exists()).toBe(true)
+    vi.useRealTimers()
   })
 
   it('puts the figure away with the words while an arrival is told', async () => {

@@ -3285,6 +3285,7 @@ watch(namesBlocked, (blocked) => {
             :figure="speaker.figure.value"
             :loaded="speaker.loaded.value"
             :away="arrival.active"
+            :over="speaker.over.value"
             :box="figureStyle"
             @load="speaker.onLoad"
             @error="speaker.onError"

@@ -982,3 +982,80 @@ describe('a narrated move whose picture is still changing', () => {
     expect(FakeAudio.all).toHaveLength(0)
   })
 })
+
+describe('what the portrait needs to know of the voices', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    setActivePinia(createPinia())
+    FakeAudio.all = []
+  })
+  afterEach(() => vi.useRealTimers())
+
+  /** A store narrating turn 1 with `units`. */
+  function narrating(
+    units: NarrationUnit[],
+  ): ReturnType<typeof useNarrationStore> {
+    const narration = useNarrationStore()
+    narration.setAudioFactory((src) => new FakeAudio(src))
+    narration.begin(1, units, 'act1')
+    return narration
+  }
+
+  it('is still speaking while a voice plays or is still to come', () => {
+    const narration = narrating([voiced(), voiced()])
+    expect(narration.stillSpeaking).toBe(true)
+    last().onended!()
+    expect(narration.stillSpeaking).toBe(true)
+    vi.advanceTimersByTime(1000)
+    last().onended!()
+    expect(narration.stillSpeaking).toBe(false)
+  })
+
+  it('knows which units have a voice, during and after the turn', () => {
+    const narration = narrating([voiced(), silent])
+    expect(narration.voiced(1, 0)).toBe(true)
+    expect(narration.voiced(1, 1)).toBe(false)
+    expect(narration.voiced(1, -1)).toBe(false)
+    last().onended!()
+    expect(narration.voiced(1, 0)).toBe(true)
+    expect(narration.voiced(1, 1)).toBe(false)
+    expect(narration.voiced(2, 0)).toBe(false)
+  })
+
+  it('counts Elior’s own words as unit -1', () => {
+    const narration = useNarrationStore()
+    narration.setAudioFactory((src) => new FakeAudio(src))
+    narration.begin(1, [voiced()], 'act1', false, -1, clip(1))
+    expect(narration.voiced(1, -1)).toBe(true)
+  })
+
+  it('says a turn read to its end was not cut short', () => {
+    const narration = narrating([voiced()])
+    last().onended!()
+    expect(narration.cutShort(1)).toBe(false)
+  })
+
+  it.each(['hurry', 'skipAll'] as const)(
+    'says a turn whose talking %s ended was cut short',
+    (how) => {
+      const narration = narrating([voiced(), silent])
+      narration[how]()
+      expect(narration.stillSpeaking).toBe(false)
+      expect(narration.cutShort(1)).toBe(true)
+    },
+  )
+
+  it('forgets a hurry in the middle once a later voice has finished', () => {
+    const narration = narrating([voiced(), voiced()])
+    narration.hurry()
+    vi.advanceTimersByTime(1000)
+    last().onended!()
+    expect(narration.cutShort(1)).toBe(false)
+  })
+
+  it('says a turn gone on past its last voice by skipTo was cut short', () => {
+    const narration = narrating([voiced(), silent])
+    narration.skipTo(1)
+    expect(narration.cutShort(1)).toBe(true)
+  })
+})

@@ -684,3 +684,37 @@ describe('useStageSpeechStore: a talk that changes the scene partway', () => {
     expect(reached).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('useStageSpeechStore: lines a press brought up early', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    setActivePinia(createPinia())
+  })
+  afterEach(() => vi.useRealTimers())
+
+  const two = `${say('Mira', 'Hello.')}\n\n${say('Mira', 'Goodbye.')}`
+
+  it('marks the newest line a press showed before its time', () => {
+    const speech = useStageSpeechStore()
+    speech.observe(turn(two, 'Mira'))
+    speech.revealAll()
+    expect(speech.hurried(speech.visible.at(-1)!.key)).toBe(true)
+  })
+
+  it('marks nothing when the lines came in their own time', () => {
+    const speech = useStageSpeechStore()
+    speech.observe(turn(two, 'Mira'))
+    vi.runAllTimers()
+    speech.revealAll()
+    expect(speech.hurried(speech.visible.at(-1)!.key)).toBe(false)
+  })
+
+  it('marks nothing when a new turn shows the rest of the last one', () => {
+    const speech = useStageSpeechStore()
+    speech.observe(turn(two, 'Mira'))
+    speech.observe(turn(say('Mira', 'Again.'), 'Mira'))
+    expect(speech.conversation!.lines.some((l) => speech.hurried(l.key))).toBe(
+      false,
+    )
+  })
+})
