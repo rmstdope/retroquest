@@ -177,20 +177,17 @@ import type { SaveSlot } from '@/types/bridge'
  * The left side is the narration paper: the turns since the last room change
  * (`useNarrationPaper`), each told as one bubble per paragraph like the speech
  * on the right (`StoryTurn`); every bubble and line on the picture fades away
- * 5 s after it has been read, its room closing (`useFadeOnceRead`), and the
- * Hide goes once none is left; the command is not echoed (the journal keeps it), and
+ * 5 s after it has been read, its room closing (`useFadeOnceRead`);
+ * the command is not echoed (the journal keeps it), and
  * quest news told in the middle leaves nothing here. The newest turn grows as
  * the narrator reaches each part and, when it is taller than the room under
- * the plate, scrolls with a "More below" pill. One "▾ Hide" on its own line at the bottom centre of the picture (or N)
- * clears both the narrator's bubbles and
- * the speech, leaving a "▴ Show" tab in its place; the tab, N
- * or the next turn that tells something
- * brings both back as they were, and every turn is read in the Journal.
+ * the plate, scrolls with a "More below" pill. Nothing hides the words by
+ * hand: they fade by themselves, and every turn is read in the Journal.
  * Under about 1100 px wide (a laptop window too narrow for two sides, and
  * every phone's picture stage) there is no side for speech: the cards and the
  * chat-style lines share one column over the picture, in the order they
  * happened (`ColumnTurn`), about 620px wide in the middle on a laptop window
- * and across the picture on a phone, down to the same Hide and Show.
+ * and across the picture on a phone, down to just above the bag.
  * Whoever said the newest line stands at the lower right of the picture as
  * their upright painting (`StageFigure`, `useStageFigure`), sized from the
  * picture and above the belt; the speech, or the one column, keeps to their
@@ -198,9 +195,9 @@ import type { SaveSlot } from '@/types/bridge'
  * picture to stand on.
  * The first time the player walks into a room its arrival is told on the
  * middle of the picture instead (`ArrivalOnPicture`, `useArrivalStore`): the
- * words are clear (no Hide or Show) and the bubbles come back when the
+ * words are clear and the bubbles come back when the
  * arrival clears (the room itself having been told in the middle). Enter or Space goes on, a click on the
- * picture too; the tab, an action or typing clear it at once.
+ * picture too; an action or typing clear it at once.
  * A phone (a touch screen whose shorter side is under 600 px) is played
  * sideways: held upright it shows only the turn page (`TurnPage`) over the
  * game, which waits behind it, inert and unchanged (the layout does not
@@ -540,12 +537,10 @@ const storyEl = ref<HTMLElement | null>(null)
 const mainEl = ref<HTMLElement | null>(null)
 const paperEl = ref<HTMLElement | null>(null)
 const contentEl = ref<HTMLElement | null>(null)
-const tabEl = ref<HTMLButtonElement | null>(null)
 
 /** The narration paper of the stage, a column of cards (see `useNarrationPaper`). */
 const paper = useNarrationPaper(
   () => game.turns,
-  () => stageKey.value,
   () => staged.value,
   () => twoSides.value,
   // A talk that moves Elior keeps the cards before it until its scene changes (`scene.cut`).
@@ -557,84 +552,10 @@ const paper = useNarrationPaper(
 const storyTurns = computed(() =>
   staged.value ? paper.shownTurns.value : game.turns,
 )
-/** The paper is slid down, leaving its tab. */
+/** The paper is out of sight, while an arrival is told on the picture. */
 const paperAway = computed(
-  () =>
-    staged.value &&
-    paper.visible.value &&
-    (paper.hidden.value || arrival.active),
+  () => staged.value && paper.visible.value && arrival.active,
 )
-/**
- * Something is on the picture for the one Hide to clear: the narrator's
- * cards, or on the two-sided laptop stage the speech beside them, with a line
- * of them not yet faded away.
- */
-const wordsVisible = computed(
-  () =>
-    (paper.visible.value || (twoSides.value && speech.visible.length > 0)) &&
-    fading.live.value > 0,
-)
-/** The "▾ Hide": the words are showing and no arrival holds them away. */
-const showHide = computed(
-  () =>
-    staged.value &&
-    wordsVisible.value &&
-    !paper.hidden.value &&
-    !arrival.active,
-)
-/** The "▴ Show" that brings the words back (not during an arrival). */
-const showTab = computed(
-  () =>
-    staged.value && wordsVisible.value && paper.hidden.value && !arrival.active,
-)
-/** The Hide button, which hands focus to the tab. */
-const hideEl = ref<HTMLButtonElement | null>(null)
-
-/** Hide the words (the column, or both sides); focus goes to the tab they leave. */
-async function hidePaper(): Promise<void> {
-  paper.hide()
-  await nextTick()
-  tabEl.value?.focus()
-}
-
-/**
- * Hide or show the words from a key (N). Focus on the Hide or inside
- * the cards follows to the tab when they go, and focus on the tab follows to
- * Hide when they come back; focus anywhere else (the command box) stays.
- */
-function setWordsHidden(hide: boolean): void {
-  const active = document.activeElement
-  const focusWasInside =
-    !!active && (active === hideEl.value || !!paperEl.value?.contains(active))
-  const focusWasOnTab = !!active && active === tabEl.value
-  if (hide) paper.hide()
-  else paper.show()
-  if (focusWasInside && hide) void nextTick(() => tabEl.value?.focus())
-  else if (focusWasOnTab && !hide) void showPaper()
-}
-
-/** Bring the paper back; focus goes to its Hide button. */
-async function showPaper(): Promise<void> {
-  // The tab also ends an arrival told on the picture, which holds the paper away.
-  clearArrival()
-  paper.show()
-  await nextTick()
-  hideEl.value?.focus()
-}
-
-/** The keys N steers: only on the stage, only with words (or the tab) to steer. */
-function onPaperKey(event: KeyboardEvent): void {
-  if (event.key !== 'n' && event.key !== 'N') return
-  if (event.defaultPrevented || event.repeat) return
-  if (event.ctrlKey || event.metaKey || event.altKey) return
-  if (!staged.value || !wordsVisible.value || dialogOpen()) return
-  // An arrival on the picture holds the paper away; Enter, Space or the tab end it.
-  if (arrival.active) return
-  const target = event.target instanceof Element ? event.target : null
-  if (target?.closest('input, textarea, select, [contenteditable]')) return
-  event.preventDefault()
-  setWordsHidden(!paper.hidden.value)
-}
 /** The picture's size when the manifest does not say: the game's own coordinate space. */
 const DEFAULT_PICTURE_SIZE = PICTURE_SPACE
 
@@ -643,17 +564,14 @@ const namesUp = computed(
   () => names.showing && scene.phase === 'idle' && !namesBlocked(),
 )
 /**
- * Changes when what the names keep clear of moves: the words, the Hide or Show
- * that comes and goes with them (new words bring the Hide back without the
- * paper changing), the "Use … with" strip, a bag picture's caption, a window,
- * the names' own count.
+ * Changes when what the names keep clear of moves: the words (new ones can
+ * come without the paper changing, once all had faded), the "Use … with"
+ * strip, a bag picture's caption, a window, the names' own count.
  */
 const namesRelayout = computed(() =>
   [
     paper.visible.value,
-    paper.hidden.value,
-    showHide.value,
-    showTab.value,
+    fading.live.value > 0,
     !!belt.hand,
     beltCaption.value?.label ?? '',
     arrival.active,
@@ -1058,7 +976,6 @@ function onNarrationKey(event: KeyboardEvent): void {
     inField: !!target?.closest('input, textarea, select, [contenteditable]'),
     onControl: !!target?.closest('button, a, [role="button"], summary'),
     ...aimOf(target),
-    onPaperTab: !!target?.closest('.lq-paper-tab'),
     inOpenList: !!target?.closest('[aria-expanded="true"]'),
     scene: scene.turn !== null,
     // News held while the lines before it are read takes the keys as if it were up.
@@ -1121,7 +1038,6 @@ onMounted(() => {
   resizeLanding.start()
   document.addEventListener('keydown', noteEmptyBoxEnter, true)
   document.addEventListener('keydown', onNarrationKey)
-  document.addEventListener('keydown', onPaperKey)
   document.addEventListener('keydown', onNamesInputKey)
   document.addEventListener('keydown', onBeltKey)
   document.addEventListener('keydown', onJourneyKey)
@@ -1208,7 +1124,6 @@ watch(
 onUnmounted(() => {
   document.removeEventListener('keydown', noteEmptyBoxEnter, true)
   document.removeEventListener('keydown', onNarrationKey)
-  document.removeEventListener('keydown', onPaperKey)
   document.removeEventListener('keydown', onNamesInputKey)
   document.removeEventListener('keydown', onBeltKey)
   document.removeEventListener('keydown', onJourneyKey)
@@ -1255,13 +1170,8 @@ const presentation = useLanternPresentation({
 
 /** The whole game (the hold to skip listens for presses in it). */
 const rootEl = ref<HTMLElement | null>(null)
-/** The lines on the picture (narrator's and speech) fade away once read, held while the words are hidden; `live` counts those left. */
-const fading = useFadeOnceRead(
-  rootEl,
-  FADING_LINES,
-  () => paper.hidden.value,
-  FADING_COLUMNS,
-)
+/** The lines on the picture (narrator's and speech) fade away once read; `live` counts those left. */
+const fading = useFadeOnceRead(rootEl, FADING_LINES, FADING_COLUMNS)
 // The columns read which lines are out of sight from it, never from the DOM.
 provide(FADE_LEDGER, fading.ledger)
 /**
@@ -1915,8 +1825,7 @@ watch(ring, (open) => {
   if (!open) ringTop.value = null
 })
 /**
- * Where the caption lies: centred over the belt, one line higher while a Hide
- * or Show button stands above the belt (over the words, like the ring); while
+ * Where the caption lies: centred over the belt, just above it; while
  * a ring opened from the belt is up, above that ring's top, so it never lies
  * over the ring.
  */
@@ -1931,18 +1840,13 @@ function captionStyle(): Record<string, string> {
     const top = stage.top + ring.value.layer.top + ringTop.value
     return { left, bottom: `${parent.bottom - top + 6}px` }
   }
-  const lift = showHide.value || showTab.value ? ' + var(--lq-hide-line)' : ''
-  return {
-    left,
-    bottom: `calc(${parent.bottom - belt.top + 6}px${lift})`,
-  }
+  return { left, bottom: `${parent.bottom - belt.top + 6}px` }
 }
 
 /**
- * How far up from the foot of the open ring's layer the belt covers it, with
- * the Hide or Show button standing above the belt, on a ring opened from the
- * belt (0 on a ring opened on the picture): the ring's reason line stands
- * above that, clear of the belt's pictures and of that button (rq-te96).
+ * How far up from the foot of the open ring's layer the belt covers it, on a
+ * ring opened from the belt (0 on a ring opened on the picture): the ring's
+ * reason line stands above that, clear of the belt's pictures (rq-te96).
  */
 function ringFootClear(): number {
   void windowTick.value
@@ -1951,14 +1855,8 @@ function ringFootClear(): number {
   const stage = stageEl.value?.getBoundingClientRect()
   const belt = beltEl.value?.root?.getBoundingClientRect()
   if (!stage || !belt) return 0
-  const top = Math.min(
-    belt.top,
-    ...[hideEl.value, tabEl.value].flatMap((el) =>
-      el ? [el.getBoundingClientRect().top] : [],
-    ),
-  )
   const foot = stage.top + open.layer.top + open.layer.height
-  return Math.max(0, foot - top)
+  return Math.max(0, foot - belt.top)
 }
 
 /** A thing of the picture is pressed, at `at` in the window by `event` (whose click is then marked taken, when what is in hand is sent): send what is in hand to it, or open its ring, if the game takes a move and the words have settled. `onMark` says the press is on the thing's own mark or name, which may stand over another way. */
@@ -2700,9 +2598,6 @@ const FULLSCREEN_KEY_HELP = '\nF — full screen on or off\n'
 /** Help's line for the key that opens the feedback window (laptop only). */
 const FEEDBACK_KEY_HELP = '\nF2 — send feedback\n'
 
-/** Help's line for the key that hides the narration paper (laptop only). */
-const NARRATION_KEY_HELP = '\nN — hide or show the words\n'
-
 /** Help's heading for the section that teaches playing without typing. */
 const PLAYING_WITHOUT_TYPING_HEADING = '[bold]Playing without typing:[/bold]\n'
 
@@ -2759,7 +2654,6 @@ const infoHtml = computed(() => {
     (laptop.value
       ? renderMarkup(ESCAPE_KEY_HELP) +
         (fullscreen.supported ? renderMarkup(FULLSCREEN_KEY_HELP) : '') +
-        renderMarkup(NARRATION_KEY_HELP) +
         renderMarkup(FEEDBACK_KEY_HELP)
       : '') +
     music.buildAttributionHtml()
@@ -3133,7 +3027,7 @@ watch(namesBlocked, (blocked) => {
 
 <template>
   <div ref="rootEl" class="lq-root">
-    <!-- Outside the game's wrappers, which go inert or hidden (a turn page, ▾ Hide, another tab): the words are still told. -->
+    <!-- Outside the game's wrappers, which go inert or hidden (a turn page, another tab): the words are still told. -->
     <StoryAnnouncer :turns="game.turns" />
     <HoldRing v-if="holdRing" :spot="holdRing" :still="motionReduced()" />
     <!-- The game, out of reach (and untouched) while a phone is held upright. -->
@@ -3316,7 +3210,7 @@ watch(namesBlocked, (blocked) => {
               @cancel="cancelHand"
             />
           </div>
-          <!-- The caption of the picture pointed at: over the words, above the belt and the Hide or Show button; the marks and names keep clear of it. -->
+          <!-- The caption of the picture pointed at: over the words, above the belt; the marks and names keep clear of it. -->
           <div
             v-if="beltCaption"
             class="lq-belt-caption"
@@ -3390,7 +3284,7 @@ watch(namesBlocked, (blocked) => {
             v-if="figureShown && section === 'story'"
             :figure="speaker.figure.value"
             :loaded="speaker.loaded.value"
-            :away="paper.hidden.value || arrival.active"
+            :away="arrival.active"
             :box="figureStyle"
             @load="speaker.onLoad"
             @error="speaker.onError"
@@ -3398,8 +3292,8 @@ watch(namesBlocked, (blocked) => {
           <StageSpeech
             v-if="twoSides"
             v-show="section === 'story'"
-            class="lq-above-hide"
-            :away="paper.hidden.value || arrival.active"
+            class="lq-above-belt"
+            :away="arrival.active"
           />
           <div
             v-show="
@@ -3420,8 +3314,8 @@ watch(namesBlocked, (blocked) => {
                 ? {
                     top: `${cardsTop}px`,
                     bottom: sideways
-                      ? 'calc(var(--lq-hide-line) + 60px + var(--lq-belt-h))'
-                      : `calc(${boxRoom}px + var(--lq-belt-h) + var(--lq-hide-line) + 12px)`,
+                      ? 'calc(60px + var(--lq-belt-h))'
+                      : `calc(${boxRoom}px + var(--lq-belt-h) + 12px)`,
                   }
                 : {}),
               ...wordsCursor,
@@ -3482,37 +3376,6 @@ watch(namesBlocked, (blocked) => {
               More below <span aria-hidden="true">↓</span>
             </button>
           </div>
-          <div
-            v-if="staged"
-            v-show="section === 'story'"
-            class="lq-paper-tabrow"
-          >
-            <button
-              v-if="showHide"
-              ref="hideEl"
-              type="button"
-              class="lq-words-hide"
-              data-lq-obstacle="panel"
-              :title="laptop ? 'Hide the words (N)' : undefined"
-              :aria-keyshortcuts="laptop ? 'N' : undefined"
-              @click="hidePaper"
-            >
-              ▾ Hide
-            </button>
-            <button
-              v-if="showTab"
-              ref="tabEl"
-              type="button"
-              class="lq-paper-tab"
-              data-lq-obstacle="panel"
-              :title="laptop ? 'Show the words (N)' : undefined"
-              :aria-keyshortcuts="laptop ? 'N' : undefined"
-              @click="showPaper"
-            >
-              ▴ Show
-            </button>
-          </div>
-
           <!-- The typing box on a screen with no picture stage (the short mouse window's text page); on the stage it stands in the picture. Typing clears an arrival on the picture. -->
           <CommandBox
             v-if="typingOpen && !staged"
@@ -3766,8 +3629,8 @@ watch(namesBlocked, (blocked) => {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  /* Clipped, not just hidden: a hidden paper slid below the stage (or a
-     scrollIntoView inside it) must never scroll the whole page up. */
+  /* Clipped, not just hidden: a scrollIntoView inside the stage must never
+     scroll the whole page up. */
   overflow: clip;
   display: flex;
   flex-direction: column;
@@ -3902,13 +3765,12 @@ watch(namesBlocked, (blocked) => {
     opacity calc(0.2s * var(--lq-motion)) ease,
     visibility 0s linear calc(0.2s * var(--lq-motion));
 }
-/* The one column (a phone, a narrow laptop) keeps the hint in the cards, so
-   while a turn is read the cards keep the hint's room below the words. Written
-   as specific as the cards' own `padding: 0`, which would otherwise win (rq-x720);
-   with the cards' story end padding it ends the words exactly where the
-   let-go story's blank room ends them, so nothing moves when the reading ends.
-   Two sides need no room: the hint sits on the Hide line below the cards. */
-.lq-staged .lq-story-wrap.lq-cards.lq-one-column.lq-hint-room {
+/* The hint stays in the cards, under the newest one, so while a turn is read
+   the cards keep the hint's room below the words. Written as specific as the
+   cards' own `padding: 0`, which would otherwise win (rq-x720); with the cards'
+   story end padding it ends the words exactly where the let-go story's blank
+   room ends them, so nothing moves when the reading ends. */
+.lq-staged .lq-story-wrap.lq-cards.lq-hint-room {
   padding-bottom: calc(var(--lq-hint-room) - var(--lq-cards-story-end));
 }
 .lq-cards .lq-narration-hint {
@@ -3924,15 +3786,6 @@ watch(namesBlocked, (blocked) => {
 }
 .lq-cards .lq-narration-hint.lq-hint-raised {
   bottom: 56px;
-}
-/* A laptop with two sides: the hint leaves the cards for the Hide's own line
-   below them, at the Hide's height (28px tall, 6px above the actions; the
-   cards end the Hide line and 12px above the actions), so it never lies over
-   the newest card. More below stays in the cards, so the hint never rises. */
-.lq-wide .lq-cards:not(.lq-one-column) .lq-narration-hint,
-.lq-wide .lq-cards:not(.lq-one-column) .lq-narration-hint.lq-hint-raised {
-  bottom: calc(6px - var(--lq-hide-line) - 12px);
-  line-height: 16px;
 }
 /* One column over the picture, on a laptop window too narrow for two sides:
    in the middle, about 620px wide, so lines stay a comfortable length and the
@@ -3952,7 +3805,7 @@ watch(namesBlocked, (blocked) => {
   max-width: 620px;
 }
 /* The phone: the plate across the top, then the one column across the width
-   (8px margins) down to the Hide line above the folded bar; the sheet is over the picture. */
+   (8px margins) down to the folded bar; the sheet is over the picture. */
 .lq-phone .lq-story-wrap.lq-cards.lq-one-column {
   --lq-portrait: 32px;
   position: relative;
@@ -3960,7 +3813,7 @@ watch(namesBlocked, (blocked) => {
   width: auto;
   flex: 1 1 0;
   min-height: 0;
-  margin: 0 8px var(--lq-hide-line);
+  margin: 0 8px;
 }
 .lq-phone-plate {
   position: relative;
@@ -3973,33 +3826,12 @@ watch(namesBlocked, (blocked) => {
 .lq-phone-plate :deep(.lq-room-name) {
   white-space: normal;
 }
-/* The stage: one Hide on its own slim line at the foot of the picture, just
-   above the actions (the laptop's row, the phone's folded bar), the words
-   ending above it; hidden, the "▴ Show" tab rests in its place. Both sit at
-   the bottom centre. */
-.lq-staged {
-  --lq-hide-line: 40px;
+.lq-above-belt {
+  margin-bottom: calc(var(--lq-belt-h, 0px) + var(--lq-actions-h, 0px));
 }
-.lq-staged .lq-paper-tab {
-  right: auto;
-  left: 50%;
-  transform: translateX(-50%);
-}
-.lq-above-hide {
-  margin-bottom: calc(
-    var(--lq-hide-line) + var(--lq-belt-h, 0px) + var(--lq-actions-h, 0px)
-  );
-}
-/* The belt stands at the foot of the picture, and the words and the buttons over them rise above it. */
-.lq-staged .lq-paper-tabrow {
-  transform: translateY(
-    calc(-1 * (var(--lq-belt-h, 0px) + var(--lq-actions-h, 0px)))
-  );
-}
+/* The belt stands 16px above the foot of the picture here, and the one column ends 8px above it. */
 .lq-phone .lq-story-wrap.lq-cards.lq-one-column {
-  margin-bottom: calc(
-    var(--lq-hide-line) + var(--lq-belt-h, 0px) + var(--lq-actions-h, 0px)
-  );
+  margin-bottom: calc(24px + var(--lq-belt-h, 0px) + var(--lq-actions-h, 0px));
 }
 /* The strip saying what the next press does: under the top row, in the middle of the picture. */
 .lq-stage .lq-hand-strip {
@@ -4010,30 +3842,6 @@ watch(namesBlocked, (blocked) => {
 }
 .lq-phone .lq-stage .lq-hand-strip {
   top: calc(var(--lq-plate-h, 108px) + 16px);
-}
-.lq-words-hide {
-  position: absolute;
-  left: 50%;
-  bottom: 6px;
-  transform: translateX(-50%);
-  height: 28px;
-  padding: 0 14px;
-  border: 1px solid var(--lq-line);
-  border-radius: 14px;
-  background: var(--lq-raised);
-  color: var(--lq-muted);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.2);
-}
-.lq-words-hide:hover {
-  color: var(--lq-fg);
-}
-.lq-words-hide:focus-visible,
-.lq-paper-tab:focus-visible {
-  outline: 2px solid var(--lq-accent);
-  outline-offset: 2px;
 }
 /* The menu button where the stage has no row of buttons (a tall stage, the text page): in the corner, over the page. */
 .lq-float-menu {
@@ -4091,33 +3899,6 @@ watch(namesBlocked, (blocked) => {
   display: flex;
   flex-direction: column;
   gap: calc(18px * var(--lq-density));
-}
-/* A zero-height row on the edge of the actions, so the tab rests on them. */
-.lq-paper-tabrow {
-  position: relative;
-  z-index: var(--lq-z-page-paper-tab-row);
-  flex: 0 0 0;
-}
-/* The row (and the actions after it) rests at the foot of the stage when
-   nothing in the flow above it takes the room: no words yet, or the column
-   of a laptop window lying over the picture. */
-.lq-paper-tabrow {
-  margin-top: auto;
-}
-.lq-paper-tab {
-  position: absolute;
-  right: 16px;
-  bottom: 0;
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid var(--lq-line);
-  border-bottom: none;
-  border-radius: 10px 10px 0 0;
-  background: color-mix(in srgb, var(--lq-surface) 96%, transparent);
-  color: var(--lq-accent-text);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
 }
 .lq-stage-box,
 .lq-stage-note {

@@ -164,16 +164,13 @@ describe('LanternLayout: the arrival on the picture', () => {
     vi.unstubAllGlobals()
   })
 
-  it('tells a first visit on the picture, with the story aside and neither Hide nor tab', async () => {
+  it('tells a first visit on the picture, with the story aside', async () => {
     const w = await ready()
     await run('go north')
     expect(card(w)).toContain('A green garden.')
     expect(card(w)).toContain('Click to continue · Hold to skip')
     expect(w.find('[data-testid="arrival-bar"]').exists()).toBe(false)
     expect(storyAside(w)).toBe(true)
-    // Both sides are clear, so there is nothing to hide or show.
-    expect(w.find('.lq-paper-tab').exists()).toBe(false)
-    expect(w.find('.lq-words-hide').exists()).toBe(false)
   })
 
   /** A storage that keeps the saves for the test, so a game can be saved and loaded. */
@@ -255,7 +252,6 @@ describe('LanternLayout: the arrival on the picture', () => {
     await vi.advanceTimersByTimeAsync(1)
     expect(card(w)).toBe('')
     expect(slidAside(w)).toBe(false)
-    expect(w.find('.lq-paper-tab').exists()).toBe(false)
     // The room was told in the middle, and the command is not echoed.
     expect(w.get('.lq-story').text()).not.toContain('› go north')
     expect(w.get('.lq-story').text()).not.toContain('A green garden.')
@@ -305,14 +301,6 @@ describe('LanternLayout: the arrival on the picture', () => {
     expect(card(w)).toBe('')
     expect(useNarrationStore(pinia).isNarrating).toBe(false)
     expect(slidAside(w)).toBe(false)
-  })
-
-  it('shows neither Hide nor Show while the arrival is told on a phone', async () => {
-    const w = await ready(false)
-    useSettingsStore(pinia).narrationVolume = 0
-    await run('go north')
-    expect(w.find('.lq-words-hide').exists()).toBe(false)
-    expect(w.find('.lq-paper-tab').exists()).toBe(false)
   })
 
   it('clears when the player types, and the command still goes through', async () => {
@@ -595,15 +583,6 @@ describe('LanternLayout: the arrival on the picture', () => {
     await run('look')
     expect(slidAside(w)).toBe(false)
     expect(w.get('.lq-story-wrap').attributes('inert')).toBeUndefined()
-  })
-
-  it('ignores N during an arrival, which has neither Hide nor tab to offer it', async () => {
-    const w = await ready()
-    await run('go north')
-    expect(w.find('.lq-paper-tab').exists()).toBe(false)
-    await key('n')
-    expect(card(w)).not.toBe('')
-    expect(storyAside(w)).toBe(true)
   })
 
   it('goes on when the narration volume is turned to 0 while it is told', async () => {

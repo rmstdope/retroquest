@@ -92,7 +92,7 @@ test('on a laptop the newest line stays at the foot when more lines are said tha
   ).toBe(false)
 })
 
-test('on a low window the column lies between the plate and the Hide, with the newest line whole (rq-7cv0)', async ({
+test('on a low window the column lies between the plate and the bag, with the newest line whole (rq-7cv0)', async ({
   page,
 }): Promise<void> => {
   await page.setViewportSize({ width: 1000, height: 520 })
@@ -104,11 +104,9 @@ test('on a low window the column lies between the plate and the Hide, with the n
   await enter(page, 'talk to grandmother')
   const plate = (await page.locator('.lq-phone-plate').boundingBox())!
   const column = (await page.locator('.lq-one-column').boundingBox())!
-  const hide = (await page
-    .getByRole('button', { name: '▾ Hide' })
-    .boundingBox())!
+  const bag = (await page.locator('.lq-belt').boundingBox())!
   expect(column.y).toBeGreaterThanOrEqual(plate.y + plate.height)
-  expect(column.y + column.height).toBeLessThanOrEqual(hide.y)
+  expect(column.y + column.height).toBeLessThanOrEqual(bag.y)
   await expect(page.getByTestId('speech-line').first()).toBeVisible()
 })
 

@@ -30,8 +30,8 @@ import SpeechPortrait from './SpeechPortrait.vue'
  * faded at the bottom (the story band has every word). The conversation is kept by `useStageSpeechStore`. This is the laptop
  * stage with a side each for the narrator and for speech; a phone and a narrow
  * window tell speech in the one column with the cards (`ColumnTurn`). There is
- * no control here: the one Hide of the layout clears both sides, and `away`
- * says the words are hidden, so the zone fades out and is unreachable while
+ * no control here: `away` says an arrival is told on the picture instead, so
+ * the zone fades out and is unreachable while
  * the lines are kept. The zone fills the space under the stage's top; a press
  * on it shows the rest of an unnarrated turn's lines at once, and taps on a
  * narrated one like the story (one block). Not shown while there is no
@@ -227,7 +227,7 @@ function hurry(): void {
   position: absolute;
   inset: 0;
 }
-/* Hidden with the narrator's cards by the one Hide: faded out, then out of reach. */
+/* Away with the narrator's cards during an arrival: faded out, then out of reach. */
 .lq-speech-away {
   opacity: 0;
   visibility: hidden;

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import LanternLayout from './LanternLayout.vue'
+import { useArrivalStore } from '@/stores/useArrivalStore'
 import { useGameStore, type Turn } from '@/stores/useGameStore'
 import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
 import { startedHoldStore } from '@/testing/holdGame'
@@ -119,11 +120,22 @@ describe('LanternLayout: the speaker on the stage', () => {
     expect(madeRoom().exists()).toBe(false)
   })
 
-  it('hides the figure with the words', async () => {
+  it('puts the figure away with the words while an arrival is told', async () => {
     await mountOn(laptop)
     await talk()
     expect(figure().classes()).not.toContain('lq-figure-away')
-    await w.get('.lq-words-hide').trigger('click')
+    useArrivalStore().show(
+      99,
+      [
+        {
+          kind: 'description',
+          lines: [{ unit: 0, markup: 'A fire crackles.' }],
+          voiced: true,
+        },
+      ],
+      false,
+    )
+    await w.vm.$nextTick()
     expect(figure().classes()).toContain('lq-figure-away')
   })
 })

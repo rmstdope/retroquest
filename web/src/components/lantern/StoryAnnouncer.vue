@@ -8,8 +8,7 @@ import { useNarrationStore } from '@/stores/useNarrationStore'
  * Tells a screen reader each new story turn as it appears, without moving the
  * player's place: a visually hidden polite live region (`role="log"`) that
  * gets one paragraph for each bubble of the turn (`announcementsOf`: its own
- * words, sentences spaced, a quote as "Speaker: line"). Nothing shows, and
- * hiding the words (▾ Hide) changes nothing. The turns already there when it
+ * words, sentences spaced, a quote as "Speaker: line"). Nothing shows. The turns already there when it
  * appears (a load) are not told, nor are the turns a load restores, and a turn the recorded narration voice is
  * telling is left out so the two never talk over each other (the story still
  * holds it). Room arrivals and quest news keep the way they are spoken now.

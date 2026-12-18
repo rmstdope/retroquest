@@ -19,7 +19,6 @@ function press(over: Partial<HurryKeyPress>): HurryKeyPress {
     onControl: false,
     onActionButton: false,
     onCommandButton: false,
-    onPaperTab: false,
     inOpenList: false,
     settling: false,
     scene: false,
@@ -161,8 +160,7 @@ describe('decideHurryKey during an arrival', () => {
     ).toMatchObject({ action: 'arrival-next', consume: true })
   })
 
-  it('lets the paper tab press itself, and goes on once for a held key', () => {
-    expect(decideHurryKey(press({ ...arrival, onPaperTab: true }))).toBeNull()
+  it('goes on once for a held key', () => {
     expect(decideHurryKey(press({ ...arrival, repeat: true }))).toBeNull()
     expect(
       decideHurryKey(press({ ...arrival, repeat: true, onControl: true })),

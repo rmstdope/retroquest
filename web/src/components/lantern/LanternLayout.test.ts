@@ -1152,7 +1152,7 @@ describe('LanternLayout', () => {
       expect(
         w.get('[data-testid="speech-zone"]').attributes('inert'),
       ).toBeUndefined()
-      expect(w.find('.lq-paper-tab').exists()).toBe(false)
+      expect(w.find('.lq-paper-away').exists()).toBe(false)
     })
   })
 

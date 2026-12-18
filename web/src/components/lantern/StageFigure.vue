@@ -96,7 +96,7 @@ function hurry(): void {
   visibility: visible;
   transition: opacity calc(0.2s * var(--lq-motion)) ease;
 }
-/* Hidden with the words by the one Hide. */
+/* Away with the words during an arrival. */
 .lq-figure.lq-figure-away {
   opacity: 0;
   visibility: hidden;

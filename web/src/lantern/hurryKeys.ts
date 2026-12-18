@@ -58,8 +58,6 @@ export interface HurryKeyPress {
   onActionButton: boolean
   /** The target is a button in the actions panel that sends a command or builds one (a verb, an exit, a target, the hint). */
   onCommandButton: boolean
-  /** The target is in the paper's tab. */
-  onPaperTab: boolean
   /** The target is in an open word list (`[aria-expanded="true"]`). */
   inOpenList: boolean
   /** A key went on an arrival, hurried the narration, or was swallowed just after, within the last `AFTER_TELLING_PAUSE_MS`. */
@@ -133,7 +131,6 @@ function sceneKey(press: HurryKeyPress): HurryKeyDecision | null {
  * through the parts and does not press a focused button.
  */
 function arrivalKey(press: HurryKeyPress): HurryKeyDecision | null {
-  if (press.onPaperTab) return null
   if (press.inField && !press.emptyBoxEnter) return null
   if (press.repeat)
     return press.onControl ? take('swallow', press.key === ' ') : null

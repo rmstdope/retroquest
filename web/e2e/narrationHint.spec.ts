@@ -1,8 +1,8 @@
 /**
  * The narration hint ("Space to hurry · hold to skip", "Tap to hurry ·
  * hold to skip") floats over the bottom of the story; on a laptop wide
- * enough for two sides it sits below the narrator's cards instead, level with
- * the "▾ Hide" (rq-7tei). While a paragraph at the bottom of the story is read
+ * enough for two sides it sits at the foot of the narrator's side, under the
+ * newest card (rq-2ojk). While a paragraph at the bottom of the story is read
  * aloud, none of its words may sit under it, on desktop or on a phone, and
  * making room for it must not make the story jump when the reading lets it go
  * (rq-7juz).
@@ -54,11 +54,8 @@ interface Reading {
   hintSeen: boolean
   /** How far the last paragraph read moved down once the reading let go, in px. */
   drop: number
-  /**
-   * The largest gap seen between the middle of the hint and the middle of the
-   * "▾ Hide" button while both showed, in px (null when they never showed together).
-   */
-  offHide: number | null
+  /** Whether the hint was ever seen outside the narrator's column. */
+  outsideColumn: boolean
 }
 
 /**
@@ -87,7 +84,7 @@ async function watchReading(
         let hintSeen = false
         let last: Element | null = null
         let lastTop = 0
-        let offHide: number | null = null
+        let outsideColumn = false
         const overlaps = (
           a: DOMRect,
           b: { left: number; right: number; top: number; bottom: number },
@@ -107,7 +104,7 @@ async function watchReading(
             seen,
             hintSeen,
             drop: Math.max(0, top - lastTop),
-            offHide,
+            outsideColumn,
           })
         }
         const check = (): void => {
@@ -125,12 +122,12 @@ async function watchReading(
             lastTop = speaking.getBoundingClientRect().top
           }
           if (hint && seen) hintSeen = true
-          const hide = document.querySelector('.lq-words-hide')
-          if (hint && hide && seen) {
+          const column = document.querySelector('.lq-story-wrap')
+          if (hint && column) {
             const a = hint.getBoundingClientRect()
-            const b = hide.getBoundingClientRect()
-            const gap = Math.abs(a.top + a.height / 2 - (b.top + b.height / 2))
-            offHide = Math.max(offHide ?? 0, gap)
+            const b = column.getBoundingClientRect()
+            outsideColumn ||=
+              a.left < b.left || a.right > b.right || a.bottom > b.bottom
           }
           if (story && hint && speaking) {
             const pane = story.getBoundingClientRect()
@@ -209,13 +206,10 @@ for (const { name, width, height } of [
 }
 
 /**
- * On a laptop wide enough for two sides the narrator's cards end above the
- * "▾ Hide" line: the hint sits on that line, beside the Hide, and so never
- * over the newest card (rq-7tei). The hint is then outside the story pane,
- * so no word can count as covered: the guard that it stays off the cards is
- * that it is level with the Hide.
+ * On a laptop wide enough for two sides the hint sits at the foot of the
+ * narrator's side, under the newest card, as in the one column (rq-2ojk).
  */
-test('on a wide desktop the hint sits at the height of the Hide button and covers no word being read', async ({
+test('on a wide desktop the hint sits under the newest card and covers no word being read', async ({
   page,
 }): Promise<void> => {
   await page.setViewportSize({ width: 1280, height: 800 })
@@ -236,11 +230,7 @@ test('on a wide desktop the hint sits at the height of the Hide button and cover
   await enter('look')
   const reading = await look()
   expectClear(reading, 'look')
-  expect(reading.offHide, 'the hint beside the Hide').not.toBeNull()
-  expect(
-    reading.offHide ?? 0,
-    "the hint off the Hide's height, in px",
-  ).toBeLessThan(2)
+  expect(reading.outsideColumn, 'the hint outside the column').toBe(false)
 })
 
 /**

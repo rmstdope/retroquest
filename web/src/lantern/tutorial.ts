@@ -206,8 +206,6 @@ const ALWAYS_OPEN: readonly string[] = [
   '[data-testid="arrival-on-picture"]',
   '.lq-interlude-layer',
   '.lq-more-below',
-  '.lq-words-hide',
-  '.lq-paper-tab',
   '.lq-dialog-close',
   '.lq-dialog-scrim',
   // The Story tab closes a section; on the story itself it is no open thing.

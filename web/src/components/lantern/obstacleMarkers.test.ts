@@ -10,8 +10,6 @@ const DECLARED: Array<[file: string, cls: string, kind: string]> = [
   ['LanternLayout.vue', 'lq-phone-plate', 'panel'],
   ['LanternLayout.vue', 'lq-narration-hint', 'words'],
   ['LanternLayout.vue', 'lq-more-below', 'words'],
-  ['LanternLayout.vue', 'lq-words-hide', 'panel'],
-  ['LanternLayout.vue', 'lq-paper-tab', 'panel'],
   ['LanternLayout.vue', 'lq-stage-box', 'keep-clear'],
   ['LanternLayout.vue', 'lq-hand-strip', 'panel'],
   ['LanternLayout.vue', 'lq-belt-caption', 'panel'],
