@@ -1,0 +1,160 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>With the Hide gone, what happens to the strip at the foot of the picture? · The story words on the picture can no longer be hidden</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.f-wrap{overflow-x:auto}
+.f-pic{position:relative;width:100%;min-width:640px;max-width:880px;aspect-ratio:16/9;margin:0 auto;border-radius:8px;overflow:hidden;
+ background:linear-gradient(180deg,#9fb9c9 0%,#c9d6c4 38%,#7d8f5f 62%,#5b6b44 100%);font-family:Georgia,serif}
+.f-hill{position:absolute;left:30%;top:30%;width:45%;height:35%;background:#8a7a5e;clip-path:polygon(0 100%,20% 40%,35% 55%,50% 10%,70% 50%,100% 100%)}
+.f-plate{position:absolute;left:14px;top:12px;background:rgba(30,26,20,.82);color:#f3ead7;padding:6px 12px;border-radius:8px;font-size:15px}
+.f-menu{position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:50%;background:rgba(30,26,20,.82);color:#f3ead7;display:grid;place-items:center}
+.f-belt{position:absolute;left:0;right:0;bottom:0;height:46px;background:rgba(30,26,20,.85);display:flex;gap:8px;align-items:center;justify-content:center}
+.f-belt i{width:30px;height:30px;border-radius:6px;background:#a08a62;display:block}
+.f-col{position:absolute;display:flex;flex-direction:column;gap:6px;justify-content:flex-end}
+.f-left{left:14px;width:34%}
+.f-right{right:14px;width:30%;align-items:flex-end}
+.f-card{background:rgba(250,244,230,.95);color:#2a241b;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.35;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.f-say{background:#fff;color:#2a241b;border-radius:12px 12px 2px 12px;padding:6px 10px;font-size:12.5px;max-width:100%}
+.f-who{font:600 11px system-ui;color:#f3ead7;text-shadow:0 1px 2px #000}
+.f-hint{position:absolute;left:14px;font:11px system-ui;color:#f3ead7;text-shadow:0 1px 2px #000}
+.f-band{position:absolute;left:0;right:0;height:40px;border-top:1px dashed #c92a2a;border-bottom:1px dashed #c92a2a;background:repeating-linear-gradient(45deg,rgba(201,42,42,.08) 0 6px,transparent 6px 12px)}
+.f-note{position:absolute;font:12px system-ui;color:#c92a2a;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:4px}
+.f-cap{max-width:880px;margin:10px auto 0;font:13px system-ui;color:#555}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The story words on the picture can no longer be hidden</div>
+<h1 class="ux-heading">With the Hide gone, what happens to the strip at the foot of the picture?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — Words reach down to the foot<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — Keep the strip, empty</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — Words reach down to the foot<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">the words sit a little lower over the picture; the &quot;hurry&quot; line moves into the narrator&#39;s side</p>
+<p class="ux-why">Recommended: nothing is left over where the button was, so the picture has no empty band</p>
+</div>
+<div class="ux-draw">
+<div class="f-wrap"><div class="f-pic">
+ <div class="f-hill"></div>
+ <div class="f-plate">Village Square ▾</div><div class="f-menu">☰</div>
+ <div class="f-col f-left" style="bottom:58px;top:60px">
+  <div class="f-card">The square is quiet. A well stands at its heart, its bucket hanging on a fraying rope.</div>
+  <div class="f-card">Grandmother looks up from her basket and smiles.</div>
+  <div class="f-hint" style="position:static;padding-left:2px">Space to hurry · hold to skip</div>
+ </div>
+ <div class="f-col f-right" style="bottom:58px;top:60px">
+  <div class="f-who">Grandmother</div>
+  <div class="f-say">There you are, child. The well has been acting strange all morning.</div>
+ </div>
+ <div class="f-belt"><i></i><i></i><i></i><i></i></div>
+ <div class="f-note" style="left:50%;bottom:54px;transform:translateX(-50%)">no button, no band: words end just above the bag ↓</div>
+</div></div>
+<p class="f-cap">Both sides rest just above the bag's pictures. "Space to hurry · hold to skip" sits under the narrator's newest card, as it already does in a narrow window. No Hide, no Show, at any time.</p>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — Keep the strip, empty</h2>
+<p class="ux-cost">a band of picture at the foot that holds only the &quot;hurry&quot; line, and only while the narrator speaks</p>
+</div>
+<div class="ux-draw">
+<div class="f-wrap"><div class="f-pic">
+ <div class="f-hill"></div>
+ <div class="f-plate">Village Square ▾</div><div class="f-menu">☰</div>
+ <div class="f-col f-left" style="bottom:98px;top:60px">
+  <div class="f-card">The square is quiet. A well stands at its heart, its bucket hanging on a fraying rope.</div>
+  <div class="f-card">Grandmother looks up from her basket and smiles.</div>
+ </div>
+ <div class="f-col f-right" style="bottom:98px;top:60px">
+  <div class="f-who">Grandmother</div>
+  <div class="f-say">There you are, child. The well has been acting strange all morning.</div>
+ </div>
+ <div class="f-band" style="bottom:52px"></div>
+ <div class="f-hint" style="bottom:66px">Space to hurry · hold to skip</div>
+ <div class="f-note" style="left:50%;bottom:64px;transform:translateX(-50%)">where "▾ Hide" was: left empty</div>
+ <div class="f-belt"><i></i><i></i><i></i><i></i></div>
+</div></div>
+<p class="f-cap">Everything stays where it is today; only the button is gone. The "hurry" line keeps its place on the strip.</p>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
