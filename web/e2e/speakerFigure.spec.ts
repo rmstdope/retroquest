@@ -72,5 +72,17 @@ for (const [what, width, height] of [
         atRight: 16,
         wordsClear: true,
       })
+
+    // Once the dialog is over the portrait leaves, and the words stay.
+    await expect(page.getByTestId('stage-figure')).toHaveCount(0, {
+      timeout: 30_000,
+    })
+    await expect(
+      page
+        .locator(
+          '.lq-story-wrap [data-testid="speech-line"], .lq-thread [data-testid="speech-line"]',
+        )
+        .first(),
+    ).toBeVisible()
   })
 }

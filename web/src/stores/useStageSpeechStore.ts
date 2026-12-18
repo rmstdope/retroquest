@@ -259,8 +259,24 @@ export const useStageSpeechStore = defineStore('stageSpeech', () => {
   // The store's own timer ends with its scope; no caller has to clear it.
   onScopeDispose(() => clearTimeout(timer))
 
-  /** Show the rest of the turn's lines at once. */
+  /** The newest line's key when a press last showed it before its time. */
+  const hurriedKey = ref<number | null>(null)
+
+  /** Whether the line with this key was brought up early by a press, as the newest. */
+  function hurried(key: number): boolean {
+    return hurriedKey.value === key
+  }
+
+  /** A press: show the rest of the turn's lines at once, and remember it (`hurried`). */
   function revealAll(): void {
+    const lines = conversation.value?.lines ?? []
+    if (lines.some((line) => !line.narrated && !line.shown))
+      hurriedKey.value = lines.at(-1)?.key ?? null
+    showAll()
+  }
+
+  /** Show the rest of the turn's lines at once. */
+  function showAll(): void {
     clearTimeout(timer)
     for (const line of conversation.value?.lines ?? []) line.shown = true
     changeSceneNow()
@@ -307,7 +323,7 @@ export const useStageSpeechStore = defineStore('stageSpeech', () => {
     const moved = turn.description?.moved === true
     // Lines cut off before they appeared stay (shown now), unless Elior left the room.
     const cut = moved ? [] : cutOff()
-    revealAll()
+    showAll()
     const addressed = turn.addressed ?? null
     const said = toldAsSpeech(turn) ? speechLines(parseTurn(turn.text)) : []
     // Leaving the room ends the conversation; a talk that moved Elior starts a new one.
@@ -381,6 +397,7 @@ export const useStageSpeechStore = defineStore('stageSpeech', () => {
     lineShown,
     lineSpeaking,
     revealAll,
+    hurried,
     sceneChange,
     changeSceneNow,
     noteSeen,

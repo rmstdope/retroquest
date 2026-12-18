@@ -48,6 +48,8 @@ import { readingPauseMs } from '@/lantern/stageSpeech'
  *   has not seen.
  * - Elior's own words of a say command (`begin`'s `own`) are spoken first,
  *   before the turn's first unit shows; a hurry cuts them like a block.
+ * - `stillSpeaking`, `voiced` and `cutShort` tell the speaker's portrait
+ *   whether the dialog is over.
  * - Nothing here is saved; a turn that is not the active one shows whole.
  */
 
@@ -125,6 +127,17 @@ interface ActiveNarration {
   own: NarrationClip | null
   /** Whether Elior's own words are being spoken now (before any unit shows). */
   owning: boolean
+  /** Whether the turn began with a recording of Elior's own words. */
+  hadOwn: boolean
+  /** Whether the last voice to stop was hurried or passed over rather than heard out. */
+  cut: boolean
+}
+
+/** Whether unit `unit` of `now` has a recording; -1 is Elior's own words. */
+function hasVoice(now: ActiveNarration, unit: number): boolean {
+  return unit < 0
+    ? now.hadOwn
+    : !!now.units[unit]?.parts.some((part) => !!part.clip)
 }
 
 /** What is being spoken now in a turn. */
@@ -165,6 +178,10 @@ export const useNarrationStore = defineStore('narration', () => {
   const lastEnd = ref<{
     turnId: number
     skipped: boolean
+    /** Whether its talking was ended by a hurry or a skip. */
+    cut: boolean
+    /** The units that had a recording (-1: Elior's own words). */
+    voiced: number[]
     /** Until when the words the skip showed unspoken are read. */
     owedUntil: number
   } | null>(null)
@@ -288,6 +305,32 @@ export const useNarrationStore = defineStore('narration', () => {
     () => lastEnd.value !== null && !lastEnd.value.skipped,
   )
 
+  /** Whether the story turn being narrated has a voice playing or still to play. */
+  const stillSpeaking = computed(() => {
+    const now = active.value
+    return (
+      !!now &&
+      now.turnId >= 1 &&
+      (now.own !== null ||
+        now.speaking ||
+        voicedAfter(now, now.unit, now.part - 1))
+    )
+  })
+
+  /** Whether unit `unit` of turn `turnId` (narrating, or the latest to end) has a voice; -1 is Elior's own words. */
+  function voiced(turnId: number, unit: number): boolean {
+    const now = active.value
+    if (now?.turnId === turnId) return hasVoice(now, unit)
+    return (
+      lastEnd.value?.turnId === turnId && lastEnd.value.voiced.includes(unit)
+    )
+  }
+
+  /** Whether turn `turnId` was the latest to end, and a hurry or a skip ended its talking. */
+  function cutShort(turnId: number): boolean {
+    return lastEnd.value?.turnId === turnId && lastEnd.value.cut
+  }
+
   /** Whether turn `turnId` is the one being narrated (its units appear as they are spoken). */
   function narrates(turnId: number): boolean {
     return active.value?.turnId === turnId
@@ -379,7 +422,14 @@ export const useNarrationStore = defineStore('narration', () => {
         )
       : 0
     stopVoice()
-    if (now) lastEnd.value = { turnId: now.turnId, skipped, owedUntil }
+    if (now)
+      lastEnd.value = {
+        turnId: now.turnId,
+        skipped,
+        cut: skipped || now.cut,
+        voiced: [-1, ...now.units.keys()].filter((u) => hasVoice(now, u)),
+        owedUntil,
+      }
     active.value = null
     clearTimeout(nudgeTimer)
     hintNudged.value = false
@@ -559,6 +609,7 @@ export const useNarrationStore = defineStore('narration', () => {
   function completePart(hurried: boolean): void {
     const now = active.value
     if (!now) return
+    now.cut = hurried
     if (now.owning) return completeOwnWords(now, hurried)
     const { unit, part } = now
     // A hurried block owes nothing: the player has read it, and what waits on it comes at once.
@@ -638,6 +689,8 @@ export const useNarrationStore = defineStore('narration', () => {
       owedUntil: 0,
       own,
       owning: false,
+      hadOwn: !!own,
+      cut: false,
     }
     // The chapter page and pop-ups (negative ids) are not story turns.
     if (turnId >= 1) narratedTurns.value++
@@ -760,6 +813,7 @@ export const useNarrationStore = defineStore('narration', () => {
     stopVoice()
     now.holdAt = -1
     now.atHold = false
+    now.cut = true
     now.unit = Math.max(now.unit, unit)
     now.part = 0
     now.waited = Infinity
@@ -825,6 +879,9 @@ export const useNarrationStore = defineStore('narration', () => {
     revealed,
     narrates,
     endedBySkip,
+    stillSpeaking,
+    voiced,
+    cutShort,
     owedReadingMs,
     readToEnd,
     speaking,

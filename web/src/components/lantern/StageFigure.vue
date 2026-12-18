@@ -6,12 +6,13 @@ import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
 /**
  * Whoever talks now, standing at the lower right of the room's picture: their
  * whole upright painting, framed, with their name on a small plate. Who that
- * is comes from `useStageFigure`; it swaps with a quick fade (none under
- * Reduce motion), shows only once the painting has loaded and hides with the
- * words (`away`). Decorative, as the talk is (the story band has every word):
- * it takes no focus and is not read out. A press does what a press on the
- * talk does. A painting that loads or fails after the talk has moved on
- * reports its own `src`, never the new speaker's. The layout places and sizes it.
+ * is comes from `useStageFigure`; it swaps with a quick fade and leaves a
+ * finished dialog with a slightly longer one (none under Reduce motion), shows
+ * only once the painting has loaded and hides with the words (`away`).
+ * Decorative, as the talk is (the story band has every word): it takes no
+ * focus and is not read out. A press does what a press on the talk does. A
+ * painting that loads or fails after the talk has moved on reports its own
+ * `src`, never the new speaker's. The layout places and sizes it.
  */
 defineProps<{
   /** Who stands, or null for nobody. */
@@ -20,6 +21,8 @@ defineProps<{
   loaded: boolean
   /** The words are hidden. */
   away?: boolean
+  /** Nobody stands because the dialog is over: the one leaving fades as drawn. */
+  over?: boolean
   /** Where the layout stands it: its size and the height of its foot. */
   box?: Record<string, string>
 }>()
@@ -50,7 +53,7 @@ function hurry(): void {
 </script>
 
 <template>
-  <Transition name="lq-figure">
+  <Transition :name="over ? 'lq-figure-over' : 'lq-figure'">
     <div
       v-if="figure"
       :key="figure.src"
@@ -113,8 +116,14 @@ function hurry(): void {
   pointer-events: none;
 }
 .lq-figure.lq-figure-enter-from,
-.lq-figure.lq-figure-leave-to {
+.lq-figure.lq-figure-leave-to,
+.lq-figure.lq-figure-over-leave-to {
   opacity: 0;
+}
+/* The dialog is over: it gives the picture back. */
+.lq-figure.lq-figure-over-leave-active {
+  pointer-events: none;
+  transition: opacity calc(0.4s * var(--lq-motion)) ease;
 }
 .lq-figure img {
   display: block;
