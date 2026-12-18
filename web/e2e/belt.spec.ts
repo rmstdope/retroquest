@@ -297,7 +297,7 @@ test('Cancel and Escape put the thing down and send nothing', async ({
   expect((await story.innerText()).length).toBe(before)
 })
 
-/** The caption of the picture reached lies clear of the ▾ Hide, and the ▴ Show tab; its layer stands over the story words. */
+/** The caption of the picture reached lies just above the bag; its layer stands over the story words. */
 async function expectCaptionClear(page: Page): Promise<void> {
   const caption = page.locator('.lq-belt-caption')
   await expect(caption).toBeVisible()
@@ -315,25 +315,19 @@ async function expectCaptionClear(page: Page): Promise<void> {
     }),
   ).toBe(true)
   const cap = (await caption.boundingBox())!
-  const hide = page.locator('.lq-words-hide, .lq-paper-tab')
-  await expect(hide).toHaveCount(1)
-  const pill = (await hide.boundingBox())!
-  expect(cap.y + cap.height).toBeLessThanOrEqual(pill.y + 1)
+  const bag = (await page.locator('.lq-belt').boundingBox())!
+  expect(cap.y + cap.height).toBeLessThanOrEqual(bag.y + 1)
 }
 
 for (const size of [
   { width: 1280, height: 800 },
   { width: 500, height: 757 },
 ]) {
-  test(`the caption clears the Hide and the Show tab at ${size.width}x${size.height}`, async ({
+  test(`the caption clears the bag and the words at ${size.width}x${size.height}`, async ({
     page,
   }): Promise<void> => {
     await page.setViewportSize(size)
     await toTheCottageWithBread(page)
-    await page.keyboard.press('b')
-    await expectCaptionClear(page)
-    await page.keyboard.press('Escape')
-    await page.locator('.lq-words-hide').click()
     await page.keyboard.press('b')
     await expectCaptionClear(page)
   })

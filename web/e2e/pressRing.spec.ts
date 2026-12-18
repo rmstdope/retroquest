@@ -317,15 +317,7 @@ test("a belt ring's reason line stands above the belt, clear of its pictures and
   )
   const note = page.locator('.lq-ring-note')
   await expect(note).toContainText('already lit')
-  const hide = page.getByRole('button', { name: '▾ Hide' })
-  await expect(hide).toBeVisible()
-  const below = await page.evaluate(() =>
-    Math.min(
-      ...[...document.querySelectorAll('.lq-belt, .lq-words-hide')].map(
-        (el) => el.getBoundingClientRect().top,
-      ),
-    ),
-  )
+  const below = (await page.locator('.lq-belt').boundingBox())!.y
   const box = await note.boundingBox()
   expect(box).not.toBeNull()
   expect(box!.y + box!.height).toBeLessThanOrEqual(below)

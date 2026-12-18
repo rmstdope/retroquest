@@ -12,8 +12,6 @@ describe('useFadeOnceRead', () => {
   let ledger: FadeLedger
   let ids = 0
   let w: VueWrapper
-  /** Whether the lines are held (the words hidden). */
-  let held: Ref<boolean>
 
   /** A line as the stage draws it; `reading` marks it as being read aloud. */
   function line(
@@ -57,15 +55,9 @@ describe('useFadeOnceRead', () => {
     root = document.createElement('div')
     document.body.appendChild(root)
     const container = ref<HTMLElement | null>(root)
-    held = ref(false)
     const Host = defineComponent({
       setup() {
-        const fading = useFadeOnceRead(
-          container,
-          '.lq-line',
-          () => held.value,
-          '.lq-column',
-        )
+        const fading = useFadeOnceRead(container, '.lq-line', '.lq-column')
         live = fading.live
         ledger = fading.ledger
         return () => h('i')
@@ -196,37 +188,6 @@ describe('useFadeOnceRead', () => {
     expect(live.value).toBe(0)
   })
 
-  it('holds every line while held, and lets go of each to be read anew', async () => {
-    vi.useFakeTimers()
-    const heardOne = line({ reading: true, readMs: 800 })
-    const waitingOne = line({ readMs: 1200 })
-    await vi.advanceTimersByTimeAsync(0)
-    heardOne.classList.remove('lq-speaking')
-    await vi.advanceTimersByTimeAsync(0)
-    expect(heardOne.dataset.fade).toBe('away')
-    held.value = true
-    await vi.advanceTimersByTimeAsync(0)
-    expect([heardOne.dataset.fade, waitingOne.dataset.fade]).toEqual([
-      'live',
-      'live',
-    ])
-    await vi.advanceTimersByTimeAsync(10_000)
-    expect(waitingOne.dataset.fade).toBe('live')
-    fadeEnds(heardOne)
-    expect(live.value).toBe(2)
-
-    held.value = false
-    await vi.advanceTimersByTimeAsync(0)
-    expect(heardOne.dataset.fade).toBe('live')
-    await vi.advanceTimersByTimeAsync(800)
-    expect([heardOne.dataset.fade, waitingOne.dataset.fade]).toEqual([
-      'away',
-      'live',
-    ])
-    await vi.advanceTimersByTimeAsync(400)
-    expect(waitingOne.dataset.fade).toBe('away')
-  })
-
   it('forgets a line taken off the stage', async () => {
     const a = line({ reading: true })
     await settle()
@@ -282,20 +243,6 @@ describe('useFadeOnceRead', () => {
     expect([told.dataset.fade, said.dataset.fade]).toEqual(['live', 'away'])
     fadeEnds(said)
     expect(said.dataset.fade).toBe('gone')
-  })
-
-  it('keeps a line already faded away out of sight while the words are hidden', async () => {
-    const older = line()
-    const newer = line()
-    await settle()
-    fadeEnds(newer)
-    held.value = true
-    await settle()
-    expect([older.dataset.fade, newer.dataset.fade]).toEqual(['live', 'spent'])
-    held.value = false
-    await settle()
-    fadeEnds(older)
-    expect([older.dataset.fade, newer.dataset.fade]).toEqual(['gone', 'gone'])
   })
 
   it('keeps each line’s state in the ledger, also one held back by the line above it', async () => {

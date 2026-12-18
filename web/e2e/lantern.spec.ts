@@ -576,21 +576,6 @@ test.describe('Lantern UI (the default)', () => {
     // leave it on the picture (rq-dvj2).
     await expect(lines.last()).toContainText('I do like to hear you talk')
 
-    // The one Hide clears both sides and leaves the Show tab, with focus on it.
-    await page.getByRole('button', { name: '▾ Hide' }).click()
-    await expect(lines.first()).toBeHidden()
-    await expect(page.getByRole('button', { name: '▴ Show' })).toBeFocused()
-    await page.getByRole('button', { name: '▴ Show' }).click()
-    await expect(lines.first()).toBeVisible()
-    await expect(page.getByRole('button', { name: '▾ Hide' })).toBeFocused()
-
-    // N hides too (not in the command box, where it is a letter).
-    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur())
-    await page.keyboard.press('n')
-    await expect(lines.first()).toBeHidden()
-    await page.keyboard.press('n')
-    await expect(lines.first()).toBeVisible()
-
     // Walking away clears the speech.
     await enterCommand(page, 'look')
     await expect(lines).toHaveCount(0)
@@ -627,7 +612,7 @@ test.describe('Lantern UI (the default)', () => {
     ])
   })
 
-  test('tells each turn in bubbles that grow up to the room plate, hides to a tab', async ({
+  test('tells each turn in bubbles that grow up to the room plate', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
@@ -652,8 +637,6 @@ test.describe('Lantern UI (the default)', () => {
         [id, text, command] as const,
       )
     const paper = page.locator('.lq-story-wrap')
-    const hide = page.getByRole('button', { name: '▾ Hide' })
-    const tab = page.getByRole('button', { name: '▴ Show' })
     const cards = paper.locator('.lq-story')
     const height = async () => (await cards.boundingBox())!.height
 
@@ -678,23 +661,12 @@ test.describe('Lantern UI (the default)', () => {
       .toBeGreaterThanOrEqual(plate.y + plate.height)
     await expect(page.getByRole('button', { name: /More below/ })).toBeVisible()
 
-    await hide.click()
-    await expect(tab).toBeFocused()
-    await expect(paper).toBeHidden()
-    await page.keyboard.press('n')
-    await expect(paper).toBeVisible()
-    await expect(hide).toBeVisible()
-    await page.keyboard.press('n')
-    await expect(tab).toBeVisible()
-
     await tell(4, 'The wind turns.', 'wait')
-    await expect(tab).toHaveCount(0)
     await expect(paper.getByText('The wind turns.')).toBeVisible()
 
-    // A turn with nothing to tell adds no bubble, and the paper stays open.
+    // A turn with nothing to tell adds no bubble.
     const bubbles = await paper.locator('.lq-bubble').count()
     await tell(5, '', 'wait')
-    await expect(tab).toHaveCount(0)
     await expect(paper.locator('.lq-bubble')).toHaveCount(bubbles)
     await expect(paper.getByText('› wait')).toHaveCount(0)
   })

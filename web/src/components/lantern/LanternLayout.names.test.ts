@@ -206,10 +206,12 @@ describe('LanternLayout: what is here, named on the picture', () => {
 
   it('never folds the words away for the names', async () => {
     await cottage()
-    expect(w.find('.lq-words-hide').exists()).toBe(true)
+    const away = (): boolean =>
+      w.get('.lq-story-wrap').classes().includes('lq-paper-away')
+    expect(away()).toBe(false)
     await pointer(picture(), 'pointermove')
     expect(marks()).toBe(2)
-    expect(w.find('.lq-words-hide').exists()).toBe(true)
+    expect(away()).toBe(false)
   })
 
   it('takes the names away during a change of scene and gives none to input then', async () => {

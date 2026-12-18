@@ -94,26 +94,26 @@ async function namesOver(page: Page, selector: string): Promise<string[]> {
   return over
 }
 
-test('a name already up moves clear of the Hide that new words bring', async ({
+test('a name already up moves clear of new words', async ({
   page,
 }): Promise<void> => {
+  // The newest bubble still on the picture: a faded one stays in the page, unseen.
+  const words = '.lq-paper-content .lq-bubble >> visible=true >> nth=-1'
   await toTheCoveredCottage(page)
   // The names move out of the way, and the words fade: motion.
   await withMotion(page)
-  // Words have been told and have faded, and their Hide with them.
+  // Words have been told and have faded.
   await send(page, 'look')
-  await expect(page.locator('.lq-words-hide')).toBeVisible()
-  await expect(page.locator('.lq-words-hide')).toHaveCount(0, {
-    timeout: 30_000,
-  })
+  await expect(page.locator(words).first()).toBeVisible()
+  await expect(page.locator(words)).toHaveCount(0, { timeout: 30_000 })
   await showNames(page)
   await expect(page.locator('[data-area-name="bread"]')).toBeVisible()
-  // New words come while the names are up, and the Hide with them.
+  // New words come while the names are up.
   await send(page, 'look')
-  await expect(page.locator('.lq-words-hide')).toBeVisible()
-  // At once: a scroll of the story may measure again later, but the Hide is never to cover a name meanwhile.
+  await expect(page.locator(words).first()).toBeVisible()
+  // At once: the words are never to cover a name meanwhile.
   await nextFrames(page)
-  expect(await namesOver(page, '.lq-words-hide')).toEqual([])
+  expect(await namesOver(page, words)).toEqual([])
 })
 
 test('no name lies under the "Use … with" strip', async ({

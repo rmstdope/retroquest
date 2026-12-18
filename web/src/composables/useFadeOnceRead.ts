@@ -64,17 +64,10 @@ export interface FadeOnceRead {
  * So a line going never moves the lines still showing in a column resting at
  * its foot. The marks follow the DOM as lines come and go and as their reading
  * starts and stops; the journal keeps every line.
- *
- * While `held` says so (the words are hidden), no line fades: a fading one is
- * live again (a spent one stays out of sight) and nothing waits its time to
- * read. Let go, every line still on
- * the picture waits its time to read once more, as if never read aloud, then
- * fades, so words brought back are there to be read.
  */
 export function useFadeOnceRead(
   container: Ref<HTMLElement | null>,
   selector: string,
-  held: () => boolean = () => false,
   columns: string = '',
 ): FadeOnceRead {
   const live = ref(0)
@@ -82,11 +75,11 @@ export function useFadeOnceRead(
   /** The lines waiting their time to read before they fade. */
   const waiting = new Map<Element, ReturnType<typeof setTimeout>>()
   /** The lines seen being read aloud: they fade at once when it ends. */
-  let heard = new WeakSet<Element>()
+  const heard = new WeakSet<Element>()
   /** The lines whose time to read has run, waiting only for a line above them to start fading. */
-  let ready = new WeakSet<Element>()
-  /** When each line first showed (or showed again once let go), for its minimum reading time. */
-  let shownAt = new WeakMap<Element, number>()
+  const ready = new WeakSet<Element>()
+  /** When each line first showed, for its minimum reading time. */
+  const shownAt = new WeakMap<Element, number>()
   /** What every line's fade state is, for the columns. */
   const ledger = createFadeLedger()
 
@@ -121,18 +114,6 @@ export function useFadeOnceRead(
         clearTimeout(timer)
         waiting.delete(el)
       }
-    if (held()) {
-      for (const timer of waiting.values()) clearTimeout(timer)
-      waiting.clear()
-      ready = new WeakSet<Element>()
-      // A spent line was seen to fade away already, so it stays out of sight.
-      for (const el of lines)
-        if (el.dataset.fade !== 'gone' && el.dataset.fade !== 'spent')
-          el.dataset.fade = 'live'
-      live.value = lines.filter((el) => el.dataset.fade !== 'gone').length
-      publish(lines)
-      return
-    }
     const byColumn = new Map<Element, HTMLElement[]>()
     for (const el of lines) {
       const col = columnOf(el, root)
@@ -236,14 +217,6 @@ export function useFadeOnceRead(
     },
     { immediate: true, flush: 'post' },
   )
-  // Let go, the lines brought back are read anew.
-  watch(held, (now) => {
-    if (!now) {
-      heard = new WeakSet<Element>()
-      shownAt = new WeakMap<Element, number>()
-    }
-    if (container.value) mark(container.value)
-  })
   onScopeDispose(() => stop(container.value))
 
   return { live: readonly(live), ledger }

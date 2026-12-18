@@ -24,15 +24,13 @@ function setup(
   movePending: (turn: Turn) => boolean = () => false,
 ) {
   const list = ref<Turn[]>(turns)
-  const key = ref('a')
   const paper = useNarrationPaper(
     () => list.value,
-    () => key.value,
     () => wide,
     () => speechBeside,
     movePending,
   )
-  return { list, key, paper }
+  return { list, paper }
 }
 
 describe('useNarrationPaper', () => {
@@ -40,7 +38,6 @@ describe('useNarrationPaper', () => {
     const { paper } = setup([turn(1), turn(2)])
     expect(paper.shownTurns.value.map((t) => t.id)).toEqual([2])
     expect(paper.visible.value).toBe(true)
-    expect(paper.hidden.value).toBe(false)
   })
 
   it('holds nothing for a turn a load brought back, on the phone or the laptop', () => {
@@ -56,39 +53,11 @@ describe('useNarrationPaper', () => {
     expect(laptop.shownTurns.value).toEqual([])
   })
 
-  it('is not visible for a turn with nothing to tell, hidden or not', async () => {
+  it('is not visible for a turn with nothing to tell', async () => {
     const { list, paper } = setup()
-    paper.hide()
     list.value = [...list.value, turn(2, '')]
     await nextTick()
     expect(paper.visible.value).toBe(false)
-  })
-
-  it('hides and shows, and toggles', () => {
-    const { paper } = setup()
-    paper.hide()
-    expect(paper.hidden.value).toBe(true)
-    paper.show()
-    expect(paper.hidden.value).toBe(false)
-    paper.toggle()
-    expect(paper.hidden.value).toBe(true)
-  })
-
-  it('opens again on a new turn, even a hidden one', async () => {
-    const { list, paper } = setup()
-    paper.hide()
-    list.value = [...list.value, turn(2)]
-    await nextTick()
-    expect(paper.hidden.value).toBe(false)
-    expect(paper.visible.value).toBe(true)
-  })
-
-  it('forgets everything when the reset key changes', async () => {
-    const { key, paper } = setup()
-    paper.hide()
-    key.value = 'b'
-    await nextTick()
-    expect(paper.hidden.value).toBe(false)
   })
 })
 
@@ -147,19 +116,6 @@ describe('useNarrationPaper on the laptop (cards)', () => {
     await nextTick()
     expect(paper.shownTurns.value).toEqual([])
   })
-
-  it('opens again on a turn with a card, and stays as it is for one without', async () => {
-    const { list, paper } = setup([turn(1)], true)
-    paper.hide()
-    list.value = [...list.value, turn(2)]
-    await nextTick()
-    expect(paper.hidden.value).toBe(false)
-
-    paper.hide()
-    list.value = [...list.value, { ...turn(3), text: '' }]
-    await nextTick()
-    expect(paper.hidden.value).toBe(true)
-  })
 })
 
 describe('useNarrationPaper beside the speech (the two-sided laptop)', () => {
@@ -181,13 +137,5 @@ describe('useNarrationPaper beside the speech (the two-sided laptop)', () => {
   it('keeps the talk in the one column, where its lines are told', () => {
     const { paper } = setup([talk(1)], true, false)
     expect(paper.shownTurns.value.map((t) => t.id)).toEqual([1])
-  })
-
-  it('opens the words again for a talk told only as speech', async () => {
-    const { list, paper } = setup([turn(1)], true, true)
-    paper.hide()
-    list.value = [...list.value, talk(2)]
-    await nextTick()
-    expect(paper.hidden.value).toBe(false)
   })
 })

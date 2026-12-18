@@ -754,7 +754,7 @@ describe('AreaNames', () => {
       },
     )
 
-    it('shows a thing on the picture below the last card, where the wrap runs on to the Hide line (rq-a6o6)', async () => {
+    it('shows a thing on the picture below the last card, where the wrap runs on past it (rq-a6o6)', async () => {
       const w = mountNames({ showing: true })
       // The wrap runs to 320; the one card ends at 240. The villager's mark (144, 270) is on visible picture.
       cardsOver([0, 320], [0, 320], [20, 240])
@@ -1257,7 +1257,7 @@ describe('AreaNames', () => {
       )
     })
 
-    it('puts two unmoved marks a mark’s width apart, and two dots above the Show tab side by side, Table on the left', async () => {
+    it('puts two unmoved marks a mark’s width apart, and two dots above a panel side by side, Table on the left', async () => {
       const pairT: AreaThing[] = [
         { areaId: 'table', name: 'table', label: 'Table', kind: 'scenery' },
         { areaId: 'bread', name: 'bread', label: 'Bread', kind: 'item' },
@@ -1280,20 +1280,20 @@ describe('AreaNames', () => {
       const [bx, by] = at('bread')
       expect(Math.hypot(bx - tx, by - ty)).toBeGreaterThanOrEqual(23.5)
       expect(tx).toBeLessThan(bx)
-      // Over the Show tab as well: both step out from under it, still apart.
-      plateOver('lq-paper-tab', 240, 80)
+      // Over a panel as well: both step out from under it, still apart.
+      plateOver('lq-foot-panel', 240, 80)
       await w.setProps({ relayout: 'tab' })
       await vi.advanceTimersByTimeAsync(400)
       await nextTick()
       const [tx2, ty2] = at('table')
       const [bx2, by2] = at('bread')
-      // The tab spans 240..320; a mark stands at least 12 px outside it.
+      // The panel spans 240..320; a mark stands at least 12 px outside it.
       expect(ty2 <= 240 - 12 || ty2 >= 320 + 12).toBe(true)
       expect(Math.hypot(bx2 - tx2, by2 - ty2)).toBeGreaterThanOrEqual(23.5)
       expect(tx2).toBeLessThan(bx2)
     })
 
-    it('steps only Table out from under a Show tab, and keeps it left of Bread, level with it', async () => {
+    it('steps only Table out from under a panel, and keeps it left of Bread, level with it', async () => {
       const pairT: AreaThing[] = [
         { areaId: 'table', name: 'table', label: 'Table', kind: 'scenery' },
         { areaId: 'bread', name: 'bread', label: 'Bread', kind: 'item' },
@@ -1314,7 +1314,7 @@ describe('AreaNames', () => {
       }
       const [, y0] = at('table')
       const [, byStart] = at('bread')
-      const tab = plateOver('lq-paper-tab', y0 - 20, 40)
+      const tab = plateOver('lq-foot-panel', y0 - 20, 40)
       await w.setProps({ relayout: 'tab' })
       await vi.advanceTimersByTimeAsync(400)
       await nextTick()
@@ -1326,23 +1326,6 @@ describe('AreaNames', () => {
       expect(Math.hypot(bx - tx, by - ty)).toBeGreaterThanOrEqual(23.5)
       expect(tx).toBeLessThan(bx)
     })
-
-    it.each([
-      ['lq-words-hide', 'tab'],
-      ['lq-paper-tab', 'tab'],
-    ])(
-      'steps a mark under the story’s Hide/Show tab (%s) clear of it too',
-      async (cls, relayout) => {
-        const w = mountNames({ showing: true })
-        plateOver(cls)
-        await w.setProps({ relayout })
-        await vi.advanceTimersByTimeAsync(400)
-        await nextTick()
-        expect(top(w, '[data-area-mark="villager"]')).toBeGreaterThanOrEqual(
-          340 + 8,
-        )
-      },
-    )
 
     it('steps a mark under a button in the picture’s foot corner up or aside, never off the picture', async () => {
       // A button sits at the foot's right (780..950, 506..534); the villager's mark lies under it.
@@ -1378,10 +1361,10 @@ describe('AreaNames', () => {
       expect(y).toBeLessThanOrEqual(540)
     })
 
-    it('steps a mark under the Hide tab beside it, not up under the open words', async () => {
-      // What can be seen ends at 300; the tab (250..290) sits at its foot, the words end just above it, edge to edge.
+    it('steps a mark under a panel at the foot beside it, not up under the open words', async () => {
+      // What can be seen ends at 300; the panel (250..290) sits at its foot, the words end just above it, edge to edge.
       const w = mountNames({ showing: true, footCover: 240 })
-      plateOver('lq-words-hide', 250, 40)
+      plateOver('lq-foot-panel', 250, 40)
       cardsOver([0, 244], [0, 244], [0, 244])
       await w.setProps({ relayout: 'words' })
       await vi.advanceTimersByTimeAsync(400)

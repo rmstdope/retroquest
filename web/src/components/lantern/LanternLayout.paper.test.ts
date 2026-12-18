@@ -74,11 +74,13 @@ describe('the narration paper', () => {
   const settle = (): Promise<void> => new Promise((r) => setTimeout(r, 15))
   const paper = (): HTMLElement =>
     document.querySelector('.lq-story-wrap') as HTMLElement
-  const hideButton = (): HTMLElement | null =>
-    document.querySelector('.lq-words-hide')
   const speechZone = (): HTMLElement =>
     document.querySelector('[data-testid="speech-zone"]') as HTMLElement
-  const tab = (): HTMLElement | null => document.querySelector('.lq-paper-tab')
+  /** Any control that hides or shows the words: there is none. */
+  const controls = (): Element[] =>
+    [...document.querySelectorAll('button')].filter((b) =>
+      /^[▾▴] (Hide|Show)$/.test(b.textContent?.trim() ?? ''),
+    )
   const press = (key: string, target: EventTarget = document.body): void => {
     target.dispatchEvent(
       new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
@@ -117,11 +119,10 @@ describe('the narration paper', () => {
     expect(paper().querySelector('[data-testid="command"]')).toBeNull()
   })
 
-  it('lets each bubble fade once read, and drops the Hide when every line has gone', async () => {
+  it('lets each bubble fade once read, until every line has gone', async () => {
     vi.useFakeTimers()
     await mountWith([turn(1, 'First.\n\nSecond.', 'look')])
     await vi.advanceTimersByTimeAsync(15)
-    expect(hideButton()).not.toBeNull()
     // Not read aloud: past their time to read, each still shows for its minimum reading time.
     await vi.advanceTimersByTimeAsync(minimumReadMs('First.') - 100)
     expect(bubbles().map((b) => b.getAttribute('data-fade'))).toEqual([
@@ -142,10 +143,9 @@ describe('the narration paper', () => {
     fadeEnds(bubbles()[0]!)
     await nextTick()
     expect(bubbles()[0]?.getAttribute('data-fade')).toBe('gone')
-    expect(hideButton()).not.toBeNull()
     fadeEnds(bubbles()[1]!)
     await nextTick()
-    expect(hideButton()).toBeNull()
+    expect(bubbles()[1]?.getAttribute('data-fade')).toBe('gone')
   })
 
   it('clears the cards when the player walks into another room', async () => {
@@ -200,112 +200,23 @@ describe('the narration paper', () => {
     expect(paper().style.top).not.toBe('')
   })
 
-  it('shows no paper and no tab when there is no card', async () => {
+  it('shows no paper when there is no card', async () => {
     await mountWith([turn(1, '', null)])
     expect(paper().style.display).toBe('none')
-    expect(tab()).toBeNull()
   })
 
-  it('hides to a tab with Hide and brings the paper back with the tab, moving focus between them', async () => {
-    await mountWith([turn(1, 'First.')])
-    expect(hideButton()?.textContent?.trim()).toBe('▾ Hide')
-    expect(hideButton()?.getAttribute('title')).toBe('Hide the words (N)')
-    // One Hide, outside the cards and not above them.
-    expect(paper().contains(hideButton())).toBe(false)
-
-    expect(tab()).toBeNull()
-
-    await settle()
-    hideButton()?.click()
-    await nextTick()
-    await nextTick()
-    expect(tab()?.textContent?.trim()).toBe('▴ Show')
-    expect(tab()?.getAttribute('title')).toBe('Show the words (N)')
-    expect(hideButton()).toBeNull()
-    expect(paper().hasAttribute('inert')).toBe(true)
-    expect(document.activeElement).toBe(tab())
-
-    await settle()
-    tab()?.click()
-    await nextTick()
-    await nextTick()
-    expect(tab()).toBeNull()
-    expect(paper().hasAttribute('inert')).toBe(false)
-    expect(document.activeElement).toBe(hideButton())
-  })
-
-  it('holds the words while they are hidden, so Show brings them back to fade anew', async () => {
-    vi.useFakeTimers()
-    await mountWith([turn(1, 'First.')])
-    await vi.advanceTimersByTimeAsync(15)
-    hideButton()?.click()
-    await nextTick()
-    // Longer than its minimum reading time: shown, it would have started to fade.
-    await vi.advanceTimersByTimeAsync(minimumReadMs('First.') + 50)
-    expect(bubbles()[0]?.getAttribute('data-fade')).toBe('live')
-    // No fade runs out while they are hidden.
-    const event = new Event('animationend', { bubbles: true })
-    Object.defineProperty(event, 'animationName', { value: 'lq-fade-away' })
-    bubbles()[0]!.dispatchEvent(event)
-    await nextTick()
-    expect(tab()?.textContent?.trim()).toBe('▴ Show')
-
-    tab()?.click()
-    await nextTick()
-    await nextTick()
-    expect(bubbles()[0]?.getAttribute('data-fade')).toBe('live')
-    expect(hideButton()).not.toBeNull()
-    // Shown again, it waits its minimum reading time once more, then fades.
-    await vi.advanceTimersByTimeAsync(minimumReadMs('First.') - 50)
-    expect(bubbles()[0]?.getAttribute('data-fade')).toBe('live')
-    await vi.advanceTimersByTimeAsync(100)
-    expect(bubbles()[0]?.getAttribute('data-fade')).toBe('away')
-  })
-
-  it('toggles with N, but not in the command box, and moves no focus', async () => {
-    await mountWith([turn(1, 'First.')])
+  it('has no control that hides or shows the words, and N does nothing', async () => {
+    await mountTalking()
+    expect(controls()).toEqual([])
+    press('n')
+    press('N')
     press('n')
     await nextTick()
-    expect(tab()).not.toBeNull()
-    expect(document.activeElement).toBe(document.body)
-    press('N')
     await nextTick()
-    expect(tab()).toBeNull()
-
-    const box = document.createElement('input')
-    document.body.appendChild(box)
-    box.focus()
-    press('n', box)
-    await nextTick()
-    expect(tab()).toBeNull()
-    box.remove()
-  })
-
-  it('opens again on a new turn with a card, and stays as it is for one without', async () => {
-    await mountWith([turn(1, 'First.')])
-    await settle()
-    hideButton()?.click()
-    await nextTick()
-    game.turns.push(turn(2, 'Second.'))
-    await nextTick()
-    expect(tab()).toBeNull()
     expect(paper().hasAttribute('inert')).toBe(false)
-
-    await settle()
-    hideButton()?.click()
-    await nextTick()
-    game.turns.push(turn(3, '', null))
-    await nextTick()
-    expect(tab()).not.toBeNull()
-  })
-
-  it('moves focus to the tab when N hides the paper while focus is inside it', async () => {
-    await mountWith([turn(1, 'First.')])
-    hideButton()?.focus()
-    press('n', hideButton() as HTMLElement)
-    await nextTick()
-    await nextTick()
-    expect(document.activeElement).toBe(tab())
+    expect(speechZone().hasAttribute('inert')).toBe(false)
+    expect(paper().classList.contains('lq-paper-away')).toBe(false)
+    expect(controls()).toEqual([])
   })
 
   const say = (name: string, words: string): string =>
@@ -558,80 +469,10 @@ describe('the narration paper', () => {
     expect(scrolled).not.toHaveBeenCalled()
   })
 
-  it('has one Hide whenever either side has something, and none when neither has', async () => {
-    await mountWith([turn(1, '', null)])
-    expect(hideButton()).toBeNull()
-    expect(tab()).toBeNull()
-    w?.unmount()
-    document.body.innerHTML = ''
-    await mountWith([turn(1, 'Only the narrator.')])
-    expect(hideButton()).not.toBeNull()
-    w?.unmount()
-    document.body.innerHTML = ''
-    await mountTalking()
-    expect(hideButton()).not.toBeNull()
-    expect(document.querySelectorAll('.lq-words-hide')).toHaveLength(1)
-    expect(document.querySelector('.lq-clear')).toBeNull()
-  })
-
-  it('clears the cards and the speech together and brings both back as they were', async () => {
-    await mountTalking()
-    expect(speechZone().hasAttribute('inert')).toBe(false)
-    hideButton()?.click()
-    await nextTick()
-    await nextTick()
-    expect(speechZone().hasAttribute('inert')).toBe(true)
-    expect(paper().hasAttribute('inert')).toBe(true)
-    expect(tab()?.textContent?.trim()).toBe('▴ Show')
-    expect(document.activeElement).toBe(tab())
-    // Hiding loses nothing.
-    expect(
-      speechZone().querySelectorAll('[data-testid="speech-line"]'),
-    ).toHaveLength(1)
-    await settle()
-    tab()?.click()
-    await nextTick()
-    await nextTick()
-    expect(speechZone().hasAttribute('inert')).toBe(false)
-    expect(paper().hasAttribute('inert')).toBe(false)
-    expect(document.activeElement).toBe(hideButton())
-    expect(
-      speechZone().querySelectorAll('[data-testid="speech-line"]'),
-    ).toHaveLength(1)
-  })
-
-  it('brings both sides back with the next answer, new turn added', async () => {
-    await mountTalking()
-    hideButton()?.click()
-    await nextTick()
-    game.turns.push(talk(3, 'Again.'))
-    await nextTick()
-    expect(tab()).toBeNull()
-    expect(hideButton()).not.toBeNull()
-    expect(speechZone().hasAttribute('inert')).toBe(false)
-    expect(
-      speechZone().querySelectorAll('[data-testid="speech-line"]'),
-    ).toHaveLength(2)
-  })
-
-  it('loses the tab when the player walks into another room', async () => {
-    await mountTalking()
-    hideButton()?.click()
-    await nextTick()
-    game.turns.push({
-      ...turn(4, '', 'go north'),
-      description: { moved: true, firstVisit: false },
-    })
-    await nextTick()
-    expect(tab()).toBeNull()
-    expect(paper().hasAttribute('inert')).toBe(false)
-  })
-
-  it('does not hide or show the words on Escape (N does)', async () => {
+  it('leaves the words up on Escape', async () => {
     await mountTalking()
     press('Escape')
     await nextTick()
-    expect(tab()).toBeNull()
     expect(speechZone().hasAttribute('inert')).toBe(false)
   })
 
@@ -663,13 +504,13 @@ describe('the narration paper', () => {
     expect(box.getAttribute('aria-expanded')).toBe('true')
     press('Escape', box)
     await nextTick()
-    expect(tab()).toBeNull()
+    expect(paper().hasAttribute('inert')).toBe(false)
     // The next press hides the box, and the words stay.
     expect(document.activeElement).toBe(box)
     press('Escape', box)
     await nextTick()
     await nextTick()
-    expect(tab()).toBeNull()
+    expect(paper().hasAttribute('inert')).toBe(false)
     expect(document.querySelector('input[aria-label="Command"]')).toBeNull()
   })
 
@@ -708,7 +549,6 @@ describe('the narration paper', () => {
     press('Escape')
     await nextTick()
     expect(narration.isNarrating).toBe(true)
-    expect(tab()).toBeNull()
     expect(speechZone().hasAttribute('inert')).toBe(false)
   })
 
@@ -750,27 +590,6 @@ describe('the narration paper', () => {
     await vi.waitFor(() => expect(narration.speaking(2)?.unit).toBe(1))
   })
 
-  it('hides both sides with N too', async () => {
-    await mountTalking()
-    press('n')
-    await nextTick()
-    expect(speechZone().hasAttribute('inert')).toBe(true)
-    press('n')
-    await nextTick()
-    expect(speechZone().hasAttribute('inert')).toBe(false)
-  })
-
-  it('moves focus to Hide when N shows the paper while the tab has focus', async () => {
-    await mountWith([turn(1, 'First.')])
-    press('n')
-    await nextTick()
-    tab()?.focus()
-    press('n', tab() as HTMLElement)
-    await nextTick()
-    await nextTick()
-    expect(document.activeElement).toBe(hideButton())
-  })
-
   async function helpText(): Promise<string> {
     vi.spyOn(game, 'readInfo').mockReturnValue('[bold]Commands[/bold]')
     await mountWith([turn(1, 'First.')])
@@ -792,10 +611,10 @@ describe('the narration paper', () => {
     return text
   }
 
-  it('has the Help line for N on a laptop, and not on a phone', async () => {
+  it('has no Help line for N, on a laptop or a phone', async () => {
     const laptopHelp = await helpText()
     expect(laptopHelp).toContain("Esc — close what's open, or open the menu")
-    expect(laptopHelp).toContain('N — hide or show the words')
+    expect(laptopHelp).not.toContain('hide or show the words')
     expect(laptopHelp).not.toContain("show or hide what's here")
     w?.unmount()
     document.body.innerHTML = ''
@@ -885,7 +704,7 @@ describe('the narration paper', () => {
     expect(help).not.toContain('Or drag a thing from your bag')
   })
 
-  it('tells a phone everything in one column with the one Hide, which N works too', async () => {
+  it('tells a phone everything in one column, with no Hide', async () => {
     stubScreen(false)
     await mountWith([turn(1, 'First.'), turn(2, 'Second.')])
     expect(
@@ -894,11 +713,7 @@ describe('the narration paper', () => {
     expect(paper().classList.contains('lq-one-column')).toBe(true)
     expect(document.querySelector('.lq-speech-zone')).toBeNull()
     expect(document.querySelector('.lq-paper-corner')).toBeNull()
-    expect(hideButton()).not.toBeNull()
-    press('n')
-    await nextTick()
-    expect(tab()?.textContent?.trim()).toBe('▴ Show')
-    expect(hideButton()).toBeNull()
+    expect(controls()).toEqual([])
   })
 
   it('tells a laptop window under 1100 px wide in one column too, with the sides above it', async () => {
@@ -970,9 +785,9 @@ describe('the narration paper', () => {
     expect(
       document.querySelectorAll('.lq-story [data-testid="turn"]'),
     ).toHaveLength(2)
-    expect(hideButton()).toBeNull()
+    expect(controls()).toEqual([])
     press('n')
     await nextTick()
-    expect(tab()).toBeNull()
+    expect(paper().hasAttribute('inert')).toBe(false)
   })
 })

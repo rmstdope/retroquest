@@ -36,8 +36,8 @@ import type { PictureSize, Rect } from '@/lantern/roomMotionScene'
  * narrator's cards and spoken lines where they are seen, not the empty rest of
  * their column) has its mark stepped just outside them, straight above or
  * below (on their nearest edge, half over them, where no free picture lies
- * near), and hiding the words puts it back on its thing. A mark whose spot lies under the room
- * plate, a button in the picture's corner, the story's Hide/Show tab or the
+ * near), and words that fade away put it back on its thing. A mark whose spot lies under the room
+ * plate, a button in the picture's corner or the
  * corner button steps to the nearest spot just outside that panel
  * (out from under the words when it can; its name and line follow it, and a
  * press on it is a press on its thing), so no mark is ever hidden; the plate
@@ -124,7 +124,7 @@ const root = ref<HTMLElement | null>(null)
 const view = ref<PictureSize>({ width: 0, height: 0 })
 const obstacles = ref<Rect[]>([])
 const covers = ref<Rect[]>([])
-/** The panels (plate, corner buttons, and the story's Hide/Show tab) the marks keep clear of. */
+/** The panels (plate and corner buttons) the marks keep clear of. */
 const panels = ref<Rect[]>([])
 /** The panel elements the size watch has been given (it watches a new one from the next frame), so a plate that grows or folds moves the marks at once. */
 let watched: HTMLElement[] = []
