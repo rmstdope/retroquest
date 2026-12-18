@@ -90,6 +90,8 @@ export function useStageFigure(ledger: FadeLedger): StageFigureState {
   const talked = computed(() => {
     const last = line.value
     if (!last || speech.stillToShow) return false
+    // A newer turn is being told and says nothing: the line's talk was cut.
+    if (narration.stillSpeaking && !narration.narrates(last.turnId)) return true
     const read = readKey.value === last.key
     // Narration off: the muted voice paces the lines, but is nothing to hear.
     if (settings.narrationVolume === 0) return read

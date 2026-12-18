@@ -7,11 +7,12 @@ import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
  * Whoever talks now, standing at the lower right of the room's picture: their
  * whole upright painting, framed, with their name on a small plate. Who that
  * is comes from `useStageFigure`; it swaps with a quick fade and leaves a
- * finished dialog with a slightly longer one (none under Reduce motion), shows only once the painting has loaded and hides with the
- * words (`away`). Decorative, as the talk is (the story band has every word):
- * it takes no focus and is not read out. A press does what a press on the
- * talk does. A painting that loads or fails after the talk has moved on
- * reports its own `src`, never the new speaker's. The layout places and sizes it.
+ * finished dialog with a slightly longer one (none under Reduce motion), shows
+ * only once the painting has loaded and hides with the words (`away`).
+ * Decorative, as the talk is (the story band has every word): it takes no
+ * focus and is not read out. A press does what a press on the talk does. A
+ * painting that loads or fails after the talk has moved on reports its own
+ * `src`, never the new speaker's. The layout places and sizes it.
  */
 defineProps<{
   /** Who stands, or null for nobody. */

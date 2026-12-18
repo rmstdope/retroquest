@@ -225,6 +225,23 @@ describe('useStageFigure: once the dialog is over', () => {
     expect(stand.figure.value).toBeNull()
   })
 
+  it.each([100, 0])(
+    'leaves when a new command cuts into the talk (volume %i)',
+    async (volume) => {
+      useSettingsStore().narrationVolume = volume
+      const { speech, stand } = narrate([VOICED, VOICED], two)
+      const narration = useNarrationStore()
+      const next = turn('A hush.', null)
+      speech.noteSeen()
+      narration.skipAll()
+      narration.begin(next.id, [VOICED], 'act1')
+      speech.observe(next)
+      await nextTick()
+      expect(speech.visible.at(-1)?.speaker).toBe('Mira')
+      expect(stand.figure.value).toBeNull()
+    },
+  )
+
   it('does not come back until somebody says something new', async () => {
     const { speech, stand } = narrate([VOICED])
     finishVoice()
