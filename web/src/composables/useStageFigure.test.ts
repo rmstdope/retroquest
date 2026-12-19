@@ -6,12 +6,6 @@ import { useStageFigure } from './useStageFigure'
 import { useGameStore, type Turn } from '@/stores/useGameStore'
 import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
 import {
-  columnLineId,
-  columnLineKey,
-  createFadeLedger,
-  speechLineId,
-} from '@/lantern/lineFade'
-import {
   useNarrationStore,
   type NarrationAudio,
 } from '@/stores/useNarrationStore'
@@ -46,7 +40,6 @@ const PORTRAITS: Record<string, string> = {
 }
 
 let scope: EffectScope
-const ledger = createFadeLedger()
 
 function mounted() {
   const game = useGameStore()
@@ -55,7 +48,7 @@ function mounted() {
   )
   const speech = useStageSpeechStore()
   scope = effectScope()
-  const stand = scope.run(() => useStageFigure(ledger))!
+  const stand = scope.run(() => useStageFigure())!
   const talk = async (name: string, words: string): Promise<void> => {
     speech.observe(turn(say(name, words), name))
     speech.revealAll()
@@ -116,7 +109,6 @@ describe('useStageFigure: once the dialog is over', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     setActivePinia(createPinia())
-    for (const id of Object.keys(ledger.states)) ledger.forget(id)
     scope?.stop()
     FakeAudio.all = []
     useSettingsStore().narrationVolume = 100
@@ -261,7 +253,6 @@ describe('useStageFigure: once the dialog is over', () => {
 describe('useStageFigure', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
-    for (const id of Object.keys(ledger.states)) ledger.forget(id)
     scope?.stop()
   })
 
@@ -323,27 +314,6 @@ describe('useStageFigure', () => {
     await nextTick()
     expect(stand.loaded.value).toBe(false)
     expect(stand.room.value).toBe(false)
-  })
-
-  it('steps away when the newest line has faded from the speech, keeping the room', async () => {
-    const { speech, stand, talk } = mounted()
-    await talk('Blacksmith', 'Ho there.')
-    stand.onLoad('/blacksmith.png')
-    await nextTick()
-    ledger.set(speechLineId(speech.visible[0].key), 'spent')
-    expect(stand.figure.value).toBeNull()
-    expect(stand.room.value).toBe(true)
-  })
-
-  it('steps away when the newest line has faded from the one column', async () => {
-    const { speech, stand, talk } = mounted()
-    await talk('Blacksmith', 'Ho there.')
-    const line = speech.visible[0]
-    ledger.set(
-      columnLineId(line.turnId, columnLineKey(line.unit, line.firstWord)),
-      'gone',
-    )
-    expect(stand.figure.value).toBeNull()
   })
 
   it('stands nobody once the conversation ends', async () => {

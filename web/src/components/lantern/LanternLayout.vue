@@ -1603,7 +1603,7 @@ const ring = ref<{
 const stageEl = ref<HTMLElement | null>(null)
 
 // Whoever talks stands at the lower right of the picture (never on a phone), and the words keep beside them.
-const speaker = useStageFigure(fading.ledger)
+const speaker = useStageFigure()
 /** The stage's size in px, for the figure (0 until it is laid out). */
 const stageSize = ref({ width: 0, height: 0 })
 /** Whether this screen stands the speaker on its picture, once measured: not a phone, nor a picture as narrow as one. */

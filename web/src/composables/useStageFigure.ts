@@ -6,12 +6,6 @@ import {
   type ComputedRef,
   type Ref,
 } from 'vue'
-import {
-  columnLineId,
-  columnLineKey,
-  speechLineId,
-  type FadeLedger,
-} from '@/lantern/lineFade'
 import { readingPauseMs } from '@/lantern/stageSpeech'
 import { useGameStore } from '@/stores/useGameStore'
 import { useNarrationStore } from '@/stores/useNarrationStore'
@@ -44,17 +38,17 @@ export interface StageFigureState {
 
 /**
  * Who stands on the stage: whoever said the newest line on the picture, if
- * they have a painting, until the dialog is over or that line has faded out of
- * sight (`ledger`, the layout's, holds each line's fade). The dialog is over
+ * they have a painting, until the dialog is over, also when that line has
+ * faded out of sight while the narrator goes on. The dialog is over
  * once every line is up and no voice is still to come; a last line nobody
  * voices (or with narration off, any last line) has its reading time first,
  * unless a hurry or a skip ended the talking. Nobody stands again until a
  * newer line. The words make room from the painting's
  * first showing until the conversation ends or a speaker with no painting
- * talks, so a line that fades never moves the lines still showing; while the
+ * talks, so a dialog that ends never moves the lines still showing; while the
  * next speaker's painting loads, the room stays.
  */
-export function useStageFigure(ledger: FadeLedger): StageFigureState {
+export function useStageFigure(): StageFigureState {
   const game = useGameStore()
   const speech = useStageSpeechStore()
   const narration = useNarrationStore()
@@ -117,16 +111,6 @@ export function useStageFigure(ledger: FadeLedger): StageFigureState {
     () => talked.value || (!!line.value && line.value.key <= leftKey.value),
   )
 
-  const faded = computed(() => {
-    const last = line.value
-    if (!last) return false
-    const inColumn = columnLineKey(last.unit, last.firstWord)
-    return (
-      ledger.outOfSight(speechLineId(last.key)) ||
-      ledger.outOfSight(columnLineId(last.turnId, inColumn))
-    )
-  })
-
   const room = ref(false)
   watch(
     () => {
@@ -141,7 +125,7 @@ export function useStageFigure(ledger: FadeLedger): StageFigureState {
   )
 
   return {
-    figure: computed(() => (over.value || faded.value ? null : speaker.value)),
+    figure: computed(() => (over.value ? null : speaker.value)),
     over,
     loaded: computed(() => results.value[speaker.value?.src ?? ''] === true),
     room,
