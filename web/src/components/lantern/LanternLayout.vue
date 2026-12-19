@@ -1846,9 +1846,11 @@ function captionStyle(): Record<string, string> {
 
 /**
  * How far above the bag the words end at least, in every arrangement: the
- * speech column's own 24px. The caption keeps 4px of it clear below them.
+ * narrator's cards end 18px above it (12px of the wrap, 6px of the story's
+ * padding), the speech column and the one column higher. The caption keeps 4px
+ * clear below the words.
  */
-const WORDS_FOOT_GAP = 24
+const WORDS_FOOT_GAP = 18
 const CAPTION_CLEARANCE = 4
 /** The caption on screen, to measure how far above the bag it reaches. */
 const captionEl = ref<HTMLElement | null>(null)
