@@ -197,6 +197,10 @@ describe('LanternLayout: the speaker on the stage', () => {
     await flushPromises()
     expect(w.findAll('.lq-speech [data-fade="gone"]')).toHaveLength(1)
     expect(figure().exists()).toBe(true)
+    // The narrator is done: the dialog is over, and the portrait leaves.
+    voices[1].onended?.()
+    await flushPromises()
+    expect(figure().exists()).toBe(false)
     vi.useRealTimers()
   })
 
