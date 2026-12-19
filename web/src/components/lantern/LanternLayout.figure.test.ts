@@ -8,6 +8,13 @@ import { useGameStore, type Turn } from '@/stores/useGameStore'
 import { useStageSpeechStore } from '@/stores/useStageSpeechStore'
 import { startedHoldStore } from '@/testing/holdGame'
 import {
+  useNarrationStore,
+  type NarrationAudio,
+} from '@/stores/useNarrationStore'
+import { useSettingsStore } from '@/stores/useSettingsStore'
+import type { NarrationClip } from '@/lantern/narrationManifest'
+import type { NarrationUnit } from '@/lantern/narrationUnits'
+import {
   PHONE_QUERY,
   SHORT_QUERY,
   SIDES_QUERY,
@@ -129,6 +136,67 @@ describe('LanternLayout: the speaker on the stage', () => {
     await vi.advanceTimersByTimeAsync(READING_TIME_MAX_MS)
     expect(figure().exists()).toBe(false)
     expect(madeRoom().exists()).toBe(true)
+    vi.useRealTimers()
+  })
+
+  it('keeps the speaker while the narrator reads on after their line has faded', async () => {
+    await mountOn(laptop)
+    vi.useFakeTimers()
+    useSettingsStore().narrationVolume = 100
+    const voices: NarrationAudio[] = []
+    const narration = useNarrationStore()
+    narration.setAudioFactory(() => {
+      const voice: NarrationAudio = {
+        volume: 1,
+        currentTime: 0,
+        onended: null,
+        onerror: null,
+        play: () => Promise.resolve(),
+        pause: () => {},
+      }
+      voices.push(voice)
+      return voice
+    })
+    // Long recordings, so the narrator outlasts the line's time on the picture.
+    const clip: NarrationClip = {
+      file: 'a.mp3',
+      speaker: 'narrator',
+      duration: 60,
+      words: [],
+    }
+    const unit: NarrationUnit = {
+      kind: 'block',
+      parts: [{ markup: 'a', clip }],
+    }
+    narration.begin(9001, [unit, unit], 'act1')
+    useStageSpeechStore().observe({
+      id: 9001,
+      command: 'talk to elior',
+      text:
+        '[character_name]Elior[/character_name]\n[dialogue]Hello.[/dialogue]' +
+        '\n\nA long hush.',
+      room: 'Cottage',
+      description: null,
+      gained: [],
+      lost: [],
+      arrival: null,
+      addressed: 'Elior',
+    })
+    await flushPromises()
+    await w.find('[data-testid="stage-figure"] img').trigger('load')
+    voices[0].onended?.()
+    await vi.advanceTimersByTimeAsync(2 * READING_TIME_MAX_MS)
+    const fading = w.findAll('.lq-speech [data-fade="away"]')
+    expect(fading).toHaveLength(1)
+    // jsdom runs no animations: end the line's fade by hand.
+    fading[0].element.dispatchEvent(
+      Object.assign(new Event('animationend', { bubbles: true }), {
+        animationName: 'lq-fade-away',
+      }),
+    )
+    await flushPromises()
+    expect(w.findAll('.lq-speech [data-fade="gone"]')).toHaveLength(1)
+    expect(figure().exists()).toBe(true)
     vi.useRealTimers()
   })
 
