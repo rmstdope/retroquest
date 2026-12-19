@@ -11,6 +11,8 @@ import {
   toTheCottage,
   skipTelling,
   withMotion,
+  enterCommand,
+  keepWords,
 } from './fixtures'
 
 /** Stand in the cottage with a few things placed on its picture (and `more`), the bread taken. */
@@ -330,6 +332,82 @@ for (const size of [
     await toTheCottageWithBread(page)
     await page.keyboard.press('b')
     await expectCaptionClear(page)
+  })
+}
+
+/**
+ * What of the words on the picture the caption covers, and whether the newest
+ * line of speech is whole in its column.
+ */
+async function wordsUnderCaption(
+  page: Page,
+): Promise<{ covered: string[]; newestWhole: boolean }> {
+  return page.evaluate(() => {
+    const cap = document
+      .querySelector('.lq-belt-caption')!
+      .getBoundingClientRect()
+    const covered: string[] = []
+    for (const box of document.querySelectorAll('.lq-thread, .lq-story')) {
+      const pane = box.getBoundingClientRect()
+      const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) {
+        const node = walker.currentNode
+        if (node.parentElement!.closest('.lq-sr-only')) continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        for (const r of range.getClientRects()) {
+          const top = Math.max(r.top, pane.top)
+          const bottom = Math.min(r.bottom, pane.bottom)
+          if (
+            bottom > top &&
+            top < cap.bottom &&
+            bottom > cap.top &&
+            r.left < cap.right &&
+            r.right > cap.left
+          )
+            covered.push(node.textContent ?? '')
+        }
+      }
+    }
+    const lines = document.querySelectorAll('[data-testid="speech-line"]')
+    const newest = lines[lines.length - 1]!
+    const line = newest.getBoundingClientRect()
+    const column = newest
+      .closest('.lq-thread, .lq-story')!
+      .getBoundingClientRect()
+    return { covered, newestWhole: line.bottom <= column.bottom + 1 }
+  })
+}
+
+// Two sides; one column in a laptop window too narrow for two; a low one, where the words fill their column.
+for (const size of [
+  { width: 1512, height: 862 },
+  { width: 1060, height: 800 },
+  { width: 1280, height: 580 },
+  { width: 500, height: 757 },
+]) {
+  test(`the caption of a thing in the bag covers no word being said at ${size.width}x${size.height} (rq-j2kt)`, async ({
+    page,
+  }): Promise<void> => {
+    await page.setViewportSize(size)
+    await toTheCottageWithBread(page)
+    await keepWords(page)
+    await enterCommand(page, 'talk to grandmother')
+    await page.keyboard.press('F1')
+    await skipTelling(page)
+    await expect(page.getByTestId('speech-line').last()).toBeVisible()
+    await page.locator('[data-belt-pic="item:bread"]').hover()
+    await expect(page.locator('.lq-belt-caption')).toContainText('Bread')
+    await expect
+      .poll(() => wordsUnderCaption(page))
+      .toEqual({ covered: [], newestWhole: true })
+
+    // The press opens the bread's ring, which lifts the caption higher.
+    await page.locator('[data-belt-pic="item:bread"]').click()
+    await expect(page.getByRole('menu', { name: 'Bread' })).toBeVisible()
+    await expect
+      .poll(async () => (await wordsUnderCaption(page)).covered)
+      .toEqual([])
   })
 }
 

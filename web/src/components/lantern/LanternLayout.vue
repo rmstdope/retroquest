@@ -574,6 +574,7 @@ const namesRelayout = computed(() =>
     fading.live.value > 0,
     !!belt.hand,
     beltCaption.value?.label ?? '',
+    captionRoom.value,
     arrival.active,
     speech.visible.length,
     sideways.value,
@@ -1844,6 +1845,36 @@ function captionStyle(): Record<string, string> {
 }
 
 /**
+ * How far above the bag the words end at least, in every arrangement: the
+ * narrator's cards end 18px above it (12px of the wrap, 6px of the story's
+ * padding), the speech column and the one column higher. The caption keeps 4px
+ * clear below the words.
+ */
+const WORDS_FOOT_GAP = 18
+const CAPTION_CLEARANCE = 4
+/** The caption on screen, to measure how far above the bag it reaches. */
+const captionEl = ref<HTMLElement | null>(null)
+/** How far the words on the picture move up so the caption covers none of them (0 with no caption). */
+const captionRoom = ref(0)
+/** Measure the caption where it now lies (above the bag, or above a ring opened from it). */
+function measureCaptionRoom(): void {
+  const caption = captionEl.value?.getBoundingClientRect()
+  const belt = beltEl.value?.root?.getBoundingClientRect()
+  captionRoom.value =
+    caption && belt
+      ? Math.max(
+          0,
+          Math.ceil(
+            belt.top - caption.top - WORDS_FOOT_GAP + CAPTION_CLEARANCE,
+          ),
+        )
+      : 0
+}
+watch([beltCaption, ring, ringTop, windowTick], measureCaptionRoom, {
+  flush: 'post',
+})
+
+/**
  * How far up from the foot of the open ring's layer the belt covers it, on a
  * ring opened from the belt (0 on a ring opened on the picture): the ring's
  * reason line stands above that, clear of the belt's pictures (rq-te96).
@@ -3074,11 +3105,13 @@ watch(namesBlocked, (blocked) => {
             'lq-phone': phoneStage,
             'lq-sideways': sideways,
             'lq-with-figure': speakerRoom > 0,
+            'lq-make-way': captionRoom > 0,
           }"
           :style="{
             ...(phoneStage ? { '--lq-plate-h': `${plateHeight}px` } : {}),
             '--lq-belt-h': `${beltHeight}px`,
             '--lq-actions-h': `${boxRoom}px`,
+            '--lq-caption-room': `${captionRoom}px`,
             ...(speakerRoom ? { '--lq-figure-room': `${speakerRoom}px` } : {}),
           }"
           @click.capture="onPanelPress"
@@ -3210,9 +3243,10 @@ watch(namesBlocked, (blocked) => {
               @cancel="cancelHand"
             />
           </div>
-          <!-- The caption of the picture pointed at: over the words, above the belt; the marks and names keep clear of it. -->
+          <!-- The caption of the picture pointed at: above the belt, with the words moved up out of its way (`lq-make-way`); the marks and names keep clear of it. -->
           <div
             v-if="beltCaption"
+            ref="captionEl"
             class="lq-belt-caption"
             data-lq-obstacle="panel"
             :style="captionStyle()"
@@ -3686,6 +3720,16 @@ watch(namesBlocked, (blocked) => {
   font-size: 13px;
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
   pointer-events: none;
+}
+/*
+ * The words move up while the caption is up (rq-j2kt). Moved, not resized, so
+ * no scroll position changes and the newest line stays whole; the clip keeps
+ * the oldest from sliding up over the top row.
+ */
+.lq-make-way .lq-story-wrap.lq-cards,
+.lq-make-way .lq-above-belt {
+  translate: 0 calc(-1 * var(--lq-caption-room));
+  clip-path: inset(var(--lq-caption-room) 0 0 0);
 }
 .lq-belt-caption b {
   margin-right: 8px;
