@@ -607,7 +607,8 @@ for (const size of [
       await page.locator('[data-belt-pic="item:bread"]').click()
       const ring = page.getByRole('menu', { name: 'Bread' })
       await expect(ring.getByRole('menuitem')).toHaveCount(3 + spells.length)
-      expect(await unreadableOnRing(page)).toEqual([])    })
+      expect(await unreadableOnRing(page)).toEqual([])
+    })
   }
 }
 
