@@ -576,3 +576,69 @@ async function ringBesideItsPicture(
   await page.keyboard.press('Escape')
   await expect(page.getByRole('menu', { name: 'Bread' })).toHaveCount(0)
 }
+
+// Three actions before a spell is known, four once one is; wide, laptop, narrow, low.
+for (const size of [
+  { width: 1512, height: 806 },
+  { width: 1280, height: 580 },
+  { width: 1060, height: 800 },
+  { width: 500, height: 757 },
+]) {
+  for (const spells of [[], ['Revive']]) {
+    test(`no action or label of a ring opened from the bag lies on the bag, ${3 + spells.length} actions at ${size.width}x${size.height} (rq-aqlp)`, async ({
+      page,
+    }): Promise<void> => {
+      await page.setViewportSize(size)
+      await toTheCottageWithBread(page)
+      await page.evaluate((known) => {
+        const root = document.querySelector('#app') as unknown as {
+          __vue_app__: {
+            config: {
+              globalProperties: {
+                $pinia: { _s: Map<string, { spellEntries: string[] }> }
+              }
+            }
+          }
+        }
+        root.__vue_app__.config.globalProperties.$pinia._s.get(
+          'game',
+        )!.spellEntries = known
+      }, spells)
+      await page.locator('[data-belt-pic="item:bread"]').click()
+      const ring = page.getByRole('menu', { name: 'Bread' })
+      await expect(ring.getByRole('menuitem')).toHaveCount(3 + spells.length)
+      expect(await unreadableOnRing(page)).toEqual([])    })
+  }
+}
+
+/** The ring's discs and words that lie on the bag or reach outside the window. */
+async function unreadableOnRing(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const bag = document.querySelector('.lq-belt-bar')!.getBoundingClientRect()
+    const parts = [...document.querySelectorAll('.lq-ring-coin')].flatMap(
+      (coin) => {
+        const word = coin.querySelector('.lq-ring-word')!
+        const range = document.createRange()
+        range.selectNodeContents(word)
+        const label = word.textContent!.trim()
+        return [
+          { name: `${label} disc`, r: coin.getBoundingClientRect() },
+          { name: `${label} word`, r: range.getBoundingClientRect() },
+        ]
+      },
+    )
+    return parts
+      .filter(
+        ({ r }) =>
+          (r.left < bag.right &&
+            r.right > bag.left &&
+            r.top < bag.bottom &&
+            r.bottom > bag.top) ||
+          r.left < 0 ||
+          r.top < 0 ||
+          r.right > window.innerWidth ||
+          r.bottom > window.innerHeight,
+      )
+      .map(({ name }) => name)
+  })
+}

@@ -1787,14 +1787,17 @@ function pressOn(
   return action
 }
 
-/** Where a ring pressed at `at` (in the window) is drawn: in the part of the picture the typing box and phone plate leave, so no button or name hides under them. */
+/** Where a ring pressed at `at` (in the window) is drawn: in the part of the picture the typing box and phone plate leave, so no button or name hides under them. A ring opened from the bag (`from`) stays above the bag too, so none of its buttons or words lies on it (rq-aqlp). */
 function ringPlacement(
   stage: DOMRect,
   at: { x: number; y: number },
+  from: 'room' | 'belt',
 ): Pick<NonNullable<typeof ring.value>, 'at' | 'bounds' | 'layer'> {
   const covers = [
     ...(stageEl.value?.parentElement?.querySelectorAll<HTMLElement>(
-      '.lq-stage-box, .lq-phone-plate',
+      from === 'belt'
+        ? '.lq-stage-box, .lq-phone-plate, .lq-belt-bar'
+        : '.lq-stage-box, .lq-phone-plate',
     ) ?? []),
   ].map((el) => el.getBoundingClientRect())
   const seen = visibleBox(stage, covers)
@@ -1874,22 +1877,6 @@ watch([beltCaption, ring, ringTop, windowTick], measureCaptionRoom, {
   flush: 'post',
 })
 
-/**
- * How far up from the foot of the open ring's layer the belt covers it, on a
- * ring opened from the belt (0 on a ring opened on the picture): the ring's
- * reason line stands above that, clear of the belt's pictures (rq-te96).
- */
-function ringFootClear(): number {
-  void windowTick.value
-  const open = ring.value
-  if (open?.from !== 'belt') return 0
-  const stage = stageEl.value?.getBoundingClientRect()
-  const belt = beltEl.value?.root?.getBoundingClientRect()
-  if (!stage || !belt) return 0
-  const foot = stage.top + open.layer.top + open.layer.height
-  return Math.max(0, foot - belt.top)
-}
-
 /** A thing of the picture is pressed, at `at` in the window by `event` (whose click is then marked taken, when what is in hand is sent): send what is in hand to it, or open its ring, if the game takes a move and the words have settled. `onMark` says the press is on the thing's own mark or name, which may stand over another way. */
 function onAreaPress(
   thing: AreaThing,
@@ -1910,7 +1897,7 @@ function onAreaPress(
     ring.value = {
       thing,
       from: 'room',
-      ...ringPlacement(box, at),
+      ...ringPlacement(box, at, 'room'),
     }
   }
 }
@@ -2082,7 +2069,7 @@ function onBeltPress(picture: BeltPicture, at: { x: number; y: number }): void {
     ring.value = {
       thing: subjectOf(picture),
       from: 'belt',
-      ...ringPlacement(box, at),
+      ...ringPlacement(box, at, 'belt'),
     }
   }
 }
@@ -3276,7 +3263,6 @@ watch(namesBlocked, (blocked) => {
               :at="ring.at"
               :bounds="ring.bounds"
               :failed="ring.failed"
-              :foot-clear="ringFootClear()"
               @pick="runRing"
               @hand="takeInHand"
               @close="closeRing"
