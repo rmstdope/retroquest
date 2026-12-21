@@ -3125,6 +3125,7 @@ watch(namesBlocked, (blocked) => {
               :phone="phoneStage"
               :sideways="sideways"
               :lift="beltHeight"
+              :caption-room="captionRoom"
             />
             <RoomPlate
               v-if="wide"

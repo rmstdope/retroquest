@@ -73,6 +73,8 @@ const props = defineProps<{
   sideways?: boolean
   /** The height the belt of pictures takes at the foot (px): the words end above it (the stage's `--lq-belt-h`). */
   lift?: number
+  /** How far above the bag the caption of a bag thing reaches (px), 0 with none: the words end above it, or give way when there is no room (the stage's `--lq-caption-room`). */
+  captionRoom?: number
 }>()
 const arrival = useArrivalStore()
 useFocusReturn({ up: () => arrival.active })
@@ -145,8 +147,15 @@ function room(): number {
   )
 }
 
+/** The least height (px) the words need above a caption to be worth showing: a line and the pill. */
+const LEAST_ROOM_ABOVE_CAPTION = 90
+/** Whether the words give way (fade out) because a caption is up and leaves them no room (rq-bsd8). */
+const yielding = ref(false)
+
 /** Cut the part up into pages that fit. */
 function recut(): void {
+  yielding.value =
+    (props.captionRoom ?? 0) > 0 && room() < LEAST_ROOM_ABOVE_CAPTION
   const part = arrival.part
   const measure = twin.value
   if (!part || !measure) {
@@ -212,7 +221,7 @@ watch(
 )
 // The belt came up, went away or changed height: the room for the words changed with it.
 watch(
-  () => props.lift,
+  () => [props.lift, props.captionRoom],
   async () => {
     await nextTick()
     recut()
@@ -367,7 +376,10 @@ watch(
         :key="`${arrival.part.kind}-${arrival.part.lines[0]?.unit}`"
         class="lq-arrival-card"
         data-lq-obstacle="words"
-        :class="{ 'lq-arrival-rise': arrival.part.kind === 'description' }"
+        :class="{
+          'lq-arrival-rise': arrival.part.kind === 'description',
+          'lq-arrival-yield': yielding,
+        }"
       >
         <div v-if="piece" ref="head" class="lq-news-head">
           <div class="lq-news-top">
@@ -899,6 +911,11 @@ watch(
   position: absolute;
   /* The mouse sees the card that follows; the layer still takes the press. */
   pointer-events: none;
+}
+/* The words give way to a caption they have no room above (rq-bsd8). */
+.lq-arrival-yield {
+  opacity: 0;
+  transition: opacity calc(0.2s * var(--lq-motion));
 }
 .lq-arrival-fade-enter-active,
 .lq-arrival-fade-leave-active {
