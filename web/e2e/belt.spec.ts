@@ -451,10 +451,11 @@ async function pushArrival(page: Page): Promise<void> {
 for (const [size, typing] of [
   [{ width: 1280, height: 580 }, false],
   [{ width: 1060, height: 800 }, false],
-  // Not 1280x580 with the box open: the words have no room there (the caption reaches 149px from the top).
   [{ width: 1060, height: 800 }, true],
+  // No room for the words above the caption here: they give way (rq-bsd8).
+  [{ width: 1280, height: 580 }, true],
 ] as const) {
-  test(`the caption of a thing in the bag covers none of the room's opening words at ${size.width}x${size.height}${typing ? ' with the typing box open' : ''} (rq-0urm)`, async ({
+  test(`the caption of a thing in the bag covers none of the room's opening words at ${size.width}x${size.height}${typing ? ' with the typing box open' : ''} (rq-0urm, rq-bsd8)`, async ({
     page,
   }): Promise<void> => {
     await page.setViewportSize(size)
@@ -498,6 +499,8 @@ for (const [size, typing] of [
           const r = line.getBoundingClientRect()
           if (r.height === 0) continue
           words++
+          // Words that have given way (faded out) cover nothing.
+          if (getComputedStyle(box).opacity === '0') continue
           if (
             r.top < cap.bottom &&
             r.bottom > cap.top &&
