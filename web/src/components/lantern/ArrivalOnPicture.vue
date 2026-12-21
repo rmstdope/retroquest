@@ -148,7 +148,8 @@ function room(): number {
 }
 
 /**
- * The least room (px) left for the words, below which they give way to a caption; it may be a little negative before they give way to a caption.
+ * The least room (px) left for the words, below which they give way to a caption.
+ * It may be a little negative: the room is measured after the pill and heading.
  * The heading and a first line are always drawn, and the padding keeps a margin under them, so
  * they still clear a caption when the room is a little negative (1280x580, typing box closed: -26);
  * where it is far below that (the same size with the box open: -90) they would lie under it.
