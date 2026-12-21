@@ -507,8 +507,16 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Above the middle of the picture, clear of the story's tab and the actions. */
-  padding: 72px 24px calc(140px + var(--lq-belt-h, 0px));
+  /*
+   * Above the middle of the picture, clear of the story's tab and the actions,
+   * and, while a bag thing's caption is up, of the caption too: the words end
+   * above it (`--lq-caption-room`, how far it reaches above the bag, rq-0urm).
+   */
+  padding: 72px 24px
+    max(
+      calc(140px + var(--lq-belt-h, 0px)),
+      calc(var(--lq-belt-h, 0px) + var(--lq-caption-room, 0px) + 40px)
+    );
   pointer-events: none;
   --lq-arrival-ink: #fbf6ea;
   --lq-arrival-glow:
