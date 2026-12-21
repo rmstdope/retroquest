@@ -448,12 +448,12 @@ async function pushArrival(page: Page): Promise<void> {
   })
 }
 
-for (const [size, typing] of [
-  [{ width: 1280, height: 580 }, false],
-  [{ width: 1060, height: 800 }, false],
-  [{ width: 1060, height: 800 }, true],
+for (const [size, typing, giveWay] of [
+  [{ width: 1280, height: 580 }, false, false],
+  [{ width: 1060, height: 800 }, false, false],
+  [{ width: 1060, height: 800 }, true, false],
   // No room for the words above the caption here: they give way (rq-bsd8).
-  [{ width: 1280, height: 580 }, true],
+  [{ width: 1280, height: 580 }, true, true],
 ] as const) {
   test(`the caption of a thing in the bag covers none of the room's opening words at ${size.width}x${size.height}${typing ? ' with the typing box open' : ''} (rq-0urm, rq-bsd8)`, async ({
     page,
@@ -483,7 +483,7 @@ for (const [size, typing] of [
         ),
     )
     expect(
-      await page.evaluate(() => {
+      await page.evaluate((mayGiveWay) => {
         const cap = document
           .querySelector('.lq-belt-caption')!
           .getBoundingClientRect()
@@ -499,8 +499,12 @@ for (const [size, typing] of [
           const r = line.getBoundingClientRect()
           if (r.height === 0) continue
           words++
-          // Words that have given way (faded out) cover nothing.
-          if (getComputedStyle(box).opacity === '0') continue
+          // Words that have given way (faded out) cover nothing, but only where there is no room for them.
+          if (getComputedStyle(box).opacity === '0') {
+            if (mayGiveWay) continue
+            covered.push(`faded: ${line.textContent ?? ''}`)
+            continue
+          }
           if (
             r.top < cap.bottom &&
             r.bottom > cap.top &&
@@ -511,7 +515,7 @@ for (const [size, typing] of [
         }
         // A sentinel until the words are on the picture, so a missing card never passes.
         return words > 0 ? covered : ['no arrival words']
-      }),
+      }, giveWay),
     ).toEqual([])
   })
 }

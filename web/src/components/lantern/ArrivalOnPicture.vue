@@ -147,8 +147,14 @@ function room(): number {
   )
 }
 
-/** The least height (px) the words need above a caption to be worth showing: a line and the pill. */
-const LEAST_ROOM_ABOVE_CAPTION = 90
+/**
+ * The least room (px) left for the words, below which they give way to a caption.
+ * It may be a little negative: the room is measured after the pill and heading.
+ * The heading and a first line are always drawn, and the padding keeps a margin under them, so
+ * they still clear a caption when the room is a little negative (1280x580, typing box closed: -26);
+ * where it is far below that (the same size with the box open: -90) they would lie under it.
+ */
+const LEAST_ROOM_ABOVE_CAPTION = -60
 /** Whether the words give way (fade out) because a caption is up and leaves them no room (rq-bsd8). */
 const yielding = ref(false)
 
