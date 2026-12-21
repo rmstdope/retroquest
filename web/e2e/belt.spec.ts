@@ -454,6 +454,9 @@ for (const [size, typing, giveWay] of [
   [{ width: 1060, height: 800 }, true, false],
   // No room for the words above the caption here: they give way (rq-bsd8).
   [{ width: 1280, height: 580 }, true, true],
+  // The short layout (rq-8zp4): there is no room above the caption, so the words give way, box closed or open.
+  [{ width: 1280, height: 540 }, false, true],
+  [{ width: 1280, height: 540 }, true, true],
 ] as const) {
   test(`the caption of a thing in the bag covers none of the room's opening words at ${size.width}x${size.height}${typing ? ' with the typing box open' : ''} (rq-0urm, rq-bsd8)`, async ({
     page,

@@ -562,9 +562,15 @@ watch(
 }
 /* The phone: a narrower block of smaller type, above the paper's tab and the bar. */
 .lq-phone-arrival {
-  /* Clear of the plate across the top, and of the bar and the paper's tab. */
+  /* Clear of the plate across the top, and of the bar and the paper's tab, and, as on the laptop, of a bag thing's caption (rq-8zp4). */
   padding: calc(var(--lq-plate-h, 108px) + 24px) 20px
-    calc(110px + var(--lq-belt-h, 0px));
+    max(
+      calc(110px + var(--lq-belt-h, 0px)),
+      calc(
+        var(--lq-belt-h, 0px) + var(--lq-actions-h, 0px) +
+          var(--lq-caption-room, 0px) + 40px
+      )
+    );
 }
 .lq-phone-arrival .lq-arrival-card,
 .lq-phone-arrival .lq-arrival-twin {
