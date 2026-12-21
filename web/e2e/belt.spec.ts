@@ -448,16 +448,18 @@ async function pushArrival(page: Page): Promise<void> {
   })
 }
 
-for (const size of [
-  { width: 1280, height: 580 },
-  { width: 1060, height: 800 },
-]) {
-  test(`the caption of a thing in the bag covers none of the room's opening words at ${size.width}x${size.height} (rq-0urm)`, async ({
+for (const [size, typing] of [
+  [{ width: 1280, height: 580 }, false],
+  [{ width: 1060, height: 800 }, false],
+  // Not 1280x580 with the box open: the words have no room there (the caption reaches 149px from the top).
+  [{ width: 1060, height: 800 }, true],
+] as const) {
+  test(`the caption of a thing in the bag covers none of the room's opening words at ${size.width}x${size.height}${typing ? ' with the typing box open' : ''} (rq-0urm)`, async ({
     page,
   }): Promise<void> => {
     await page.setViewportSize(size)
     await toTheCottageWithBread(page)
-    // Keep the arrival up while it is looked at: its clearing timer (1500 ms) never comes due.
+    // Keep the arrival up while it is looked at: its clearing timer (1500 ms) never comes due (other 1500 ms timers go too; the test reads only geometry).
     await page.evaluate((clearAfter) => {
       const own = window.setTimeout
       window.setTimeout = ((handler: TimerHandler, ms?: number, ...args) =>
@@ -465,6 +467,7 @@ for (const size of [
           ? 0
           : own(handler, ms, ...args)) as typeof window.setTimeout
     }, ARRIVAL_CLEAR_AFTER_MS)
+    if (typing) await page.keyboard.press('F1')
     await pushArrival(page)
     await expect(
       page.locator('[data-testid="arrival-on-picture"] .lq-arrival-card'),
@@ -503,7 +506,7 @@ for (const size of [
           )
             covered.push(line.textContent ?? '')
         }
-        // Null until the words are on the picture, so a missing card never passes.
+        // A sentinel until the words are on the picture, so a missing card never passes.
         return words > 0 ? covered : ['no arrival words']
       }),
     ).toEqual([])
