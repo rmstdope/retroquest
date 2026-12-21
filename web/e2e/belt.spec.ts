@@ -14,6 +14,7 @@ import {
   enterCommand,
   keepWords,
 } from './fixtures'
+import { ARRIVAL_CLEAR_AFTER_MS } from '../src/lantern/stageArrival'
 
 /** Stand in the cottage with a few things placed on its picture (and `more`), the bread taken. */
 async function toTheCottageWithBread(
@@ -408,6 +409,107 @@ for (const size of [
     await expect
       .poll(async () => (await wordsUnderCaption(page)).covered)
       .toEqual([])
+  })
+}
+
+/** Push a further first-visit arrival into the turns, as entering a new room would, with a few lines of words. */
+async function pushArrival(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const app = (
+      document.querySelector('#app') as unknown as {
+        __vue_app__: {
+          config: {
+            globalProperties: {
+              $pinia: { state: { value: { game: { turns: unknown[] } } } }
+            }
+          }
+        }
+      }
+    ).__vue_app__
+    app.config.globalProperties.$pinia.state.value.game.turns.push({
+      id: 999,
+      command: null,
+      text: '',
+      room: 'Nowhere',
+      description: { moved: true, firstVisit: true },
+      gained: [],
+      lost: [],
+      narrate: true,
+      arrival: {
+        room: 'Nowhere',
+        description:
+          'A low room with a long story to tell. The beams are black with age. ' +
+          'Dust hangs in the light of the window. Something small stirs in the corner.',
+        characters: [],
+        items: [],
+        exits: {},
+      },
+    })
+  })
+}
+
+for (const [size, typing] of [
+  [{ width: 1280, height: 580 }, false],
+  [{ width: 1060, height: 800 }, false],
+  // Not 1280x580 with the box open: the words have no room there (the caption reaches 149px from the top).
+  [{ width: 1060, height: 800 }, true],
+] as const) {
+  test(`the caption of a thing in the bag covers none of the room's opening words at ${size.width}x${size.height}${typing ? ' with the typing box open' : ''} (rq-0urm)`, async ({
+    page,
+  }): Promise<void> => {
+    await page.setViewportSize(size)
+    await toTheCottageWithBread(page)
+    // Keep the arrival up while it is looked at: its clearing timer (1500 ms) never comes due (other 1500 ms timers go too; the test reads only geometry).
+    await page.evaluate((clearAfter) => {
+      const own = window.setTimeout
+      window.setTimeout = ((handler: TimerHandler, ms?: number, ...args) =>
+        ms === clearAfter
+          ? 0
+          : own(handler, ms, ...args)) as typeof window.setTimeout
+    }, ARRIVAL_CLEAR_AFTER_MS)
+    if (typing) await page.keyboard.press('F1')
+    await pushArrival(page)
+    await expect(
+      page.locator('[data-testid="arrival-on-picture"] .lq-arrival-card'),
+    ).toHaveCount(1)
+    await page.locator('[data-belt-pic="item:bread"]').click()
+    await expect(page.getByRole('menu', { name: 'Bread' })).toBeVisible()
+    await expect(page.locator('.lq-belt-caption')).toContainText('Bread')
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        ),
+    )
+    expect(
+      await page.evaluate(() => {
+        const cap = document
+          .querySelector('.lq-belt-caption')!
+          .getBoundingClientRect()
+        const covered: string[] = []
+        const box = document.querySelector(
+          '[data-testid="arrival-on-picture"] .lq-arrival-card',
+        )
+        if (!box) return ['no arrival card']
+        let words = 0
+        for (const line of box.querySelectorAll(
+          '.lq-room-head, .lq-arrival-line',
+        )) {
+          const r = line.getBoundingClientRect()
+          if (r.height === 0) continue
+          words++
+          if (
+            r.top < cap.bottom &&
+            r.bottom > cap.top &&
+            r.left < cap.right &&
+            r.right > cap.left
+          )
+            covered.push(line.textContent ?? '')
+        }
+        // A sentinel until the words are on the picture, so a missing card never passes.
+        return words > 0 ? covered : ['no arrival words']
+      }),
+    ).toEqual([])
   })
 }
 

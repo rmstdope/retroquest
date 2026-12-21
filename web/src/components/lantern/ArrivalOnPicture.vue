@@ -44,7 +44,8 @@ import { useSettingsStore } from '@/stores/useSettingsStore'
  * the layer is a polite live region for screen readers.
  *
  * A part taller than the clear space (below the top buttons or the phone's
- * plate, above the story tab and the actions) is cut into pages that each
+ * plate, above the story tab and the actions, and above the caption of a bag
+ * thing while one is up) is cut into pages that each
  * fit, in the type it is shown in (`arrivalPages`): the view measures the
  * pieces in a hidden twin of the text box, shows the page up
  * (`useArrivalStore.page`) and reports where each page starts to the store,
@@ -507,8 +508,21 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Above the middle of the picture, clear of the story's tab and the actions. */
-  padding: 72px 24px calc(140px + var(--lq-belt-h, 0px));
+  /*
+   * Above the middle of the picture, clear of the story's tab and the actions,
+   * and, while a bag thing's caption is up, of the caption too: the words end
+   * above it (`--lq-caption-room`, how far it reaches above the bag, rq-0urm).
+   * The bag stands above the typing box when it is open (`--lq-actions-h`), and
+   * the 40px is the bag's own margin at the foot plus a gap under the words.
+   */
+  padding: 72px 24px
+    max(
+      calc(140px + var(--lq-belt-h, 0px)),
+      calc(
+        var(--lq-belt-h, 0px) + var(--lq-actions-h, 0px) +
+          var(--lq-caption-room, 0px) + 40px
+      )
+    );
   pointer-events: none;
   --lq-arrival-ink: #fbf6ea;
   --lq-arrival-glow:
