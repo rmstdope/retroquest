@@ -12,6 +12,7 @@ import {
   skipTelling,
   withMotion,
   enterCommand,
+  closeTypingBox,
   keepWords,
 } from './fixtures'
 import { ARRIVAL_CLEAR_AFTER_MS } from '../src/lantern/stageArrival'
@@ -29,16 +30,38 @@ async function toTheCottageWithBread(
       ...more,
     },
   })
-  // Take the bread by its ring, then let the answer be told.
-  await page.locator('[data-area-press="bread"]').focus()
-  await page.keyboard.press('Enter')
-  await page
+  await takeTheBread(page)
+}
+
+/** Take the bread by its ring, then let the answer be told. */
+async function takeTheBread(page: Page): Promise<void> {
+  const take = page
     .getByRole('menu', { name: 'Bread' })
     .getByRole('menuitem', { name: /Take/ })
-    .click()
+  // A press while words are still being told opens nothing, and words may
+  // still be coming when the walk ends: press until the ring takes (rq-0upf).
+  await expect(async () => {
+    await page.locator('[data-area-press="bread"]').focus()
+    await page.keyboard.press('Enter')
+    await take.click({ timeout: 1000 })
+  }).toPass()
   await expect(page.locator('[data-belt-pic="item:bread"]')).toBeVisible()
   await skipTelling(page)
 }
+
+test('taking the bread waits out words still being told (rq-0upf)', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1280, height: 540 })
+  await toTheCottage(page, {
+    areas: { bread: { x: 0.5, y: 0.3, width: 0.1, height: 0.1 } },
+  })
+  // A press on a thing while words are told opens nothing: a talk's lines
+  // come one reading pause after another, so some are still to come.
+  await enterCommand(page, 'talk to grandmother')
+  await closeTypingBox(page)
+  await takeTheBread(page)
+})
 
 test('a carried thing is used on a person from the belt: ring, hand, press', async ({
   page,

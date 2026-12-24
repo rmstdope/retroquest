@@ -62,12 +62,22 @@ test.describe('loading again during the fade into a loaded game', () => {
     await expect(page.locator('.lq-passage-in')).toBeAttached({
       timeout: 6000,
     })
+    // The fade runs in real time (the page's clock does not step CSS), so a
+    // read from here comes as late as the runner is slow: the page reads it
+    // itself, the moment the fade-out is set (rq-0upf).
+    const opacityAtFadeOut = page.evaluate(
+      () =>
+        new Promise<number>((read) => {
+          const passage = document.querySelector('.lq-passage')!
+          new MutationObserver((_changes, observer) => {
+            if (!passage.classList.contains('lq-passage-out')) return
+            observer.disconnect()
+            read(Number(getComputedStyle(passage).opacity))
+          }).observe(passage, { attributeFilter: ['class'] })
+        }),
+    )
     await enterCommand(page, 'load')
-    await expect(page.locator('.lq-passage-out')).toBeAttached()
-    const opacity = await page
-      .locator('.lq-passage')
-      .evaluate((el) => Number(getComputedStyle(el).opacity))
-    expect(opacity).toBeLessThan(0.3)
+    expect(await opacityAtFadeOut).toBeLessThan(0.3)
     await expect(
       page.locator('.lq-toast', { hasText: 'Game loaded' }),
     ).toHaveCount(0)
