@@ -25,7 +25,7 @@
   ],
   "refresh": {
     "part": "p={part}; cd web && npx -y tsx@4.23.15 --tsconfig tsconfig.json ../tts/extract-act.ts ${p#act}",
-    "shared": "cd web && npx -y tsx@4.23.15 --tsconfig tsconfig.json ../tts/extract-shared.ts && npx -y tsx@4.23.15 --tsconfig tsconfig.json ../tts/extract-effects.ts"
+    "shared": "cd web && npx -y tsx@4.23.15 --tsconfig tsconfig.json ../tts/extract-shared.ts && npx -y tsx@4.23.15 --tsconfig tsconfig.json ../tts/extract-effects.ts && npx -y tsx@4.23.15 --tsconfig tsconfig.json ../tts/extract-steam.ts"
   },
   "narration": {
     "from": {
