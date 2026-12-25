@@ -1,0 +1,321 @@
+[
+  {
+    "id": "steam-header",
+    "path": "steam/store/header.png",
+    "width": 920,
+    "height": 430,
+    "lettering": true
+  },
+  {
+    "id": "steam-small",
+    "path": "steam/store/small.png",
+    "width": 462,
+    "height": 174,
+    "lettering": true
+  },
+  {
+    "id": "steam-main",
+    "path": "steam/store/main.png",
+    "width": 1232,
+    "height": 706,
+    "lettering": true
+  },
+  {
+    "id": "steam-vertical",
+    "path": "steam/store/vertical.png",
+    "width": 748,
+    "height": 896,
+    "lettering": true
+  },
+  {
+    "id": "steam-library-capsule",
+    "path": "steam/library/capsule.png",
+    "width": 600,
+    "height": 900,
+    "lettering": true
+  },
+  {
+    "id": "steam-library-hero",
+    "path": "steam/library/hero.png",
+    "width": 3840,
+    "height": 1240,
+    "lettering": false
+  },
+  {
+    "id": "steam-library-icon",
+    "path": "steam/library/icon.jpg",
+    "width": 184,
+    "height": 184,
+    "lettering": false
+  },
+  {
+    "id": "steam-icon-first-word",
+    "path": "steam/achievements/FIRST_WORD_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "spells",
+    "colour": "#2f5488"
+  },
+  {
+    "id": "steam-icon-nine-words",
+    "path": "steam/achievements/NINE_WORDS_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "spells",
+    "colour": "#2f5488"
+  },
+  {
+    "id": "steam-icon-every-word",
+    "path": "steam/achievements/EVERY_WORD_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "spells",
+    "colour": "#2f5488"
+  },
+  {
+    "id": "steam-icon-act-1-finished",
+    "path": "steam/achievements/ACT_1_FINISHED_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "acts",
+    "colour": "#a8690f"
+  },
+  {
+    "id": "steam-icon-act-2-finished",
+    "path": "steam/achievements/ACT_2_FINISHED_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "acts",
+    "colour": "#a8690f"
+  },
+  {
+    "id": "steam-icon-act-3-finished",
+    "path": "steam/achievements/ACT_3_FINISHED_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "acts",
+    "colour": "#a8690f"
+  },
+  {
+    "id": "steam-icon-act-4-finished",
+    "path": "steam/achievements/ACT_4_FINISHED_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "acts",
+    "colour": "#a8690f"
+  },
+  {
+    "id": "steam-icon-game-finished",
+    "path": "steam/achievements/GAME_FINISHED_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "acts",
+    "colour": "#a8690f"
+  },
+  {
+    "id": "steam-icon-lore-act-1",
+    "path": "steam/achievements/LORE_ACT_1_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "lore",
+    "colour": "#66748a"
+  },
+  {
+    "id": "steam-icon-lore-act-2",
+    "path": "steam/achievements/LORE_ACT_2_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "lore",
+    "colour": "#66748a"
+  },
+  {
+    "id": "steam-icon-lore-act-3",
+    "path": "steam/achievements/LORE_ACT_3_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "lore",
+    "colour": "#66748a"
+  },
+  {
+    "id": "steam-icon-lore-act-4",
+    "path": "steam/achievements/LORE_ACT_4_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "lore",
+    "colour": "#66748a"
+  },
+  {
+    "id": "steam-icon-tilda-truth",
+    "path": "steam/achievements/TILDA_TRUTH_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-merchant-bread",
+    "path": "steam/achievements/MERCHANT_BREAD_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-fox-kit-freed",
+    "path": "steam/achievements/FOX_KIT_FREED_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-stranger-at-mill",
+    "path": "steam/achievements/STRANGER_AT_MILL_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-child-flower",
+    "path": "steam/achievements/CHILD_FLOWER_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-marcus-truth",
+    "path": "steam/achievements/MARCUS_TRUTH_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-brenn-forgiven",
+    "path": "steam/achievements/BRENN_FORGIVEN_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-warden-truth",
+    "path": "steam/achievements/WARDEN_TRUTH_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-phantoms-freed",
+    "path": "steam/achievements/PHANTOMS_FREED_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-tobin-charm",
+    "path": "steam/achievements/TOBIN_CHARM_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-prison-mended",
+    "path": "steam/achievements/PRISON_MENDED_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-name-restored",
+    "path": "steam/achievements/NAME_RESTORED_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-notebook-read",
+    "path": "steam/achievements/NOTEBOOK_READ_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-captain-chain",
+    "path": "steam/achievements/CAPTAIN_CHAIN_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-reflection-truth",
+    "path": "steam/achievements/REFLECTION_TRUTH_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-warriors-rest",
+    "path": "steam/achievements/WARRIORS_REST_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-bargain",
+    "path": "steam/achievements/BARGAIN_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  },
+  {
+    "id": "steam-icon-nyx-gifts",
+    "path": "steam/achievements/NYX_GIFTS_ACHIEVED.png",
+    "width": 256,
+    "height": 256,
+    "lettering": false,
+    "kind": "moments",
+    "colour": "#4d7336"
+  }
+]
