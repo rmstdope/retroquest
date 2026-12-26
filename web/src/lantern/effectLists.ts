@@ -440,6 +440,31 @@ export const GAME_EFFECTS: readonly EffectEntry[] = [
     loops: true,
   },
   {
+    id: 'chain-drag',
+    text: 'a heavy chain dragging slowly a few steps over stone paving',
+    seconds: 4,
+  },
+  {
+    id: 'glass-crack',
+    text: 'a glass orb cracking with a fine brittle tick',
+    seconds: 2,
+  },
+  {
+    id: 'rift-roar',
+    text:
+      'a low tearing roar of a rift in the air, unstable, rising and ' +
+      'falling',
+    seconds: 20,
+    loops: true,
+  },
+  {
+    id: 'tower-whispers',
+    text:
+      'a low, close whisper at the ear in a cold stone stairwell, sly and ' +
+      'insistent, fading away, no words can be made out',
+    seconds: 4,
+  },
+  {
     id: TITLE_MOVE_EFFECT,
     text:
       'a tiny soft glass ting, like a fingernail on a lantern pane, ' +

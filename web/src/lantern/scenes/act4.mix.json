@@ -1,0 +1,208 @@
+{
+  "scenes": {
+    "act4-fortress-gates": {
+      "effects": [
+        {
+          "id": "ward-hum",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "mountain-wind",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act4-outer-courtyard": {
+      "effects": [
+        {
+          "id": "mountain-wind",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "chain-drag",
+          "play": {
+            "mode": "random",
+            "everySeconds": [8, 16]
+          },
+          "level": 1
+        },
+        {
+          "id": "well-drip",
+          "play": {
+            "mode": "random",
+            "everySeconds": [6, 12]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act4-hall-of-echoes": {
+      "effects": [
+        {
+          "id": "chapel-hush",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "echo-murmur",
+          "play": {
+            "mode": "random",
+            "everySeconds": [6, 12]
+          },
+          "level": 1
+        },
+        {
+          "id": "stone-footsteps",
+          "play": {
+            "mode": "random",
+            "everySeconds": [15, 30]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act4-mirror-labyrinth": {
+      "effects": [
+        {
+          "id": "glade-hush",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "glass-chime",
+          "play": {
+            "mode": "random",
+            "everySeconds": [8, 16]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act4-tower-of-shadows": {
+      "effects": [
+        {
+          "id": "cave-drone",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "tower-whispers",
+          "play": {
+            "mode": "random",
+            "everySeconds": [8, 16]
+          },
+          "level": 1
+        },
+        {
+          "id": "stone-footsteps",
+          "play": {
+            "mode": "random",
+            "everySeconds": [12, 24]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act4-chamber-of-whispers": {
+      "effects": [
+        {
+          "id": "crystal-hum",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "tower-whispers",
+          "play": {
+            "mode": "random",
+            "everySeconds": [6, 12]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act4-memory-vault": {
+      "effects": [
+        {
+          "id": "glade-hush",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "glass-crack",
+          "play": {
+            "mode": "random",
+            "everySeconds": [8, 16]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act4-parents-vault": {
+      "effects": [
+        {
+          "id": "heart-hum",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act4-throne-chamber": {
+      "effects": [
+        {
+          "id": "rift-roar",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "ward-hum",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act4-willowbrook-field": {
+      "effects": [
+        {
+          "id": "breeze-leaves",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "crow-caw",
+          "play": {
+            "mode": "random",
+            "everySeconds": [12, 25]
+          },
+          "level": 1
+        }
+      ]
+    }
+  }
+}
