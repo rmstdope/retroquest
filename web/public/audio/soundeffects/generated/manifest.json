@@ -3,6 +3,14 @@
   "file": "anvil-strike.mp3",
   "duration": 3.911
  },
+ "armour-clink": {
+  "file": "armour-clink.mp3",
+  "duration": 2.881
+ },
+ "banner-flap": {
+  "file": "banner-flap.mp3",
+  "duration": 20.0
+ },
  "birdsong": {
   "file": "birdsong.mp3",
   "duration": 20.0
@@ -10,6 +18,14 @@
  "breeze-leaves": {
   "file": "breeze-leaves.mp3",
   "duration": 20.0
+ },
+ "brook": {
+  "file": "brook.mp3",
+  "duration": 20.0
+ },
+ "cart-wheels": {
+  "file": "cart-wheels.mp3",
+  "duration": 3.34
  },
  "cat-purr": {
   "file": "cat-purr.mp3",
@@ -30,6 +46,10 @@
  "crow-caw": {
   "file": "crow-caw.mp3",
   "duration": 2.812
+ },
+ "crystal-hum": {
+  "file": "crystal-hum.mp3",
+  "duration": 20.0
  },
  "forge-fire": {
   "file": "forge-fire.mp3",
@@ -55,6 +75,10 @@
   "file": "hawk-cry.mp3",
   "duration": 2.956
  },
+ "heart-hum": {
+  "file": "heart-hum.mp3",
+  "duration": 20.0
+ },
  "hearth-fire": {
   "file": "hearth-fire.mp3",
   "duration": 20.0
@@ -75,6 +99,10 @@
   "file": "lightning.mp3",
   "duration": 4.404
  },
+ "market-bustle": {
+  "file": "market-bustle.mp3",
+  "duration": 20.0
+ },
  "mechanism-whir": {
   "file": "mechanism-whir.mp3",
   "duration": 20.0
@@ -83,9 +111,17 @@
   "file": "mountain-wind.mp3",
   "duration": 20.0
  },
+ "page-turn": {
+  "file": "page-turn.mp3",
+  "duration": 1.384
+ },
  "rain": {
   "file": "rain.mp3",
   "duration": 20.0
+ },
+ "rat-scurry": {
+  "file": "rat-scurry.mp3",
+  "duration": 1.553
  },
  "river": {
   "file": "river.mp3",
@@ -94,6 +130,30 @@
  "shop-bell": {
   "file": "shop-bell.mp3",
   "duration": 1.989
+ },
+ "sprite-chimes": {
+  "file": "sprite-chimes.mp3",
+  "duration": 2.671
+ },
+ "stone-footsteps": {
+  "file": "stone-footsteps.mp3",
+  "duration": 3.382
+ },
+ "sword-practice": {
+  "file": "sword-practice.mp3",
+  "duration": 3.8
+ },
+ "tankards": {
+  "file": "tankards.mp3",
+  "duration": 1.9
+ },
+ "tavern-below": {
+  "file": "tavern-below.mp3",
+  "duration": 20.0
+ },
+ "tavern-din": {
+  "file": "tavern-din.mp3",
+  "duration": 20.0
  },
  "title-choose": {
   "file": "title-choose.mp3",
@@ -115,6 +175,10 @@
   "file": "well-drip.mp3",
   "duration": 1.536
  },
+ "whispers": {
+  "file": "whispers.mp3",
+  "duration": 3.771
+ },
  "wind-gusts": {
   "file": "wind-gusts.mp3",
   "duration": 20.0
@@ -122,5 +186,9 @@
  "wood-creak": {
   "file": "wood-creak.mp3",
   "duration": 2.12
+ },
+ "woodwork": {
+  "file": "woodwork.mp3",
+  "duration": 3.558
  }
 }

@@ -1,0 +1,22 @@
+{
+ "act3-cavern-mouth": {"saved":{"measuredAt":"2026-12-26T20:26:59.210Z","entry":null,"clips":{"music:act3-cavern-mouth":"take 1"},"states":[{"state":null,"lufs":-20.44}],"without":[],"error":null},"draft":null},
+ "act3-collapsed-galleries": {"saved":{"measuredAt":"2026-12-26T20:27:00.614Z","entry":null,"clips":{"music:act3-collapsed-galleries":"take 2"},"states":[{"state":null,"lufs":-20.42}],"without":[],"error":null},"draft":null},
+ "act3-collapsed-pier": {"saved":{"measuredAt":"2026-12-26T20:27:02.008Z","entry":null,"clips":{"music:act3-collapsed-pier":"take 2"},"states":[{"state":null,"lufs":-20.45}],"without":[],"error":null},"draft":null},
+ "act3-dragons-hall": {"saved":{"measuredAt":"2026-12-26T20:27:03.356Z","entry":null,"clips":{"music:act3-dragons-hall":"take 4"},"states":[{"state":null,"lufs":-20.44}],"without":[],"error":null},"draft":null},
+ "act3-echo-chambers": {"saved":{"measuredAt":"2026-12-26T20:27:04.709Z","entry":null,"clips":{"music:act3-echo-chambers":"take 4"},"states":[{"state":null,"lufs":-20.45}],"without":[],"error":null},"draft":null},
+ "act3-ember-gallery": {"saved":{"measuredAt":"2026-12-26T20:27:06.034Z","entry":null,"clips":{"music:act3-ember-gallery":"take 4"},"states":[{"state":null,"lufs":-20.45}],"without":[],"error":null},"draft":null},
+ "act3-fortress-entrance": {"saved":{"measuredAt":"2026-12-26T20:27:07.358Z","entry":null,"clips":{"music:act3-fortress-entrance":"take 2"},"states":[{"state":null,"lufs":-20.43}],"without":[],"error":null},"draft":null},
+ "act3-fumarole-passages": {"saved":{"measuredAt":"2026-12-26T20:27:08.694Z","entry":null,"clips":{"music:act3-fumarole-passages":"take 1"},"states":[{"state":null,"lufs":-20.43}],"without":[],"error":null},"draft":null},
+ "act3-lower-switchbacks": {"saved":{"measuredAt":"2026-12-26T20:27:10.030Z","entry":null,"clips":{"music:act3-lower-switchbacks":"take 1"},"states":[{"state":null,"lufs":-20.42}],"without":[],"error":null},"draft":null},
+ "act3-miras-hut": {"saved":{"measuredAt":"2026-12-26T20:27:11.399Z","entry":null,"clips":{"music:act3-miras-hut":"take 5"},"states":[{"state":null,"lufs":-20.44}],"without":[],"error":null},"draft":null},
+ "act3-mirror-terraces": {"saved":{"measuredAt":"2026-12-26T20:27:12.708Z","entry":null,"clips":{"music:act3-mirror-terraces":"take 2"},"states":[{"state":null,"lufs":-20.43}],"without":[],"error":null},"draft":null},
+ "act3-obsidian-outcrops": {"saved":{"measuredAt":"2026-12-26T20:27:14.046Z","entry":null,"clips":{"music:act3-obsidian-outcrops":"take 2"},"states":[{"state":null,"lufs":-20.44}],"without":[],"error":null},"draft":null},
+ "act3-outer-wards": {"saved":{"measuredAt":"2026-12-26T20:27:15.369Z","entry":null,"clips":{"music:act3-outer-wards":"take 4"},"states":[{"state":null,"lufs":-20.45}],"without":[],"error":null},"draft":null},
+ "act3-phoenix-crater": {"saved":{"measuredAt":"2026-12-26T20:27:16.737Z","entry":null,"clips":{"music:act3-phoenix-crater":"take 3"},"states":[{"state":null,"lufs":-20.43}],"without":[],"error":null},"draft":null},
+ "act3-sanctum-of-the-tide": {"saved":{"measuredAt":"2026-12-26T20:27:18.109Z","entry":null,"clips":{"music:act3-sanctum-of-the-tide":"take 4"},"states":[{"state":null,"lufs":-20.44}],"without":[],"error":null},"draft":null},
+ "act3-shoreline-markers": {"saved":{"measuredAt":"2026-12-26T20:27:19.757Z","entry":null,"clips":{"music:act3-shoreline-markers":"take 3"},"states":[{"state":null,"lufs":-20.45}],"without":[],"error":null},"draft":null},
+ "act3-stillness-vestibule": {"saved":{"measuredAt":"2026-12-26T20:27:21.205Z","entry":null,"clips":{"music:act3-stillness-vestibule":"take 1"},"states":[{"state":null,"lufs":-20.44}],"without":[],"error":null},"draft":null},
+ "act3-submerged-antechamber": {"saved":{"measuredAt":"2026-12-26T20:27:22.607Z","entry":null,"clips":{"music:act3-submerged-antechamber":"take 2"},"states":[{"state":null,"lufs":-20.45}],"without":[],"error":null},"draft":null},
+ "act3-tidal-causeway": {"saved":{"measuredAt":"2026-12-26T20:27:24.020Z","entry":null,"clips":{"music:act3-tidal-causeway":"take 4"},"states":[{"state":null,"lufs":-20.45}],"without":[],"error":null},"draft":null},
+ "act3-tool-cache": {"saved":{"measuredAt":"2026-12-26T20:27:25.413Z","entry":null,"clips":{"music:act3-tool-cache":"take 2"},"states":[{"state":null,"lufs":-20.44}],"without":[],"error":null},"draft":null}
+}

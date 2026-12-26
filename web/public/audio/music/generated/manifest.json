@@ -151,6 +151,74 @@
   "file": "act3-dragons-hall.mp3",
   "duration": 60.0
  },
+ "act3-echo-chambers": {
+  "file": "act3-echo-chambers.mp3",
+  "duration": 60.0
+ },
+ "act3-ember-gallery": {
+  "file": "act3-ember-gallery.mp3",
+  "duration": 60.0
+ },
+ "act3-fortress-entrance": {
+  "file": "act3-fortress-entrance.mp3",
+  "duration": 60.0
+ },
+ "act3-fumarole-passages": {
+  "file": "act3-fumarole-passages.mp3",
+  "duration": 60.0
+ },
+ "act3-lower-switchbacks": {
+  "file": "act3-lower-switchbacks.mp3",
+  "duration": 60.0
+ },
+ "act3-miras-hut": {
+  "file": "act3-miras-hut.mp3",
+  "duration": 60.0
+ },
+ "act3-mirror-terraces": {
+  "file": "act3-mirror-terraces.mp3",
+  "duration": 60.0
+ },
+ "act3-obsidian-outcrops": {
+  "file": "act3-obsidian-outcrops.mp3",
+  "duration": 60.0
+ },
+ "act3-outer-wards": {
+  "file": "act3-outer-wards.mp3",
+  "duration": 60.0
+ },
+ "act3-phoenix-crater": {
+  "file": "act3-phoenix-crater.mp3",
+  "duration": 60.0
+ },
+ "act3-sanctum-of-the-tide": {
+  "file": "act3-sanctum-of-the-tide.mp3",
+  "duration": 60.0
+ },
+ "act3-shoreline-markers": {
+  "file": "act3-shoreline-markers.mp3",
+  "duration": 60.0
+ },
+ "act3-stillness-vestibule": {
+  "file": "act3-stillness-vestibule.mp3",
+  "duration": 60.0
+ },
+ "act3-submerged-antechamber": {
+  "file": "act3-submerged-antechamber.mp3",
+  "duration": 60.0
+ },
+ "act3-tidal-causeway": {
+  "file": "act3-tidal-causeway.mp3",
+  "duration": 60.0
+ },
+ "act3-tool-cache": {
+  "file": "act3-tool-cache.mp3",
+  "duration": 60.0
+ },
+ "feel-the-storm": {
+  "file": "feel-the-storm.mp3",
+  "duration": 98.0
+ },
  "market": {
   "file": "market.mp3",
   "duration": 60.0
@@ -158,6 +226,14 @@
  "medieval-village": {
   "file": "medieval-village.mp3",
   "duration": 132.0
+ },
+ "new-quest": {
+  "file": "new-quest.mp3",
+  "duration": 5.0
+ },
+ "quest-complete": {
+  "file": "quest-complete.mp3",
+  "duration": 5.0
  },
  "spell-learned": {
   "file": "spell-learned.mp3",

@@ -8386,6 +8386,11 @@
         "file": "act3-submerged-antechamber.lantern-bracket-appears.png",
         "width": 3840,
         "height": 2160
+      },
+      "lantern-bracket-mounted": {
+        "file": "act3-submerged-antechamber.lantern-bracket-mounted.png",
+        "width": 3840,
+        "height": 2160
       }
     },
     "areas": {

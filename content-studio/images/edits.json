@@ -3842,7 +3842,7 @@
       }
     },
     "act2-forest-entrance": {
-      "text": "You standing in front dof a thick forest with Massive trees looming over you. Dappled sunlight filters through the dense canopy. The air is alive with birds and rustling leaves, but beneath it lies an expectant silence, as if the forest itself is watching.",
+      "text": "The view from a narrow earth path at the edge of a thick, ancient forest, looking in. Massive trees loom overhead, and deeper in their trunks crowd closer and closer together until the forest is a dense wall of trunks and green shadow. The path runs from the foreground and disappears into the shadows between the trees. Dappled sunlight filters through the dense canopy onto ferns and moss. A few small birds flit among the branches. At the far left the undergrowth is thick, dark and tangled; on the right there are large bushes. The forest is still and empty: no people, no figures, no animals on the path.",
       "gameWas": "Massive trees create a natural cathedral as you enter the Enchanted Forest. Dappled sunlight filters through the dense canopy, and the path ahead disappears into green shadows. The air is alive with birds and rustling leaves, but beneath it lies an expectant silence, as if the forest itself is watching.",
       "patches": {
         "caravan-appears": {
@@ -9203,6 +9203,10 @@
         "lantern-bracket-appears": {
           "text": "Carve a small empty arched niche into the face of the stone pillar, its back plain stone, with a small curved brass hook fixed at the top of the niche. The niche is empty: no lantern, no light. The pillar around it stays.",
           "gameWas": "Add the lantern bracket to the picture."
+        },
+        "lantern-bracket-mounted": {
+          "text": "A small lit brass lantern hangs from the brass hook inside the arched niche, small enough to fit inside the niche, its warm yellow flame glowing and casting a soft warm light on the stone just around the niche. The pillar, the niche and the glowing blue carvings stay as they are.",
+          "gameWas": "Show a lit lantern mounted in the bracket on the wall."
         }
       },
       "takeAreas": {
