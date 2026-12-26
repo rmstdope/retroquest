@@ -315,8 +315,8 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       title: 'Miners appears',
       text: 'Add Miners to the picture.',
       area: 'miners',
+      on: 'fallen-rock-gone',
       when: 'present',
-      above: ['fallen-rock-gone', 'exit-east-open'],
     },
     {
       id: 'tobin-appears',

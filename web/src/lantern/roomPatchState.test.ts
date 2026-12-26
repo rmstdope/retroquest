@@ -19,6 +19,9 @@ import { Deer } from '@/act1/characters/Deer'
 import { WitheredCarrot } from '@/act1/items/WitheredCarrot'
 import { Act2 } from '@/act2/Act2'
 import { Act3 } from '@/act3/Act3'
+import { ReinforcedBraces } from '@/act3/items/ReinforcedBraces'
+import { SupportStraps } from '@/act3/items/SupportStraps'
+import { WedgeBlocks } from '@/act3/items/WedgeBlocks'
 import { FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED } from '@/act3/Act3StoryFlags'
 import { Act4 } from '@/act4/Act4'
 import { FLAG_ACT4_SERVANTS_TRUST_EARNED } from '@/act4/Act4StoryFlags'
@@ -387,6 +390,34 @@ describe('appliedPatchIds', () => {
       .roomPatches('StillnessVestibule')
       .find((p) => p.id === 'exit-east-open')
     expect(way && listedPatch(way).over).toBe('wandering-phantoms-gone')
+  })
+
+  it('paints the miners of the Collapsed Galleries on the cleared gallery', () => {
+    const act = new Act3()
+    const game = new Game([act])
+    game.state.currentRoom = game.state.allRooms.CollapsedGalleries
+    game.state.inventory.push(
+      new ReinforcedBraces(),
+      new SupportStraps(),
+      new WedgeBlocks(),
+    )
+
+    executeCommands(game, [
+      'examine fallen rock',
+      'use reinforced braces with fallen rock',
+      'use support straps with fallen rock',
+      'use wedge blocks with fallen rock',
+      'talk to miners',
+    ])
+    expect(
+      appliedPatchIds(act, 'CollapsedGalleries', game.state).filter(
+        (id) => id !== 'tobin-appears',
+      ),
+    ).toEqual(['exit-east-open', 'fallen-rock-gone', 'miners-appears'])
+    const miners = act
+      .roomPatches('CollapsedGalleries')
+      .find((p) => p.id === 'miners-appears')
+    expect(miners && listedPatch(miners).over).toBe('fallen-rock-gone')
   })
 
   it('keeps the order of the throne chamber states', () => {

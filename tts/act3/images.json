@@ -89,7 +89,8 @@
         "id": "miners-appears",
         "title": "Miners appears",
         "text": "Add Miners to the picture.",
-        "area": "miners"
+        "area": "miners",
+        "over": "fallen-rock-gone"
       },
       {
         "id": "tobin-appears",
