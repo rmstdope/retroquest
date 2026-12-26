@@ -227,20 +227,6 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       area: 'exit-south',
       when: 'present',
     },
-    {
-      id: 'exit-out-open',
-      title: 'Way out open',
-      text: 'Show the way out open and passable.',
-      area: 'exit-out',
-      when: 'present',
-    },
-    {
-      id: 'exit-in-open',
-      title: 'Way in open',
-      text: 'Show the way in open and passable.',
-      area: 'exit-in',
-      when: 'present',
-    },
   ],
   EmberGallery: [
     {

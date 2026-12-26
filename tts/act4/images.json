@@ -585,10 +585,6 @@
       {
         "id": "exit-up",
         "title": "Way up"
-      },
-      {
-        "id": "exit-in",
-        "title": "Way in"
       }
     ],
     "patches": [
@@ -603,12 +599,6 @@
         "title": "Way up open",
         "text": "Show the way up open and passable.",
         "area": "exit-up"
-      },
-      {
-        "id": "exit-in-open",
-        "title": "Way in open",
-        "text": "Show the way in open and passable.",
-        "area": "exit-in"
       }
     ]
   },

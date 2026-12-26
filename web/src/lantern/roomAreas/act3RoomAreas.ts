@@ -92,8 +92,6 @@ export const ACT3_ROOM_AREAS: Record<string, ImageArea[]> = {
     { id: 'exit-west', title: 'Way west' },
     { id: 'sir-cedric', title: 'Sir Cedric' },
     { id: 'exit-south', title: 'Way south' },
-    { id: 'exit-out', title: 'Way out' },
-    { id: 'exit-in', title: 'Way in' },
   ],
   EmberGallery: [
     { id: 'exit-north', title: 'Way north' },

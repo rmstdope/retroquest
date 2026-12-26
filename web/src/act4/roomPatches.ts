@@ -188,13 +188,6 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       area: 'exit-up',
       when: 'present',
     },
-    {
-      id: 'exit-in-open',
-      title: 'Way in open',
-      text: 'Show the way in open and passable.',
-      area: 'exit-in',
-      when: 'present',
-    },
   ],
   ChamberOfWhispers: [
     {

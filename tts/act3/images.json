@@ -330,14 +330,6 @@
       {
         "id": "exit-south",
         "title": "Way south"
-      },
-      {
-        "id": "exit-out",
-        "title": "Way out"
-      },
-      {
-        "id": "exit-in",
-        "title": "Way in"
       }
     ],
     "patches": [
@@ -352,18 +344,6 @@
         "title": "Way south open",
         "text": "Show the way south open and passable.",
         "area": "exit-south"
-      },
-      {
-        "id": "exit-out-open",
-        "title": "Way out open",
-        "text": "Show the way out open and passable.",
-        "area": "exit-out"
-      },
-      {
-        "id": "exit-in-open",
-        "title": "Way in open",
-        "text": "Show the way in open and passable.",
-        "area": "exit-in"
       }
     ]
   },
