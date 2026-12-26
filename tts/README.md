@@ -219,7 +219,9 @@ After the rooms and portraits each act's list also holds the belt pictures: one 
 
 ### Steam art
 
-`tts/extract-steam.ts` (in the `refresh.shared` command) writes `tts/steam/images.json`: the 37 pictures of the Steam store page and library (4 store pictures, the library capsule, the wide library picture, the small library icon) and one icon per achievement of `docs/steam-achievements.md`, from `web/src/lantern/steamImages.ts`. They belong to no act, so no act's light is added. `tts/steam/files.json` says where each chosen picture lands in `steam/` (see `steam/README.md`), whether the supplied lettering is laid on it, and an icon's kind colour. The painter never writes the name. `content-studio.json` does not point at the list yet: Content Studio cannot list images of no act, write another folder, lay lettering or a disc, or write a JPEG (its beads as-pann, as-rr9a, as-325c and as-lnbi).
+`tts/extract-steam.ts` (in the `refresh.shared` command) writes `tts/steam/images.json`: the 37 pictures of the Steam store page and library (4 store pictures, the library capsule, the wide library picture, the small library icon) and one icon per achievement of `docs/steam-achievements.md`, from `web/src/lantern/steamImages.ts`. They belong to no act, so no act's light is added. `content-studio.json` names the list in `images.from.lists`, which gives the studio its **Steam** page under Images. Each entry says where its chosen take is saved in `steam/` (`saveTo`, see `steam/README.md`) and what the studio lays on it: the supplied lettering (`lettering`) or an icon's disc and kind colour (`disc`). The painter never writes the name.
+
+Put the lettering at `steam/library/logo.png`: the name alone, 1280 wide, cut close around the name, with nothing behind it, at whatever height the name needs. The studio only reads it, lays it on the 5 pictures that carry the name, and you upload the same file to Steam as the library logo.
 
 ### Motion
 

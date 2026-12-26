@@ -2,10 +2,10 @@
  * The Steam art for Content Studio: the pictures the store page and the player's library need,
  * and one icon for each of the 30 achievements of `docs/steam-achievements.md`. They belong to no
  * act, so no act's light is added to them. `steamImages` is the list the studio reads
- * (`tts/steam/images.json`, written by `tts/extract-steam.ts`); `steamFiles` says where each
- * chosen picture lands in the top-level `steam/` folder and what is laid on it after painting
- * (the supplied lettering on the pictures that carry the name; the disc and the kind's colour
- * on an icon), written to `tts/steam/files.json`. The painter never writes the name.
+ * (`tts/steam/images.json`, written by `tts/extract-steam.ts`, shown on its Steam page): for
+ * each picture, where the chosen take is saved in the top-level `steam/` folder and what the
+ * studio lays on it as it writes it (the supplied lettering on the pictures that carry the
+ * name; the disc and the kind's colour on an icon). The painter never writes the name.
  */
 import type { GameImage } from './imageLists'
 
@@ -233,6 +233,57 @@ export const STEAM_ACHIEVEMENTS: readonly SteamAchievement[] = [
   ),
 ]
 
+/**
+ * The name, supplied by the navigator: the studio reads it and lays it on the pictures that
+ * carry it, and the same file is uploaded to Steam as the library logo.
+ */
+export const STEAM_LETTERING_FILE = 'steam/library/logo.png'
+
+/**
+ * The room the name is fitted into, as fractions of the picture. The studio keeps the name's
+ * shape and centres it there.
+ */
+export interface LetteringBox {
+  /** The left edge. */
+  x: number
+  /** The top edge. */
+  y: number
+  /** The width. */
+  width: number
+  /** The height. */
+  height: number
+}
+
+/** One picture of Content Studio's Steam page, with where it is saved and what is laid on it. */
+export interface SteamImage extends GameImage {
+  /** The file a chosen take is saved as, relative to the project root. */
+  saveTo: string
+  /** The supplied lettering and its box; absent for a picture without the name. */
+  lettering?: LetteringBox & { file: string }
+  /** An icon's disc, on the flat colour of its kind; absent for a store picture. */
+  disc?: { colour: string }
+}
+
+// The name's boxes, measured from `docs/ui/rq-etps-layout.html`, A. Each is tall
+// enough that a name 2.2 times as wide as it is high, or wider, fills its width.
+
+/** Beside the figure on the wide pictures: the full height, so the name is centred up and down. */
+const BESIDE: LetteringBox = { x: 0.05, y: 0, width: 0.48, height: 1 }
+
+/** Beside the figure on the search picture, where the name is larger. */
+const BESIDE_SMALL: LetteringBox = { x: 0.04, y: 0, width: 0.61, height: 1 }
+
+/** Above the figure on the sale picture: a name 1280 × 412 starts about 7% down. */
+const ABOVE_SALE: LetteringBox = { x: 0.07, y: 0.02, width: 0.86, height: 0.33 }
+
+/** Above the figure on the library capsule, which is taller than the sale picture. */
+const ABOVE_CAPSULE: LetteringBox = {
+  x: 0.07,
+  y: 0.03,
+  width: 0.86,
+  height: 0.26,
+}
+
 /** One picture of the store page or the library, to be painted. */
 interface StorePicture {
   /** The picture's id in the list. */
@@ -246,9 +297,9 @@ interface StorePicture {
   /** What it is painted from. */
   text: string
   /** The file, relative to the project root. */
-  path: string
-  /** True when the supplied lettering is laid on it after painting. */
-  lettering: boolean
+  saveTo: string
+  /** Where the supplied lettering is laid on it; absent for a picture without the name. */
+  name?: LetteringBox
 }
 
 /** What every store picture is about, without the name, which is laid on later. */
@@ -272,8 +323,8 @@ const STORE_PICTURES: readonly StorePicture[] = [
       'height; at the left painted sky, rain and rooftops, calm and open, ' +
       "with the centre left clear for the game's name. " +
       STORE_END,
-    path: 'steam/store/header.png',
-    lettering: true,
+    saveTo: 'steam/store/header.png',
+    name: BESIDE,
   },
   {
     id: 'steam-small',
@@ -286,8 +337,8 @@ const STORE_PICTURES: readonly StorePicture[] = [
       'height; at the left simple painted sky and rain, open for a very ' +
       'large name that must read when small. ' +
       STORE_END,
-    path: 'steam/store/small.png',
-    lettering: true,
+    saveTo: 'steam/store/small.png',
+    name: BESIDE_SMALL,
   },
   {
     id: 'steam-main',
@@ -300,8 +351,8 @@ const STORE_PICTURES: readonly StorePicture[] = [
       'height; at the left painted sky, rain and rooftops, with the centre ' +
       "left clear for the game's name. " +
       STORE_END,
-    path: 'steam/store/main.png',
-    lettering: true,
+    saveTo: 'steam/store/main.png',
+    name: BESIDE,
   },
   {
     id: 'steam-vertical',
@@ -313,8 +364,8 @@ const STORE_PICTURES: readonly StorePicture[] = [
       'A tall picture: open stormy sky across the top, clear for the ' +
       "game's name; the figure and child below it, in the middle. " +
       STORE_END,
-    path: 'steam/store/vertical.png',
-    lettering: true,
+    saveTo: 'steam/store/vertical.png',
+    name: ABOVE_SALE,
   },
   {
     id: 'steam-library-capsule',
@@ -326,8 +377,8 @@ const STORE_PICTURES: readonly StorePicture[] = [
       'A tall picture: open stormy sky across the top, clear for the ' +
       "game's name; the figure and child below it, in the middle. " +
       STORE_END,
-    path: 'steam/library/capsule.png',
-    lettering: true,
+    saveTo: 'steam/library/capsule.png',
+    name: ABOVE_CAPSULE,
   },
   {
     id: 'steam-library-hero',
@@ -339,8 +390,7 @@ const STORE_PICTURES: readonly StorePicture[] = [
       'street in the rain, a dark tower and lightning behind, rooftops on ' +
       'both sides, the figure and child within the middle of the picture. ' +
       STORE_END,
-    path: 'steam/library/hero.png',
-    lettering: false,
+    saveTo: 'steam/library/hero.png',
   },
   {
     id: 'steam-library-icon',
@@ -351,8 +401,7 @@ const STORE_PICTURES: readonly StorePicture[] = [
       'The hooded figure and the sleeping fair-haired child close up in the ' +
       'rain, filling the picture, a dark sky behind them. ' +
       STORE_END,
-    path: 'steam/library/icon.jpg',
-    lettering: false,
+    saveTo: 'steam/library/icon.jpg',
   },
 ]
 
@@ -362,61 +411,20 @@ function iconId(apiName: string): string {
 }
 
 /** The 37 pictures Content Studio shows on its Steam page: the seven store and library pictures, then the 30 icons. */
-export function steamImages(): GameImage[] {
-  const store = STORE_PICTURES.map(({ id, title, width, height, text }) => ({
-    id,
-    title,
-    width,
-    height,
-    text,
-  }))
-  const icons = STEAM_ACHIEVEMENTS.map((a) => ({
+export function steamImages(): SteamImage[] {
+  const store = STORE_PICTURES.map(({ name, ...picture }): SteamImage =>
+    name
+      ? { ...picture, lettering: { file: STEAM_LETTERING_FILE, ...name } }
+      : picture,
+  )
+  const icons = STEAM_ACHIEVEMENTS.map((a): SteamImage => ({
     id: iconId(a.apiName),
     title: a.name,
     width: 256,
     height: 256,
     text: `${a.text} ${STEAM_ICON_STYLE}`,
-  }))
-  return [...store, ...icons]
-}
-
-/** Where a chosen picture lands and what is laid on it. */
-export interface SteamFile {
-  /** The id of the picture in `steamImages`. */
-  id: string
-  /** The file, relative to the project root. */
-  path: string
-  /** Width in pixels of the file. */
-  width: number
-  /** Height in pixels of the file. */
-  height: number
-  /** True when the supplied lettering is laid on the painted picture. */
-  lettering: boolean
-  /** An icon's kind, whose colour is laid behind the disc; absent for a store picture. */
-  kind?: SteamKind
-  /** The flat colour of an icon's ground; absent for a store picture. */
-  colour?: string
-}
-
-/** The folder table: one file for each picture of `steamImages`, in the same order. */
-export function steamFiles(): SteamFile[] {
-  const store = STORE_PICTURES.map(
-    ({ id, path, width, height, lettering }): SteamFile => ({
-      id,
-      path,
-      width,
-      height,
-      lettering,
-    }),
-  )
-  const icons = STEAM_ACHIEVEMENTS.map((a): SteamFile => ({
-    id: iconId(a.apiName),
-    path: `steam/achievements/${a.apiName}_ACHIEVED.png`,
-    width: 256,
-    height: 256,
-    lettering: false,
-    kind: a.kind,
-    colour: STEAM_KIND_COLOURS[a.kind],
+    saveTo: `steam/achievements/${a.apiName}_ACHIEVED.png`,
+    disc: { colour: STEAM_KIND_COLOURS[a.kind] },
   }))
   return [...store, ...icons]
 }

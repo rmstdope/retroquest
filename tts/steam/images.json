@@ -4,258 +4,420 @@
     "title": "Store header",
     "width": 920,
     "height": 430,
-    "text": "A hooded figure in a dark cloak holds a sleeping fair-haired child in the rain, a dark tower and lightning behind them, village rooftops at the foot. A wide picture: the figure and child at the right, at nearly full height; at the left painted sky, rain and rooftops, calm and open, with the centre left clear for the game's name. No text, lettering or frame."
+    "text": "A hooded figure in a dark cloak holds a sleeping fair-haired child in the rain, a dark tower and lightning behind them, village rooftops at the foot. A wide picture: the figure and child at the right, at nearly full height; at the left painted sky, rain and rooftops, calm and open, with the centre left clear for the game's name. No text, lettering or frame.",
+    "saveTo": "steam/store/header.png",
+    "lettering": {
+      "file": "steam/library/logo.png",
+      "x": 0.05,
+      "y": 0,
+      "width": 0.48,
+      "height": 1
+    }
   },
   {
     "id": "steam-small",
     "title": "Search picture",
     "width": 462,
     "height": 174,
-    "text": "A hooded figure in a dark cloak holds a sleeping fair-haired child in the rain, a dark tower and lightning behind them, village rooftops at the foot. The hooded figure and the child, close, at the right, at nearly full height; at the left simple painted sky and rain, open for a very large name that must read when small. No text, lettering or frame."
+    "text": "A hooded figure in a dark cloak holds a sleeping fair-haired child in the rain, a dark tower and lightning behind them, village rooftops at the foot. The hooded figure and the child, close, at the right, at nearly full height; at the left simple painted sky and rain, open for a very large name that must read when small. No text, lettering or frame.",
+    "saveTo": "steam/store/small.png",
+    "lettering": {
+      "file": "steam/library/logo.png",
+      "x": 0.04,
+      "y": 0,
+      "width": 0.61,
+      "height": 1
+    }
   },
   {
     "id": "steam-main",
     "title": "Front page picture",
     "width": 1232,
     "height": 706,
-    "text": "A hooded figure in a dark cloak holds a sleeping fair-haired child in the rain, a dark tower and lightning behind them, village rooftops at the foot. A wide picture: the figure and child at the right, at nearly full height; at the left painted sky, rain and rooftops, with the centre left clear for the game's name. No text, lettering or frame."
+    "text": "A hooded figure in a dark cloak holds a sleeping fair-haired child in the rain, a dark tower and lightning behind them, village rooftops at the foot. A wide picture: the figure and child at the right, at nearly full height; at the left painted sky, rain and rooftops, with the centre left clear for the game's name. No text, lettering or frame.",
+    "saveTo": "steam/store/main.png",
+    "lettering": {
+      "file": "steam/library/logo.png",
+      "x": 0.05,
+      "y": 0,
+      "width": 0.48,
+      "height": 1
+    }
   },
   {
     "id": "steam-vertical",
     "title": "Sale picture",
     "width": 748,
     "height": 896,
-    "text": "A hooded figure in a dark cloak holds a sleeping fair-haired child in the rain, a dark tower and lightning behind them, village rooftops at the foot. A tall picture: open stormy sky across the top, clear for the game's name; the figure and child below it, in the middle. No text, lettering or frame."
+    "text": "A hooded figure in a dark cloak holds a sleeping fair-haired child in the rain, a dark tower and lightning behind them, village rooftops at the foot. A tall picture: open stormy sky across the top, clear for the game's name; the figure and child below it, in the middle. No text, lettering or frame.",
+    "saveTo": "steam/store/vertical.png",
+    "lettering": {
+      "file": "steam/library/logo.png",
+      "x": 0.07,
+      "y": 0.02,
+      "width": 0.86,
+      "height": 0.33
+    }
   },
   {
     "id": "steam-library-capsule",
     "title": "Library capsule",
     "width": 600,
     "height": 900,
-    "text": "A hooded figure in a dark cloak holds a sleeping fair-haired child in the rain, a dark tower and lightning behind them, village rooftops at the foot. A tall picture: open stormy sky across the top, clear for the game's name; the figure and child below it, in the middle. No text, lettering or frame."
+    "text": "A hooded figure in a dark cloak holds a sleeping fair-haired child in the rain, a dark tower and lightning behind them, village rooftops at the foot. A tall picture: open stormy sky across the top, clear for the game's name; the figure and child below it, in the middle. No text, lettering or frame.",
+    "saveTo": "steam/library/capsule.png",
+    "lettering": {
+      "file": "steam/library/logo.png",
+      "x": 0.07,
+      "y": 0.03,
+      "width": 0.86,
+      "height": 0.26
+    }
   },
   {
     "id": "steam-library-hero",
     "title": "Library page",
     "width": 3840,
     "height": 1240,
-    "text": "The hooded figure and the child in the middle of a wide village street in the rain, a dark tower and lightning behind, rooftops on both sides, the figure and child within the middle of the picture. No text, lettering or frame."
+    "text": "The hooded figure and the child in the middle of a wide village street in the rain, a dark tower and lightning behind, rooftops on both sides, the figure and child within the middle of the picture. No text, lettering or frame.",
+    "saveTo": "steam/library/hero.png"
   },
   {
     "id": "steam-library-icon",
     "title": "Library icon",
     "width": 184,
     "height": 184,
-    "text": "The hooded figure and the sleeping fair-haired child close up in the rain, filling the picture, a dark sky behind them. No text, lettering or frame."
+    "text": "The hooded figure and the sleeping fair-haired child close up in the rain, filling the picture, a dark sky behind them. No text, lettering or frame.",
+    "saveTo": "steam/library/icon.jpg"
   },
   {
     "id": "steam-icon-first-word",
     "title": "The First Word",
     "width": 256,
     "height": 256,
-    "text": "A small, warm ball of light above cupped hands. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A small, warm ball of light above cupped hands. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/FIRST_WORD_ACHIEVED.png",
+    "disc": {
+      "colour": "#2f5488"
+    }
   },
   {
     "id": "steam-icon-nine-words",
     "title": "Nine Words",
     "width": 256,
     "height": 256,
-    "text": "Nine small lights in a ring above an open palm. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "Nine small lights in a ring above an open palm. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/NINE_WORDS_ACHIEVED.png",
+    "disc": {
+      "colour": "#2f5488"
+    }
   },
   {
     "id": "steam-icon-every-word",
     "title": "Every Word Remembered",
     "width": 256,
     "height": 256,
-    "text": "An open old book, a crowd of small lights rising from its pages. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "An open old book, a crowd of small lights rising from its pages. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/EVERY_WORD_ACHIEVED.png",
+    "disc": {
+      "colour": "#2f5488"
+    }
   },
   {
     "id": "steam-icon-act-1-finished",
     "title": "The First Mile",
     "width": 256,
     "height": 256,
-    "text": "A pair of worn walking boots. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A pair of worn walking boots. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/ACT_1_FINISHED_ACHIEVED.png",
+    "disc": {
+      "colour": "#a8690f"
+    }
   },
   {
     "id": "steam-icon-act-2-finished",
     "title": "Far From Home",
     "width": 256,
     "height": 256,
-    "text": "The stone gate of a walled town, seen from the road. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "The stone gate of a walled town, seen from the road. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/ACT_2_FINISHED_ACHIEVED.png",
+    "disc": {
+      "colour": "#a8690f"
+    }
   },
   {
     "id": "steam-icon-act-3-finished",
     "title": "Tested",
     "width": 256,
     "height": 256,
-    "text": "A red and gold phoenix feather. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A red and gold phoenix feather. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/ACT_3_FINISHED_ACHIEVED.png",
+    "disc": {
+      "colour": "#a8690f"
+    }
   },
   {
     "id": "steam-icon-act-4-finished",
     "title": "The Last Door",
     "width": 256,
     "height": 256,
-    "text": "A tall black iron door standing a hand’s breadth open, light in the gap. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A tall black iron door standing a hand’s breadth open, light in the gap. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/ACT_4_FINISHED_ACHIEVED.png",
+    "disc": {
+      "colour": "#a8690f"
+    }
   },
   {
     "id": "steam-icon-game-finished",
     "title": "Welcome Home",
     "width": 256,
     "height": 256,
-    "text": "A small thatched cottage with one warm window. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A small thatched cottage with one warm window. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/GAME_FINISHED_ACHIEVED.png",
+    "disc": {
+      "colour": "#a8690f"
+    }
   },
   {
     "id": "steam-icon-lore-act-1",
     "title": "Two Moons",
     "width": 256,
     "height": 256,
-    "text": "A tree under two moons, carved in worn stone. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A tree under two moons, carved in worn stone. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/LORE_ACT_1_ACHIEVED.png",
+    "disc": {
+      "colour": "#66748a"
+    }
   },
   {
     "id": "steam-icon-lore-act-2",
     "title": "Kept Words",
     "width": 256,
     "height": 256,
-    "text": "Rolled parchment tied with a faded red ribbon. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "Rolled parchment tied with a faded red ribbon. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/LORE_ACT_2_ACHIEVED.png",
+    "disc": {
+      "colour": "#66748a"
+    }
   },
   {
     "id": "steam-icon-lore-act-3",
     "title": "Old Stones",
     "width": 256,
     "height": 256,
-    "text": "A standing stone carved with two moons, the lower one fainter. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A standing stone carved with two moons, the lower one fainter. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/LORE_ACT_3_ACHIEVED.png",
+    "disc": {
+      "colour": "#66748a"
+    }
   },
   {
     "id": "steam-icon-lore-act-4",
     "title": "Two Moons Again",
     "width": 256,
     "height": 256,
-    "text": "A full moon over dark moor water, and its double in the water. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A full moon over dark moor water, and its double in the water. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/LORE_ACT_4_ACHIEVED.png",
+    "disc": {
+      "colour": "#66748a"
+    }
   },
   {
     "id": "steam-icon-tilda-truth",
     "title": "Credit Where It’s Due",
     "width": 256,
     "height": 256,
-    "text": "A stone well with a bucket of clear water on its rim. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A stone well with a bucket of clear water on its rim. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/TILDA_TRUTH_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-merchant-bread",
     "title": "Bread for the Road",
     "width": 256,
     "height": 256,
-    "text": "A golden loaf, still steaming. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A golden loaf, still steaming. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/MERCHANT_BREAD_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-fox-kit-freed",
     "title": "Cut Loose",
     "width": 256,
     "height": 256,
-    "text": "A fox kit beside a cut wire snare. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A fox kit beside a cut wire snare. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/FOX_KIT_FREED_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-stranger-at-mill",
     "title": "The Grey Cloak",
     "width": 256,
     "height": 256,
-    "text": "A figure in a grey cloak, seen from behind. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A figure in a grey cloak, seen from behind. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/STRANGER_AT_MILL_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-child-flower",
     "title": "A Flower for the Child",
     "width": 256,
     "height": 256,
-    "text": "A blue mountain flower. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A blue mountain flower. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/CHILD_FLOWER_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-marcus-truth",
     "title": "Not Bad Luck",
     "width": 256,
     "height": 256,
-    "text": "An open wrist with a small, dark mark shaped like a mask. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "An open wrist with a small, dark mark shaped like a mask. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/MARCUS_TRUTH_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-brenn-forgiven",
     "title": "A Word for Brenn",
     "width": 256,
     "height": 256,
-    "text": "A caravan guard’s dented helmet. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A caravan guard’s dented helmet. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/BRENN_FORGIVEN_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-warden-truth",
     "title": "The Hard Truth",
     "width": 256,
     "height": 256,
-    "text": "A broken stone arch standing in the sea. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A broken stone arch standing in the sea. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/WARDEN_TRUTH_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-phantoms-freed",
     "title": "Not Banished",
     "width": 256,
     "height": 256,
-    "text": "A pale wisp of mist shaped like a bowed, hooded figure. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A pale wisp of mist shaped like a bowed, hooded figure. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/PHANTOMS_FREED_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-tobin-charm",
     "title": "A Quiet Charm",
     "width": 256,
     "height": 256,
-    "text": "A small bell with wool in its mouth. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A small bell with wool in its mouth. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/TOBIN_CHARM_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-prison-mended",
     "title": "The Prison Mended",
     "width": 256,
     "height": 256,
-    "text": "A cracked ring of carved stone, the crack closed with gold light. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A cracked ring of carved stone, the crack closed with gold light. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/PRISON_MENDED_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-name-restored",
     "title": "His Name Restored",
     "width": 256,
     "height": 256,
-    "text": "A scorched stone tablet, one worn line of it glowing gold. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A scorched stone tablet, one worn line of it glowing gold. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/NAME_RESTORED_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-notebook-read",
     "title": "In His Own Hand",
     "width": 256,
     "height": 256,
-    "text": "A small leather notebook, blackened at its edges. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A small leather notebook, blackened at its edges. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/NOTEBOOK_READ_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-captain-chain",
     "title": "The Long Way Home",
     "width": 256,
     "height": 256,
-    "text": "A heavy iron chain with a broken clasp. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A heavy iron chain with a broken clasp. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/CAPTAIN_CHAIN_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-reflection-truth",
     "title": "Face to Face",
     "width": 256,
     "height": 256,
-    "text": "A tall mirror with a boy’s dark outline in it. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A tall mirror with a boy’s dark outline in it. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/REFLECTION_TRUTH_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-warriors-rest",
     "title": "Laid to Rest",
     "width": 256,
     "height": 256,
-    "text": "An old sword laid across a battered helm. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "An old sword laid across a battered helm. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/WARRIORS_REST_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-bargain",
     "title": "The Bargain",
     "width": 256,
     "height": 256,
-    "text": "A bronze amulet lying in a dark-gloved hand. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A bronze amulet lying in a dark-gloved hand. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/BARGAIN_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   },
   {
     "id": "steam-icon-nyx-gifts",
     "title": "Gifts Returned",
     "width": 256,
     "height": 256,
-    "text": "A green leaf token beside a green heart-shaped crystal. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border."
+    "text": "A green leaf token beside a green heart-shaped crystal. Painted storybook illustration of a single object from a small medieval fantasy world, soft gouache with visible brush texture, muted natural colours, soft even light, the object alone and centred on a plain warm parchment wash, square composition, no text, lettering or border.",
+    "saveTo": "steam/achievements/NYX_GIFTS_ACHIEVED.png",
+    "disc": {
+      "colour": "#4d7336"
+    }
   }
 ]

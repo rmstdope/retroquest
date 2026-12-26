@@ -67,7 +67,10 @@
   },
   "images": {
     "from": {
-      "part": "tts/{part}/images.json"
+      "part": "tts/{part}/images.json",
+      "lists": [
+        { "id": "steam", "title": "Steam", "file": "tts/steam/images.json" }
+      ]
     },
     "takeSize": {
       "longSide": 1920
