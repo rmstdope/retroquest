@@ -281,7 +281,7 @@ const ABOVE_CAPSULE: LetteringBox = {
   x: 0.07,
   y: 0.03,
   width: 0.86,
-  height: 0.26,
+  height: 0.265,
 }
 
 /** One picture of the store page or the library, to be painted. */

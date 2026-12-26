@@ -1,11 +1,13 @@
 # Steam art
 
 The chosen store, library and achievement pictures land here, ready to upload to Steamworks by
-hand. Content Studio makes and chooses them on its **Steam** page, under Images. The folder is outside `web/`, so neither the web game nor the desktop game ships it. It holds
-no pictures until the navigator has made and chosen them in Content Studio.
+hand. You make and choose them in Content Studio, on its **Steam** page under Images. The folder is
+outside `web/`, so neither the web game nor the desktop game ships it. It holds no pictures until
+the navigator has made and chosen them.
 
 The game writes the list the studio paints from (`tts/steam/images.json`, 37 pictures, each with
-its place here) with `tts/extract-steam.ts`, from `web/src/lantern/steamImages.ts`. Sizes were read from Steamworks on 2026-12-25.
+its place here) with `tts/extract-steam.ts`, from `web/src/lantern/steamImages.ts`. Sizes were read
+from Steamworks on 2026-12-25.
 
 | File | Size | Where Steam shows it |
 |---|---|---|

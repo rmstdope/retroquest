@@ -243,6 +243,7 @@ describe('what is laid on a chosen picture', () => {
       for (const id of NAMED) {
         expect(laid(id, aspect).width).toBeCloseTo(
           picture(id).lettering?.width ?? 0,
+          3,
         )
       }
     },
