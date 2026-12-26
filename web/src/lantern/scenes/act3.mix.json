@@ -1,0 +1,483 @@
+{
+  "scenes": {
+    "act3-miras-hut": {
+      "effects": [
+        {
+          "id": "breeze-leaves",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "glass-clink",
+          "play": {
+            "mode": "random",
+            "everySeconds": [8, 16]
+          },
+          "level": 1
+        },
+        {
+          "id": "wood-creak",
+          "play": {
+            "mode": "random",
+            "everySeconds": [10, 20]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-tidal-causeway": {
+      "effects": [
+        {
+          "id": "sea-waves",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "sea-wind",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "gull-cry",
+          "play": {
+            "mode": "random",
+            "everySeconds": [12, 25]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-shoreline-markers": {
+      "effects": [
+        {
+          "id": "sea-waves",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "sea-wind",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "gull-cry",
+          "play": {
+            "mode": "random",
+            "everySeconds": [10, 20]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-outer-wards": {
+      "effects": [
+        {
+          "id": "sea-waves",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "sea-wind",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "well-drip",
+          "play": {
+            "mode": "random",
+            "everySeconds": [6, 12]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-collapsed-pier": {
+      "effects": [
+        {
+          "id": "sea-waves",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "wood-creak",
+          "play": {
+            "mode": "random",
+            "everySeconds": [6, 14]
+          },
+          "level": 1
+        },
+        {
+          "id": "gull-cry",
+          "play": {
+            "mode": "random",
+            "everySeconds": [12, 25]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-submerged-antechamber": {
+      "effects": [
+        {
+          "id": "water-lapping",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "well-drip",
+          "play": {
+            "mode": "random",
+            "everySeconds": [5, 10]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-sanctum-of-the-tide": {
+      "effects": [
+        {
+          "id": "water-lapping",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "crystal-hum",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "well-drip",
+          "play": {
+            "mode": "random",
+            "everySeconds": [8, 16]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-lower-switchbacks": {
+      "effects": [
+        {
+          "id": "mountain-wind",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "hearth-fire",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "rockfall",
+          "play": {
+            "mode": "random",
+            "everySeconds": [12, 25]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-obsidian-outcrops": {
+      "effects": [
+        {
+          "id": "mountain-wind",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "glass-chime",
+          "play": {
+            "mode": "random",
+            "everySeconds": [8, 16]
+          },
+          "level": 1
+        },
+        {
+          "id": "rockfall",
+          "play": {
+            "mode": "random",
+            "everySeconds": [14, 28]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-mirror-terraces": {
+      "effects": [
+        {
+          "id": "mountain-wind",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "glass-chime",
+          "play": {
+            "mode": "random",
+            "everySeconds": [10, 20]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-fumarole-passages": {
+      "effects": [
+        {
+          "id": "steam-hiss",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "lava-rumble",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-ember-gallery": {
+      "effects": [
+        {
+          "id": "lava-rumble",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "steam-hiss",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "rockfall",
+          "play": {
+            "mode": "random",
+            "everySeconds": [14, 28]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-phoenix-crater": {
+      "effects": [
+        {
+          "id": "forge-fire",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "mountain-wind",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "steam-hiss",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-cavern-mouth": {
+      "effects": [
+        {
+          "id": "breeze-leaves",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "cave-drone",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "rockfall",
+          "play": {
+            "mode": "random",
+            "everySeconds": [10, 20]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-tool-cache": {
+      "effects": [
+        {
+          "id": "cave-drone",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "wood-creak",
+          "play": {
+            "mode": "random",
+            "everySeconds": [10, 20]
+          },
+          "level": 1
+        },
+        {
+          "id": "well-drip",
+          "play": {
+            "mode": "random",
+            "everySeconds": [8, 16]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-collapsed-galleries": {
+      "effects": [
+        {
+          "id": "cave-drone",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "rockfall",
+          "play": {
+            "mode": "random",
+            "everySeconds": [8, 16]
+          },
+          "level": 1
+        },
+        {
+          "id": "wood-creak",
+          "play": {
+            "mode": "random",
+            "everySeconds": [10, 20]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-echo-chambers": {
+      "effects": [
+        {
+          "id": "cave-drone",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "echo-murmur",
+          "play": {
+            "mode": "random",
+            "everySeconds": [8, 16]
+          },
+          "level": 1
+        },
+        {
+          "id": "well-drip",
+          "play": {
+            "mode": "random",
+            "everySeconds": [10, 20]
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-stillness-vestibule": {
+      "effects": [
+        {
+          "id": "chapel-hush",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-dragons-hall": {
+      "effects": [
+        {
+          "id": "dragon-breath",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "cave-drone",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "hearth-fire",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        }
+      ]
+    },
+    "act3-fortress-entrance": {
+      "effects": [
+        {
+          "id": "mountain-wind",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        },
+        {
+          "id": "ward-hum",
+          "play": {
+            "mode": "loop"
+          },
+          "level": 1
+        }
+      ]
+    }
+  }
+}

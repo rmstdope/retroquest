@@ -358,6 +358,88 @@ export const GAME_EFFECTS: readonly EffectEntry[] = [
     loops: true,
   },
   {
+    id: 'sea-waves',
+    text:
+      'cold waves breaking and drawing back on an open stony shore, steady, ' +
+      'no gulls',
+    seconds: 20,
+    loops: true,
+  },
+  {
+    id: 'sea-wind',
+    text:
+      'a cold wind blowing steadily in off the open sea over bare stone, ' +
+      'low and hollow, no gulls',
+    seconds: 20,
+    loops: true,
+  },
+  {
+    id: 'water-lapping',
+    text:
+      'still shallow water lapping softly against stone walls in a flooded ' +
+      'hall, close, with a faint echo',
+    seconds: 20,
+    loops: true,
+  },
+  {
+    id: 'gull-cry',
+    text: 'a single gull crying far out over the sea',
+    seconds: 3,
+  },
+  {
+    id: 'cave-drone',
+    text:
+      'the low hollow air of a deep cave, a faint draught moving through ' +
+      'stone passages, very quiet',
+    seconds: 20,
+    loops: true,
+  },
+  {
+    id: 'rockfall',
+    text: 'a few small stones and grit trickling down a rock slope and settling',
+    seconds: 3,
+  },
+  {
+    id: 'steam-hiss',
+    text: 'steam hissing steadily from vents in hot rock, a low breathy rush',
+    seconds: 20,
+    loops: true,
+  },
+  {
+    id: 'lava-rumble',
+    text:
+      'a deep slow rumble of molten rock under stone, with soft crackles of ' +
+      'cooling slag',
+    seconds: 20,
+    loops: true,
+  },
+  {
+    id: 'dragon-breath',
+    text: 'the slow, deep breathing of a huge sleeping creature in a stone hall',
+    seconds: 20,
+    loops: true,
+  },
+  {
+    id: 'echo-murmur',
+    text:
+      'a short murmur of voices echoing and repeating through stone ' +
+      'chambers and fading, no words can be made out',
+    seconds: 4,
+  },
+  {
+    id: 'glass-chime',
+    text: 'a thin shard of glass ringing faintly as the wind catches it',
+    seconds: 3,
+  },
+  {
+    id: 'ward-hum',
+    text:
+      'a low, cold, ominous hum of warding magic in black stone, slowly ' +
+      'pulsing',
+    seconds: 20,
+    loops: true,
+  },
+  {
     id: TITLE_MOVE_EFFECT,
     text:
       'a tiny soft glass ting, like a fingernail on a lantern pane, ' +
