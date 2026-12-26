@@ -19,6 +19,7 @@ import { Deer } from '@/act1/characters/Deer'
 import { WitheredCarrot } from '@/act1/items/WitheredCarrot'
 import { Act2 } from '@/act2/Act2'
 import { Act3 } from '@/act3/Act3'
+import { FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED } from '@/act3/Act3StoryFlags'
 import { Act4 } from '@/act4/Act4'
 import { FLAG_ACT4_SERVANTS_TRUST_EARNED } from '@/act4/Act4StoryFlags'
 import { OuterCourtyard } from '@/act4/rooms/OuterCourtyard'
@@ -361,6 +362,31 @@ describe('appliedPatchIds', () => {
       'lantern-bracket-appears',
       'lantern-bracket-mounted',
     ])
+  })
+
+  it('lays the open way east of the Stillness Vestibule over the phantoms gone, once the oath is complete', () => {
+    const act = new Act3()
+    const game = new Game([act])
+    const vestibule = game.state.allRooms.StillnessVestibule
+    game.state.currentRoom = vestibule
+    const eastAndPhantoms = (): string[] =>
+      appliedPatchIds(act, 'StillnessVestibule', game.state).filter(
+        (id) => id === 'exit-east-open' || id === 'wandering-phantoms-gone',
+      )
+
+    // Freed first: the phantoms are gone and the door is still shut.
+    executeCommands(game, ['say rest to wandering phantoms'])
+    expect(eastAndPhantoms()).toEqual(['wandering-phantoms-gone'])
+
+    game.state.setStoryFlag(FLAG_ACT3_OATH_OF_STILLNESS_COMPLETED, true)
+    expect(eastAndPhantoms()).toEqual([
+      'wandering-phantoms-gone',
+      'exit-east-open',
+    ])
+    const way = act
+      .roomPatches('StillnessVestibule')
+      .find((p) => p.id === 'exit-east-open')
+    expect(way && listedPatch(way).over).toBe('wandering-phantoms-gone')
   })
 
   it('keeps the order of the throne chamber states', () => {

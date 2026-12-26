@@ -881,7 +881,8 @@
         "id": "exit-east-open",
         "title": "Way east open",
         "text": "Show the way east open and passable.",
-        "area": "exit-east"
+        "area": "exit-east",
+        "over": "wandering-phantoms-gone"
       }
     ]
   },
