@@ -265,12 +265,15 @@ describe('the committed mixes', () => {
       if (!UI_EFFECT_IDS.includes(clip.id)) expect(played).toContain(clip.id)
   })
 
-  it('give every scene of Act II between one and five effects', () => {
-    const act2 = readJson('tts/act2/scenes.json') as SceneDeclaration[]
-    for (const { id } of act2) {
-      const count = sceneMixOf(id)?.effects.length ?? 0
-      expect(count, id).toBeGreaterThanOrEqual(1)
-      expect(count, id).toBeLessThanOrEqual(5)
-    }
-  })
+  it.each(['act2', 'act3'])(
+    'give every scene of %s between one and five effects',
+    (act) => {
+      const scenes = readJson(`tts/${act}/scenes.json`) as SceneDeclaration[]
+      for (const { id } of scenes) {
+        const count = sceneMixOf(id)?.effects.length ?? 0
+        expect(count, id).toBeGreaterThanOrEqual(1)
+        expect(count, id).toBeLessThanOrEqual(5)
+      }
+    },
+  )
 })
