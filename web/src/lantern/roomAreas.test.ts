@@ -46,6 +46,30 @@ function wantedAreas(
   ]
 }
 
+/** The exit area ids of every way each room of `act` has at any step of its golden path. */
+function waysOfRooms(act: Act): Map<string, Set<string>> {
+  const game = new Game([act])
+  const ways = new Map<string, Set<string>>()
+  const collect = (): void => {
+    for (const [key, room] of Object.entries(act.rooms)) {
+      const seen = ways.get(key) ?? new Set<string>()
+      for (const d of [
+        ...Object.keys(room.exits),
+        ...Object.keys(room.getExits(game.state)),
+      ])
+        seen.add(exitAreaId(d))
+      ways.set(key, seen)
+    }
+  }
+  collect()
+  for (const command of act.goldenPath) {
+    game.commandParser.parse(command)
+    game.state.settleQuests()
+    collect()
+  }
+  return ways
+}
+
 describe('area ids', () => {
   it('come from the object, not its displayed name', () => {
     const act = new Act1()
@@ -121,6 +145,28 @@ describe('declared room areas', () => {
       }
     }
   })
+
+  it.each(ACTS.map((make) => [make().name, make] as const))(
+    'of %s declare no exit area or patch for a way the room cannot have',
+    (_name, make) => {
+      const act = make()
+      const ways = waysOfRooms(act)
+      const extra: string[] = []
+      for (const [key, room] of Object.entries(act.rooms)) {
+        for (const variant of ['', ...room.pictureVariants()]) {
+          const ids = [
+            ...declaredAreas(act.name, key, variant).map((a) => a.id),
+            ...act
+              .roomPatches(key, variant)
+              .map((p) => p.id.replace(/-(open|closed)$/, '')),
+          ].filter((id) => id.startsWith('exit-'))
+          for (const id of ids)
+            if (!ways.get(key)?.has(id)) extra.push(`${key} ${variant} ${id}`)
+        }
+      }
+      expect([...new Set(extra)]).toEqual([])
+    },
+  )
 
   it('give a portrait no areas', () => {
     for (const make of ACTS) {

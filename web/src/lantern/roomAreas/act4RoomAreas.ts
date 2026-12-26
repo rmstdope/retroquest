@@ -50,7 +50,6 @@ export const ACT4_ROOM_AREAS: Record<string, ImageArea[]> = {
     { id: 'whispers', title: 'Whispers' },
     { id: 'exit-west', title: 'Way west' },
     { id: 'exit-up', title: 'Way up' },
-    { id: 'exit-in', title: 'Way in' },
   ],
   ChamberOfWhispers: [
     { id: 'sorceress-staff', title: 'Staff' },
