@@ -1,6 +1,7 @@
 /**
  * The Steam art list: 37 pictures for Content Studio (7 store and library pictures, one icon
- * per achievement), the folder table they land in, and the committed lists a refresh writes.
+ * per achievement), where each is saved and what is laid on it, the studio settings that show
+ * them, and the written guides.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -10,9 +11,8 @@ import { SPELL_ACHIEVEMENTS } from '@/desktop/spellAchievements'
 import {
   STEAM_ACHIEVEMENTS,
   STEAM_ICON_STYLE,
-  steamFiles,
   steamImages,
-  type SteamFile,
+  type SteamImage,
 } from './steamImages'
 import { allImages, type GameImage } from './imageLists'
 import { Act1 } from '@/act1/Act1'
@@ -136,76 +136,186 @@ describe('STEAM_ACHIEVEMENTS', () => {
   })
 })
 
-describe('steamFiles', () => {
-  const files = steamFiles()
-  const byId = new Map(files.map((f) => [f.id, f]))
+/** The pictures that carry the name. */
+const NAMED = [
+  'steam-header',
+  'steam-small',
+  'steam-main',
+  'steam-vertical',
+  'steam-library-capsule',
+]
 
+/** The picture of that id, as the list gives it. */
+function picture(id: string): SteamImage {
+  const found = steamImages().find((i) => i.id === id)
+  if (!found) throw new Error(`no Steam picture ${id}`)
+  return found
+}
+
+/**
+ * Where Content Studio puts a name of the given shape (width over height) on a
+ * picture: fitted whole inside the picture's box and centred there. `width` is
+ * the share of the picture it fills; `top` and `bottom` are fractions down it.
+ */
+function laid(
+  id: string,
+  aspect: number,
+): { width: number; top: number; bottom: number } {
+  const { width, height, lettering } = picture(id)
+  if (!lettering) throw new Error(`no lettering on ${id}`)
+  const room = {
+    width: lettering.width * width,
+    height: lettering.height * height,
+  }
+  const wide = Math.min(room.width, room.height * aspect)
+  const tall = wide / aspect
+  const top = (lettering.y * height + (room.height - tall) / 2) / height
+  return { width: wide / width, top, bottom: top + tall / height }
+}
+
+describe('where a chosen picture is saved', () => {
   it('lands each picture where Steamworks wants it', () => {
-    const table = files
+    const table = steamImages()
       .slice(0, 7)
-      .map((f) => [f.id, f.path, f.width, f.height])
+      .map((i) => [i.id, i.saveTo])
     expect(table).toEqual([
-      ['steam-header', 'steam/store/header.png', 920, 430],
-      ['steam-small', 'steam/store/small.png', 462, 174],
-      ['steam-main', 'steam/store/main.png', 1232, 706],
-      ['steam-vertical', 'steam/store/vertical.png', 748, 896],
-      ['steam-library-capsule', 'steam/library/capsule.png', 600, 900],
-      ['steam-library-hero', 'steam/library/hero.png', 3840, 1240],
-      ['steam-library-icon', 'steam/library/icon.jpg', 184, 184],
+      ['steam-header', 'steam/store/header.png'],
+      ['steam-small', 'steam/store/small.png'],
+      ['steam-main', 'steam/store/main.png'],
+      ['steam-vertical', 'steam/store/vertical.png'],
+      ['steam-library-capsule', 'steam/library/capsule.png'],
+      ['steam-library-hero', 'steam/library/hero.png'],
+      ['steam-library-icon', 'steam/library/icon.jpg'],
     ])
   })
 
-  it('lays the name on the four store pictures and the library capsule only', () => {
-    const named = files.filter((f) => f.lettering).map((f) => f.id)
-    expect(named).toEqual([
-      'steam-header',
-      'steam-small',
-      'steam-main',
-      'steam-vertical',
-      'steam-library-capsule',
-    ])
+  it('saves each icon under its achievement’s API name', () => {
+    expect(
+      steamImages()
+        .slice(7)
+        .map((i) => i.saveTo),
+    ).toEqual(
+      STEAM_ACHIEVEMENTS.map(
+        (a) => `steam/achievements/${a.apiName}_ACHIEVED.png`,
+      ),
+    )
   })
 
-  it('gives each icon an _ACHIEVED file, a kind and its colour', () => {
-    const icon = byId.get('steam-icon-first-word') as SteamFile
-    expect(icon.path).toBe('steam/achievements/FIRST_WORD_ACHIEVED.png')
-    expect(icon.colour).toBe('#2f5488')
-    const colours = new Set(files.filter((f) => f.colour).map((f) => f.colour))
-    expect([...colours].sort()).toEqual(
-      ['#2f5488', '#4d7336', '#66748a', '#a8690f'].sort(),
-    )
-    expect(files.filter((f) => f.path.includes('/achievements/'))).toHaveLength(
-      30,
-    )
-    for (const a of STEAM_ACHIEVEMENTS) {
-      expect(files.map((f) => f.path)).toContain(
-        `steam/achievements/${a.apiName}_ACHIEVED.png`,
-      )
-    }
-  })
-
-  it('lists exactly the images', () => {
-    expect(files.map((f) => f.id)).toEqual(steamImages().map((i) => i.id))
+  it('never saves over the lettering, and no two pictures in one file', () => {
+    const places = steamImages().map((i) => i.saveTo)
+    expect(new Set(places).size).toBe(places.length)
+    expect(places).not.toContain('steam/library/logo.png')
   })
 })
 
-describe('the committed lists', () => {
-  it('tts/steam/images.json and files.json are what the game lists', () => {
-    expect(JSON.parse(read('tts/steam/images.json'))).toEqual(steamImages())
-    expect(JSON.parse(read('tts/steam/files.json'))).toEqual(steamFiles())
+describe('what is laid on a chosen picture', () => {
+  it('lays the name from the library logo on five pictures only', () => {
+    const named = steamImages().filter((i) => i.lettering)
+    expect(named.map((i) => i.id)).toEqual(NAMED)
+    for (const image of named) {
+      expect(image.lettering?.file).toBe('steam/library/logo.png')
+      expect(image.disc).toBeUndefined()
+    }
+    for (const id of ['steam-library-hero', 'steam-library-icon']) {
+      expect(picture(id).lettering).toBeUndefined()
+      expect(picture(id).disc).toBeUndefined()
+    }
   })
 
-  it('a refresh runs the extractor, and the studio’s settings are untouched', () => {
+  it('puts the name where the agreed drawing has it', () => {
+    const across = NAMED.map((id) => {
+      const box = picture(id).lettering
+      return [box?.x, box?.width]
+    })
+    expect(across).toEqual([
+      [0.05, 0.48],
+      [0.04, 0.61],
+      [0.05, 0.48],
+      [0.07, 0.86],
+      [0.07, 0.86],
+    ])
+  })
+
+  // 1280 × 412 is the agreed example of the lettering; 2.2:1 a squarer one.
+  it.each([1280 / 412, 2.2])(
+    'gives a name of shape %f its whole width on every picture',
+    (aspect) => {
+      for (const id of NAMED) {
+        expect(laid(id, aspect).width).toBeCloseTo(
+          picture(id).lettering?.width ?? 0,
+          3,
+        )
+      }
+    },
+  )
+
+  it('centres the name up and down on the wide pictures', () => {
+    for (const id of NAMED.slice(0, 3)) {
+      const { top, bottom } = laid(id, 1280 / 412)
+      expect((top + bottom) / 2).toBeCloseTo(0.5)
+    }
+  })
+
+  it('keeps the name near the top of the tall pictures, off the figure', () => {
+    for (const id of NAMED.slice(3)) {
+      expect(laid(id, 1280 / 412).top).toBeCloseTo(0.07, 2)
+      expect(laid(id, 2.2).bottom).toBeLessThan(0.4)
+    }
+  })
+
+  it('puts each icon in a disc on its kind’s colour', () => {
+    const colours = {
+      spells: '#2f5488',
+      acts: '#a8690f',
+      lore: '#66748a',
+      moments: '#4d7336',
+    }
+    const icons = steamImages().slice(7)
+    expect(icons.map((i) => i.disc)).toEqual(
+      STEAM_ACHIEVEMENTS.map((a) => ({ colour: colours[a.kind] })),
+    )
+    for (const icon of icons) expect(icon.lettering).toBeUndefined()
+  })
+})
+
+describe('the committed list and the studio’s settings', () => {
+  it('tts/steam/images.json is what the game lists', () => {
+    expect(JSON.parse(read('tts/steam/images.json'))).toEqual(steamImages())
+  })
+
+  it('content-studio.json gives the pictures a page named Steam, written by a refresh', () => {
     const project = JSON.parse(read('content-studio.json')) as {
+      parts: { id: string }[]
       refresh: { shared: string }
-      images: { from: unknown }
+      images: { from: { lists: unknown } }
     }
     expect(project.refresh.shared).toContain('tts/extract-steam.ts')
-    expect(project.images.from).toEqual({ part: 'tts/{part}/images.json' })
+    expect(project.images.from.lists).toEqual([
+      { id: 'steam', title: 'Steam', file: 'tts/steam/images.json' },
+    ])
+    expect(project.parts.map((p) => p.id)).not.toContain('steam')
+  })
+})
+
+describe('the written guides', () => {
+  const folder = read('steam/README.md')
+  const studio = read('tts/README.md')
+    .split('### Steam art')[1]
+    ?.split('###')[0]
+
+  it('say where to put the lettering, how to cut it, and that it is the logo', () => {
+    for (const guide of [folder, studio ?? '']) {
+      expect(guide).toContain('steam/library/logo.png')
+      expect(guide).toContain('1280 wide')
+      expect(guide).toContain('cut close around the name')
+      expect(guide).toContain('nothing behind it')
+      expect(guide).toContain('upload')
+      expect(guide).not.toMatch(/cannot|does not point|1280 × 720/)
+    }
   })
 
-  it('steam/ holds no pictures yet and is not shipped by the web or desktop game', () => {
-    expect(read('steam/README.md')).toContain('steam/store/header.png')
+  it('steam/ is not shipped by the web or desktop game', () => {
+    expect(folder).toContain('steam/store/header.png')
     expect(read('.dockerignore')).not.toMatch(/^!steam/m)
   })
 })
