@@ -552,7 +552,10 @@ describe('appliedPatchIds', () => {
       // Nor is the fox kit cut free (a mercy the path skips), so its snare-cut patch never applies.
       const otherEndings = new Set([
         'wound-sealed',
+        'king-alden-at-throne',
+        'king-alden-at-throne-sealed',
         'malakar-kneeling',
+        'malakar-gone',
         'snare-cut',
       ])
       const never: string[] = []
