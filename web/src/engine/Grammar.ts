@@ -1,6 +1,7 @@
 /**
  * The grammar of the game's commands, declared once. `CommandParser` reads the
- * verbs from it, the UI asks `typedAs` what a typed line is,
+ * verbs from it, the UI asks `typedAs` what a typed line is and builds the
+ * commands of its buttons from `verbWord` and `joinWordOf`,
  * `Game.getCommandCompletions` builds the suggestion tree from it and
  * `Game.help` prints its help lines, so adding or removing a word the game
  * understands is one edit here (and the parser branch that runs it).
@@ -104,6 +105,7 @@ export const VERB_FORMS: readonly VerbForm[] = [
   {
     verbs: ['say'],
     argument: 'text',
+    joins: { words: ['to'], argument: 'character', optional: false },
     group: 'Interaction',
     help: ['say <word(s)> to <character>'],
   },
@@ -233,6 +235,22 @@ export function formOf(verb: string): VerbForm {
   const form = VERB_FORMS.find((candidate) => candidate.verbs.includes(verb))
   if (form === undefined) throw new Error(`No grammar for "${verb}"`)
   return form
+}
+
+/** `word` itself, when the grammar has it as a verb; throws otherwise. */
+export function verbWord(word: string): string {
+  formOf(word)
+  return word
+}
+
+/**
+ * The word that joins the two parts of a `verb` command, the first of those
+ * the parser accepts ("use X with Y"); throws for a verb that joins nothing.
+ */
+export function joinWordOf(verb: string): string {
+  const word = formOf(verb).joins?.words[0]
+  if (word === undefined) throw new Error(`"${verb}" joins nothing`)
+  return word
 }
 
 /**

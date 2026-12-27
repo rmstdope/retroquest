@@ -3,19 +3,13 @@
  * which pictures are on it (the carried things or the spells known), the ring
  * offered for one of them, and what a thing taken in hand sends when the next
  * press decides. Every command is the one the Actions row would send, built
- * with `buildCommand`; none is new. Knows nothing of Vue or the game.
+ * with `commandOf`; none is new. Knows nothing of Vue or the game.
  */
 import type { NamedItem, RingVerb } from '@/engine'
-import {
-  buildCommand,
-  verbById,
-  type ActionContext,
-  type Slot,
-} from './actions'
+import { commandOf, verbById, type ActionContext, type Slot } from './actions'
 import { displayName } from './displayName'
 import { parseCountedName } from './inventoryChanges'
 import {
-  commandOf,
   fanned,
   ICONS,
   plain,
@@ -176,8 +170,7 @@ export function handStrip(hand: Hand): string {
 
 /** The command `hand` sends once `pressed` is chosen: use with or cast on. */
 export function handCommand(hand: Hand, pressed: { name: string }): string {
-  const verb = verbById(hand.verb)
-  return buildCommand(verb, [hand.name, pressed.name]) ?? ''
+  return commandOf(hand.verb, [hand.name, pressed.name])
 }
 
 /** The command for a picture pressed on the belt while `hand` waits; null for a spell or the picture in hand itself, which do nothing. */

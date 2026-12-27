@@ -18,6 +18,7 @@ import {
   SHORT_DIRECTIONS,
   VERB_FORMS,
   formOf,
+  joinWordOf,
   helpText,
   type ArgumentKind,
   type VerbForm,
@@ -418,7 +419,8 @@ Welcome to
         completions[verb] =
           form.argument === 'ware'
             ? this.waresTree(form)
-            : form.joins
+            : // The player's own words cannot be listed, joined or not.
+              form.joins && form.argument !== 'text'
               ? this.joinedTree(form, itemNames[form.argument] ?? [], trees)
               : trees[form.argument]
       }
@@ -764,12 +766,13 @@ Welcome to
    */
   buy(args: string): string {
     const words = args.toLowerCase().split(/\s+/).filter(Boolean)
-    if (words.length > 0 && !words.includes('from')) {
+    const from = joinWordOf('buy')
+    if (words.length > 0 && !words.includes(from)) {
       const named = words.join(' ')
       if (isArticle(named)) return '[failure]What do you want to buy?[/failure]'
-      return `[failure]Buy the ${withoutArticle(named)} from whom?[/failure]`
+      return `[failure]Buy the ${withoutArticle(named)} ${from} whom?[/failure]`
     }
-    const split = this.splitCommand(args, 'buy', 'from')
+    const split = this.splitCommand(args, 'buy', from)
     if (typeof split === 'string') return split
     const [itemName, characterName] = split
     const character = this.findCharacter(characterName)
@@ -818,10 +821,10 @@ Welcome to
    */
   cast(args: string): string {
     const lower = args.toLowerCase()
-    const split = lower.indexOf(' on ')
+    const on = ` ${joinWordOf('cast')} `
+    const split = lower.indexOf(on)
     const spellName = (split < 0 ? lower : lower.slice(0, split)).trim()
-    const targetName =
-      split < 0 ? null : lower.slice(split + ' on '.length).trim()
+    const targetName = split < 0 ? null : lower.slice(split + on.length).trim()
     const spell = resolveName(
       spellName,
       (name) => this.state.knownSpells.find((s) => s.answersTo(name)) ?? null,

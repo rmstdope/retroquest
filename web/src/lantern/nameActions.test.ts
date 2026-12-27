@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { nameActions } from './nameActions'
+import { nameActions, type NameAction } from './nameActions'
+import { joinWordOf, verbWord } from '@/engine'
 
 const HERE = {
   characters: ['grandmother'],
@@ -8,6 +9,35 @@ const HERE = {
   spells: ['light'],
   shortNames: { journal: "Elior's Journal", hoe: 'Rusty Hoe' },
 }
+
+/** Every command of the actions, those of their choices included. */
+function commandsOf(actions: NameAction[]): string[] {
+  return actions.flatMap((action) => [
+    ...(action.command ? [action.command] : []),
+    ...commandsOf(action.choices ?? []),
+  ])
+}
+
+describe('the name menu and the grammar', () => {
+  const offered = commandsOf([
+    ...nameActions('character', 'grandmother', HERE),
+    ...nameActions('item', 'bread', HERE),
+    ...nameActions('item', 'bucket', HERE),
+  ])
+
+  it("starts every command with a verb of the engine's grammar", () => {
+    for (const command of offered) {
+      const words = command.split(' ')
+      const verb = command.startsWith('talk to ') ? 'talk to' : words[0]
+      expect(() => verbWord(verb), command).not.toThrow()
+    }
+  })
+
+  it("joins two parts with the grammar's word", () => {
+    expect(offered).toContain(`use bread ${joinWordOf('use')} grandmother`)
+    expect(offered).toContain(`cast light ${joinWordOf('cast')} grandmother`)
+  })
+})
 
 describe('nameActions', () => {
   it('offers talking to and examining a character who is here', () => {

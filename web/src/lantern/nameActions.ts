@@ -1,3 +1,4 @@
+import { commandOf } from './actions'
 import { displayName } from './displayName'
 
 /**
@@ -71,11 +72,11 @@ export function nameActions(
   const name = itemName(said, around)
   const target = commandName(name, around)
   const actions = (labels: Array<[string, string]>) =>
-    labels.map(([label, verb]) => ({ label, command: `${verb} ${target}` }))
+    labels.map(([label, id]) => ({ label, command: commandOf(id, [target]) }))
   if (kind === 'character') {
     if (!around.characters.some((c) => same(c, name))) return []
     const [talk, examine] = actions([
-      ['Talk to', 'talk to'],
+      ['Talk to', 'talk'],
       ['Examine', 'examine'],
     ])
     const choices = (
@@ -96,15 +97,11 @@ export function nameActions(
         : []
     return [
       talk,
-      ...choices(
-        'Use with…',
-        around.bag,
-        (item) => `use ${commandName(item, around)} with ${name}`,
+      ...choices('Use with…', around.bag, (item) =>
+        commandOf('usewith', [commandName(item, around), name]),
       ),
-      ...choices(
-        'Cast…',
-        around.spells ?? [],
-        (spell) => `cast ${spell} on ${name}`,
+      ...choices('Cast…', around.spells ?? [], (spell) =>
+        commandOf('caston', [spell, name]),
       ),
       examine,
     ]

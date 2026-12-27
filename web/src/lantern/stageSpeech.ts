@@ -6,6 +6,7 @@
  * when no narrator reads it. The conversation itself is kept by
  * `useStageSpeechStore`.
  */
+import { joinWordOf, verbWord } from '@/engine'
 import { balance, type TurnBlock } from './parseTurn'
 import { displayName } from './displayName'
 import { narrationWords } from './narrationManifest'
@@ -80,7 +81,10 @@ export function toldAsSpeech(turn: SpeechTurn): boolean {
 }
 
 /** The "say <words> to <character>" command: what Elior says, and to whom. */
-const SAY_COMMAND = /^\s*say\s+(.+?)\s+to\s+\S/i
+const SAY_COMMAND = new RegExp(
+  `^\\s*${verbWord('say')}\\s+(.+?)\\s+${joinWordOf('say')}\\s+\\S`,
+  'i',
+)
 
 /**
  * Elior's own line when the command was `say <words> to <someone>`: the words

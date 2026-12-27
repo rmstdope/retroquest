@@ -6,8 +6,10 @@ import {
   VERB_FORMS,
   debugScriptName,
   helpText,
+  joinWordOf,
   prefixesOf,
   typedAs,
+  verbWord,
 } from './Grammar'
 
 /** A target that answers every call with the name of the method called. */
@@ -125,6 +127,26 @@ describe('Grammar', () => {
         '  map\n' +
         '  stats\n',
     )
+  })
+})
+
+describe('verbWord and joinWordOf', () => {
+  it('gives back a verb the grammar has, and refuses one it lacks', () => {
+    expect(verbWord('examine')).toBe('examine')
+    expect(() => verbWord('give')).toThrow('No grammar for "give"')
+  })
+
+  it.each([
+    ['use', 'with'],
+    ['cast', 'on'],
+    ['buy', 'from'],
+    ['say', 'to'],
+  ])('joins "%s" with "%s"', (verb, word) => {
+    expect(joinWordOf(verb)).toBe(word)
+  })
+
+  it('refuses a verb that joins nothing', () => {
+    expect(() => joinWordOf('take')).toThrow('"take" joins nothing')
   })
 })
 

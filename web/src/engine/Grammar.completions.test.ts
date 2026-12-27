@@ -39,6 +39,10 @@ describe('the suggestion list holds everything the parser accepts', () => {
     expect(DIRECTIONS).toContain('up')
   })
 
+  it("lists nothing after say: its words are the player's own", () => {
+    expect(new Game([new Act1()]).getCommandCompletions().say).toBeNull()
+  })
+
   it('offers only verbs the grammar declares', () => {
     const tree = new Game([new Act1()]).getCommandCompletions()
     const declared = new Set(
