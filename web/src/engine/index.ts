@@ -40,7 +40,13 @@ export { Spell, type SpellOptions } from './Spell'
 export { ClassRegistry, type SerializableClass } from './ClassRegistry'
 export { serialize, deserialize, type SerializedGraph } from './Serializer'
 export { CommandParser, type CommandTarget } from './CommandParser'
-export { debugScriptName, formOf, typedAs } from './Grammar'
+export {
+  debugScriptName,
+  formOf,
+  joinWordOf,
+  typedAs,
+  verbWord,
+} from './Grammar'
 export {
   Game,
   GameRunState,

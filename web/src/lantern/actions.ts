@@ -4,9 +4,11 @@
  * Each verb lists its slots: where the slot's choices come from (room items,
  * characters, the bag, spells, exits, shop wares and sellers, or free text) and
  * the word that joins it to the previous part ("use X with Y"). Only canonical
- * command forms accepted by the engine's CommandParser are produced. Save, load
- * and quit belong to the game menu, not here.
+ * command forms accepted by the engine's CommandParser are produced: every
+ * verb's words and joining word come from the engine's grammar, which refuses
+ * one it does not have. Save, load and quit belong to the game menu, not here.
  */
+import { joinWordOf, verbWord } from '@/engine'
 import type { RoomExits, RoomWare, SayWord } from '@/types/bridge'
 import { displayName } from './displayName'
 import { parseCountedName } from './inventoryChanges'
@@ -72,111 +74,156 @@ const ANYTHING: TargetSource[] = ['inventory', 'roomItems', 'characters']
 const THINGS_HERE_FIRST: TargetSource[] = ['roomItems', 'inventory']
 
 export const VERBS: readonly Verb[] = [
-  { id: 'look', label: 'Look', words: 'look', slots: [], group: 'main' },
+  {
+    id: 'look',
+    label: 'Look',
+    words: verbWord('look'),
+    slots: [],
+    group: 'main',
+  },
   {
     id: 'examine',
     label: 'Examine',
-    words: 'examine',
+    words: verbWord('examine'),
     slots: [{ sources: ['roomItems', 'characters', 'inventory'] }],
     group: 'main',
   },
-  { id: 'search', label: 'Search', words: 'search', slots: [], group: 'main' },
+  {
+    id: 'search',
+    label: 'Search',
+    words: verbWord('search'),
+    slots: [],
+    group: 'main',
+  },
   {
     id: 'take',
     label: 'Take',
-    words: 'take',
+    words: verbWord('take'),
     slots: [{ sources: ['roomItems'] }],
     group: 'main',
   },
   {
     id: 'use',
     label: 'Use',
-    words: 'use',
+    words: verbWord('use'),
     slots: [{ sources: THINGS }],
     group: 'main',
   },
   {
     id: 'usewith',
     label: 'Use with',
-    words: 'use',
-    slots: [{ sources: THINGS }, { sources: ANYTHING, joiner: 'with' }],
+    words: verbWord('use'),
+    slots: [
+      { sources: THINGS },
+      { sources: ANYTHING, joiner: joinWordOf('use') },
+    ],
     group: 'main',
   },
   {
     id: 'talk',
     label: 'Talk',
-    words: 'talk to',
+    words: verbWord('talk to'),
     slots: [{ sources: ['characters'] }],
     group: 'main',
   },
   {
     id: 'say',
     label: 'Say',
-    words: 'say',
-    slots: [{ sources: ['text'] }, { sources: ['characters'], joiner: 'to' }],
+    words: verbWord('say'),
+    slots: [
+      { sources: ['text'] },
+      { sources: ['characters'], joiner: joinWordOf('say') },
+    ],
     group: 'main',
   },
   {
     id: 'buy',
     label: 'Buy',
-    words: 'buy',
+    words: verbWord('buy'),
     slots: [
       { sources: ['wares'] },
-      // The engine rejects "buy <item>" without "from <seller>".
-      { sources: ['sellers'], joiner: 'from' },
+      // The engine asks for the seller: the slot is not optional.
+      { sources: ['sellers'], joiner: joinWordOf('buy') },
     ],
     group: 'main',
   },
   {
     id: 'open',
     label: 'Open',
-    words: 'open',
+    words: verbWord('open'),
     slots: [{ sources: THINGS_HERE_FIRST }],
     group: 'main',
   },
   {
     id: 'close',
     label: 'Close',
-    words: 'close',
+    words: verbWord('close'),
     slots: [{ sources: THINGS_HERE_FIRST }],
     group: 'main',
   },
   {
     id: 'cast',
     label: 'Cast',
-    words: 'cast',
+    words: verbWord('cast'),
     slots: [{ sources: ['spells'] }],
     group: 'main',
   },
   {
     id: 'caston',
     label: 'Cast on',
-    words: 'cast',
+    words: verbWord('cast'),
     slots: [
       { sources: ['spells'] },
-      { sources: ['characters', 'roomItems', 'inventory'], joiner: 'on' },
+      {
+        sources: ['characters', 'roomItems', 'inventory'],
+        joiner: joinWordOf('cast'),
+      },
     ],
     group: 'main',
   },
   {
     id: 'go',
     label: 'Go',
-    words: 'go',
+    words: verbWord('go'),
     slots: [{ sources: ['exits'] }],
     group: 'main',
   },
-  { id: 'rest', label: 'Rest', words: 'rest', slots: [], group: 'main' },
+  {
+    id: 'rest',
+    label: 'Rest',
+    words: verbWord('rest'),
+    slots: [],
+    group: 'main',
+  },
   {
     id: 'inventory',
     label: 'Inventory',
-    words: 'inventory',
+    words: verbWord('inventory'),
     slots: [],
     group: 'more',
   },
-  { id: 'spells', label: 'Spells', words: 'spells', slots: [], group: 'more' },
-  { id: 'map', label: 'Map', words: 'map', slots: [], group: 'more' },
-  { id: 'stats', label: 'Stats', words: 'stats', slots: [], group: 'more' },
-  { id: 'help', label: 'Help', words: 'help', slots: [], group: 'more' },
+  {
+    id: 'spells',
+    label: 'Spells',
+    words: verbWord('spells'),
+    slots: [],
+    group: 'more',
+  },
+  { id: 'map', label: 'Map', words: verbWord('map'), slots: [], group: 'more' },
+  {
+    id: 'stats',
+    label: 'Stats',
+    words: verbWord('stats'),
+    slots: [],
+    group: 'more',
+  },
+  {
+    id: 'help',
+    label: 'Help',
+    words: verbWord('help'),
+    slots: [],
+    group: 'more',
+  },
 ]
 
 export function verbById(id: string): Verb {
@@ -202,6 +249,11 @@ export function buildCommand(
     parts.push(value)
   }
   return parts.join(' ')
+}
+
+/** The command of the verb `id` with `args`, each of which fills a slot; '' while one is empty. */
+export function commandOf(id: string, args: string[]): string {
+  return buildCommand(verbById(id), args) ?? ''
 }
 
 /** The choices for one slot in the current situation (no duplicates). */

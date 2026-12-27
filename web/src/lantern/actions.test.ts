@@ -6,6 +6,7 @@ import {
   targetsFor,
   type ActionContext,
 } from './actions'
+import { joinWordOf, verbWord } from '@/engine'
 
 const CONTEXT: ActionContext = {
   roomItems: ['bucket', 'old notice'],
@@ -25,6 +26,18 @@ const CONTEXT: ActionContext = {
   ],
   sayWords: [],
 }
+
+describe('the verbs and the grammar', () => {
+  it.each(VERBS.map((verb) => [verb.id, verb] as const))(
+    "%s takes its words and joiners from the engine's grammar",
+    (_id, verb) => {
+      expect(verbWord(verb.words)).toBe(verb.words)
+      for (const slot of verb.slots) {
+        if (slot.joiner) expect(slot.joiner).toBe(joinWordOf(verb.words))
+      }
+    },
+  )
+})
 
 describe('buildCommand', () => {
   it.each([

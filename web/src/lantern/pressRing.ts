@@ -3,12 +3,12 @@
  * picture, as pure logic and geometry: which actions are on it (every action
  * that can be performed on that kind of thing, in the agreed order, leaving
  * out those with nothing to choose from), the command each sends (always the
- * one the Actions row would send, built with `buildCommand`), the second
+ * one the Actions row would send, built with `commandOf`), the second
  * choices that fan out beside an action, and where the buttons and the fan
  * sit so they stay inside the picture. Knows nothing of Vue or the game.
  */
 import {
-  buildCommand,
+  commandOf,
   targetsFor,
   verbById,
   type ActionContext,
@@ -86,11 +86,6 @@ export const ICONS: Record<string, string> = {
 /** A button with a command that is sent at once. */
 export function plain(id: string, label: string, command: string): RingAction {
   return { id, label, icon: ICONS[id] ?? '•', command }
-}
-
-/** The command of `verbId` with `args`; every ring verb is complete with them. */
-export function commandOf(verbId: string, args: string[]): string {
-  return buildCommand(verbById(verbId), args) ?? ''
 }
 
 /**

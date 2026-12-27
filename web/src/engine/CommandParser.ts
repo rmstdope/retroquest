@@ -8,6 +8,7 @@ import {
   EXAMINE_SHORTHAND,
   SHORT_DIRECTIONS,
   formOf,
+  joinWordOf,
   prefixesOf,
 } from './Grammar'
 
@@ -73,12 +74,14 @@ const INVENTORY_VERBS = formOf('inventory').verbs
 const HELP_VERBS = formOf('help').verbs
 const QUIT_VERBS = formOf('quit').verbs
 const REST_VERBS = formOf('sleep').verbs
+/** The word, spaced, between what is said and who it is said to. */
+const SAY_TO = ` ${joinWordOf('say')} `
 
-const SAY_USAGE = 'Use say <word> to <character>'
+const SAY_USAGE = `Use say <word>${SAY_TO}<character>`
 const USE_USAGE = 'What do you want to use?'
 const USE_WITH_USAGE =
   'You need to say what to use it with, an item or a character. ' +
-  'Format: use <item> with <item or character>'
+  `Format: use <item>${USE_WITH}<item or character>`
 
 function afterPrefix(command: string, prefixes: string[]): string | null {
   const prefix = prefixes.find((p) => command.startsWith(p))
@@ -97,10 +100,10 @@ export function addresseeTarget(command: string): string | null {
   const sayArgs = afterPrefix(cmd, SAY_PREFIXES)
   if (sayArgs !== null) {
     const args = sayArgs
-    const separator = args.indexOf(' to ')
+    const separator = args.indexOf(SAY_TO)
     return separator < 0
       ? null
-      : args.slice(separator + ' to '.length).trim() || null
+      : args.slice(separator + SAY_TO.length).trim() || null
   }
   return null
 }
@@ -180,12 +183,12 @@ export class CommandParser {
   }
 
   private say(args: string): string {
-    const separator = args.indexOf(' to ')
+    const separator = args.indexOf(SAY_TO)
     if (separator < 0) {
       return `You need to specify who to say that to. ${SAY_USAGE}`
     }
     const words = args.slice(0, separator).trim()
-    const character = args.slice(separator + ' to '.length).trim()
+    const character = args.slice(separator + SAY_TO.length).trim()
     if (!words || !character) {
       return `You need to specify both what to say and who to say it to. ${SAY_USAGE}`
     }
