@@ -14,12 +14,15 @@ interface ManifestPicture {
   areas?: Record<string, Box & { mark?: { x: number; y: number } }>
 }
 
+/** An area as Content Studio places it: in pixels of `of`, or of the take when it names none. */
+interface StudioArea extends Box {
+  point?: { x: number; y: number }
+  of?: { width: number; height: number }
+}
+
 /** What these tests read of one picture's areas in Content Studio's edits. */
 interface StudioPicture {
-  takeAreas?: Record<
-    string,
-    Record<string, Box & { point?: { x: number; y: number } }>
-  >
+  takeAreas?: Record<string, Record<string, StudioArea>>
 }
 
 /** What these tests read of one picture in Content Studio's lock. */
@@ -45,8 +48,9 @@ const LOCK = read<Record<string, LockedPicture>>(
 
 /**
  * The areas of the manifest that are not where the studio placed them on the
- * published take: the studio places them in the take's pixels and the manifest
- * keeps them as fractions of the picture, whatever size it is published at.
+ * published take: the studio places them in pixels of the size each area names
+ * (`of`), or of the take when it names none, and the manifest keeps them as
+ * fractions of the picture, whatever size it is published at.
  * `compared` counts the areas that had a place in the studio to hold against.
  */
 function misplaced(): { bad: string[]; compared: number } {
@@ -56,10 +60,10 @@ function misplaced(): { bad: string[]; compared: number } {
     const lock = LOCK[id]
     const placed = lock && EDITS[id]?.takeAreas?.[String(lock.take)]
     if (!placed) continue
-    const { width, height } = lock.inputs
     for (const [name, area] of Object.entries(areas)) {
       const source = placed[name]
       if (!source) continue
+      const { width, height } = source.of ?? lock.inputs
       compared += 1
       const pairs = [
         [area.x, source.x / width],
