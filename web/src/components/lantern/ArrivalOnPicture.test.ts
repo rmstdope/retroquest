@@ -881,3 +881,84 @@ describe('ArrivalOnPicture', () => {
     })
   })
 })
+
+describe('ArrivalOnPicture at the foot of the picture', () => {
+  /** The picture's foot and the first line's top in the window (px). */
+  const STAGE_BOTTOM = 600
+  const LINE_TOP = 500
+  let style: HTMLStyleElement
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    style = document.createElement('style')
+    style.textContent = '.lq-arrival-line { line-height: 36px }'
+    document.head.append(style)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: HTMLElement): DOMRect {
+        return DOMRect.fromRect(
+          this.classList.contains('lq-arrival-stage')
+            ? { y: 0, height: STAGE_BOTTOM }
+            : {
+                y:
+                  LINE_TOP - (this.closest('.lq-arrival-text')?.scrollTop ?? 0),
+                height: 36,
+              },
+        )
+      },
+    )
+  })
+  afterEach(() => {
+    style.remove()
+    vi.restoreAllMocks()
+  })
+
+  /** Tell a description with `foot` px taken at the foot of the picture. */
+  async function told(foot: number): Promise<VueWrapper> {
+    const w = mount(ArrivalOnPicture, {
+      props: { pictured: true, foot },
+      attachTo: document.body,
+    })
+    useArrivalStore().show(1, [description], false)
+    for (let i = 0; i < 6; i++) await w.vm.$nextTick()
+    return w
+  }
+
+  const yields = (w: VueWrapper): boolean =>
+    w.get('.lq-arrival-card').classes().includes('lq-arrival-yield')
+
+  it('gives way only where the first line would reach what stands there', async () => {
+    // The line ends at 536: a foot of 64 px starts there, one of 65 px above.
+    const fits = await told(64)
+    expect(yields(fits)).toBe(false)
+    await fits.setProps({ foot: 65 })
+    for (let i = 0; i < 3; i++) await fits.vm.$nextTick()
+    expect(yields(fits)).toBe(true)
+    fits.unmount()
+  })
+
+  it('judges the first line where it lies unscrolled', async () => {
+    const w = await told(64)
+    // Scrolled 40 px (jsdom keeps no scroll of its own): the line stands 40 px up.
+    Object.defineProperty(w.get('.lq-arrival-text').element, 'scrollTop', {
+      value: 40,
+    })
+    await w.setProps({ foot: 65 })
+    for (let i = 0; i < 3; i++) await w.vm.$nextTick()
+    expect(yields(w)).toBe(true)
+    w.unmount()
+  })
+
+  it('never gives way with nothing measured at the foot', async () => {
+    const w = await told(0)
+    expect(yields(w)).toBe(false)
+    w.unmount()
+  })
+
+  it('hands the padding rules a clearance above what stands at the foot', async () => {
+    const w = await told(130)
+    expect(w.attributes('style')).toContain('--lq-foot-clear: 156px')
+    await w.setProps({ foot: 0 })
+    expect(w.attributes('style')).toContain('--lq-foot-clear: 0px')
+    w.unmount()
+  })
+})
