@@ -10244,7 +10244,7 @@
       }
     },
     "act4-fortress-gates": {
-      "text": "You are looking inside the fortress gates. The ways on, forward and to the right, are barred by a thin wall of violet light, and three ward stones, left, middle and right, swell and fade with it. Guardians made of shadow drift between the stones, watching you.",
+      "text": "You are looking inside the fortress gates. There are pathways forward and to the right, but they are barred by a thin wall of violet light. Three ward stones, left, middle and right, are also surrounded by  it. Guardians made of shadow drift between the stones, watching you.",
       "gameWas": "You stand just inside the fortress gates. The ways on, north and east, are barred by a thin wall of violet light, and three ward stones, left, middle and right, swell and fade with it. Guardians made of shadow drift between the stones, watching you. On the arch behind you, under the black, an older carving shows through: a sun rising over three linked rings. Just inside the threshold Mira keeps the way out, her back to the gatepost. Sir Cedric stands beside her, his eyes on the guardians. South of the ridge the moor runs to the edge of sight. Its pools hold no moon tonight.",
       "patches": {
         "exit-east-open": {

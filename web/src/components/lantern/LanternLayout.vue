@@ -99,6 +99,7 @@ import CommandBox from './CommandBox.vue'
 import F1Note from './F1Note.vue'
 import FeedbackDialog from './FeedbackDialog.vue'
 import ArrivalOnPicture from './ArrivalOnPicture.vue'
+import { footOfPicture } from '@/lantern/footOfPicture'
 import AreaNames from './AreaNames.vue'
 import AreaPress from './AreaPress.vue'
 import PressRing from './PressRing.vue'
@@ -574,7 +575,7 @@ const namesRelayout = computed(() =>
     fading.live.value > 0,
     !!belt.hand,
     beltCaption.value?.label ?? '',
-    captionRoom.value,
+    foot.value.lift,
     arrival.active,
     speech.visible.length,
     sideways.value,
@@ -1847,35 +1848,26 @@ function captionStyle(): Record<string, string> {
   return { left, bottom: `${parent.bottom - belt.top + 6}px` }
 }
 
-/**
- * How far above the bag the words end at least, in every arrangement: the
- * narrator's cards end 18px above it (12px of the wrap, 6px of the story's
- * padding), the speech column and the one column higher. The caption keeps 4px
- * clear below the words.
- */
-const WORDS_FOOT_GAP = 18
-const CAPTION_CLEARANCE = 4
 /** The caption on screen, to measure how far above the bag it reaches. */
 const captionEl = ref<HTMLElement | null>(null)
-/** How far the words on the picture move up so the caption covers none of them (0 with no caption). */
-const captionRoom = ref(0)
+/** How far the caption reaches above the bag (px), null with none. */
+const captionAboveBag = ref<number | null>(null)
 /** Measure the caption where it now lies (above the bag, or above a ring opened from it). */
-function measureCaptionRoom(): void {
+function measureCaption(): void {
   const caption = captionEl.value?.getBoundingClientRect()
   const belt = beltEl.value?.root?.getBoundingClientRect()
-  captionRoom.value =
-    caption && belt
-      ? Math.max(
-          0,
-          Math.ceil(
-            belt.top - caption.top - WORDS_FOOT_GAP + CAPTION_CLEARANCE,
-          ),
-        )
-      : 0
+  captionAboveBag.value = caption && belt ? belt.top - caption.top : null
 }
-watch([beltCaption, ring, ringTop, windowTick], measureCaptionRoom, {
+// Deliberately not when the bag moves under an open ring: re-reading the lift
+// then slid the scrolled story down under the caption. Until the next of these
+// the foot's height errs high, so the words only stand further clear.
+watch([beltCaption, ring, ringTop, windowTick], measureCaption, {
   flush: 'post',
 })
+/** What stands at the foot of the picture, for all the words on it (`footOfPicture`). */
+const foot = computed(() =>
+  footOfPicture(beltBottom.value + beltHeight.value, captionAboveBag.value),
+)
 
 /** A thing of the picture is pressed, at `at` in the window by `event` (whose click is then marked taken, when what is in hand is sent): send what is in hand to it, or open its ring, if the game takes a move and the words have settled. `onMark` says the press is on the thing's own mark or name, which may stand over another way. */
 function onAreaPress(
@@ -3092,13 +3084,13 @@ watch(namesBlocked, (blocked) => {
             'lq-phone': phoneStage,
             'lq-sideways': sideways,
             'lq-with-figure': speakerRoom > 0,
-            'lq-make-way': captionRoom > 0,
+            'lq-make-way': foot.lift > 0,
           }"
           :style="{
             ...(phoneStage ? { '--lq-plate-h': `${plateHeight}px` } : {}),
             '--lq-belt-h': `${beltHeight}px`,
             '--lq-actions-h': `${boxRoom}px`,
-            '--lq-caption-room': `${captionRoom}px`,
+            '--lq-caption-room': `${foot.lift}px`,
             ...(speakerRoom ? { '--lq-figure-room': `${speakerRoom}px` } : {}),
           }"
           @click.capture="onPanelPress"
@@ -3125,7 +3117,7 @@ watch(namesBlocked, (blocked) => {
               :phone="phoneStage"
               :sideways="sideways"
               :lift="beltHeight"
-              :caption-room="captionRoom"
+              :foot="foot.height"
             />
             <RoomPlate
               v-if="wide"

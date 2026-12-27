@@ -17,6 +17,7 @@ import {
   expectItemInInventory,
   expectStoryFlag,
 } from '@/testing/gameHelpers'
+import { Malakar } from '../characters/Malakar'
 import { ThroneChamber } from './ThroneChamber'
 
 const FIRST_DESCRIPTION =
@@ -88,35 +89,70 @@ describe('ThroneChamber picture', () => {
     expect(picture(healed())).toEqual([['malakar-healed', undefined]])
   })
 
+  it('shows Malakar waiting on his knees once the amulet is open', () => {
+    expect(picture(opened())).toEqual([['malakar-waiting', undefined]])
+  })
+
   it.each([
     [
       'redemption',
       healed,
       ['say forgiveness to malakar', 'cast forgiveness on wound'],
-      'malakar-redeemed',
+      [
+        ['wound-closed', 'exit-north-open'],
+        ['malakar-redeemed', 'wound-closed'],
+      ],
+    ],
+    [
+      'justice',
+      shattered,
+      ['say justice to malakar', 'use ancient amulet on wound'],
+      [
+        ['wound-sealed', 'exit-north-open'],
+        ['king-alden-at-throne-sealed', 'wound-sealed'],
+        ['malakar-gone', 'king-alden-at-throne-sealed'],
+      ],
     ],
     [
       'sacrifice',
       shattered,
       ['say sacrifice to malakar', 'use ancient amulet on wound'],
-      'malakar-kneeling',
+      [
+        ['wound-closed', 'exit-north-open'],
+        ['king-alden-at-throne', 'wound-closed'],
+        ['malakar-kneeling', 'king-alden-at-throne'],
+      ],
     ],
   ])(
-    'paints the closed tear and Malakar over the broken prison after the %s ending',
-    (_ending, make, commands, malakar) => {
+    'paints everything over the open arch after the %s ending',
+    (_ending, make, commands, above) => {
       const game = make()
       executeCommands(game, commands)
 
       // Each patch is a part of a whole picture, surroundings and all, so it
       // must be painted on what is under it or it paints the old state back.
-      expect(picture(game)).toEqual([
+      const expected = [
         ['crystal-prison-shattered', undefined],
-        ['exit-north-open', undefined],
-        ['wound-closed', 'crystal-prison-shattered'],
-        [malakar, 'wound-closed'],
-      ])
+        ['exit-north-open', 'crystal-prison-shattered'],
+        ...above,
+      ]
+      expect(picture(game)).toEqual(expected)
+      reload(game)
+      expect(picture(game)).toEqual(expected)
     },
   )
+
+  it('takes Malakar off the floor in a Justice save that still has him in the room', () => {
+    const game = shattered()
+    executeCommands(game, [
+      'say justice to malakar',
+      'use ancient amulet on wound',
+    ])
+    // Saves from before the wound took him away keep him among the characters.
+    game.state.currentRoom.addCharacter(new Malakar())
+    reload(game)
+    expect(picture(game).at(-1)?.[0]).toBe('malakar-gone')
+  })
 })
 
 /** The four speech blocks of the first talk, in order. */

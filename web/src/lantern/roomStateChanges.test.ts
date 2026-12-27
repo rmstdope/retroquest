@@ -148,7 +148,7 @@ const STATE_CHANGES: Record<string, Record<string, StateChange>> = {
     },
     'ParentsVault after "examine memories"': { patches: ['memories-dimmed'] },
     'ThroneChamber after "use ancient amulet"': {
-      none: "only the amulet's light filling the chamber, a line of light and text",
+      patches: ['malakar-waiting'],
     },
     'ThroneChamber after "use lifelight elixir on malakar"': {
       patches: ['malakar-healed'],

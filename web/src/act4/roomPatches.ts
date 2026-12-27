@@ -1,5 +1,6 @@
 import type { ImagePatch, PatchContext } from '@/engine'
 import {
+  THRONE_CHAMBER_AMULET,
   THRONE_CHAMBER_HEALED,
   THRONE_CHAMBER_JUSTICE,
   THRONE_CHAMBER_REDEMPTION,
@@ -258,6 +259,9 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Show the way north open and passable.',
       area: 'exit-north',
       when: 'present',
+      // The arch only shows after an ending, over the broken prison; all that
+      // shows with it is painted on it, so nothing cuts through the open way.
+      on: 'crystal-prison-shattered',
     },
     {
       id: 'wound-closed',
@@ -269,8 +273,7 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
           THRONE_CHAMBER_REDEMPTION,
           THRONE_CHAMBER_SACRIFICE,
         ]),
-      // The wound only closes by these roads once the prison is broken.
-      on: 'crystal-prison-shattered',
+      on: 'exit-north-open',
     },
     {
       id: 'crystal-prison-shattered',
@@ -286,6 +289,24 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
         ]),
     },
     {
+      id: 'malakar-waiting',
+      title: 'Malakar kneeling, waiting',
+      text: 'Show Malakar waiting on his knees between the king and the wound.',
+      area: 'malakar',
+      when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_AMULET]),
+      // Before the choice: none of the later Malakar or wound changes are on.
+      apart: [
+        'crystal-prison-shattered',
+        'exit-north-open',
+        'wound-closed',
+        'wound-sealed',
+        'malakar-healed',
+        'malakar-redeemed',
+        'malakar-kneeling',
+        'malakar-gone',
+      ],
+    },
+    {
       id: 'malakar-healed',
       title: 'Malakar healed',
       text: 'Show Malakar sitting, the grey gone from his face.',
@@ -294,10 +315,12 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_HEALED]),
       apart: [
         'crystal-prison-shattered',
+        'exit-north-open',
         'wound-closed',
         'wound-sealed',
         'malakar-redeemed',
         'malakar-kneeling',
+        'malakar-gone',
       ],
     },
     {
@@ -308,7 +331,7 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_REDEMPTION]),
       on: 'wound-closed',
       // Each of the three is an ending of its own.
-      apart: ['wound-sealed', 'malakar-kneeling'],
+      apart: ['wound-sealed', 'malakar-kneeling', 'malakar-gone'],
     },
     {
       id: 'wound-sealed',
@@ -316,16 +339,45 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Replace the wound with a seal of gold and pale light hanging in the air, Malakar held inside it.',
       area: 'wound',
       when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_JUSTICE]),
-      on: 'crystal-prison-shattered',
+      on: 'exit-north-open',
       apart: ['wound-closed', 'malakar-kneeling'],
+    },
+    {
+      id: 'king-alden-at-throne',
+      title: 'King at the throne',
+      text: 'Show King Alden standing at the black throne, no longer among the broken crystal.',
+      area: 'king-alden',
+      when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_SACRIFICE]),
+      on: 'wound-closed',
+      apart: ['king-alden-at-throne-sealed'],
+    },
+    {
+      id: 'king-alden-at-throne-sealed',
+      title: 'King at the throne, wound sealed',
+      text: 'Show King Alden standing at the black throne, no longer among the broken crystal.',
+      area: 'king-alden',
+      when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_JUSTICE]),
+      on: 'wound-sealed',
     },
     {
       id: 'malakar-kneeling',
       title: 'Malakar kneeling',
-      text: 'Show Malakar kneeling before the king, grey and powerless.',
+      text: 'Show Malakar kneeling towards the throne, before the king standing there, grey and powerless.',
       area: 'malakar',
       when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_SACRIFICE]),
-      on: 'wound-closed',
+      on: 'king-alden-at-throne',
+      apart: ['malakar-gone'],
+    },
+    {
+      id: 'malakar-gone',
+      title: 'Malakar gone',
+      text: 'Remove Malakar from the floor: only the chamber where he stood.',
+      area: 'malakar',
+      // Read from the room's text, not who is in the room: older Justice saves
+      // still hold him among its characters.
+      when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_JUSTICE]),
+      on: 'king-alden-at-throne-sealed',
+      apart: ['wound-closed'],
     },
   ],
 }

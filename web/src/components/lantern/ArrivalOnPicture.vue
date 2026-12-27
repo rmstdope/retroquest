@@ -14,6 +14,7 @@ import {
   type PageLine,
 } from '@/lantern/arrivalPages'
 import { newsSlimHeading } from '@/lantern/stageArrival'
+import { aLineFits, openingWordsClearance } from '@/lantern/footOfPicture'
 import { SPELL_HEADING } from '@/lantern/spellNews'
 import { renderMarkup } from '@/utils/theme'
 import { useSettingsStore } from '@/stores/useSettingsStore'
@@ -73,8 +74,8 @@ const props = defineProps<{
   sideways?: boolean
   /** The height the belt of pictures takes at the foot (px): the words end above it (the stage's `--lq-belt-h`). */
   lift?: number
-  /** How far above the bag the caption of a bag thing reaches (px), 0 with none: the words end above it, or give way when there is no room (the stage's `--lq-caption-room`). */
-  captionRoom?: number
+  /** How high what stands at the foot of the picture reaches (px) while a bag thing's caption is up, 0 with none (`footOfPicture`): the words end above it, or give way where not one line fits. */
+  foot?: number
 }>()
 const arrival = useArrivalStore()
 useFocusReturn({ up: () => arrival.active })
@@ -147,21 +148,35 @@ function room(): number {
   )
 }
 
-/**
- * The least room (px) left for the words, below which they give way to a caption.
- * It may be a little negative: the room is measured after the pill and heading.
- * The heading and a first line are always drawn, and the padding keeps a margin under them, so
- * they still clear a caption when the room is a little negative (1280x580, typing box closed: -26);
- * where it is far below that (the same size with the box open: -90) they would lie under it.
- */
-const LEAST_ROOM_ABOVE_CAPTION = -60
-/** Whether the words give way (fade out) because a caption is up and leaves them no room (rq-bsd8). */
+/** Whether the words give way (fade out) because not one line of them fits above what stands at the foot (rq-bsd8). */
 const yielding = ref(false)
+
+/**
+ * Measure, with the card drawn, whether its first line ends above what stands
+ * at the foot: the line's whole box where it lies with the text unscrolled
+ * (clipping by the text box is not counted).
+ */
+async function giveWay(): Promise<void> {
+  await nextTick()
+  const stage = root.value
+  const box = text.value
+  const line = box?.querySelector('.lq-arrival-line')
+  const foot = props.foot ?? 0
+  yielding.value =
+    foot > 0 &&
+    !!stage &&
+    !!box &&
+    !!line &&
+    !aLineFits(
+      line.getBoundingClientRect().top + box.scrollTop,
+      parseFloat(getComputedStyle(line).lineHeight),
+      stage.getBoundingClientRect().bottom - foot,
+    )
+}
 
 /** Cut the part up into pages that fit. */
 function recut(): void {
-  yielding.value =
-    (props.captionRoom ?? 0) > 0 && room() < LEAST_ROOM_ABOVE_CAPTION
+  void giveWay()
   const part = arrival.part
   const measure = twin.value
   if (!part || !measure) {
@@ -227,7 +242,7 @@ watch(
 )
 // The belt came up, went away or changed height: the room for the words changed with it.
 watch(
-  () => [props.lift, props.captionRoom],
+  () => [props.lift, props.foot],
   async () => {
     await nextTick()
     recut()
@@ -354,7 +369,10 @@ watch(
   <div
     ref="root"
     class="lq-arrival-stage"
-    :style="{ '--lq-checklist-width': `${checklistWidth}px` }"
+    :style="{
+      '--lq-checklist-width': `${checklistWidth}px`,
+      '--lq-foot-clear': `${openingWordsClearance(foot ?? 0)}px`,
+    }"
     :class="{
       'lq-bare': !pictured,
       'lq-on': takesPresses,
@@ -528,19 +546,11 @@ watch(
   justify-content: center;
   /*
    * Above the middle of the picture, clear of the story's tab and the actions,
-   * and, while a bag thing's caption is up, of the caption too: the words end
-   * above it (`--lq-caption-room`, how far it reaches above the bag, rq-0urm).
-   * The bag stands above the typing box when it is open (`--lq-actions-h`), and
-   * the 40px is the bag's own margin at the foot plus a gap under the words.
+   * and, while a bag thing's caption is up, of all that stands at the foot
+   * (`--lq-foot-clear`, rq-0urm). Every arrangement's padding reads it so.
    */
   padding: 72px 24px
-    max(
-      calc(140px + var(--lq-belt-h, 0px)),
-      calc(
-        var(--lq-belt-h, 0px) + var(--lq-actions-h, 0px) +
-          var(--lq-caption-room, 0px) + 40px
-      )
-    );
+    max(calc(140px + var(--lq-belt-h, 0px)), var(--lq-foot-clear, 0px));
   pointer-events: none;
   --lq-arrival-ink: #fbf6ea;
   --lq-arrival-glow:
@@ -564,13 +574,7 @@ watch(
 .lq-phone-arrival {
   /* Clear of the plate across the top, and of the bar and the paper's tab, and, as on the laptop, of a bag thing's caption (rq-8zp4). */
   padding: calc(var(--lq-plate-h, 108px) + 24px) 20px
-    max(
-      calc(110px + var(--lq-belt-h, 0px)),
-      calc(
-        var(--lq-belt-h, 0px) + var(--lq-actions-h, 0px) +
-          var(--lq-caption-room, 0px) + 40px
-      )
-    );
+    max(calc(110px + var(--lq-belt-h, 0px)), var(--lq-foot-clear, 0px));
 }
 .lq-phone-arrival .lq-arrival-card,
 .lq-phone-arrival .lq-arrival-twin {
@@ -589,7 +593,7 @@ watch(
  */
 @media (max-height: 519px) {
   .lq-phone-arrival {
-    padding: 56px 20px 61px;
+    padding: 56px 20px max(61px, var(--lq-foot-clear, 0px));
   }
 }
 /*
