@@ -441,12 +441,6 @@
         "area": "healing-herbs"
       },
       {
-        "id": "mira-gone",
-        "title": "Mira gone",
-        "text": "Remove Mira from the picture.",
-        "area": "mira"
-      },
-      {
         "id": "lifelight-elixir-appears",
         "title": "Lifelight Elixir appears",
         "text": "Add the lifelight elixir to the picture.",
@@ -974,7 +968,8 @@
         "id": "rusted-locker-key-appears",
         "title": "Rusted Locker Key appears",
         "text": "Add the rusted locker key to the picture.",
-        "area": "rusted-locker-key"
+        "area": "rusted-locker-key",
+        "over": "mira-appears"
       }
     ]
   },
@@ -1025,19 +1020,22 @@
         "id": "reinforced-braces-appears",
         "title": "Reinforced Braces appears",
         "text": "Add the reinforced braces to the picture.",
-        "area": "reinforced-braces"
+        "area": "reinforced-braces",
+        "over": "supply-crate-appears"
       },
       {
         "id": "support-straps-appears",
         "title": "Support Straps appears",
         "text": "Add the support straps to the picture.",
-        "area": "support-straps"
+        "area": "support-straps",
+        "over": "supply-crate-appears"
       },
       {
         "id": "wedge-blocks-appears",
         "title": "Wedge Blocks appears",
         "text": "Add the wedge blocks to the picture.",
-        "area": "wedge-blocks"
+        "area": "wedge-blocks",
+        "over": "supply-crate-appears"
       }
     ]
   },
