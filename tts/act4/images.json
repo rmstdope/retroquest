@@ -532,20 +532,27 @@
         "id": "exit-north-open",
         "title": "Way north open",
         "text": "Show the way north open and passable.",
-        "area": "exit-north"
+        "area": "exit-north",
+        "over": "crystal-prison-shattered"
       },
       {
         "id": "wound-closed",
         "title": "Wound closed",
         "text": "Close the wound in the air: only clear air where it was.",
         "area": "wound",
-        "over": "crystal-prison-shattered"
+        "over": "exit-north-open"
       },
       {
         "id": "crystal-prison-shattered",
         "title": "Crystal prison shattered",
         "text": "Show the crystal prison broken into shards around King Alden.",
         "area": "crystal-prison"
+      },
+      {
+        "id": "malakar-waiting",
+        "title": "Malakar kneeling, waiting",
+        "text": "Show Malakar waiting on his knees between the king and the wound.",
+        "area": "malakar"
       },
       {
         "id": "malakar-healed",
@@ -565,14 +572,35 @@
         "title": "Wound sealed",
         "text": "Replace the wound with a seal of gold and pale light hanging in the air, Malakar held inside it.",
         "area": "wound",
-        "over": "crystal-prison-shattered"
+        "over": "exit-north-open"
+      },
+      {
+        "id": "king-alden-at-throne",
+        "title": "King at the throne",
+        "text": "Show King Alden standing at the black throne, no longer among the broken crystal.",
+        "area": "king-alden",
+        "over": "wound-closed"
+      },
+      {
+        "id": "king-alden-at-throne-sealed",
+        "title": "King at the throne, wound sealed",
+        "text": "Show King Alden standing at the black throne, no longer among the broken crystal.",
+        "area": "king-alden",
+        "over": "wound-sealed"
       },
       {
         "id": "malakar-kneeling",
         "title": "Malakar kneeling",
-        "text": "Show Malakar kneeling before the king, grey and powerless.",
+        "text": "Show Malakar kneeling towards the throne, before the king standing there, grey and powerless.",
         "area": "malakar",
-        "over": "wound-closed"
+        "over": "king-alden-at-throne"
+      },
+      {
+        "id": "malakar-gone",
+        "title": "Malakar gone",
+        "text": "Remove Malakar from the floor: only the chamber where he stood.",
+        "area": "malakar",
+        "over": "king-alden-at-throne-sealed"
       }
     ]
   },

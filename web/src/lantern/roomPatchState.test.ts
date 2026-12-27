@@ -461,8 +461,9 @@ describe('appliedPatchIds', () => {
       expect(order.indexOf(under), `${under} under ${over}`).toBeLessThan(
         order.indexOf(over),
       )
-    below('crystal-prison-shattered', 'wound-closed')
-    below('crystal-prison-shattered', 'wound-sealed')
+    below('crystal-prison-shattered', 'exit-north-open')
+    below('exit-north-open', 'wound-closed')
+    below('exit-north-open', 'wound-sealed')
     below('wound-closed', 'malakar-redeemed')
     below('wound-closed', 'malakar-kneeling')
   })
@@ -552,7 +553,10 @@ describe('appliedPatchIds', () => {
       // Nor is the fox kit cut free (a mercy the path skips), so its snare-cut patch never applies.
       const otherEndings = new Set([
         'wound-sealed',
+        'king-alden-at-throne',
+        'king-alden-at-throne-sealed',
         'malakar-kneeling',
+        'malakar-gone',
         'snare-cut',
       ])
       const never: string[] = []
