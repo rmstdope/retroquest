@@ -9,9 +9,10 @@
 #   exit     0 when it answered; anything else gives no answer, and the workflow then runs
 #            everything (see the `changes' job in .github/workflows/ci.yml)
 #
-# `run=false' is only for a pull request whose whole diff is under docs/. Nothing in the build,
-# the tests or the image reads docs/: a change that starts reading it must remove the skip here
-# in the same pull request.
+# `run=false' is only for a pull request whose whole diff is under docs/ and leaves
+# docs/steam-achievements.md alone: a unit test (web/src/lantern/steamImages.test.ts) reads that
+# file. Nothing else in the build, the tests or the image reads docs/: a change that starts
+# reading another file there must add it to the test below in the same pull request.
 
 set -euo pipefail
 
@@ -37,12 +38,12 @@ if [[ -z "$changed" ]]; then
 fi
 
 while IFS= read -r path; do
-  if [[ "$path" != docs/* ]]; then
-    echo "ci-needed: $path is outside docs/, running everything" >&2
+  if [[ "$path" != docs/* || "$path" == docs/steam-achievements.md ]]; then
+    echo "ci-needed: $path needs the checks (outside docs/, or read by a test), running everything" >&2
     echo run=true
     exit 0
   fi
 done <<<"$changed"
 
-echo "ci-needed: only docs/ changed, skipping the checks" >&2
+echo "ci-needed: only unread files in docs/ changed, skipping the checks" >&2
 echo run=false
