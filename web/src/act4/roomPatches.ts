@@ -296,6 +296,8 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_AMULET]),
       // Before the choice: none of the later Malakar or wound changes are on.
       apart: [
+        'crystal-prison-shattered',
+        'exit-north-open',
         'wound-closed',
         'wound-sealed',
         'malakar-healed',
@@ -371,8 +373,9 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       title: 'Malakar gone',
       text: 'Remove Malakar from the floor: only the chamber where he stood.',
       area: 'malakar',
-      // He leaves the room only when Justice seals him away.
-      when: 'absent',
+      // Read from the room's text, not who is in the room: older Justice saves
+      // still hold him among its characters.
+      when: (c) => roomSays(c, 'ThroneChamber', [THRONE_CHAMBER_JUSTICE]),
       on: 'king-alden-at-throne-sealed',
       apart: ['wound-closed'],
     },

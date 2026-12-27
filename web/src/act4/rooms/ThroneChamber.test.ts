@@ -17,6 +17,7 @@ import {
   expectItemInInventory,
   expectStoryFlag,
 } from '@/testing/gameHelpers'
+import { Malakar } from '../characters/Malakar'
 import { ThroneChamber } from './ThroneChamber'
 
 const FIRST_DESCRIPTION =
@@ -140,6 +141,18 @@ describe('ThroneChamber picture', () => {
       expect(picture(game)).toEqual(expected)
     },
   )
+
+  it('takes Malakar off the floor in a Justice save that still has him in the room', () => {
+    const game = shattered()
+    executeCommands(game, [
+      'say justice to malakar',
+      'use ancient amulet on wound',
+    ])
+    // Saves from before the wound took him away keep him among the characters.
+    game.state.currentRoom.addCharacter(new Malakar())
+    reload(game)
+    expect(picture(game).at(-1)?.[0]).toBe('malakar-gone')
+  })
 })
 
 /** The four speech blocks of the first talk, in order. */

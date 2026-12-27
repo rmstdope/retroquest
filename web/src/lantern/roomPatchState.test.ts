@@ -461,8 +461,9 @@ describe('appliedPatchIds', () => {
       expect(order.indexOf(under), `${under} under ${over}`).toBeLessThan(
         order.indexOf(over),
       )
-    below('crystal-prison-shattered', 'wound-closed')
-    below('crystal-prison-shattered', 'wound-sealed')
+    below('crystal-prison-shattered', 'exit-north-open')
+    below('exit-north-open', 'wound-closed')
+    below('exit-north-open', 'wound-sealed')
     below('wound-closed', 'malakar-redeemed')
     below('wound-closed', 'malakar-kneeling')
   })
