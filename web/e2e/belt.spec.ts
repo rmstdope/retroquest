@@ -480,6 +480,8 @@ for (const [size, typing, giveWay] of [
   // The short layout (rq-8zp4): there is no room above the caption, so the words give way, box closed or open.
   [{ width: 1280, height: 540 }, false, true],
   [{ width: 1280, height: 540 }, true, true],
+  // The low window (under 520px high) reads the foot too (rq-3ex7).
+  [{ width: 1280, height: 510 }, false, true],
 ] as const) {
   test(`the caption of a thing in the bag covers none of the room's opening words at ${size.width}x${size.height}${typing ? ' with the typing box open' : ''} (rq-0urm, rq-bsd8)`, async ({
     page,
@@ -545,6 +547,30 @@ for (const [size, typing, giveWay] of [
     ).toEqual([])
   })
 }
+
+test('the typing box opened under a bag ring moves the cards and speech clear of the caption (rq-3ex7)', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1060, height: 800 })
+  await toTheCottageWithBread(page)
+  await keepWords(page)
+  await enterCommand(page, 'talk to grandmother')
+  await page.keyboard.press('F1')
+  await skipTelling(page)
+  await expect(page.getByTestId('speech-line').last()).toBeVisible()
+  // The typing box is away: open the ring, then bring the box up under it.
+  await expect(page.locator('.lq-stage-box')).toHaveCount(0)
+  await page.locator('[data-belt-pic="item:bread"]').click()
+  await expect(page.getByRole('menu', { name: 'Bread' })).toBeVisible()
+  await page.keyboard.press('F1')
+  await expect(page.locator('.lq-stage-box')).toBeVisible()
+  await expect(page.locator('.lq-belt-caption')).toContainText('Bread')
+  // The caption follows the bag or stays over the ring; either way it covers no word.
+  await expect
+    .poll(async () => (await wordsUnderCaption(page)).covered)
+    .toEqual([])
+  await expectCaptionClear(page)
+})
 
 test('the caption does not lie over the buttons of a ring opened from the belt', async ({
   page,

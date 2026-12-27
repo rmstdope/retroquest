@@ -898,7 +898,11 @@ describe('ArrivalOnPicture at the foot of the picture', () => {
         return DOMRect.fromRect(
           this.classList.contains('lq-arrival-stage')
             ? { y: 0, height: STAGE_BOTTOM }
-            : { y: LINE_TOP, height: 36 },
+            : {
+                y:
+                  LINE_TOP - (this.closest('.lq-arrival-text')?.scrollTop ?? 0),
+                height: 36,
+              },
         )
       },
     )
@@ -930,6 +934,18 @@ describe('ArrivalOnPicture at the foot of the picture', () => {
     for (let i = 0; i < 3; i++) await fits.vm.$nextTick()
     expect(yields(fits)).toBe(true)
     fits.unmount()
+  })
+
+  it('judges the first line where it lies unscrolled', async () => {
+    const w = await told(64)
+    // Scrolled 40 px (jsdom keeps no scroll of its own): the line stands 40 px up.
+    Object.defineProperty(w.get('.lq-arrival-text').element, 'scrollTop', {
+      value: 40,
+    })
+    await w.setProps({ foot: 65 })
+    for (let i = 0; i < 3; i++) await w.vm.$nextTick()
+    expect(yields(w)).toBe(true)
+    w.unmount()
   })
 
   it('never gives way with nothing measured at the foot', async () => {

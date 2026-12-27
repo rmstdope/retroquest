@@ -151,18 +151,24 @@ function room(): number {
 /** Whether the words give way (fade out) because not one line of them fits above what stands at the foot (rq-bsd8). */
 const yielding = ref(false)
 
-/** Measure, with the card drawn, whether its first line ends above what stands at the foot. */
+/**
+ * Measure, with the card drawn, whether its first line ends above what stands
+ * at the foot: the line's whole box where it lies with the text unscrolled
+ * (clipping by the text box is not counted).
+ */
 async function giveWay(): Promise<void> {
   await nextTick()
   const stage = root.value
-  const line = text.value?.querySelector('.lq-arrival-line')
+  const box = text.value
+  const line = box?.querySelector('.lq-arrival-line')
   const foot = props.foot ?? 0
   yielding.value =
     foot > 0 &&
     !!stage &&
+    !!box &&
     !!line &&
     !aLineFits(
-      line.getBoundingClientRect().top,
+      line.getBoundingClientRect().top + box.scrollTop,
       parseFloat(getComputedStyle(line).lineHeight),
       stage.getBoundingClientRect().bottom - foot,
     )

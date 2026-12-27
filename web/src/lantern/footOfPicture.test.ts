@@ -7,28 +7,28 @@ import {
 
 describe('footOfPicture', () => {
   it('takes nothing with no caption up', () => {
-    expect(footOfPicture(800, 720, null)).toEqual({ height: 0, lift: 0 })
+    expect(footOfPicture(80, null)).toEqual({ height: 0, lift: 0 })
   })
 
   it('takes the foot up to the top of the caption', () => {
-    expect(footOfPicture(800, 720, 670).height).toBe(130)
+    expect(footOfPicture(80, 50).height).toBe(130)
   })
 
   it('takes the foot up to the bag where the bag is the higher', () => {
-    expect(footOfPicture(800, 720, 730).height).toBe(80)
+    expect(footOfPicture(80, -10).height).toBe(80)
   })
 
   it('lifts the cards and the speech so they end 4px above the caption', () => {
-    // The cards end 18px above the bag (702): 36px up ends them at 666.
-    expect(footOfPicture(800, 720, 670).lift).toBe(36)
+    // The cards end 18px above the bag: 36px more ends them 4px over a caption 50px above it.
+    expect(footOfPicture(80, 50).lift).toBe(36)
   })
 
   it('lifts nothing for a caption below where the words end', () => {
-    expect(footOfPicture(800, 720, 710).lift).toBe(0)
+    expect(footOfPicture(80, 10).lift).toBe(0)
   })
 
   it('rounds the lift up to a whole pixel', () => {
-    expect(footOfPicture(800, 720.4, 670).lift).toBe(37)
+    expect(footOfPicture(80, 50.4).lift).toBe(37)
   })
 })
 

@@ -3,8 +3,9 @@
  *
  * What stands there is the bag (above the typing box while that is open) and,
  * while one is up, the caption of a bag thing: above the bag, or above a ring
- * opened from it. The layout measures that once; the narrator's cards, the
- * speech and the room's opening words all end above it by the rules here.
+ * opened from it. The layout knows how high the bag stands and measures how far
+ * the caption reaches above it; the narrator's cards, the speech and the room's
+ * opening words all end above what that makes by the rules here.
  */
 
 /**
@@ -27,20 +28,20 @@ export interface FootOfPicture {
 }
 
 /**
- * What the foot of the picture takes, from where its foot, the top of the bag
- * and the top of the caption (null with none) lie in the window.
+ * What the foot of the picture takes, from how far above the picture's foot the
+ * top of the bag stands and how far the caption reaches above the bag (null
+ * with no caption), both in px.
  */
 export function footOfPicture(
-  pictureBottom: number,
-  bagTop: number,
-  captionTop: number | null,
+  bagHeight: number,
+  captionAboveBag: number | null,
 ): FootOfPicture {
-  if (captionTop === null) return { height: 0, lift: 0 }
+  if (captionAboveBag === null) return { height: 0, lift: 0 }
   return {
-    height: pictureBottom - Math.min(bagTop, captionTop),
+    height: bagHeight + Math.max(0, captionAboveBag),
     lift: Math.max(
       0,
-      Math.ceil(bagTop - captionTop - WORDS_FOOT_GAP + CAPTION_CLEARANCE),
+      Math.ceil(captionAboveBag - WORDS_FOOT_GAP + CAPTION_CLEARANCE),
     ),
   }
 }

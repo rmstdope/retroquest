@@ -1848,24 +1848,22 @@ function captionStyle(): Record<string, string> {
   return { left, bottom: `${parent.bottom - belt.top + 6}px` }
 }
 
-/** The caption on screen, to measure how high it reaches. */
+/** The caption on screen, to measure how far above the bag it reaches. */
 const captionEl = ref<HTMLElement | null>(null)
-/** What stands at the foot of the picture, measured once for all the words on it (`footOfPicture`). */
-const foot = ref(footOfPicture(0, 0, null))
-/** Measure the foot where its things now lie (the caption above the bag, or above a ring opened from it). */
-function measureFoot(): void {
-  const stage = stageEl.value?.getBoundingClientRect()
-  const belt = beltEl.value?.root?.getBoundingClientRect()
+/** How far the caption reaches above the bag (px), null with none. */
+const captionAboveBag = ref<number | null>(null)
+/** Measure the caption where it now lies (above the bag, or above a ring opened from it). */
+function measureCaption(): void {
   const caption = captionEl.value?.getBoundingClientRect()
-  foot.value =
-    stage && belt
-      ? footOfPicture(stage.bottom, belt.top, caption?.top ?? null)
-      : footOfPicture(0, 0, null)
+  const belt = beltEl.value?.root?.getBoundingClientRect()
+  captionAboveBag.value = caption && belt ? belt.top - caption.top : null
 }
-watch(
-  [beltCaption, ring, ringTop, windowTick, beltBottom, beltHeight],
-  measureFoot,
-  { flush: 'post' },
+watch([beltCaption, ring, ringTop, windowTick], measureCaption, {
+  flush: 'post',
+})
+/** What stands at the foot of the picture, for all the words on it (`footOfPicture`). */
+const foot = computed(() =>
+  footOfPicture(beltBottom.value + beltHeight.value, captionAboveBag.value),
 )
 
 /** A thing of the picture is pressed, at `at` in the window by `event` (whose click is then marked taken, when what is in hand is sent): send what is in hand to it, or open its ring, if the game takes a move and the words have settled. `onMark` says the press is on the thing's own mark or name, which may stand over another way. */
