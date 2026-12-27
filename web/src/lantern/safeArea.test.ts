@@ -14,6 +14,15 @@ function entry(
   return { room: { areas: { thing: { x, y, width, height } } } }
 }
 
+/**
+ * Areas the navigator has let stand wholly outside the safe area until their
+ * picture is remade, as `picture area`. Each must still be wholly outside, so
+ * an entry goes when its picture is put right (rq-p7kt).
+ */
+const KNOWN_OUTSIDE: readonly string[] = [
+  'act2-forest-entrance enchanted-acorn',
+]
+
 describe('the safe area of a room picture', () => {
   it('accepts an area up to its limits', () => {
     expect(safeAreaReport(entry(0.095, 0.12, 0.81, 0.76))).toEqual([])
@@ -53,7 +62,8 @@ describe('the safe area of a room picture', () => {
   })
 
   // Partly outside is only reported (rq-p8md); wholly outside is a way out or an
-  // object a player cannot press at the drift's peak (rq-mq03).
+  // object a player cannot press at the drift's peak (rq-mq03), allowed only
+  // for the areas listed in KNOWN_OUTSIDE.
   it('reports every placed area of the game’s rooms that reaches outside', () => {
     const manifest = JSON.parse(
       readFileSync('public/images/generated/manifest.json', 'utf8'),
@@ -70,7 +80,11 @@ describe('the safe area of a room picture', () => {
       ).toBe(true)
     }
     expect(report.length).toBeLessThanOrEqual(placed.length)
-    expect(report.filter((r) => r.outside === 'wholly')).toEqual([])
+    const wholly = report
+      .filter((r) => r.outside === 'wholly')
+      .map((r) => `${r.picture} ${r.area}`)
+    expect(wholly.filter((w) => !KNOWN_OUTSIDE.includes(w))).toEqual([])
+    expect(KNOWN_OUTSIDE.filter((k) => !wholly.includes(k))).toEqual([])
     process.stdout.write(
       [
         `Safe area: ${report.length} of ${placed.length} placed areas reach outside it.`,
