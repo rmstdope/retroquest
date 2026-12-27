@@ -301,14 +301,6 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Remove the fallen rock from the picture.',
       area: 'fallen-rock',
       when: 'absent',
-      above: ['exit-east-open'],
-    },
-    {
-      id: 'exit-east-open',
-      title: 'Way east open',
-      text: 'Show the way east open and passable.',
-      area: 'exit-east',
-      when: 'present',
     },
     {
       id: 'miners-appears',
@@ -323,6 +315,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       title: 'Tobin appears',
       text: 'Add Tobin to the picture.',
       area: 'tobin',
+      on: 'miners-appears',
       when: 'present',
     },
   ],
