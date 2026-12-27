@@ -99,7 +99,7 @@ describe('GameMap leads at the road', () => {
     const leads = GameMap.unstartedLeads(game.state)
     expect(leads).toHaveLength(names.length)
     game.state.nonActivatedQuests.forEach((quest, i) => {
-      expect(quest).toBeInstanceOf(leads[i].quest)
+      expect(leads[i].isFor(quest)).toBe(true)
     })
     expect(GameMap.hasBegunOpenTask(game.state)).toBe(false)
   })
@@ -110,7 +110,9 @@ describe('GameMap leads at the road', () => {
     renamed.name = 'Gone fishing'
     game.state.nonActivatedQuests.push(renamed)
 
-    expect(GameMap.unstartedLeads(game.state)).toHaveLength(1)
+    const leads = GameMap.unstartedLeads(game.state)
+    expect(leads).toHaveLength(1)
+    expect(leads[0].isFor(renamed)).toBe(true)
     expect(GameMap.hasBegunOpenTask(game.state)).toBe(false)
   })
 
