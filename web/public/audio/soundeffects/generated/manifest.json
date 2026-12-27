@@ -35,6 +35,10 @@
   "file": "cave-drone.mp3",
   "duration": 20.0
  },
+ "chain-drag": {
+  "file": "chain-drag.mp3",
+  "duration": 3.6
+ },
  "chapel-door": {
   "file": "chapel-door.mp3",
   "duration": 2.171
@@ -61,7 +65,7 @@
  },
  "echo-murmur": {
   "file": "echo-murmur.mp3",
-  "duration": 3.049
+  "duration": 3.084
  },
  "forge-fire": {
   "file": "forge-fire.mp3",
@@ -86,6 +90,10 @@
  "glass-clink": {
   "file": "glass-clink.mp3",
   "duration": 1.524
+ },
+ "glass-crack": {
+  "file": "glass-crack.mp3",
+  "duration": 1.479
  },
  "gull-cry": {
   "file": "gull-cry.mp3",
@@ -147,6 +155,10 @@
   "file": "rat-scurry.mp3",
   "duration": 1.911
  },
+ "rift-roar": {
+  "file": "rift-roar.mp3",
+  "duration": 20.0
+ },
  "river": {
   "file": "river.mp3",
   "duration": 20.0
@@ -202,6 +214,10 @@
  "title-move": {
   "file": "title-move.mp3",
   "duration": 0.15
+ },
+ "tower-whispers": {
+  "file": "tower-whispers.mp3",
+  "duration": 3.083
  },
  "twig-snap": {
   "file": "twig-snap.mp3",

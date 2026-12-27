@@ -3,13 +3,13 @@
     "act3-cavern-mouth": {
       "effects": [
         { "id": "breeze-leaves", "play": { "mode": "loop" }, "level": 1 },
-        { "id": "cave-drone", "play": { "mode": "loop" }, "level": 0.17 },
+        { "id": "cave-drone", "play": { "mode": "loop" }, "level": 0.2 },
         { "id": "rockfall", "play": { "mode": "random", "everySeconds": [10, 20] }, "level": 1.9 }
       ]
     },
     "act3-collapsed-galleries": {
       "effects": [
-        { "id": "cave-drone", "play": { "mode": "loop" }, "level": 0.17 },
+        { "id": "cave-drone", "play": { "mode": "loop" }, "level": 0.2 },
         { "id": "rockfall", "play": { "mode": "random", "everySeconds": [8, 16] }, "level": 1.9 },
         { "id": "wood-creak", "play": { "mode": "random", "everySeconds": [10, 20] }, "level": 1.5 }
       ]
@@ -24,20 +24,24 @@
     "act3-dragons-hall": {
       "effects": [
         { "id": "dragon-breath", "play": { "mode": "loop" }, "level": 0.35 },
-        { "id": "cave-drone", "play": { "mode": "loop" }, "level": 0.17 },
+        { "id": "cave-drone", "play": { "mode": "loop" }, "level": 0.2 },
         { "id": "hearth-fire", "play": { "mode": "loop" }, "level": 1.5 }
       ]
     },
     "act3-echo-chambers": {
       "effects": [
-        { "id": "cave-drone", "play": { "mode": "loop" }, "level": 0.17 },
-        { "id": "echo-murmur", "play": { "mode": "random", "everySeconds": [8, 16] }, "level": 0.4 },
+        { "id": "cave-drone", "play": { "mode": "loop" }, "level": 0.2 },
+        {
+          "id": "echo-murmur",
+          "play": { "mode": "random", "everySeconds": [8, 16] },
+          "level": 0.55
+        },
         { "id": "well-drip", "play": { "mode": "random", "everySeconds": [10, 20] }, "level": 0.7 }
       ]
     },
     "act3-ember-gallery": {
       "effects": [
-        { "id": "lava-rumble", "play": { "mode": "loop" }, "level": 0.6 },
+        { "id": "lava-rumble", "play": { "mode": "loop" }, "level": 0.75 },
         { "id": "steam-hiss", "play": { "mode": "loop" }, "level": 0.17 },
         { "id": "rockfall", "play": { "mode": "random", "everySeconds": [14, 28] }, "level": 1.9 }
       ]
@@ -45,13 +49,13 @@
     "act3-fortress-entrance": {
       "effects": [
         { "id": "mountain-wind", "play": { "mode": "loop" }, "level": 0.4 },
-        { "id": "ward-hum", "play": { "mode": "loop" }, "level": 0.15 }
+        { "id": "ward-hum", "play": { "mode": "loop" }, "level": 0.2 }
       ]
     },
     "act3-fumarole-passages": {
       "effects": [
         { "id": "steam-hiss", "play": { "mode": "loop" }, "level": 0.17 },
-        { "id": "lava-rumble", "play": { "mode": "loop" }, "level": 0.6 }
+        { "id": "lava-rumble", "play": { "mode": "loop" }, "level": 0.75 }
       ]
     },
     "act3-lower-switchbacks": {
@@ -141,7 +145,7 @@
     },
     "act3-tool-cache": {
       "effects": [
-        { "id": "cave-drone", "play": { "mode": "loop" }, "level": 0.17 },
+        { "id": "cave-drone", "play": { "mode": "loop" }, "level": 0.2 },
         { "id": "wood-creak", "play": { "mode": "random", "everySeconds": [10, 20] }, "level": 1.5 },
         { "id": "well-drip", "play": { "mode": "random", "everySeconds": [8, 16] }, "level": 0.7 }
       ]
