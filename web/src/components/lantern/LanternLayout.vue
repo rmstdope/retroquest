@@ -1858,6 +1858,9 @@ function measureCaption(): void {
   const belt = beltEl.value?.root?.getBoundingClientRect()
   captionAboveBag.value = caption && belt ? belt.top - caption.top : null
 }
+// Deliberately not when the bag moves under an open ring: re-reading the lift
+// then slid the scrolled story down under the caption. Until the next of these
+// the foot's height errs high, so the words only stand further clear.
 watch([beltCaption, ring, ringTop, windowTick], measureCaption, {
   flush: 'post',
 })

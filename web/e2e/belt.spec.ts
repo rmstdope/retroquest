@@ -548,7 +548,7 @@ for (const [size, typing, giveWay] of [
   })
 }
 
-test('the typing box opened under a bag ring moves the cards and speech clear of the caption (rq-3ex7)', async ({
+test('opening the typing box under a bag ring leaves the words clear of the caption (rq-3ex7)', async ({
   page,
 }): Promise<void> => {
   await page.setViewportSize({ width: 1060, height: 800 })
@@ -565,7 +565,7 @@ test('the typing box opened under a bag ring moves the cards and speech clear of
   await page.keyboard.press('F1')
   await expect(page.locator('.lq-stage-box')).toBeVisible()
   await expect(page.locator('.lq-belt-caption')).toContainText('Bread')
-  // The caption follows the bag or stays over the ring; either way it covers no word.
+  // The caption stays over the ring and covers no word.
   await expect
     .poll(async () => (await wordsUnderCaption(page)).covered)
     .toEqual([])
