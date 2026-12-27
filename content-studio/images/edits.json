@@ -6558,11 +6558,11 @@
     "act3-dragons-hall": {
       "patches": {
         "dragons-scale-appears": {
-          "text": "Add one single dragon scale lying on the black tiles inside the sigil ring, dark as midnight with veins of deep gold, about the size of the knight's hand. The tiles, the sigils and the dragon stay.",
+          "text": "Add a small black dragon's scale to the picture.",
           "gameWas": "Add the dragon's scale to the picture."
         },
         "sigils-dimmed": {
-          "text": "Make the glowing white sigils of the rings faint and dull grey, barely visible, and split the nearest ring with a long jagged crack across the tiles. The dragon, the knight and the candles stay exactly as they are.",
+          "text": "Make the glowing white sigils of the rings faint and dull grey, barely visible, and split the nearest ring with a long jagged crack across the tiles. The dragon, the knight and the candles stay exactly as they are. The crack does not cover the dragon.",
           "gameWas": "Dim the sigils around the dragon and split the nearest ring with a crack."
         }
       },
@@ -6579,6 +6579,48 @@
             "y": 896,
             "width": 131,
             "height": 75
+          },
+          "exit-west": {
+            "x": 0,
+            "y": 896,
+            "width": 1920,
+            "height": 184
+          },
+          "sigils": {
+            "x": 338,
+            "y": 769,
+            "width": 1219,
+            "height": 311
+          },
+          "sir-cedric": {
+            "x": 296,
+            "y": 585,
+            "width": 109,
+            "height": 347
+          }
+        },
+        "10": {
+          "ancient-dragon": {
+            "x": 506,
+            "y": 544,
+            "width": 844,
+            "height": 394
+          },
+          "dragons-scale": {
+            "x": 1574,
+            "y": 930,
+            "width": 189,
+            "height": 101,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            },
+            "cut": {
+              "x": 29,
+              "y": 0,
+              "width": 966,
+              "height": 543
+            }
           },
           "exit-west": {
             "x": 0,
@@ -6618,33 +6660,37 @@
                 0.25
               ],
               [
-                0.785,
-                0.6
+                0.7887,
+                0.8111
               ],
               [
-                0.755,
-                0.6
+                0.7629,
+                0.8072
               ]
             ],
             [
               [
-                0.285,
-                0.38
+                0.2115,
+                0.0218
               ],
               [
-                0.31,
-                0.38
+                0.243,
+                0
               ],
               [
-                0.31,
-                0.75
+                0.249,
+                0.7515
               ],
               [
-                0.285,
-                0.75
+                0.2189,
+                0.7473
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         },
         "dust": {
           "on": true,
@@ -6758,7 +6804,11 @@
                 0.7118
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         },
         "pulse": {
           "on": true,
@@ -6826,7 +6876,11 @@
                 0.8149
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         },
         "smoke": {
           "on": true,
@@ -6853,7 +6907,11 @@
                 0.73
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         }
       }
     },
@@ -9786,6 +9844,10 @@
           "text": "Add one closed wooden supply crate with iron corners standing on the floor, a little smaller than the crates stacked behind it. The crates behind and the floor stay.",
           "gameWas": "Add the supply crate to the picture."
         },
+        "supply-crate-opened": {
+          "text": "Show the supply crate pried opened: lid on the side off, packing straw inside.",
+          "gameWas": "Show the supply crate opened: lid off, padlock hanging open, packing straw inside."
+        },
         "support-straps-appears": {
           "text": "Add a coil of thick leather support straps with iron buckles lying on the floor, about the size of a coiled rope. The floor, the knight and the timber post stay.",
           "gameWas": "Add the support straps to the picture."
@@ -10182,6 +10244,8 @@
       }
     },
     "act4-fortress-gates": {
+      "text": "You are looking inside the fortress gates. The ways on, forward and to the right, are barred by a thin wall of violet light, and three ward stones, left, middle and right, swell and fade with it. Guardians made of shadow drift between the stones, watching you.",
+      "gameWas": "You stand just inside the fortress gates. The ways on, north and east, are barred by a thin wall of violet light, and three ward stones, left, middle and right, swell and fade with it. Guardians made of shadow drift between the stones, watching you. On the arch behind you, under the black, an older carving shows through: a sun rising over three linked rings. Just inside the threshold Mira keeps the way out, her back to the gatepost. Sir Cedric stands beside her, his eyes on the guardians. South of the ridge the moor runs to the edge of sight. Its pools hold no moon tonight.",
       "patches": {
         "exit-east-open": {
           "text": "Remove the dark shadow figure flying on the right and the violet glow beside it: only open sky, hills and moor there. The gatepost and the standing stones stay as they are.",
@@ -11170,7 +11234,7 @@
           "gameWas": "Show the way north open and passable."
         },
         "servants-pendant-appears": {
-          "text": "A small pale blue crystal on a fine silver chain lies on the stone rim of the fountain, small, no bigger than a thumb. The fountain stays as it is.",
+          "text": "Add a small pale blue crystal on a fine silver chain.",
           "gameWas": "Add the servant's pendant to the picture."
         },
         "trapped-servants-freed": {
