@@ -1012,25 +1012,32 @@
         "area": "supply-crate"
       },
       {
+        "id": "supply-crate-opened",
+        "title": "Supply Crate opened",
+        "text": "Show the supply crate opened: lid off, padlock hanging open, packing straw inside.",
+        "area": "supply-crate",
+        "over": "supply-crate-appears"
+      },
+      {
         "id": "reinforced-braces-appears",
         "title": "Reinforced Braces appears",
         "text": "Add the reinforced braces to the picture.",
         "area": "reinforced-braces",
-        "over": "supply-crate-appears"
+        "over": "supply-crate-opened"
       },
       {
         "id": "support-straps-appears",
         "title": "Support Straps appears",
         "text": "Add the support straps to the picture.",
         "area": "support-straps",
-        "over": "supply-crate-appears"
+        "over": "supply-crate-opened"
       },
       {
         "id": "wedge-blocks-appears",
         "title": "Wedge Blocks appears",
         "text": "Add the wedge blocks to the picture.",
         "area": "wedge-blocks",
-        "over": "supply-crate-appears"
+        "over": "supply-crate-opened"
       }
     ]
   },

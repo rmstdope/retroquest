@@ -24,8 +24,14 @@ describe('Act III room patches', () => {
     'reinforced-braces-appears',
     'support-straps-appears',
     'wedge-blocks-appears',
-  ])("paint the tool cache's %s on the crate's picture", (id) => {
-    expect(patch('ToolCache', id).on).toBe('supply-crate-appears')
+  ])("paint the tool cache's %s on the opened crate's picture", (id) => {
+    expect(patch('ToolCache', id).on).toBe('supply-crate-opened')
+  })
+
+  it("paint the tool cache's opened crate on the closed one", () => {
+    expect(patch('ToolCache', 'supply-crate-opened').on).toBe(
+      'supply-crate-appears',
+    )
   })
 
   it("lay the tool cache's wedges over the braces, so no wedge is cut", () => {
