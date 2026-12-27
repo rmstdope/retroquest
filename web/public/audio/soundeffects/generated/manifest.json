@@ -31,6 +31,10 @@
   "file": "cat-purr.mp3",
   "duration": 20.0
  },
+ "cave-drone": {
+  "file": "cave-drone.mp3",
+  "duration": 20.0
+ },
  "chapel-door": {
   "file": "chapel-door.mp3",
   "duration": 2.171
@@ -51,6 +55,14 @@
   "file": "crystal-hum.mp3",
   "duration": 20.0
  },
+ "dragon-breath": {
+  "file": "dragon-breath.mp3",
+  "duration": 20.0
+ },
+ "echo-murmur": {
+  "file": "echo-murmur.mp3",
+  "duration": 3.049
+ },
  "forge-fire": {
   "file": "forge-fire.mp3",
   "duration": 20.0
@@ -67,9 +79,17 @@
   "file": "glade-hush.mp3",
   "duration": 20.0
  },
+ "glass-chime": {
+  "file": "glass-chime.mp3",
+  "duration": 2.618
+ },
  "glass-clink": {
   "file": "glass-clink.mp3",
   "duration": 1.524
+ },
+ "gull-cry": {
+  "file": "gull-cry.mp3",
+  "duration": 2.211
  },
  "hawk-cry": {
   "file": "hawk-cry.mp3",
@@ -93,6 +113,10 @@
  },
  "insects-hum": {
   "file": "insects-hum.mp3",
+  "duration": 20.0
+ },
+ "lava-rumble": {
+  "file": "lava-rumble.mp3",
   "duration": 20.0
  },
  "lightning": {
@@ -121,10 +145,22 @@
  },
  "rat-scurry": {
   "file": "rat-scurry.mp3",
-  "duration": 1.553
+  "duration": 1.911
  },
  "river": {
   "file": "river.mp3",
+  "duration": 20.0
+ },
+ "rockfall": {
+  "file": "rockfall.mp3",
+  "duration": 2.686
+ },
+ "sea-waves": {
+  "file": "sea-waves.mp3",
+  "duration": 20.0
+ },
+ "sea-wind": {
+  "file": "sea-wind.mp3",
   "duration": 20.0
  },
  "shop-bell": {
@@ -134,6 +170,10 @@
  "sprite-chimes": {
   "file": "sprite-chimes.mp3",
   "duration": 2.671
+ },
+ "steam-hiss": {
+  "file": "steam-hiss.mp3",
+  "duration": 20.0
  },
  "stone-footsteps": {
   "file": "stone-footsteps.mp3",
@@ -169,6 +209,14 @@
  },
  "village-murmur": {
   "file": "village-murmur.mp3",
+  "duration": 20.0
+ },
+ "ward-hum": {
+  "file": "ward-hum.mp3",
+  "duration": 20.0
+ },
+ "water-lapping": {
+  "file": "water-lapping.mp3",
   "duration": 20.0
  },
  "well-drip": {
