@@ -9,7 +9,14 @@ import { Key } from '@/act1/items/Key'
 import { Act2 } from '@/act2/Act2'
 import { Act3 } from '@/act3/Act3'
 import { Act4 } from '@/act4/Act4'
-import { Game, Item, overlapProblems, stackProblems, type Act } from '@/engine'
+import {
+  aboveProblems,
+  Game,
+  Item,
+  overlapProblems,
+  stackProblems,
+  type Act,
+} from '@/engine'
 import { allImages, characterImages } from './imageLists'
 import {
   declaredAreas,
@@ -19,6 +26,7 @@ import {
   unseenLeavingAreas,
 } from './roomAreas'
 import { roomTrackId } from './musicLists'
+import { appliedPatchIds } from './roomPatchState'
 import type { ImagePatch } from '@/engine'
 import { ACT1_ROOM_PATCHES } from '@/act1/roomPatches'
 import { ACT2_ROOM_PATCHES } from '@/act2/roomPatches'
@@ -341,6 +349,37 @@ describe.each(ACTS.map((make) => [make().name, make] as const))(
           pictures.set(key, pictureOf(act, game, key))
       }
       expect([...new Set(missing)]).toEqual([])
+    })
+
+    it('lays a patch `above` only one it also shows without, or says why', () => {
+      const act = make()
+      const game = new Game([act])
+      // Each `<room> <upper> <lower>` seen with the upper on and the lower off.
+      const without = new Set<string>()
+      const observe = (): void => {
+        for (const key of Object.keys(act.rooms)) {
+          const variant = pictureOf(act, game, key)
+          const on = appliedPatchIds(act, key, game.state, variant)
+          for (const patch of act.declaredPatches(key, variant))
+            for (const lower of patch.above ?? [])
+              if (on.includes(patch.id) && !on.includes(lower))
+                without.add(`${key} ${patch.id} ${lower}`)
+        }
+      }
+      observe()
+      for (const command of act.goldenPath) {
+        game.commandParser.parse(command)
+        game.state.settleQuests()
+        observe()
+      }
+      const problems = Object.entries(act.rooms).flatMap(([key, room]) =>
+        ['', ...room.pictureVariants()].flatMap((variant) =>
+          aboveProblems(act.declaredPatches(key, variant), (upper, lower) =>
+            without.has(`${key} ${upper} ${lower}`),
+          ).map((problem) => `${act.name} ${key}: ${problem}`),
+        ),
+      )
+      expect(problems).toEqual([])
     })
 
     it('has a taken patch for every item of a room that can be carried', () => {

@@ -264,6 +264,9 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       area: 'wild-berries',
       when: 'present',
       above: ['vines-cut'],
+      aboveBecause: {
+        'vines-cut': 'The bush can be searched before the vines are cut.',
+      },
     },
   ],
   HiddenGlade: [
