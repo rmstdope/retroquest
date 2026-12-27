@@ -32,8 +32,9 @@ describe('the verbs and the grammar', () => {
     "%s takes its words and joiners from the engine's grammar",
     (_id, verb) => {
       expect(verbWord(verb.words)).toBe(verb.words)
-      for (const slot of verb.slots) {
-        if (slot.joiner) expect(slot.joiner).toBe(joinWordOf(verb.words))
+      // Every part after the first is joined to it: none may lack its word.
+      for (const slot of verb.slots.slice(1)) {
+        expect(slot.joiner).toBe(joinWordOf(verb.words))
       }
     },
   )
