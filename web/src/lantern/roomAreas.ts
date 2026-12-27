@@ -27,8 +27,10 @@ export interface ImageArea {
   id: string
   /** Shown in the studio: the thing's name as the story first meets it. */
   title: string
-  /** Why the thing's arrival or leaving needs no patch of its own (a way painted open from the start, a thing another patch shows, a leaving no player sees); absent for most areas. */
+  /** Why the thing's arrival needs no patch of its own (a way painted open from the start, a thing another patch shows); absent for most areas. */
   unpatched?: string
+  /** Why the thing's leaving needs no patch either (no player ever sees the room without it); absent for nearly every area. */
+  unseenLeaving?: string
   /** Why the area has no figure of its own (its box is the whole picture), so it is pressed and anchored at its mark and name and never over its box; absent for most areas. */
   figureless?: string
 }
@@ -101,8 +103,7 @@ export function declaredAreas(
 
 /**
  * The area ids of room `roomKey` of act `actName` whose arrival needs no patch
- * of its own, nor its leaving, each declared with its `unpatched` reason; none
- * for most rooms.
+ * of its own, each declared with its `unpatched` reason; none for most rooms.
  */
 export function unpatchedAreas(
   actName: string,
@@ -110,6 +111,19 @@ export function unpatchedAreas(
 ): readonly string[] {
   return (ROOM_AREAS[actName]?.[roomKey] ?? [])
     .filter((area) => area.unpatched !== undefined)
+    .map((area) => area.id)
+}
+
+/**
+ * The area ids of room `roomKey` of act `actName` whose leaving needs no patch,
+ * each declared with its `unseenLeaving` reason; none for nearly every room.
+ */
+export function unseenLeavingAreas(
+  actName: string,
+  roomKey: string,
+): readonly string[] {
+  return (ROOM_AREAS[actName]?.[roomKey] ?? [])
+    .filter((area) => area.unseenLeaving !== undefined)
     .map((area) => area.id)
 }
 

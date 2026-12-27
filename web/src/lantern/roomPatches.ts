@@ -19,9 +19,9 @@
  * Declaration order means nothing. A patch not made
  * yet is not a defect. The base picture shows the room as the game starts: a
  * thing there at the start has a taken or gone patch, a thing or a way that
- * only turns up later an appears or open patch, unless the change (a leaving
- * no player sees, too) needs no patch of its own (the area's `unpatched`
- * reason). A thing that changes state
+ * only turns up later an appears or open patch, unless the change needs no
+ * patch of its own (the area's `unpatched` reason, or its `unseenLeaving` for
+ * a leaving no player sees). A thing that changes state
  * (a candle lit, a well purified) has a patch of its own;
  * `roomStateChanges.test.ts` holds the golden-path changes against the
  * patches, or the reason one needs none. Sir Cedric, who follows the player

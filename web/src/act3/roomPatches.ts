@@ -286,6 +286,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       area: 'wedge-blocks',
       when: 'present',
       on: 'supply-crate-appears',
+      above: ['reinforced-braces-appears'],
     },
   ],
   CollapsedGalleries: [

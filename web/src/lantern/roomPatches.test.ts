@@ -16,6 +16,7 @@ import {
   exitAreaId,
   thingAreaId,
   unpatchedAreas,
+  unseenLeavingAreas,
 } from './roomAreas'
 import { roomTrackId } from './musicLists'
 import type { ImagePatch } from '@/engine'
@@ -330,7 +331,7 @@ describe.each(ACTS.map((make) => [make().name, make] as const))(
             if (id.startsWith('sir-cedric')) continue
             const linked =
               patchesOfRoom(act, room).some((p) => p.area === id) ||
-              unpatchedAreas(act.name, room).includes(id)
+              unseenLeavingAreas(act.name, room).includes(id)
             if (!linked)
               missing.push(`${act.name} ${room} after "${command}": ${id}`)
           }

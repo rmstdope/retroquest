@@ -28,6 +28,12 @@ describe('Act III room patches', () => {
     expect(patch('ToolCache', id).on).toBe('supply-crate-appears')
   })
 
+  it("lay the tool cache's wedges over the braces, so no wedge is cut", () => {
+    expect(patch('ToolCache', 'wedge-blocks-appears').layer).toBeGreaterThan(
+      patch('ToolCache', 'reinforced-braces-appears').layer,
+    )
+  })
+
   it("lay the vestibule's taken charm over the gone phantoms, without painting it on them", () => {
     const taken = patch('StillnessVestibule', 'quiet-charm-taken')
     const gone = patch('StillnessVestibule', 'wandering-phantoms-gone')

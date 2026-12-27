@@ -12,7 +12,9 @@ export const ACT3_ROOM_AREAS: Record<string, ImageArea[]> = {
     {
       id: 'mira',
       title: 'Mira',
-      unpatched: 'she travels with Elior, so the hut is never seen without her',
+      unpatched: 'the base picture of the hut shows her',
+      unseenLeaving:
+        'she travels with Elior, so the hut is never seen without her',
     },
     { id: 'sir-cedric', title: 'Sir Cedric' },
     { id: 'lifelight-elixir', title: 'Lifelight Elixir' },
