@@ -185,6 +185,34 @@ describe('appliedPatchIds', () => {
     })
   })
 
+  it("opens the tool cache's crate with the crate itself, and keeps it open once the tools are taken (rq-l0et)", () => {
+    const act = new Act3()
+    const game = new Game([act])
+    executeCommands(game, ['look'])
+    const open = act.goldenPath.indexOf('open supply crate')
+    const cache = (): string[] => appliedPatchIds(act, 'ToolCache', game.state)
+    executeCommands(game, act.goldenPath.slice(0, open))
+    expect(cache()).toEqual(['supply-crate-appears'])
+    executeCommands(game, ['open supply crate'])
+    expect(cache().slice(0, 2)).toEqual([
+      'supply-crate-appears',
+      'supply-crate-opened',
+    ])
+    expect(cache()).toEqual(
+      expect.arrayContaining([
+        'reinforced-braces-appears',
+        'support-straps-appears',
+        'wedge-blocks-appears',
+      ]),
+    )
+    executeCommands(game, [
+      'take reinforced braces',
+      'take support straps',
+      'take wedge blocks',
+    ])
+    expect(cache()).toEqual(['supply-crate-appears', 'supply-crate-opened'])
+  })
+
   describe("the shed's inside picture", () => {
     /** Act I with Elior in the shed, its door just opened with the key. */
     function openedShed(): { act: Act1; game: Game } {

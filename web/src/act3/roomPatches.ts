@@ -4,6 +4,7 @@ import {
   FLAG_ACT3_MIRRORS_MENDED,
 } from './Act3StoryFlags'
 import { LanternBracket } from './items/LanternBracket'
+import { SupplyCrate } from './items/SupplyCrate'
 import { WardingPillars } from './items/WardingPillars'
 
 /**
@@ -263,12 +264,25 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       when: 'present',
     },
     {
+      id: 'supply-crate-opened',
+      title: 'Supply Crate opened',
+      text:
+        'Show the supply crate opened: lid off, padlock hanging open, ' +
+        'packing straw inside.',
+      area: 'supply-crate',
+      on: 'supply-crate-appears',
+      when: (c) => {
+        const crate = c.things.get('supply-crate')
+        return crate instanceof SupplyCrate && crate.opened
+      },
+    },
+    {
       id: 'reinforced-braces-appears',
       title: 'Reinforced Braces appears',
       text: 'Add the reinforced braces to the picture.',
       area: 'reinforced-braces',
       when: 'present',
-      on: 'supply-crate-appears',
+      on: 'supply-crate-opened',
       above: ['support-straps-appears'],
     },
     {
@@ -277,7 +291,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the support straps to the picture.',
       area: 'support-straps',
       when: 'present',
-      on: 'supply-crate-appears',
+      on: 'supply-crate-opened',
     },
     {
       id: 'wedge-blocks-appears',
@@ -285,7 +299,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the wedge blocks to the picture.',
       area: 'wedge-blocks',
       when: 'present',
-      on: 'supply-crate-appears',
+      on: 'supply-crate-opened',
       above: ['reinforced-braces-appears'],
     },
   ],
