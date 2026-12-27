@@ -23,7 +23,8 @@ concurrency:
 
 jobs:
     # Decides whether this run has anything to check. A pull request that only touches docs/
-    # skips the checks below, and they still report success. Not `paths-ignore`, which would
+    # (and not the file there that a test reads, see ci-needed.sh) skips the checks below, and
+    # they still report success. Not `paths-ignore`, which would
     # leave the checks pending. Everything tests the answer against 'false', so a run where
     # this job fails or answers nothing checks everything.
     changes:

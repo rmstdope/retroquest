@@ -1,7 +1,8 @@
 /**
  * Tests for the CI skip: `.github/scripts/ci-needed.sh` answers `run=false`
- * only for a pull request whose whole diff is under `docs/`, and the CI
- * workflow runs its checks unless that answer was given.
+ * only for a pull request whose whole diff is under `docs/` and leaves alone the
+ * file there that a test reads, and the CI workflow runs its checks unless that
+ * answer was given.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -97,8 +98,14 @@ describe('ci-needed.sh', () => {
     'docs.md',
     'design/Voice.md',
     '.github/workflows/ci.yml',
+    'docs/steam-achievements.md',
   ])('runs a pull request that touches %s', (path) => {
     commit(path)
+    expect(ciNeeded('pull_request').stdout).toBe('run=true\n')
+  })
+
+  it('runs a pull request that touches the file a test reads among other docs', () => {
+    commit('docs/a.md', 'docs/steam-achievements.md', 'docs/z.md')
     expect(ciNeeded('pull_request').stdout).toBe('run=true\n')
   })
 
