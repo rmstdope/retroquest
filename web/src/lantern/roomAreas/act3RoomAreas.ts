@@ -128,7 +128,11 @@ export const ACT3_ROOM_AREAS: Record<string, ImageArea[]> = {
     { id: 'sir-cedric', title: 'Sir Cedric' },
     { id: 'miners', title: 'Miners' },
     { id: 'tobin', title: 'Tobin' },
-    { id: 'exit-east', title: 'Way east' },
+    {
+      id: 'exit-east',
+      title: 'Way east',
+      unpatched: 'the fallen-rock-gone patch shows the tunnel open',
+    },
   ],
   EchoChambers: [
     { id: 'runic-walls', title: 'Runic Walls' },
