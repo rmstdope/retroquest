@@ -24,14 +24,6 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       when: 'absent',
     },
     {
-      id: 'mira-gone',
-      title: 'Mira gone',
-      text: 'Remove Mira from the picture.',
-      area: 'mira',
-      when: 'absent',
-      above: ['healing-herbs-gone'],
-    },
-    {
       id: 'lifelight-elixir-appears',
       title: 'Lifelight Elixir appears',
       text: 'Add the lifelight elixir to the picture.',
@@ -60,7 +52,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the rusted locker key to the picture.',
       area: 'rusted-locker-key',
       when: 'present',
-      above: ['mira-appears'],
+      on: 'mira-appears',
     },
   ],
   ShorelineMarkers: [
@@ -276,6 +268,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the reinforced braces to the picture.',
       area: 'reinforced-braces',
       when: 'present',
+      on: 'supply-crate-appears',
       above: ['support-straps-appears'],
     },
     {
@@ -284,6 +277,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the support straps to the picture.',
       area: 'support-straps',
       when: 'present',
+      on: 'supply-crate-appears',
     },
     {
       id: 'wedge-blocks-appears',
@@ -291,7 +285,8 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Add the wedge blocks to the picture.',
       area: 'wedge-blocks',
       when: 'present',
-      above: ['supply-crate-appears'],
+      on: 'supply-crate-appears',
+      above: ['reinforced-braces-appears'],
     },
   ],
   CollapsedGalleries: [
@@ -349,6 +344,7 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Remove the quiet charm from the picture.',
       area: 'quiet-charm',
       when: 'absent',
+      above: ['wandering-phantoms-gone'],
     },
     {
       id: 'wandering-phantoms-gone',

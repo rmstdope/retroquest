@@ -9,7 +9,13 @@ export const ACT3_ROOM_AREAS: Record<string, ImageArea[]> = {
   MirasHut: [
     { id: 'healing-herbs', title: 'Healing Herbs' },
     { id: 'teleportation-focus', title: 'Teleportation Focus' },
-    { id: 'mira', title: 'Mira' },
+    {
+      id: 'mira',
+      title: 'Mira',
+      unpatched: 'the base picture of the hut shows her',
+      unseenLeaving:
+        'she travels with Elior, so the hut is never seen without her',
+    },
     { id: 'sir-cedric', title: 'Sir Cedric' },
     { id: 'lifelight-elixir', title: 'Lifelight Elixir' },
   ],
