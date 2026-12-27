@@ -31,6 +31,7 @@ import { executeCommands } from '@/testing/gameHelpers'
 import type { StackedPatch } from '@/engine'
 import { appliedPatchIds, layeredIds } from './roomPatchState'
 import { listedPatch } from './roomPatches'
+import { unpatchedAreas } from './roomAreas'
 
 const ACTS: Array<() => Act> = [
   () => new Act1(),
@@ -392,7 +393,7 @@ describe('appliedPatchIds', () => {
     expect(way && listedPatch(way).over).toBe('wandering-phantoms-gone')
   })
 
-  it('paints the miners of the Collapsed Galleries on the cleared gallery', () => {
+  it('paints the miners of the Collapsed Galleries on the cleared gallery and Tobin on the miners', () => {
     const act = new Act3()
     const game = new Game([act])
     game.state.currentRoom = game.state.allRooms.CollapsedGalleries
@@ -409,15 +410,20 @@ describe('appliedPatchIds', () => {
       'use wedge blocks with fallen rock',
       'talk to miners',
     ])
-    expect(
-      appliedPatchIds(act, 'CollapsedGalleries', game.state).filter(
-        (id) => id !== 'tobin-appears',
-      ),
-    ).toEqual(['exit-east-open', 'fallen-rock-gone', 'miners-appears'])
-    const miners = act
-      .roomPatches('CollapsedGalleries')
-      .find((p) => p.id === 'miners-appears')
-    expect(miners && listedPatch(miners).over).toBe('fallen-rock-gone')
+    // Lowest layer first: Tobin, who arrives last, lies on top.
+    expect(appliedPatchIds(act, 'CollapsedGalleries', game.state)).toEqual([
+      'fallen-rock-gone',
+      'miners-appears',
+      'tobin-appears',
+    ])
+    const patches = act.roomPatches('CollapsedGalleries')
+    const overOf = (id: string): string | undefined =>
+      patches.find((p) => p.id === id)?.on
+    expect(overOf('miners-appears')).toBe('fallen-rock-gone')
+    expect(overOf('tobin-appears')).toBe('miners-appears')
+    // The cleared gallery already shows the tunnel: the way needs no patch.
+    expect(patches.map((p) => p.area)).not.toContain('exit-east')
+    expect(unpatchedAreas('Act3', 'CollapsedGalleries')).toEqual(['exit-east'])
   })
 
   it('keeps the order of the throne chamber states', () => {
