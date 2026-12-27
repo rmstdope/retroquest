@@ -39,7 +39,7 @@ fi
 
 while IFS= read -r path; do
   if [[ "$path" != docs/* || "$path" == docs/steam-achievements.md ]]; then
-    echo "ci-needed: $path is outside docs/ or read by a test, running everything" >&2
+    echo "ci-needed: $path needs the checks (outside docs/, or read by a test), running everything" >&2
     echo run=true
     exit 0
   fi
