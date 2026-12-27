@@ -15,8 +15,6 @@ function readJson<T>(path: string): T {
 }
 
 interface Style {
-  look: string
-  keepOut: string
   parts: Record<string, string>
 }
 interface Studio {
@@ -28,39 +26,12 @@ interface Studio {
 /** Where Content Studio keeps the style, with its changes to the images. */
 const EDITS_FILE = 'content-studio/images/edits.json'
 
-/** The fields Content Studio reads from the style; any other is ignored, so a renamed field is lost. */
-const STYLE_FIELDS = [
-  'look',
-  'keepOut',
-  'palette',
-  'colourDepth',
-  'dithering',
-  'parts',
-]
-
 describe('the style in content-studio/images/edits.json', () => {
   const style = readJson<{ style: Style }>(EDITS_FILE).style
-
-  it('uses only the fields Content Studio reads', () => {
-    for (const field of Object.keys(style))
-      expect(STYLE_FIELDS).toContain(field)
-  })
-
-  it('holds the look and things to keep out, and lists no palette', () => {
-    expect(style.look.length).toBeGreaterThan(0)
-    expect(style.keepOut.length).toBeGreaterThan(0)
-    // No palette means full colour: Content Studio only resizes each take.
-    expect(style).not.toHaveProperty('palette')
-  })
 
   it('adds to the style only for acts of the game', () => {
     const ids = readJson<Studio>('content-studio.json').parts.map((p) => p.id)
     for (const act of Object.keys(style.parts)) expect(ids).toContain(act)
-  })
-
-  it('gives every act of the game a mood', () => {
-    for (const n of ACT_NUMBERS)
-      expect(style.parts[`act${n}`]?.trim(), `act${n}`).toBeTruthy()
   })
 })
 

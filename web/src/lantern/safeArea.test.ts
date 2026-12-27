@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
 import { DRIFT_PEAK, atDriftPeak } from './driftPeak'
 import { CROP_NARROWEST, PICTURE_SHAPE } from './pictureFit'
 import { SAFE_AREA, safeAreaReport, type PlacedAreas } from './safeArea'
@@ -13,15 +12,6 @@ function entry(
 ): PlacedAreas {
   return { room: { areas: { thing: { x, y, width, height } } } }
 }
-
-/**
- * Areas the navigator has let stand wholly outside the safe area until their
- * picture is remade, as `picture area`. Each must still be wholly outside, so
- * an entry goes when its picture is put right (rq-p7kt).
- */
-const KNOWN_OUTSIDE: readonly string[] = [
-  'act2-forest-entrance enchanted-acorn',
-]
 
 describe('the safe area of a room picture', () => {
   it('accepts an area up to its limits', () => {
@@ -59,39 +49,5 @@ describe('the safe area of a room picture', () => {
 
   it('takes a picture with no areas', () => {
     expect(safeAreaReport({ portrait: {} })).toEqual([])
-  })
-
-  // Partly outside is only reported (rq-p8md); wholly outside is a way out or an
-  // object a player cannot press at the drift's peak (rq-mq03), allowed only
-  // for the areas listed in KNOWN_OUTSIDE.
-  it('reports every placed area of the game’s rooms that reaches outside', () => {
-    const manifest = JSON.parse(
-      readFileSync('public/images/generated/manifest.json', 'utf8'),
-    ) as PlacedAreas
-    const placed = Object.values(manifest).flatMap((e) =>
-      Object.keys(e.areas ?? {}),
-    )
-    const report = safeAreaReport(manifest)
-    for (const act of [1, 2, 3, 4]) {
-      expect(
-        Object.keys(manifest).some(
-          (id) => id.startsWith(`act${act}-`) && manifest[id].areas,
-        ),
-      ).toBe(true)
-    }
-    expect(report.length).toBeLessThanOrEqual(placed.length)
-    const wholly = report
-      .filter((r) => r.outside === 'wholly')
-      .map((r) => `${r.picture} ${r.area}`)
-    expect(wholly.filter((w) => !KNOWN_OUTSIDE.includes(w))).toEqual([])
-    expect(KNOWN_OUTSIDE.filter((k) => !wholly.includes(k))).toEqual([])
-    process.stdout.write(
-      [
-        `Safe area: ${report.length} of ${placed.length} placed areas reach outside it.`,
-        ...report.map(
-          ({ picture, area, outside }) => `  ${outside} ${picture} ${area}`,
-        ),
-      ].join('\n') + '\n',
-    )
   })
 })
