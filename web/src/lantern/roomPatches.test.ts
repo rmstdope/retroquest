@@ -354,7 +354,7 @@ describe.each(ACTS.map((make) => [make().name, make] as const))(
     it('lays a patch `above` only one it also shows without, or says why', () => {
       const act = make()
       const game = new Game([act])
-      // Each `<room> <upper> <lower>` seen with the upper on and the lower off.
+      // Each `<room> <picture> <upper> <lower>` seen with the upper on and the lower off.
       const without = new Set<string>()
       const observe = (): void => {
         for (const key of Object.keys(act.rooms)) {
@@ -363,7 +363,7 @@ describe.each(ACTS.map((make) => [make().name, make] as const))(
           for (const patch of act.declaredPatches(key, variant))
             for (const lower of patch.above ?? [])
               if (on.includes(patch.id) && !on.includes(lower))
-                without.add(`${key} ${patch.id} ${lower}`)
+                without.add(`${key} ${variant} ${patch.id} ${lower}`)
         }
       }
       observe()
@@ -375,7 +375,7 @@ describe.each(ACTS.map((make) => [make().name, make] as const))(
       const problems = Object.entries(act.rooms).flatMap(([key, room]) =>
         ['', ...room.pictureVariants()].flatMap((variant) =>
           aboveProblems(act.declaredPatches(key, variant), (upper, lower) =>
-            without.has(`${key} ${upper} ${lower}`),
+            without.has(`${key} ${variant} ${upper} ${lower}`),
           ).map((problem) => `${act.name} ${key}: ${problem}`),
         ),
       )

@@ -265,7 +265,7 @@ export const ACT1_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       when: 'present',
       above: ['vines-cut'],
       aboveBecause: {
-        'vines-cut': 'The bush can be searched before the vines are cut.',
+        'vines-cut': 'Grow can be cast on the bush before the vines are cut.',
       },
     },
   ],
