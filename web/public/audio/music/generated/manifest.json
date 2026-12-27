@@ -235,6 +235,10 @@
   "file": "act4-mirror-labyrinth.mp3",
   "duration": 59.445
  },
+ "act4-outer-courtyard": {
+  "file": "act4-outer-courtyard.mp3",
+  "duration": 60.0
+ },
  "feel-the-storm": {
   "file": "feel-the-storm.mp3",
   "duration": 98.0
