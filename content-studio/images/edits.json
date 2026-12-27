@@ -10244,19 +10244,19 @@
       }
     },
     "act4-fortress-gates": {
-      "text": "You are looking inside the fortress gates. There are pathways forward and to the right, but they are barred by a thin wall of violet light. Three ward stones, left, middle and right, are also surrounded by  it. Guardians made of shadow drift between the stones, watching you.",
+      "text": "You are looking inside the fortress gates. There are archways to the north and east, but they are barred by a thin wall of violet light. Three ward stones, left, middle and right, are also surrounded by  it. Guardians made of shadow drift between the stones, watching you.",
       "gameWas": "You stand just inside the fortress gates. The ways on, north and east, are barred by a thin wall of violet light, and three ward stones, left, middle and right, swell and fade with it. Guardians made of shadow drift between the stones, watching you. On the arch behind you, under the black, an older carving shows through: a sun rising over three linked rings. Just inside the threshold Mira keeps the way out, her back to the gatepost. Sir Cedric stands beside her, his eyes on the guardians. South of the ridge the moor runs to the edge of sight. Its pools hold no moon tonight.",
       "patches": {
         "exit-east-open": {
-          "text": "Remove the dark shadow figure flying on the right and the violet glow beside it: only open sky, hills and moor there. The gatepost and the standing stones stay as they are.",
+          "text": "remove the shimmering in the doorway",
           "gameWas": "Show the way east open and passable."
         },
         "exit-north-open": {
-          "text": "Remove the violet light and the iron bars from the doorway on the left: only a dark, empty stone doorway leading into shadow. The standing stone in front and the wall stay as they are.",
+          "text": "Remove the violet light and lightning in the image. from the doorway on the left: only a dark, empty stone doorway leading into shadow. The standing stone in front and the wall stay as they are.",
           "gameWas": "Show the way north open and passable."
         },
         "guardians-chain-appears": {
-          "text": "A thin silver chain set with small pale crystals lies coiled on the grass in the foreground, small, about the length of a forearm. The grass and stones stay as they are.",
+          "text": "A thin silver chain set with small pale crystals lies coiled on the floor in the foreground, small, about the length of a forearm. The grass and stones stay as they are.",
           "gameWas": "Add the guardian's chain to the picture."
         },
         "guardians-essence-appears": {
@@ -10264,11 +10264,11 @@
           "gameWas": "Add the guardian's essence to the picture."
         },
         "ward-stone-fragment-appears": {
-          "text": "A jagged broken piece of grey standing stone, carved with half a rune, lies in the grass at the foot of the standing stone on the right, about the size of a loaf of bread. The standing stone stays as it is.",
+          "text": "A jagged broken piece of grey standing stone, carved with half a rune, lies at the foot of the standing stone on the right, about the size of a loaf of bread. The standing stone stays as it is.",
           "gameWas": "Add the ward stone fragment to the picture."
         },
         "ward-stones-dark": {
-          "text": "Only the purple glow around the three standing stones goes: the stones are plain grey with no violet light on or around them. Everything else stays exactly the same, the same colours, the same light and the same brushwork: the woman, the man, the gateposts, the grass and the flagstones do not change at all.",
+          "text": "change nothing",
           "gameWas": "Darken the three ward stones: no violet glow."
         }
       },
@@ -10352,6 +10352,262 @@
             "width": 1153,
             "height": 328
           }
+        },
+        "20": {
+          "barriers": {
+            "x": 258,
+            "y": 209,
+            "width": 286,
+            "height": 624,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "exit-east": {
+            "x": 1365,
+            "y": 187,
+            "width": 336,
+            "height": 651,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "exit-north": {
+            "x": 251,
+            "y": 218,
+            "width": 295,
+            "height": 632,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "guardians": {
+            "x": 629,
+            "y": 580,
+            "width": 194,
+            "height": 282,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "guardians-chain": {
+            "x": 474,
+            "y": 922,
+            "width": 170,
+            "height": 112,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "guardians-essence": {
+            "x": 1515,
+            "y": 950,
+            "width": 85,
+            "height": 78,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stone-fragment": {
+            "x": 1013,
+            "y": 812,
+            "width": 176,
+            "height": 211,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stone-left": {
+            "x": 584,
+            "y": 519,
+            "width": 182,
+            "height": 331,
+            "point": {
+              "x": 673,
+              "y": 564
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stone-middle": {
+            "x": 862,
+            "y": 475,
+            "width": 198,
+            "height": 409,
+            "point": {
+              "x": 951,
+              "y": 563
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stone-right": {
+            "x": 1149,
+            "y": 533,
+            "width": 185,
+            "height": 324,
+            "point": {
+              "x": 1233,
+              "y": 576
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stones": {
+            "x": 551,
+            "y": 397,
+            "width": 803,
+            "height": 497,
+            "point": {
+              "x": 1075,
+              "y": 440
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          }
+        },
+        "21": {
+          "barriers": {
+            "x": 258,
+            "y": 209,
+            "width": 286,
+            "height": 624,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "exit-east": {
+            "x": 1365,
+            "y": 187,
+            "width": 336,
+            "height": 651,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "exit-north": {
+            "x": 251,
+            "y": 218,
+            "width": 295,
+            "height": 632,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "guardians": {
+            "x": 629,
+            "y": 580,
+            "width": 194,
+            "height": 282,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "guardians-chain": {
+            "x": 474,
+            "y": 922,
+            "width": 170,
+            "height": 112,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "guardians-essence": {
+            "x": 1515,
+            "y": 950,
+            "width": 85,
+            "height": 78,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stone-fragment": {
+            "x": 1013,
+            "y": 812,
+            "width": 176,
+            "height": 211,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stone-left": {
+            "x": 584,
+            "y": 519,
+            "width": 182,
+            "height": 331,
+            "point": {
+              "x": 673,
+              "y": 564
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stone-middle": {
+            "x": 862,
+            "y": 475,
+            "width": 198,
+            "height": 409,
+            "point": {
+              "x": 951,
+              "y": 563
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stone-right": {
+            "x": 1149,
+            "y": 533,
+            "width": 185,
+            "height": 324,
+            "point": {
+              "x": 1233,
+              "y": 576
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stones": {
+            "x": 551,
+            "y": 397,
+            "width": 803,
+            "height": 497,
+            "point": {
+              "x": 1075,
+              "y": 440
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          }
         }
       },
       "effects": {
@@ -10380,7 +10636,11 @@
                 0.36
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         },
         "mist": {
           "on": true,
@@ -10452,7 +10712,11 @@
                 0.9
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         },
         "shadows": {
           "on": true,
@@ -10515,7 +10779,11 @@
                 0.64
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         },
         "waver": {
           "on": true,
@@ -10578,7 +10846,11 @@
                 0.64
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         }
       }
     },
