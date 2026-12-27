@@ -3854,7 +3854,7 @@
           "gameWas": "Remove the enchanted acorn from the picture."
         },
         "exit-east-open": {
-          "text": "A soft blue lantern light shines into the dark tangled undergrowth at the far left, picking out a narrow path that winds through it into the trees. The big trunk and the ferns in front stay as they are.",
+          "text": "Remove the tangled branches and roots in the middle of the thicket, leaving a narrow earth path that winds away between the tree trunks into the forest, lit by a faint soft blue glow on the ground. It is still daytime: the trunks, ferns, moss and daylight colours all stay exactly as they are.",
           "gameWas": "Show the way east open and passable."
         },
         "forest-sprites-aside": {
@@ -3926,6 +3926,136 @@
               "y": 469
             }
           }
+        },
+        "37": {
+          "caravan": {
+            "x": 1130,
+            "y": 790,
+            "width": 520,
+            "height": 290,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            },
+            "cut": {
+              "x": 48,
+              "y": 18,
+              "width": 1854,
+              "height": 1051
+            }
+          },
+          "enchanted-acorn": {
+            "x": 755,
+            "y": 960,
+            "width": 150,
+            "height": 100,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            },
+            "cut": {
+              "x": 48,
+              "y": 18,
+              "width": 1854,
+              "height": 1051
+            }
+          },
+          "exit-east": {
+            "x": 0,
+            "y": 600,
+            "width": 340,
+            "height": 420,
+            "point": {
+              "x": 170,
+              "y": 820
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            },
+            "cut": {
+              "x": 48,
+              "y": 18,
+              "width": 1854,
+              "height": 1051
+            }
+          },
+          "exit-south": {
+            "x": 850,
+            "y": 640,
+            "width": 220,
+            "height": 200,
+            "point": {
+              "x": 960,
+              "y": 800
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            },
+            "cut": {
+              "x": 48,
+              "y": 18,
+              "width": 1854,
+              "height": 1051
+            }
+          },
+          "exit-west": {
+            "x": 1688,
+            "y": 375,
+            "width": 232,
+            "height": 562,
+            "point": {
+              "x": 1737,
+              "y": 656
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            },
+            "cut": {
+              "x": 48,
+              "y": 18,
+              "width": 1854,
+              "height": 1051
+            }
+          },
+          "forest-sprites": {
+            "x": 790,
+            "y": 440,
+            "width": 350,
+            "height": 330,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            },
+            "cut": {
+              "x": 48,
+              "y": 18,
+              "width": 1854,
+              "height": 1051
+            }
+          },
+          "ravine": {
+            "x": 1460,
+            "y": 300,
+            "width": 220,
+            "height": 330,
+            "point": {
+              "x": 1570,
+              "y": 470
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            },
+            "cut": {
+              "x": 48,
+              "y": 18,
+              "width": 1854,
+              "height": 1051
+            }
+          }
         }
       },
       "effects": {
@@ -3959,23 +4089,33 @@
           "spot": [
             [
               [
-                0.38,
-                0.33
+                0.3676,
+                0.3248
               ],
               [
-                0.6,
-                0.33
+                0.5955,
+                0.3248
               ],
               [
-                0.62,
-                0.62
+                0.6162,
+                0.6253
               ],
               [
-                0.4,
-                0.62
+                0.3883,
+                0.6253
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          },
+          "cut": {
+            "x": 48,
+            "y": 18,
+            "width": 1854,
+            "height": 1051
+          }
         }
       }
     },

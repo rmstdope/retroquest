@@ -2883,16 +2883,16 @@
     },
     "areas": {
       "enchanted-acorn": {
-        "x": 0.439583,
-        "y": 0.873148,
-        "width": 0.068229,
-        "height": 0.090741
+        "x": 0.393229,
+        "y": 0.888889,
+        "width": 0.078125,
+        "height": 0.092593
       },
       "forest-sprites": {
-        "x": 0.390625,
-        "y": 0.32963,
-        "width": 0.234375,
-        "height": 0.242593
+        "x": 0.411458,
+        "y": 0.407407,
+        "width": 0.182292,
+        "height": 0.305556
       },
       "exit-west": {
         "x": 0.879167,
@@ -2905,40 +2905,40 @@
         }
       },
       "exit-south": {
-        "x": 0.444271,
-        "y": 0.573148,
-        "width": 0.136458,
-        "height": 0.277778,
+        "x": 0.442708,
+        "y": 0.592593,
+        "width": 0.114583,
+        "height": 0.185185,
         "mark": {
-          "x": 0.507813,
-          "y": 0.763889
+          "x": 0.5,
+          "y": 0.740741
         }
       },
       "exit-east": {
         "x": 0,
-        "y": 0.434259,
-        "width": 0.107292,
-        "height": 0.416667,
+        "y": 0.555556,
+        "width": 0.177083,
+        "height": 0.388889,
         "mark": {
-          "x": 0.048958,
-          "y": 0.659259
+          "x": 0.088542,
+          "y": 0.759259
         }
       },
       "ravine": {
-        "x": 0.801042,
-        "y": 0.208333,
-        "width": 0.176042,
-        "height": 0.486111,
+        "x": 0.760417,
+        "y": 0.277778,
+        "width": 0.114583,
+        "height": 0.305556,
         "mark": {
-          "x": 0.879167,
-          "y": 0.434259
+          "x": 0.817708,
+          "y": 0.435185
         }
       },
       "caravan": {
-        "x": 0.585938,
-        "y": 0.694444,
-        "width": 0.254167,
-        "height": 0.260185
+        "x": 0.588542,
+        "y": 0.731481,
+        "width": 0.270833,
+        "height": 0.268519
       }
     },
     "effects": [
@@ -2972,20 +2972,20 @@
         "spot": [
           [
             [
-              0.38,
-              0.33
+              0.3676,
+              0.3248
             ],
             [
-              0.6,
-              0.33
+              0.5955,
+              0.3248
             ],
             [
-              0.62,
-              0.62
+              0.6162,
+              0.6253
             ],
             [
-              0.4,
-              0.62
+              0.3883,
+              0.6253
             ]
           ]
         ]
@@ -5219,28 +5219,6 @@
     "file": "act3-collapsed-galleries.png",
     "width": 3840,
     "height": 2160,
-    "patches": {
-      "exit-east-open": {
-        "file": "act3-collapsed-galleries.exit-east-open.png",
-        "width": 3840,
-        "height": 2160
-      },
-      "fallen-rock-gone": {
-        "file": "act3-collapsed-galleries.fallen-rock-gone.png",
-        "width": 3840,
-        "height": 2160
-      },
-      "miners-appears": {
-        "file": "act3-collapsed-galleries.miners-appears.png",
-        "width": 3840,
-        "height": 2160
-      },
-      "tobin-appears": {
-        "file": "act3-collapsed-galleries.tobin-appears.png",
-        "width": 3840,
-        "height": 2160
-      }
-    },
     "areas": {
       "fallen-rock": {
         "x": 0.332292,
@@ -5339,7 +5317,29 @@
           ]
         ]
       }
-    ]
+    ],
+    "patches": {
+      "exit-east-open": {
+        "file": "act3-collapsed-galleries.exit-east-open.png",
+        "width": 3840,
+        "height": 2160
+      },
+      "fallen-rock-gone": {
+        "file": "act3-collapsed-galleries.fallen-rock-gone.png",
+        "width": 3840,
+        "height": 2160
+      },
+      "miners-appears": {
+        "file": "act3-collapsed-galleries.miners-appears.png",
+        "width": 3840,
+        "height": 2160
+      },
+      "tobin-appears": {
+        "file": "act3-collapsed-galleries.tobin-appears.png",
+        "width": 3840,
+        "height": 2160
+      }
+    }
   },
   "act3-collapsed-pier": {
     "file": "act3-collapsed-pier.png",
@@ -8223,6 +8223,11 @@
     "width": 3840,
     "height": 2160,
     "patches": {
+      "exit-east-open": {
+        "file": "act3-stillness-vestibule.exit-east-open.png",
+        "width": 3840,
+        "height": 2160
+      },
       "quiet-charm-taken": {
         "file": "act3-stillness-vestibule.quiet-charm-taken.png",
         "width": 3840,
