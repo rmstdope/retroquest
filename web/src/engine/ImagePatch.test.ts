@@ -1,6 +1,7 @@
 /** A picture's stack of patches: the layers and twins it gives, and what makes it wrong. */
 import { describe, expect, it } from 'vitest'
 import {
+  aboveProblems,
   overlapProblems,
   stackPatches,
   stackProblems,
@@ -174,6 +175,44 @@ describe('overlapProblems', () => {
     )
     expect(problems).toEqual([
       'moss and lit-pebble overlap, and neither is placed on or above the other',
+    ])
+  })
+})
+
+describe('aboveProblems', () => {
+  /** The upper patch is never seen without the lower one. */
+  const never = (): boolean => false
+  /** The upper patch is seen without the lower one. */
+  const seen = (): boolean => true
+
+  it('names a patch above one it never shows without', () => {
+    const declared = [patch('a'), patch('b', { above: ['a'] })]
+    expect(aboveProblems(declared, never)).toEqual([
+      'b is above a but never seen without it: paint it on a (`on`), or say in `aboveBecause` how it shows without it',
+    ])
+  })
+
+  it('accepts a patch seen without the one it lies above', () => {
+    const declared = [patch('a'), patch('b', { above: ['a'] })]
+    expect(aboveProblems(declared, seen)).toEqual([])
+  })
+
+  it('accepts a patch that says how it shows without the other', () => {
+    const b = patch('b', {
+      above: ['a'],
+      aboveBecause: { a: 'b can come first' },
+    })
+    expect(aboveProblems([patch('a'), b], never)).toEqual([])
+  })
+
+  it('names a reason that is no longer needed, or is about no line', () => {
+    const b = patch('b', {
+      above: ['a'],
+      aboveBecause: { a: 'b can come first', c: 'no such line' },
+    })
+    expect(aboveProblems([patch('a'), b], seen)).toEqual([
+      'b gives a reason for a, which it is seen without',
+      'b gives a reason for c, which it is not above',
     ])
   })
 })

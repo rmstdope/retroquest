@@ -113,19 +113,22 @@
         "id": "exit-east-open",
         "title": "Way east open",
         "text": "Show the way east open and passable.",
-        "area": "exit-east"
+        "area": "exit-east",
+        "over": "exit-north-open"
       },
       {
         "id": "ward-stone-fragment-appears",
         "title": "Ward Stone Fragment appears",
         "text": "Add the ward stone fragment to the picture.",
-        "area": "ward-stone-fragment"
+        "area": "ward-stone-fragment",
+        "over": "ward-stones-dark"
       },
       {
         "id": "guardians-chain-appears",
         "title": "Guardian's Chain appears",
         "text": "Add the guardian's chain to the picture.",
-        "area": "guardians-chain"
+        "area": "guardians-chain",
+        "over": "ward-stones-dark"
       },
       {
         "id": "guardians-essence-appears",
@@ -137,7 +140,8 @@
         "id": "ward-stones-dark",
         "title": "Ward stones dark",
         "text": "Darken the three ward stones: no violet glow.",
-        "area": "ward-stones"
+        "area": "ward-stones",
+        "over": "exit-east-open"
       }
     ]
   },
@@ -241,13 +245,15 @@
         "id": "exit-east-open",
         "title": "Way east open",
         "text": "Show the way east open and passable.",
-        "area": "exit-east"
+        "area": "exit-east",
+        "over": "memory-orbs-whole"
       },
       {
         "id": "shadow-of-the-past-revealed",
         "title": "Shadow revealed",
         "text": "Show the shadow of the past in its full shape.",
-        "area": "shadow-of-the-past"
+        "area": "shadow-of-the-past",
+        "over": "memory-orbs-whole"
       },
       {
         "id": "memory-orbs-whole",
@@ -312,7 +318,8 @@
         "id": "true-self-appears",
         "title": "True Self appears",
         "text": "Add True Self to the picture.",
-        "area": "true-self"
+        "area": "true-self",
+        "over": "exit-north-closed"
       }
     ]
   },
@@ -355,7 +362,8 @@
         "id": "trapped-servants-freed",
         "title": "Servants freed",
         "text": "Show the servants freed from their trap and standing free.",
-        "area": "trapped-servants"
+        "area": "trapped-servants",
+        "over": "exit-north-open"
       },
       {
         "id": "servants-pendant-appears",
@@ -395,7 +403,8 @@
         "id": "exit-north-open",
         "title": "Way north open",
         "text": "Show the way north open and passable.",
-        "area": "exit-north"
+        "area": "exit-north",
+        "over": "memories-dimmed"
       },
       {
         "id": "memories-dimmed",
@@ -592,7 +601,8 @@
         "id": "whispers-gone",
         "title": "Whispers gone",
         "text": "Remove Whispers from the picture.",
-        "area": "whispers"
+        "area": "whispers",
+        "over": "exit-up-open"
       },
       {
         "id": "exit-up-open",

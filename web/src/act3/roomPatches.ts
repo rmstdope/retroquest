@@ -270,6 +270,9 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       when: 'present',
       on: 'supply-crate-appears',
       above: ['support-straps-appears'],
+      aboveBecause: {
+        'support-straps-appears': 'The straps can be taken before the braces.',
+      },
     },
     {
       id: 'support-straps-appears',
@@ -345,6 +348,10 @@ export const ACT3_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       area: 'quiet-charm',
       when: 'absent',
       above: ['wandering-phantoms-gone'],
+      aboveBecause: {
+        'wandering-phantoms-gone':
+          'The charm can be taken while the phantoms are still there.',
+      },
     },
     {
       id: 'wandering-phantoms-gone',

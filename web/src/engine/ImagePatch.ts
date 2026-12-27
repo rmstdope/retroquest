@@ -6,7 +6,8 @@
  * (`alsoOn`). `stackPatches` turns that into what `Act.roomPatches` answers,
  * for the lantern (`lantern/roomPatchState.ts`) and Content Studio's list
  * alike, `stackProblems` says what of it is not placed against a cover, and
- * `overlapProblems` which overlapping patches have no order.
+ * `overlapProblems` which overlapping patches have no order, and
+ * `aboveProblems` which lie `above` a patch they should be painted on.
  */
 import type { Character } from './Character'
 import type { GameState } from './GameState'
@@ -51,6 +52,11 @@ export interface ImagePatch {
    * patch that covers the picture, those it hides.
    */
   above?: readonly string[]
+  /**
+   * For an `above` id this patch is never seen without on the golden path: how
+   * it shows without it in other play (see `aboveProblems`). By that id.
+   */
+  aboveBecause?: Readonly<Record<string, string>>
   /**
    * The id of a covering patch this change can happen under as well: the
    * same words are painted on the image and again on that patch (a twin,
@@ -246,4 +252,36 @@ export function overlapProblems(
           `${a.id} and ${b.id} overlap, and neither is placed on or above the other`,
       ),
   )
+}
+
+/**
+ * The `above` lines of a picture that should be `on`: a patch painted on the
+ * base and only laid over another it never shows without cuts what that one
+ * changed. `showsWithout` is the caller's, as the engine does not know how the
+ * story is played; a line it cannot show needs its reason in `aboveBecause`,
+ * and a reason no line needs is named too. One sentence each.
+ */
+export function aboveProblems(
+  declared: readonly ImagePatch[],
+  showsWithout: (upper: string, lower: string) => boolean,
+): string[] {
+  return declared.flatMap((patch) => {
+    const above = patch.above ?? []
+    const reasons = patch.aboveBecause ?? {}
+    const unexplained = above
+      .filter((id) => !reasons[id] && !showsWithout(patch.id, id))
+      .map(
+        (id) =>
+          `${patch.id} is above ${id} but never seen without it: paint it ` +
+          `on ${id} (\`on\`), or say in \`aboveBecause\` how it shows without it`,
+      )
+    const unneeded = Object.keys(reasons).flatMap((id) => {
+      if (!above.includes(id))
+        return [`${patch.id} gives a reason for ${id}, which it is not above`]
+      return showsWithout(patch.id, id)
+        ? [`${patch.id} gives a reason for ${id}, which it is seen without`]
+        : []
+    })
+    return [...unexplained, ...unneeded]
+  })
 }
