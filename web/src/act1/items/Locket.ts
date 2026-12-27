@@ -1,4 +1,11 @@
-import { Item, type GameState, characterName, speech, writing } from '@/engine'
+import {
+  Item,
+  type GameState,
+  characterName,
+  speech,
+  writing,
+  learnedSentence,
+} from '@/engine'
 import { BlessSpell } from '../spells/BlessSpell'
 
 const LOCKET_DESCRIPTION =
@@ -45,7 +52,7 @@ export class Locket extends Item {
         ) +
         '\nHe lays his hand over yours and says the old blessing slowly, ' +
         'so you can follow it.\n' +
-        'You have learned [spell_name]Bless[/spell_name].'
+        learnedSentence(blessSpell)
       )
     }
     return (

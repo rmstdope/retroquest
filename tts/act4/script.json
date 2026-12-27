@@ -70,11 +70,6 @@
     "text": "The violet wall is gone. The way on is only a way now."
   },
   {
-    "id": "00bd768eb8d865",
-    "speaker": "narrator",
-    "text": "You have learned forgiveness."
-  },
-  {
     "id": "00ce761f125d5b",
     "speaker": "mira",
     "text": "I should have. I will not argue it with you, today or any other day."
@@ -230,6 +225,11 @@
     "text": "Oh, put that away, dear. I made my own bed."
   },
   {
+    "id": "0288de69b7dbcc",
+    "speaker": "narrator",
+    "text": "You have learned Redemption's Light."
+  },
+  {
     "id": "028beb17fc1272",
     "speaker": "narrator",
     "text": "The crystal lies in shards around the ritual circle. King Alden sits among them, weak but alive. The wound still stands open, and Malakar stands beside it, greyer than before."
@@ -253,11 +253,6 @@
     "id": "029c2d4b39db33",
     "speaker": "grandmother",
     "text": "That is the third time. The first was for her, the night she went. The second was for you, the morning you left. I do not know who this one is for."
-  },
-  {
-    "id": "02a97758e34f75",
-    "speaker": "narrator",
-    "text": "You have learned Heart's Truth. Hear the true heart beneath a lie."
   },
   {
     "id": "02b420b5a7defe",
@@ -645,6 +640,11 @@
     "text": "I remember now. King Alden used to walk the walls at night and talk to whoever was on them. That is how they got him. Cedric stood his post. They came in by the king's postern, and it had been left unguarded. If you see Sir Cedric again, tell him I am sorry I ever doubted him."
   },
   {
+    "id": "06d6d2a70bb2f5",
+    "speaker": "narrator",
+    "text": "You have learned Grow."
+  },
+  {
     "id": "06e268d9f75af8",
     "speaker": "narrator",
     "text": "He looks out over the field for a while."
@@ -915,11 +915,6 @@
     "text": "She puts a floury hand against your cheek."
   },
   {
-    "id": "09a955b882ce5f",
-    "speaker": "narrator",
-    "text": "You have learned grow."
-  },
-  {
     "id": "09c23857c0b12d",
     "speaker": "narrator",
     "text": "The Final Stand: In the vault you saw it all. Malakar tore at time to save your parents from the Wasting. They poured themselves into the ward that holds his wound shut, and the ward lives in you. Malakar waits past the north door."
@@ -973,11 +968,6 @@
     "id": "0a6b087cf2cdf9",
     "speaker": "narrator",
     "text": "The air where the wound was is still and empty."
-  },
-  {
-    "id": "0a6b16c49efa47",
-    "speaker": "narrator",
-    "text": "You have learned Redemption's Light. Light that reminds a fallen soul of who it was."
   },
   {
     "id": "0aa774c90f9636",
@@ -1123,6 +1113,11 @@
     "id": "0c3ee43a156133",
     "speaker": "narrator",
     "text": "Her smile slipped at the knight's badge. Under the whispers a small voice is not lying, too quietly for ears alone."
+  },
+  {
+    "id": "0c634847b45288",
+    "speaker": "narrator",
+    "text": "You have learned Heart's Truth."
   },
   {
     "id": "0c685490f2926c",
@@ -2173,6 +2168,11 @@
     "id": "178cd0c3334b9b",
     "speaker": "narrator",
     "text": "Among the broken memories a shadow reaches for scenes it cannot hold. Mend what it has lost, and learn whose voice it is."
+  },
+  {
+    "id": "179112dfa465cb",
+    "speaker": "narrator",
+    "text": "You have learned Forgiveness."
   },
   {
     "id": "17c43d0dcec9ed",

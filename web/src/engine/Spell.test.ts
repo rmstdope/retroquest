@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Spell } from './Spell'
+import { Spell, learnedSentence, spellTitle } from './Spell'
 import { Item } from './Item'
 import { Character } from './Character'
 import { GameState } from './GameState'
@@ -68,6 +68,38 @@ describe('Spell targets in a sentence', () => {
     )
     expect(spell.castOnCharacter(gs, elena)).toContain(
       'on [character_name]Barmaid Elena[/character_name]. Nothing in them',
+    )
+  })
+})
+
+describe('spellTitle', () => {
+  it('capitalises every word and leaves the rest as written', () => {
+    expect(spellTitle('revive')).toBe('Revive')
+    expect(spellTitle('greater heal')).toBe('Greater Heal')
+    expect(spellTitle("Redemption's Light")).toBe("Redemption's Light")
+  })
+})
+
+describe('learnedSentence', () => {
+  const spell = (name: string): Spell =>
+    new Spell({ id: name, name, description: 'd' })
+
+  it('names one spell, capitalised as a title', () => {
+    expect(learnedSentence(spell('nature sense'))).toBe(
+      'You have learned [spell_name]Nature Sense[/spell_name].',
+    )
+  })
+
+  it('names several spells in one sentence', () => {
+    expect(
+      learnedSentence(spell('heal'), spell('unlock'), spell('light')),
+    ).toBe(
+      'You have learned [spell_name]Heal[/spell_name], ' +
+        '[spell_name]Unlock[/spell_name] and [spell_name]Light[/spell_name].',
+    )
+    expect(learnedSentence(spell('heal'), spell('light'))).toBe(
+      'You have learned [spell_name]Heal[/spell_name] and ' +
+        '[spell_name]Light[/spell_name].',
     )
   })
 })

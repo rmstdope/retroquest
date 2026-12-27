@@ -7,6 +7,7 @@ import {
   attributeSpeech,
   affirms,
   saysAnyOf,
+  learnedSentence,
 } from '@/engine'
 import { ReviveSpell } from '../spells/ReviveSpell'
 import { TravelCloak } from '../items/TravelCloak'
@@ -287,11 +288,12 @@ export class Grandmother extends Character {
 
   /** Teach Elior the revive spell his father wrote of. */
   private teachRevive(gameState: GameState): string {
-    gameState.knownSpells.push(new ReviveSpell())
+    const revive = new ReviveSpell()
+    gameState.knownSpells.push(revive)
     return (
       'As she speaks, the words your father wrote come back to you, and ' +
       'this time they stay.\n' +
-      'You have learned [spell_name]Revive[/spell_name].'
+      learnedSentence(revive)
     )
   }
 

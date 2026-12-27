@@ -213,7 +213,7 @@ describe('KnightOfDespair', () => {
         'He unpins a tarnished badge from his breast and presses it into your hand.',
         "You receive the [item_name]knight's redemption[/item_name].",
         "The echo stone grows warm. Inside it the knight's voice has stopped repeating its one word; it speaks plainly now, and what it says is true.",
-        "You have learned [spell_name]Redemption's Light[/spell_name]. Light that reminds a fallen soul of who it was.",
+        "You have learned [spell_name]Redemption's Light[/spell_name].",
       ]
       let at = 0
       for (const part of parts) {

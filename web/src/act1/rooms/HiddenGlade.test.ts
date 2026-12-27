@@ -170,7 +170,7 @@ describe('Hidden Glade', () => {
       expect(text).toContain(
         'You read them slowly, and the spell comes with the reading. ' +
           'It does not wake in you the way the others did; this one you read, ' +
-          'word by word, off the stone, and it feels like your own. ',
+          'word by word, off the stone, and it feels like your own.\n',
       )
       expect(text).not.toContain('ancient')
       expect(text).not.toContain('golden sunlight spills')
@@ -187,7 +187,7 @@ describe('Hidden Glade', () => {
     it('follows the grow line on the first cast', () => {
       const game = gameInGlade()
       const text = game.commandParser.parse('cast light')
-      const grow = text.indexOf('You have learned the')
+      const grow = text.indexOf('You have learned')
       const lead = text.indexOf(LEAD_IN)
       const refrain = text.indexOf(`[dialogue]${REFRAIN}[/dialogue]`)
       const closing = text.indexOf(CLOSING)
@@ -205,11 +205,9 @@ describe('Hidden Glade', () => {
         'word by word, off the stone, and it feels like your own.'
       expect(text).toContain(own)
       expect(text).toContain(
-        'You have learned the [spell_name]Grow[/spell_name] spell!',
+        'feels like your own.\nYou have learned [spell_name]Grow[/spell_name].\n',
       )
-      expect(text.indexOf(own)).toBeLessThan(
-        text.indexOf('You have learned the'),
-      )
+      expect(text.indexOf(own)).toBeLessThan(text.indexOf('You have learned'))
       expect(game.commandParser.parse('cast light')).not.toContain(own)
     })
 
@@ -217,7 +215,7 @@ describe('Hidden Glade', () => {
       const game = gameInGlade()
       game.commandParser.parse('cast light')
       const text = game.commandParser.parse('cast light')
-      expect(text).not.toContain('You have learned the')
+      expect(text).not.toContain('You have learned')
       expect(text).toContain(LEAD_IN)
       expect(text).toContain(`[dialogue]${REFRAIN}[/dialogue]`)
       expect(text).toContain(CLOSING)

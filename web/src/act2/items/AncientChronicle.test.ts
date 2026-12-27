@@ -48,7 +48,7 @@ describe('Ancient Chronicle (rq-roe.5)', () => {
     expect(findMarkupProblems(text)).toEqual([])
     expect(game.state.hasSpell('dispel')).toBe(true)
     expect(text).toContain('the mark of the Wardens of the Dawn')
-    expect(text).toContain('[spell_name]dispel[/spell_name]')
+    expect(text).toContain('[spell_name]Dispel[/spell_name]')
     expect(text).toContain(
       'the one called Malakar seeks the blood of Willowbrook',
     )
@@ -79,9 +79,13 @@ describe('Ancient Chronicle (rq-roe.5)', () => {
     expect(text).toContain('You turn again')
   })
 
-  it('shows the learned line as a success line', () => {
+  it('tells the study and the learned line in the story colour', () => {
     const text = new AncientChronicle().use(friendlyGame().state)
-    expect(text).toContain('[success]You study the pages')
+    expect(text).toContain(
+      'You study the pages until the words settle in your mind.\n' +
+        'You have learned [spell_name]Dispel[/spell_name].\n',
+    )
+    expect(text).not.toContain('[success]')
   })
 
   it('still shows the first reading when dispel was learned elsewhere', () => {

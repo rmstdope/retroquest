@@ -1527,33 +1527,6 @@
    }
   ]
  },
- "00bd768eb8d865": {
-  "file": "00bd768eb8d865.mp3",
-  "speaker": "narrator",
-  "duration": 1.765,
-  "words": [
-   {
-    "word": "You",
-    "start": 0.0,
-    "end": 0.24
-   },
-   {
-    "word": "have",
-    "start": 0.24,
-    "end": 0.44
-   },
-   {
-    "word": "learned",
-    "start": 0.44,
-    "end": 0.8
-   },
-   {
-    "word": "forgiveness.",
-    "start": 0.8,
-    "end": 1.32
-   }
-  ]
- },
  "00ce761f125d5b": {
   "file": "00ce761f125d5b.mp3",
   "speaker": "mira",
@@ -5453,73 +5426,6 @@
     "word": "for.",
     "start": 9.7,
     "end": 9.96
-   }
-  ]
- },
- "02a97758e34f75": {
-  "file": "02a97758e34f75.mp3",
-  "speaker": "narrator",
-  "duration": 4.598,
-  "words": [
-   {
-    "word": "You",
-    "start": 0.0,
-    "end": 0.16
-   },
-   {
-    "word": "have",
-    "start": 0.16,
-    "end": 0.42
-   },
-   {
-    "word": "learned",
-    "start": 0.42,
-    "end": 0.8
-   },
-   {
-    "word": "Heart's",
-    "start": 0.8,
-    "end": 1.48
-   },
-   {
-    "word": "Truth.",
-    "start": 1.48,
-    "end": 1.76
-   },
-   {
-    "word": "Hear",
-    "start": 2.16,
-    "end": 2.72
-   },
-   {
-    "word": "the",
-    "start": 2.72,
-    "end": 2.92
-   },
-   {
-    "word": "true",
-    "start": 2.92,
-    "end": 3.16
-   },
-   {
-    "word": "heart",
-    "start": 3.16,
-    "end": 3.5
-   },
-   {
-    "word": "beneath",
-    "start": 3.5,
-    "end": 3.82
-   },
-   {
-    "word": "a",
-    "start": 3.82,
-    "end": 4.08
-   },
-   {
-    "word": "lie.",
-    "start": 4.08,
-    "end": 4.38
    }
   ]
  },
@@ -19890,33 +19796,6 @@
    }
   ]
  },
- "09a955b882ce5f": {
-  "file": "09a955b882ce5f.mp3",
-  "speaker": "narrator",
-  "duration": 1.625,
-  "words": [
-   {
-    "word": "You",
-    "start": 0.0,
-    "end": 0.22
-   },
-   {
-    "word": "have",
-    "start": 0.22,
-    "end": 0.5
-   },
-   {
-    "word": "learned",
-    "start": 0.5,
-    "end": 0.9
-   },
-   {
-    "word": "grow.",
-    "start": 0.9,
-    "end": 1.2
-   }
-  ]
- },
  "09c23857c0b12d": {
   "file": "09c23857c0b12d.mp3",
   "speaker": "narrator",
@@ -21136,88 +21015,6 @@
     "word": "empty.",
     "start": 2.9,
     "end": 3.26
-   }
-  ]
- },
- "0a6b16c49efa47": {
-  "file": "0a6b16c49efa47.mp3",
-  "speaker": "narrator",
-  "duration": 6.037,
-  "words": [
-   {
-    "word": "You",
-    "start": 0.0,
-    "end": 0.3
-   },
-   {
-    "word": "have",
-    "start": 0.3,
-    "end": 0.54
-   },
-   {
-    "word": "learned",
-    "start": 0.54,
-    "end": 0.88
-   },
-   {
-    "word": "Redemption's",
-    "start": 0.88,
-    "end": 1.7
-   },
-   {
-    "word": "Light.",
-    "start": 1.7,
-    "end": 2.06
-   },
-   {
-    "word": "Light",
-    "start": 2.42,
-    "end": 3.02
-   },
-   {
-    "word": "that",
-    "start": 3.02,
-    "end": 3.24
-   },
-   {
-    "word": "reminds",
-    "start": 3.24,
-    "end": 3.7
-   },
-   {
-    "word": "a",
-    "start": 3.7,
-    "end": 3.94
-   },
-   {
-    "word": "fallen",
-    "start": 3.94,
-    "end": 4.32
-   },
-   {
-    "word": "soul",
-    "start": 4.32,
-    "end": 4.76
-   },
-   {
-    "word": "of",
-    "start": 4.76,
-    "end": 5.02
-   },
-   {
-    "word": "who",
-    "start": 5.02,
-    "end": 5.24
-   },
-   {
-    "word": "it",
-    "start": 5.24,
-    "end": 5.4
-   },
-   {
-    "word": "was.",
-    "start": 5.4,
-    "end": 5.64
    }
   ]
  },

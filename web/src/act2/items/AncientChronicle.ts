@@ -1,4 +1,11 @@
-import { Item, type GameState, characterName, speech, writing } from '@/engine'
+import {
+  Item,
+  type GameState,
+  characterName,
+  speech,
+  writing,
+  learnedSentence,
+} from '@/engine'
 import {
   FLAG_READ_ANCIENT_CHRONICLE,
   FLAG_SPECTRAL_LIBRARIAN_FRIENDLY,
@@ -38,7 +45,8 @@ export class AncientChronicle extends Item {
         )
       }
       gameState.setStoryFlag(FLAG_READ_ANCIENT_CHRONICLE, true)
-      gameState.learnSpell(new DispelSpell())
+      const dispel = new DispelSpell()
+      gameState.learnSpell(dispel)
 
       return (
         "Pressed into the leather of the chronicle's cover is " +
@@ -55,8 +63,8 @@ export class AncientChronicle extends Item {
             "written here.'",
         ) +
         '\n' +
-        '[success]You study the pages until the words settle in your mind. ' +
-        'You have learned [spell_name]dispel[/spell_name].[/success]' +
+        'You study the pages until the words settle in your mind.\n' +
+        learnedSentence(dispel) +
         '\n' +
         'On the last page the ink is newer than the rest, as if someone ' +
         'added it within living memory:' +

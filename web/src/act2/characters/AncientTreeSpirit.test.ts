@@ -75,6 +75,11 @@ describe('Ancient Tree Spirit voice', () => {
     )
     expect(flavour).toBeGreaterThan(-1)
     expect(learned).toBeGreaterThan(flavour)
+    expect(answer).toContain(
+      'You can understand them now.\n\n' +
+        'You have learned [spell_name]Forest Speech[/spell_name].\n\n',
+    )
+    expect(answer).not.toContain('[success]')
     expect(answer.indexOf(POINTER)).toBeGreaterThan(learned)
     expect(answer).not.toContain('north')
     expect(

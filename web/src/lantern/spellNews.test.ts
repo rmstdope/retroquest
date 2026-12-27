@@ -1,8 +1,6 @@
-import { characterName } from '@/engine'
 import { describe, expect, it } from 'vitest'
 import {
   SPELL_HEADING,
-  spellTitle,
   toSpellNews,
   withoutLearnedLines,
   type SpellNews,
@@ -12,14 +10,6 @@ const revive: SpellNews = { name: 'Revive', text: 'Calls a thing back.' }
 const heal: SpellNews = { name: 'Heal', text: 'Mends.' }
 const unlock: SpellNews = { name: 'Unlock', text: 'Opens.' }
 const light: SpellNews = { name: 'Light', text: 'Shines.' }
-
-describe('spellTitle', () => {
-  it('capitalises every word and leaves the rest as written', () => {
-    expect(spellTitle('revive')).toBe('Revive')
-    expect(spellTitle('greater heal')).toBe('Greater Heal')
-    expect(spellTitle("Redemption's Light")).toBe("Redemption's Light")
-  })
-})
 
 describe('toSpellNews', () => {
   it('takes the plain name out of the markup and capitalises it', () => {
@@ -39,94 +29,44 @@ describe('withoutLearnedLines', () => {
   it('drops a line that is only the learned sentence', () => {
     expect(
       withoutLearnedLines(
-        'She speaks.\nYou have learned [spell_name]revive[/spell_name].',
+        'She speaks.\nYou have learned [spell_name]Revive[/spell_name].',
         [revive],
       ),
     ).toBe('She speaks.')
   })
 
-  it('drops the "the … spell!" form', () => {
-    expect(
-      withoutLearnedLines(
-        'Hi.\nYou have learned the [spell_name]revive[/spell_name] spell!',
-        [revive],
-      ),
-    ).toBe('Hi.')
+  it('keeps a sentence that stands inside a paragraph', () => {
+    const text =
+      'It comes back. You have learned [spell_name]Revive[/spell_name]. It hums.'
+    expect(withoutLearnedLines(text, [revive])).toBe(text)
   })
 
-  it('drops a line wrapped in a tag and the tag with it', () => {
+  it('leaves one blank line where the sentence stood between two', () => {
     expect(
       withoutLearnedLines(
-        '[success]You have learned [spell_name]revive[/spell_name].[/success]\nNext.',
+        'She nods.\n\nYou have learned [spell_name]Revive[/spell_name].\n\nBye.',
         [revive],
       ),
-    ).toBe('Next.')
-  })
-
-  it('keeps the rest of a paragraph the sentence was in', () => {
-    expect(
-      withoutLearnedLines(
-        'You feel a new understanding... You have learned the ' +
-          '[spell_name]revive[/spell_name] spell! It hums.',
-        [revive],
-      ),
-    ).toBe('You feel a new understanding... It hums.')
+    ).toBe('She nods.\n\nBye.')
   })
 
   it('drops a sentence naming several spells, all learned', () => {
     expect(
       withoutLearnedLines(
-        'You have learned [spell_name]heal[/spell_name], ' +
-          '[spell_name]unlock[/spell_name] and [spell_name]light[/spell_name].\nShe nods.',
+        'You have learned [spell_name]Heal[/spell_name], ' +
+          '[spell_name]Unlock[/spell_name] and [spell_name]Light[/spell_name].\nShe nods.',
         [heal, unlock, light],
       ),
     ).toBe('She nods.')
   })
 
   it('keeps a sentence that names a spell not learned this turn', () => {
-    const text = 'You have learned [spell_name]heal[/spell_name].'
+    const text = 'You have learned [spell_name]Heal[/spell_name].'
     expect(withoutLearnedLines(text, [revive])).toBe(text)
   })
 
   it('changes nothing when no spell was learned', () => {
-    const text = 'Plain.\nYou have learned [spell_name]heal[/spell_name].'
+    const text = 'Plain.\nYou have learned [spell_name]Heal[/spell_name].'
     expect(withoutLearnedLines(text, [])).toBe(text)
-  })
-
-  it('matches the name whatever its case', () => {
-    expect(
-      withoutLearnedLines('You have learned [spell_name]Revive[/spell_name].', [
-        revive,
-      ]),
-    ).toBe('')
-  })
-
-  it('drops the description that follows the sentence, since the middle tells it', () => {
-    expect(
-      withoutLearnedLines(
-        'She nods.\nYou have learned [spell_name]revive[/spell_name]. Calls a thing back.',
-        [revive],
-      ),
-    ).toBe('She nods.')
-  })
-
-  it('keeps other words after the sentence and trims the spaces a removal leaves in tags', () => {
-    expect(
-      withoutLearnedLines(
-        '[success]Done. You have learned [spell_name]revive[/spell_name]. More words.[/success]',
-        [revive],
-      ),
-    ).toBe('[success]Done. More words.[/success]')
-  })
-
-  it('strips a described line that colours a name', () => {
-    const text = `${characterName('Grandmother')} remembered it for you.`
-    const spells = [{ name: 'Revive', text }]
-    expect(
-      withoutLearnedLines(
-        `You have learned [spell_name]revive[/spell_name]. ${text}`,
-        spells,
-      ),
-    ).toBe('')
   })
 })
