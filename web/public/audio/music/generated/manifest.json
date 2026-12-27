@@ -251,6 +251,10 @@
   "file": "act4-tower-of-shadows.mp3",
   "duration": 60.0
  },
+ "act4-willowbrook-field": {
+  "file": "act4-willowbrook-field.mp3",
+  "duration": 60.0
+ },
  "feel-the-storm": {
   "file": "feel-the-storm.mp3",
   "duration": 98.0
@@ -274,5 +278,9 @@
  "spell-learned": {
   "file": "spell-learned.mp3",
   "duration": 2.852
+ },
+ "the-silver-grail": {
+  "file": "the-silver-grail.mp3",
+  "duration": 90.0
  }
 }
