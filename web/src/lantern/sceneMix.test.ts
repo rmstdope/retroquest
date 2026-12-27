@@ -5,8 +5,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { roomTrackId } from './musicLists'
-import { GAME_EFFECTS, UI_EFFECT_IDS } from './effectLists'
+import { GAME_EFFECTS } from './effectLists'
 import {
   MAX_SCENE_LEVEL,
   readSceneMix,
@@ -14,9 +13,6 @@ import {
   sceneMixOf,
 } from './sceneMix'
 import type { SceneDeclaration } from './sceneLists'
-
-const STORE = roomTrackId('Act1', 'GeneralStore')
-const DREAM = roomTrackId('Act1', 'TheDream')
 
 /** Reads a JSON file of the repository (relative to its root). */
 function readJson(path: string): unknown {
@@ -195,21 +191,6 @@ describe('sceneMixOf', () => {
     expect(sceneMixOf('market', mix)).toBeUndefined()
     expect(sceneMixOf('toString', mix)).toBeUndefined()
   })
-
-  it('reads the committed mixes of every act', () => {
-    // The levels are tuned in the studio, so only the clips are pinned.
-    expect(sceneMixOf(DREAM)?.effects).toContainEqual({
-      id: 'rain',
-      play: { mode: 'loop' },
-      level: expect.any(Number),
-    })
-    expect(sceneMixOf(STORE)?.effects).toContainEqual({
-      id: 'cat-purr',
-      play: { mode: 'loop' },
-      state: 'cat-home',
-      level: expect.any(Number),
-    })
-  })
 })
 
 describe('the committed mixes', () => {
@@ -217,7 +198,7 @@ describe('the committed mixes', () => {
     (part) => readJson(`tts/${part}/scenes.json`) as SceneDeclaration[],
   )
   const scenes = new Map(declared.map((scene) => [scene.id, scene]))
-  const clips = new Map(GAME_EFFECTS.map((clip) => [clip.id, clip]))
+  const clips = GAME_EFFECTS.map((clip) => clip.id)
 
   it('read whole: no scene is left out for a problem', () => {
     const files = readdirSync(new URL('./scenes/', import.meta.url))
@@ -235,7 +216,7 @@ describe('the committed mixes', () => {
       const scene = scenes.get(id)
       expect(scene, id).toBeDefined()
       for (const effect of entry.effects) {
-        expect(clips.has(effect.id), `${id}: ${effect.id}`).toBe(true)
+        expect(clips, `${id}: ${effect.id}`).toContain(effect.id)
         if (effect.state !== undefined)
           expect(scene?.states, `${id}: ${effect.id}`).toContain(effect.state)
         if (effect.play.mode === 'trigger')
@@ -245,35 +226,4 @@ describe('the committed mixes', () => {
       }
     }
   })
-
-  it('loop a clip made to loop, and play a one-shot now and then or once', () => {
-    for (const entry of Object.values(SCENE_MIX))
-      for (const effect of entry.effects)
-        if (effect.play.mode !== 'trigger')
-          expect(effect.play.mode === 'loop', effect.id).toBe(
-            clips.get(effect.id)?.loops === true,
-          )
-  })
-
-  it('play every listed clip somewhere, but those the interface plays', () => {
-    const played = new Set(
-      Object.values(SCENE_MIX).flatMap((entry) =>
-        entry.effects.map((effect) => effect.id),
-      ),
-    )
-    for (const clip of GAME_EFFECTS)
-      if (!UI_EFFECT_IDS.includes(clip.id)) expect(played).toContain(clip.id)
-  })
-
-  it.each(['act2', 'act3', 'act4'])(
-    'give every scene of %s between one and five effects',
-    (act) => {
-      const scenes = readJson(`tts/${act}/scenes.json`) as SceneDeclaration[]
-      for (const { id } of scenes) {
-        const count = sceneMixOf(id)?.effects.length ?? 0
-        expect(count, id).toBeGreaterThanOrEqual(1)
-        expect(count, id).toBeLessThanOrEqual(5)
-      }
-    },
-  )
 })

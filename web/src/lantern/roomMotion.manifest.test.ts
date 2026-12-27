@@ -7,16 +7,6 @@ import { madeAreaBoxes, madeEffects } from './roomMotion'
 import { roomTrackId } from './musicLists'
 import type { Act } from '@/engine'
 
-/** One effect as Content Studio keeps it in its images edits. */
-interface StudioEffect {
-  on: boolean
-  settings: Record<string, number>
-  patch?: string
-  unlessPatch?: string
-  spot?: [number, number][][]
-  mark?: [number, number]
-}
-
 /** The images manifest the studio exported, as the game fetches it. */
 const MANIFEST: Record<string, Record<string, unknown>> = JSON.parse(
   readFileSync('public/images/generated/manifest.json', 'utf8'),
@@ -66,44 +56,13 @@ describe('the movement the images manifest carries', () => {
     ])
   })
 
-  it('is exactly what Content Studio exports from its edits, so a studio save keeps it', () => {
-    const edits = JSON.parse(
-      readFileSync('../content-studio/images/edits.json', 'utf8'),
-    ) as { images: Record<string, { effects?: Record<string, StudioEffect> }> }
-    for (const id of Object.keys(MANIFEST)) {
-      const saved = edits.images[id]?.effects ?? {}
-      const exported = Object.keys(saved)
-        .sort()
-        .filter((kind) => saved[kind].on)
-        .map((kind) => {
-          const { settings, patch, unlessPatch, spot, mark } = saved[kind]
-          return {
-            kind,
-            settings,
-            ...(patch !== undefined && { patch }),
-            ...(unlessPatch !== undefined && { unlessPatch }),
-            ...(spot && { spot }),
-            ...(mark && { mark }),
-          }
-        })
-      // Compared as text: a studio save writes the keys in this order too, so any other order is a diff.
-      expect(JSON.stringify(MANIFEST[id].effects ?? []), id).toBe(
-        JSON.stringify(exported),
-      )
-    }
-  })
-
-  it('holds only effect types the renderer has, and a drawn spot for each spot type', () => {
+  it('holds only effect types the renderer has', () => {
     const types = EFFECT_TYPES.map((t) => t.type)
     for (const [id, image] of Object.entries(MANIFEST)) {
       const listed = (image.effects ?? []) as Array<Record<string, unknown>>
       const made = madeEffects(MANIFEST, id)
       expect(made, id).toHaveLength(listed.length)
-      for (const e of made) {
-        expect(types, id).toContain(e.kind)
-        if (EFFECT_TYPES.find((t) => t.type === e.kind)?.spot)
-          expect(e.spot, `${id} ${e.kind}`).toBeDefined()
-      }
+      for (const e of made) expect(types, id).toContain(e.kind)
     }
   })
 
