@@ -49,7 +49,10 @@ describe('Local Craftsmen and the elders', () => {
     const answer = new LocalCraftsmen().talkTo(game.state)
 
     expect(answer).toContain('the crack closes behind her thumb.')
-    expect(answer).toContain('You have learned [spell_name]mend[/spell_name].')
+    expect(answer).toContain(
+      'answers you too.\nYou have learned [spell_name]Mend[/spell_name].',
+    )
+    expect(answer).not.toContain('[success]')
     expect(answer).not.toContain('!')
     expect(game.state.hasSpell(new MendSpell().id)).toBe(true)
     expectMarkupWellFormed(answer)

@@ -6,6 +6,7 @@ import {
   characterName,
   speech,
   attributeSpeech,
+  learnedSentence,
 } from '@/engine'
 import { Fish } from '../items/Fish'
 import { FadedPhotograph } from '../items/FadedPhotograph'
@@ -191,7 +192,8 @@ export class Fisherman extends Character {
       this.receivedFish = true
       gameState.removeItemFromInventory(item.name)
       // Teach spell
-      gameState.learnSpell(new PurifySpell())
+      const purify = new PurifySpell()
+      gameState.learnSpell(purify)
       this.currentDialogueKey = 'taught_spells'
       return (
         this.dialogue('received_fish_thanks', gameState) +
@@ -203,7 +205,7 @@ export class Fisherman extends Character {
             'back. I reckon it was always more hers than mine.',
         ) +
         '\nHe shows you, slowly.\n' +
-        'You have learned [spell_name]Purify[/spell_name].'
+        learnedSentence(purify)
       )
     } else if (item instanceof Fish && this.receivedFish) {
       return (

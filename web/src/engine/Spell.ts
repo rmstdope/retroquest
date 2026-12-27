@@ -9,6 +9,28 @@ export interface SpellOptions {
   description: string
 }
 
+/** A spell's name as a title: the first letter of every word capitalised, the rest as written. */
+export function spellTitle(name: string): string {
+  return name.replace(
+    /(^|\s)(\S)/g,
+    (_all, space: string, letter: string) => `${space}${letter.toUpperCase()}`,
+  )
+}
+
+/**
+ * The sentence that tells the player spells were learned, naming them as the
+ * "New spell" announcement does: "You have learned A, B and C." Content puts
+ * it on a line of its own, outside any colour tag.
+ */
+export function learnedSentence(...spells: Spell[]): string {
+  const names = spells.map(
+    (spell) => `[spell_name]${spellTitle(spell.name)}[/spell_name]`,
+  )
+  const last = names.pop() ?? ''
+  const listed = names.length ? `${names.join(', ')} and ${last}` : last
+  return `You have learned ${listed}.`
+}
+
 /** Base class for all spells. Subclasses override the casts they support. */
 export class Spell {
   /** Stable identifier used for lookups (`prophetic_vision`); never shown. */

@@ -6,6 +6,8 @@
  * tells it (the journal keeps the whole text).
  */
 
+import { spellTitle } from '@/engine'
+
 /** A spell learned in a turn, ready to be told. */
 export interface SpellNews {
   /** The name capitalised as a heading ("Greater Heal"). */
@@ -19,14 +21,6 @@ export const SPELL_HEADING = 'New spell'
 
 const NAME_TAG = /\[\/?spell_name\]/g
 
-/** A spell's name as a title: the first letter of every word capitalised, the rest as written. */
-export function spellTitle(name: string): string {
-  return name.replace(
-    /(^|\s)(\S)/g,
-    (_all, space: string, letter: string) => `${space}${letter.toUpperCase()}`,
-  )
-}
-
 /** The news of a spell from its name as the Spells list gives it (markup) and its description. */
 export function toSpellNews(
   nameMarkup: string,
@@ -38,48 +32,29 @@ export function toSpellNews(
   }
 }
 
-/** A sentence that tells what was learned: from "You have learned" to its closing . or !. */
-const LEARNED_SENTENCE = /You have learned [^.!]*?(?:[.!](?=\s|$|\[)|[.!]$)/g
+/** The engine's sentence (`learnedSentence`), which stands on a line of its own. */
+const LEARNED_LINE = /^You have learned .*\.$/
 const NAMED_SPELL = /\[spell_name\]([\s\S]*?)\[\/spell_name\]/g
-const EMPTY_TAGS = /\[([a-z_]+)\]\s*\[\/\1\]/g
 
 /**
- * The text without the sentences that tell the spells learned this turn: a
- * sentence goes only when every spell it names is one of `spells`. A line or
- * tag left empty goes with it.
+ * The text without the lines that tell the spells learned this turn: a line
+ * goes only when every spell it names is one of `spells`. No two blank lines
+ * are left where it stood.
  */
 export function withoutLearnedLines(text: string, spells: SpellNews[]): string {
-  if (!spells.length) return text
-  const byName = new Map(
-    spells.map((spell) => [spell.name.toLowerCase(), spell]),
-  )
-  let stripped = ''
-  let from = 0
-  for (const match of text.matchAll(LEARNED_SENTENCE)) {
-    const named = [...match[0].matchAll(NAMED_SPELL)].map((each) =>
-      byName.get(spellTitle(each[1]).toLowerCase()),
+  const learned = new Set(spells.map((spell) => spell.name.toLowerCase()))
+  const lines = text.split('\n')
+  const kept = lines.filter((line) => {
+    if (!LEARNED_LINE.test(line)) return true
+    const named = [...line.matchAll(NAMED_SPELL)]
+    return (
+      !named.length ||
+      !named.every((each) => learned.has(each[1].toLowerCase()))
     )
-    if (!named.length || named.some((spell) => !spell)) continue
-    let end = match.index + match[0].length
-    // The spell's own description right after the sentence is told in the middle too.
-    for (const spell of named) {
-      const rest = text.slice(end)
-      const gap = rest.length - rest.trimStart().length
-      if (spell && rest.slice(gap).startsWith(spell.text))
-        end += gap + spell.text.length
-    }
-    stripped += text.slice(from, match.index)
-    from = end
-  }
-  if (from === 0 && stripped === '') return text
-  stripped += text.slice(from)
-  return stripped
-    .replace(EMPTY_TAGS, '')
-    .replace(/\[([a-z_]+)\] +/g, '[$1]')
-    .replace(/ +\[\/([a-z_]+)\]/g, '[/$1]')
-    .split('\n')
-    .map((line) => line.replace(/ {2,}/g, ' ').replace(/^ +| +$/g, ''))
-    .filter((line, index, lines) => line !== '' || lines[index - 1] !== '')
+  })
+  if (kept.length === lines.length) return text
+  return kept
+    .filter((line, index) => line !== '' || kept[index - 1] !== '')
     .join('\n')
     .replace(/^\n+|\n+$/g, '')
 }

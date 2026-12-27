@@ -132,14 +132,14 @@ describe('Redemption', () => {
     const text = executeCommands(plain, ['say forgiveness to malakar'])
     expect(text).toContain(dialogue('Elior', 'I forgive you.'))
     expect(text).toContain(
-      'You have learned [spell_name]forgiveness[/spell_name].',
+      'You have learned [spell_name]Forgiveness[/spell_name].',
     )
     expect(text.startsWith(dialogue('Elior', 'I forgive you.'))).toBe(true)
     expect(text.indexOf('The words are harder')).toBeLessThan(
-      text.indexOf('You have learned [spell_name]forgiveness[/spell_name].'),
+      text.indexOf('You have learned [spell_name]Forgiveness[/spell_name].'),
     )
     expect(
-      text.indexOf('You have learned [spell_name]forgiveness[/spell_name].'),
+      text.indexOf('You have learned [spell_name]Forgiveness[/spell_name].'),
     ).toBeLessThan(text.indexOf('You would forgive me.'))
     expectMarkupWellFormed(text)
     expectDialogueSpeaker(text, 'Malakar')

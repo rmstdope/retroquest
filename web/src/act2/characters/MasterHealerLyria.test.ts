@@ -155,7 +155,7 @@ describe('Master Healer Lyria dialogue markup', () => {
     expect(plain(answer)).toContain(TEACHING_STAGE)
     expect(plain(answer)).toContain('Watch my hands, not the light.')
     expect(answer).toContain(
-      'You have learned [spell_name]greater heal[/spell_name].',
+      '\n\nYou have learned [spell_name]Greater Heal[/spell_name].\n\n',
     )
     expect(plain(answer)).toContain('Quest Complete: The Healer')
     expect(plain(answer)).not.toContain('truly earned the title')

@@ -6,6 +6,7 @@ import {
   clue,
   dialogue,
   speech,
+  learnedSentence,
 } from '@/engine'
 import {
   FLAG_ACT4_ELIXIR_ON_KING,
@@ -342,11 +343,12 @@ export class Malakar extends Character {
       return '[dim]You have said it. The wound is waiting.[/dim]'
     }
     gameState.setStoryFlag(FLAG_ACT4_FORGIVENESS_SAID, true)
-    gameState.learnSpell(new Forgiveness())
+    const forgiveness = new Forgiveness()
+    gameState.learnSpell(forgiveness)
     const lines = [
       dialogue('Elior', 'I forgive you.'),
       'The words are harder than any spell, and then they are easy.',
-      'You have learned [spell_name]forgiveness[/spell_name].',
+      learnedSentence(forgiveness),
       dialogue(this.name, 'You would forgive me. They would have too.'),
     ]
     if (gameState.hasVirtue(VIRTUE_MERCY)) {

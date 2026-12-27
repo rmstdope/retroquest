@@ -1,4 +1,4 @@
-import { Item, type GameState } from '@/engine'
+import { Item, type GameState, learnedSentence } from '@/engine'
 import { NatureSenseSpell } from '../spells/NatureSenseSpell'
 
 /** Ancient druidic monoliths that convey nature magic and may teach a spell. */
@@ -28,7 +28,7 @@ export class StandingStones extends Item {
       if (!gameState.hasSpell(new NatureSenseSpell().id)) {
         const natureSense = new NatureSenseSpell()
         gameState.learnSpell(natureSense)
-        spellMsg = '\n\nYou have learned [spell_name]nature sense[/spell_name].'
+        spellMsg = `\n\n${learnedSentence(natureSense)}`
       }
       return (
         'You run your hands over the stones. The runes are worn but deep, ' +

@@ -4,6 +4,7 @@ import {
   dialogue,
   speech,
   type GameState,
+  learnedSentence,
 } from '@/engine'
 import { NyxToken } from '../items/NyxToken'
 import { ForestHeartCrystal } from '../items/ForestHeartCrystal'
@@ -98,8 +99,9 @@ export class Nyx extends Character {
         'She touches your forehead. Something settles behind your eyes, like ' +
         'a word you had forgotten coming back. She puts two things in your ' +
         'hands.\n\n' +
-        '[success]You have learned [spell_name]Prophetic Vision[/spell_name].\n' +
-        "You receive [item_name]Nyx's Token[/item_name] and a " +
+        learnedSentence(propheticVision) +
+        '\n' +
+        "[success]You receive [item_name]Nyx's Token[/item_name] and a " +
         '[item_name]forest heart crystal[/item_name].[/success]\n\n' +
         speech(
           'This lets you see what is coming. Do not look at it alone; take ' +

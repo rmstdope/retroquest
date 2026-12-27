@@ -1,4 +1,11 @@
-import { Room, clue, dialogue, type Exits, type GameState } from '@/engine'
+import {
+  Room,
+  clue,
+  dialogue,
+  type Exits,
+  type GameState,
+  learnedSentence,
+} from '@/engine'
 import { TrueSelf } from '../characters/TrueSelf'
 import { EchoStone } from '../items/EchoStone'
 import { Mirrors } from '../items/Mirrors'
@@ -164,13 +171,14 @@ export class MirrorLabyrinth extends Room {
    */
   private solve(gameState: GameState): string {
     gameState.setStoryFlag(FLAG_ACT4_MAZE_SOLVED, true)
-    gameState.learnSpell(new TruthSight())
+    const truthSight = new TruthSight()
+    gameState.learnSpell(truthSight)
     this.addCharacter(new TrueSelf())
     return (
       'You step into the empty corridor. Behind you the false mirrors go ' +
       'dark, one by one, until a single corridor remains. At its end stands ' +
       'a plain mirror that shows you exactly as you are.\n' +
-      'You have learned [spell_name]Truth Sight[/spell_name].'
+      learnedSentence(truthSight)
     )
   }
 

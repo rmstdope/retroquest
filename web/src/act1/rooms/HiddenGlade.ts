@@ -1,4 +1,4 @@
-import { Room, characterName, writing } from '@/engine'
+import { Room, characterName, writing, learnedSentence } from '@/engine'
 import type { GameState } from '@/engine'
 import { RareFlower } from '../items/RareFlower'
 import { ShinyPebble } from '../items/ShinyPebble'
@@ -170,8 +170,8 @@ export class HiddenGlade extends Room {
       message +=
         '\nYou read them slowly, and the spell comes with the reading. ' +
         'It does not wake in you the way the others did; this one you read, ' +
-        'word by word, off the stone, and it feels like your own. ' +
-        'You have learned the [spell_name]Grow[/spell_name] spell!'
+        'word by word, off the stone, and it feels like your own.\n' +
+        learnedSentence(growSpell)
     }
     message +=
       '\nCarved beneath the runes, in a plainer hand, are words you can read:' +

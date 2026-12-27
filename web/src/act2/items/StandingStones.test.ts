@@ -20,10 +20,10 @@ describe('StandingStones', () => {
     const answer = new StandingStones().examine(game.state)
 
     expect(answer).toContain(
-      'You have learned [spell_name]nature sense[/spell_name].',
+      '\n\nYou have learned [spell_name]Nature Sense[/spell_name].',
     )
     expect(
-      answer.match(/\[spell_name\]nature sense\[\/spell_name\]/g),
+      answer.match(/\[spell_name\]Nature Sense\[\/spell_name\]/g),
     ).toHaveLength(1)
     expect(answer.toLowerCase()).not.toContain("nature's sense")
     expect(answer.toLowerCase()).not.toContain('nature sense spell')

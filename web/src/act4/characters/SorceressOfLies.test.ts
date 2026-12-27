@@ -148,8 +148,9 @@ describe('The Sorceress of Lies', () => {
       "The Sorceress stares at the knight's badge, and for the first time her smile slips. Beneath the whispers you hear something else: a voice, very small, that is not lying.",
     )
     expect(shown).toContain(
-      "You have learned [spell_name]Heart's Truth[/spell_name]. Hear the true heart beneath a lie.",
+      "\nYou have learned [spell_name]Heart's Truth[/spell_name].",
     )
+    expect(shown).not.toContain('Hear the true heart beneath a lie.')
     expect(shown).not.toContain('!')
     expectSpellKnown(game.state, 'hearts_truth')
     expectMarkupWellFormed(shown)

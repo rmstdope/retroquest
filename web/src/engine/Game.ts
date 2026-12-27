@@ -857,13 +857,6 @@ Welcome to
     )
   }
 
-  /** Learn a spell; '' when it was already known. */
-  learn(spell: Spell): string {
-    if (this.state.knownSpells.includes(spell)) return ''
-    this.state.knownSpells.push(spell)
-    return `You have learned the [spell_name]${spell.name}[/spell_name] spell!`
-  }
-
   spells(): string {
     if (this.state.knownSpells.length === 0)
       return "You don't know any spells yet."

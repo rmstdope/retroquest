@@ -826,17 +826,15 @@ describe('Game', () => {
   describe('spells', () => {
     it('learns a spell once', () => {
       const light = new EchoSpell('light')
-      expect(game.learn(light)).toBe(
-        'You have learned the [spell_name]light[/spell_name] spell!',
-      )
-      expect(game.learn(light)).toBe('')
+      game.state.learnSpell(light)
+      game.state.learnSpell(light)
       expect(game.state.knownSpells).toEqual([light])
     })
 
     it('lists known spells', () => {
       expect(game.spells()).toBe("You don't know any spells yet.")
-      game.learn(new EchoSpell('light'))
-      game.learn(new EchoSpell('heal'))
+      game.state.learnSpell(new EchoSpell('light'))
+      game.state.learnSpell(new EchoSpell('heal'))
       expect(game.spells()).toBe(
         '[bold]Known Spells:[/bold]\n' +
           '  - [spell_name]light[/spell_name]: A light spell\n' +
@@ -898,9 +896,6 @@ describe('Game', () => {
       expect(missing).not.toContain('two_words')
       expect(game.spells()).toContain('[spell_name]Two Words[/spell_name]')
       expect(game.spells()).not.toContain('two_words')
-      const learned = game.learn(new EchoSpell('other_one', 'Other One'))
-      expect(learned).toContain('[spell_name]Other One[/spell_name]')
-      expect(learned).not.toContain('other_one')
     })
 
     it('prefers items over characters with the same name', () => {

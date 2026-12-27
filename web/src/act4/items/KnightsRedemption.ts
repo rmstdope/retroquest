@@ -1,4 +1,4 @@
-import { Item, type Character, type GameState } from '@/engine'
+import { Item, type Character, type GameState, learnedSentence } from '@/engine'
 import {
   FLAG_ACT4_BADGE_SHOWN,
   FLAG_ACT4_SORCERESS_OF_LIES_STARTED,
@@ -48,8 +48,7 @@ export class KnightsRedemption extends Item {
       "The Sorceress stares at the knight's badge, and " +
         'for the first time her smile slips. Beneath the whispers you ' +
         'hear something else: a voice, very small, that is not lying.',
-      `You have learned [spell_name]${spell.name}[/spell_name]. ` +
-        spell.description,
+      learnedSentence(spell),
     ].join('\n')
   }
 

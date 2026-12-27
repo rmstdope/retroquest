@@ -20,8 +20,8 @@ const KNIGHT =
   '[dialogue]This lets you see what is coming. Do not look at it alone; ' +
   'take it to your knight.[/dialogue]'
 const GIFTS =
-  '[success]You have learned [spell_name]Prophetic Vision[/spell_name].\n' +
-  "You receive [item_name]Nyx's Token[/item_name] and a " +
+  '\nYou have learned [spell_name]Prophetic Vision[/spell_name].\n' +
+  "[success]You receive [item_name]Nyx's Token[/item_name] and a " +
   '[item_name]forest heart crystal[/item_name].[/success]'
 const RECOGNITION =
   'The words from the stone in the glade. You read them aloud there and ' +

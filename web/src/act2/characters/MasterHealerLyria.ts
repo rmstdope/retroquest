@@ -5,6 +5,7 @@ import {
   characterName,
   dialogue,
   speech,
+  learnedSentence,
 } from '@/engine'
 import { CrystalFocus } from '../items/CrystalFocus'
 import { HealingHerbs } from '../items/HealingHerbs'
@@ -224,7 +225,8 @@ export class MasterHealerLyria extends Character {
       }
       gameState.removeItemFromInventory('Crystal Focus')
       gameState.getQuest(QUEST_HEALERS_APPRENTICE)?.complete(gameState)
-      gameState.learnSpell(new GreaterHealSpell())
+      const greaterHeal = new GreaterHealSpell()
+      gameState.learnSpell(greaterHeal)
       return (
         characterName('Lyria') +
         " takes the [item_name]crystal focus[/item_name] to the carter's " +
@@ -237,8 +239,7 @@ export class MasterHealerLyria extends Character {
         'of his face. Then she takes your hands, puts them where hers were, ' +
         'and has you do it again, slower, until you feel the shape of it.' +
         '\n\n' +
-        '[success]You have learned [spell_name]greater heal[/spell_name].' +
-        '[/success]' +
+        learnedSentence(greaterHeal) +
         '\n\n' +
         dialogue(this.name, "He'll live. And you have the first of it now.") +
         "\n\n[success]Quest Complete: The Healer's Apprentice[/success]"

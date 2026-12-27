@@ -500,6 +500,11 @@
     "text": "Nyx is already half leaves again."
   },
   {
+    "id": "0445287d065915",
+    "speaker": "narrator",
+    "text": "You have learned Dispel."
+  },
+  {
     "id": "0449ca4fe85857",
     "speaker": "narrator",
     "text": "Sir Cedric stops mid-sentence. Under your shirt, the ancient amulet has grown warm, and a faint light shows through the cloth. His eyes have fallen on it."
@@ -518,11 +523,6 @@
     "id": "045e9d8eef4e41",
     "speaker": "innkeeper marcus",
     "text": "It came on her the week the king went. The whole town was out in the streets asking after him, and I was upstairs with a cold cloth."
-  },
-  {
-    "id": "04886ea6ace67b",
-    "speaker": "narrator",
-    "text": "The old woman at the end bench runs her thumb along a split bowl, murmuring, and the crack closes behind her thumb. She hands you a second bowl and has you do it, again and again, until the wood answers you too. You have learned mend."
   },
   {
     "id": "0492a337975b77",
@@ -603,6 +603,11 @@
     "id": "0536a89fc3609b",
     "speaker": "narrator",
     "text": "Residential Quarter"
+  },
+  {
+    "id": "057ab9619ba710",
+    "speaker": "narrator",
+    "text": "You have learned Mend."
   },
   {
     "id": "0580882b498b8e",
@@ -1038,11 +1043,6 @@
     "id": "09ab45aceac064",
     "speaker": "narrator",
     "text": "The vision fades. Sir Cedric has not moved."
-  },
-  {
-    "id": "09b348ca7c2e6f",
-    "speaker": "narrator",
-    "text": "You have learned greater heal."
   },
   {
     "id": "09bf74e18e6320",
@@ -2015,11 +2015,6 @@
     "text": "My daughter is healthy and happy again. Hear her? Singing over the trays. Your room's free here as long as this house stands."
   },
   {
-    "id": "142b943ec09b8c",
-    "speaker": "narrator",
-    "text": "You have learned nature sense."
-  },
-  {
     "id": "14337215a6c4f2",
     "speaker": "narrator",
     "text": "The moonflowers glow more brightly in the magical atmosphere of the forest, their protective properties enhanced."
@@ -2565,6 +2560,11 @@
     "text": "The protective enchantments flicker weakly, showing clear signs of damage from the passage of time. These ancient magical barriers need to be repaired with restoration magic before they can properly protect the library's most precious texts."
   },
   {
+    "id": "19fb32f581306f",
+    "speaker": "narrator",
+    "text": "You have learned Nature Sense."
+  },
+  {
     "id": "19feb8cc2694be",
     "speaker": "town crier",
     "text": "If it's a sword arm they want of you, they'll send you to the training yard, to Sir Cedric. Sir Cedric, as was. Mind your manners with him; whatever folk say, he's a fair man."
@@ -2940,6 +2940,11 @@
     "text": "The woodland creatures gather around you excitedly. A family of squirrels chatters frantically about strange noises from the deep ravine to the northeast. An old owl hoots solemnly about 'metal beasts trapped in the earth-scar where the stone walls weep.' The animals describe a steep ravine hidden beyond the thickest part of the forest, where something seems to be moving. The owl looks at you, and then at the ravine."
   },
   {
+    "id": "1d3c390a524ca1",
+    "speaker": "narrator",
+    "text": "You have learned Greater Heal."
+  },
+  {
     "id": "1d4a09f002189e",
     "speaker": "narrator",
     "text": "He pauses, and his voice drops."
@@ -3153,11 +3158,6 @@
     "id": "1eca6f4ba9ff79",
     "speaker": "narrator",
     "text": "She picks the pestle up again and sets it down."
-  },
-  {
-    "id": "1ecb59a0dc76d6",
-    "speaker": "narrator",
-    "text": "You study the pages until the words settle in your mind. You have learned dispel."
   },
   {
     "id": "1eccf1a1549b19",

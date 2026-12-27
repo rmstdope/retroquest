@@ -141,7 +141,7 @@ describe('Willowbrook Field', () => {
         'You walk out of the fortress and do not look back.',
       )
       expect(text).toContain(KNEEL_REMEMBER)
-      expect(text).toContain('You have learned [spell_name]grow[/spell_name].')
+      expect(text).toContain('You have learned [spell_name]Grow[/spell_name].')
       expect(text).not.toContain('grow spell!')
       expect(text).not.toContain('[event]You remember')
       expectCurrentRoom(game.state, 'Willowbrook Field')
@@ -173,7 +173,7 @@ describe('Willowbrook Field', () => {
     const text = executeCommands(game, ['north'])
     expect(text).toContain(KNEEL_KEPT)
     expect(text).not.toContain(
-      'You have learned [spell_name]grow[/spell_name].',
+      'You have learned [spell_name]Grow[/spell_name].',
     )
     expect(game.state.knownSpells.map((s) => s.id)).toEqual(['grow'])
   })

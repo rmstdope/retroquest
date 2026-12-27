@@ -6,6 +6,7 @@ import {
   dialogue,
   speech,
   type NameOptions,
+  learnedSentence,
 } from '@/engine'
 import { EnchantedAcorn } from '../items/EnchantedAcorn'
 import { CrystalClearWater } from '../items/CrystalClearWater'
@@ -93,7 +94,8 @@ export class AncientTreeSpirit extends Character {
       // Receive the acorn, teach the spell, and offer the quest
       this.acornReceived = true
       gameState.removeItemFromInventory('enchanted acorn')
-      gameState.learnSpell(new ForestSpeechSpell())
+      const forestSpeech = new ForestSpeechSpell()
+      gameState.learnSpell(forestSpeech)
       gameState.setStoryFlag(FLAG_WHISPERS_IN_WIND_OFFERED, true)
       gameState.currentRoom.items.push(new SilverLeaves())
 
@@ -104,10 +106,11 @@ export class AncientTreeSpirit extends Character {
           "Next spring's tree, and you carried it here instead of planting " +
             'it. Good. Listen, then.',
         ) +
-        '\n\n[success]The voices of the grove settle into you: the creak of ' +
+        '\n\nThe voices of the grove settle into you: the creak of ' +
         'branches, the talk of roots, the small sounds in the undergrowth. ' +
-        'You can understand them now.\n\nYou have learned ' +
-        '[spell_name]Forest Speech[/spell_name].[/success]\n\n' +
+        'You can understand them now.\n\n' +
+        learnedSentence(forestSpeech) +
+        '\n\n' +
         dialogue(this.name, NYMPHS_POINTER_AFTER_SPELL)
       )
     }

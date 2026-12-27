@@ -9,6 +9,7 @@ import {
   type NameOptions,
   saysAnyOf,
   speech,
+  learnedSentence,
 } from '@/engine'
 import {
   FLAG_ACT4_BANNERS_SEEN,
@@ -334,10 +335,7 @@ export class KnightOfDespair extends Character {
           'is true.',
       )
     }
-    lines.push(
-      `You have learned [spell_name]${spell.name}[/spell_name]. ` +
-        spell.description,
-    )
+    lines.push(learnedSentence(spell))
     return lines.join('\n')
   }
 

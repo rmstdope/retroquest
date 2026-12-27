@@ -5,6 +5,7 @@ import {
   clue,
   dialogue,
   type NameOptions,
+  learnedSentence,
 } from '@/engine'
 import { MendSpell } from '../spells/MendSpell'
 import { FLAG_HELPED_ELDERLY_RESIDENTS } from '../Act2StoryFlags'
@@ -51,13 +52,14 @@ export class LocalCraftsmen extends Character {
       )
     }
     if (!gameState.hasSpell(new MendSpell().id)) {
-      gameState.learnSpell(new MendSpell())
+      const mend = new MendSpell()
+      gameState.learnSpell(mend)
       return (
-        '[success]The old woman at the end bench ' +
+        'The old woman at the end bench ' +
         'runs her thumb along a split bowl, murmuring, and the crack closes ' +
         'behind her thumb. She hands you a second bowl and has you do it, ' +
-        'again and again, until the wood answers you too. You have learned ' +
-        '[spell_name]mend[/spell_name].[/success]'
+        'again and again, until the wood answers you too.\n' +
+        learnedSentence(mend)
       )
     }
     const name = this.name
