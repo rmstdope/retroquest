@@ -215,6 +215,26 @@
   "file": "act3-tool-cache.mp3",
   "duration": 60.0
  },
+ "act4-chamber-of-whispers": {
+  "file": "act4-chamber-of-whispers.mp3",
+  "duration": 60.0
+ },
+ "act4-fortress-gates": {
+  "file": "act4-fortress-gates.mp3",
+  "duration": 60.0
+ },
+ "act4-hall-of-echoes": {
+  "file": "act4-hall-of-echoes.mp3",
+  "duration": 60.0
+ },
+ "act4-memory-vault": {
+  "file": "act4-memory-vault.mp3",
+  "duration": 60.0
+ },
+ "act4-mirror-labyrinth": {
+  "file": "act4-mirror-labyrinth.mp3",
+  "duration": 59.445
+ },
  "feel-the-storm": {
   "file": "feel-the-storm.mp3",
   "duration": 98.0
