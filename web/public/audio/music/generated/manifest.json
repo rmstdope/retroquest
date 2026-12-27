@@ -239,6 +239,18 @@
   "file": "act4-outer-courtyard.mp3",
   "duration": 60.0
  },
+ "act4-parents-vault": {
+  "file": "act4-parents-vault.mp3",
+  "duration": 60.0
+ },
+ "act4-throne-chamber": {
+  "file": "act4-throne-chamber.mp3",
+  "duration": 60.0
+ },
+ "act4-tower-of-shadows": {
+  "file": "act4-tower-of-shadows.mp3",
+  "duration": 60.0
+ },
  "feel-the-storm": {
   "file": "feel-the-storm.mp3",
   "duration": 98.0
