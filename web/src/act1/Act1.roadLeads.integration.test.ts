@@ -14,7 +14,7 @@ function gameWithTheWellTaskUnstarted(): Game {
   const game = new Game([new Act1()])
   executeCommands(game, ACT1_GOLDEN_PATH)
   game.state.completedQuests = game.state.completedQuests.filter(
-    (quest) => quest.name !== 'Magnet fishing expedition',
+    (quest) => !(quest instanceof MagnetFishingExpeditionQuest),
   )
   game.state.nonActivatedQuests.push(new MagnetFishingExpeditionQuest())
   return game

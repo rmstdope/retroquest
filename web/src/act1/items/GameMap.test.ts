@@ -96,9 +96,23 @@ describe('GameMap leads at the road', () => {
       names.includes(q.name),
     )
 
-    expect(GameMap.unstartedLeads(game.state).map((l) => l.quest)).toEqual(
-      names,
-    )
+    const leads = GameMap.unstartedLeads(game.state)
+    expect(leads).toHaveLength(names.length)
+    game.state.nonActivatedQuests.forEach((quest, i) => {
+      expect(leads[i].isFor(quest)).toBe(true)
+    })
+    expect(GameMap.hasBegunOpenTask(game.state)).toBe(false)
+  })
+
+  it('tells a never-started quest by its class, whatever it is called', () => {
+    const { game } = setupReadyExcept()
+    const renamed = new FishingExpeditionQuest()
+    renamed.name = 'Gone fishing'
+    game.state.nonActivatedQuests.push(renamed)
+
+    const leads = GameMap.unstartedLeads(game.state)
+    expect(leads).toHaveLength(1)
+    expect(leads[0].isFor(renamed)).toBe(true)
     expect(GameMap.hasBegunOpenTask(game.state)).toBe(false)
   })
 

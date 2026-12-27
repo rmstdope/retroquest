@@ -21,26 +21,36 @@ import {
   KNOW_YOUR_VILLAGE,
   KnowYourVillageQuest,
 } from '../quests/KnowYourVillage'
+import { CuriosityKilledTheCatQuest } from '../quests/CuriosityKilledTheCat'
+import { FishingExpeditionQuest } from '../quests/FishingExpedition'
+import { LetThereBeLightQuest } from '../quests/LetThereBeLight'
+import { MagnetFishingExpeditionQuest } from '../quests/MagnetFishingExpedition'
+import { OhDeerOhDeerQuest } from '../quests/OhDeerOhDeer'
+import { FadedPhotographQuest } from '../quests/FadedPhotograph'
 
 /** What leads Elior to a side quest he never started, in two wordings. */
 export interface RoadLead {
-  /** The side quest this leads to. */
-  quest: string
+  /** Whether `quest` is the side quest this leads to, told by its class. */
+  isFor: (quest: Quest) => boolean
   /** The words in the map's refusal. */
   map: string
   /** The words in the main quest's hint, ready to follow its frame. */
   hint: string
 }
 
-/** One lead per missable side quest, in the order the act meets them. */
+/**
+ * One lead per missable side quest, in the order the act meets them. A lead
+ * names its class only inside `isFor`: some quest files import their way back
+ * to this module, so a class read while the table is built may not exist yet.
+ */
 const ROAD_LEADS: RoadLead[] = [
   {
-    quest: 'Curiosity killed the cat',
+    isFor: (quest) => quest instanceof CuriosityKilledTheCatQuest,
     map: `Old Man ${characterName('Hemlock')} is still waiting for his cat`,
     hint: `Old Man ${characterName('Hemlock')} is still waiting for his cat.`,
   },
   {
-    quest: 'Fishing expedition',
+    isFor: (quest) => quest instanceof FishingExpeditionQuest,
     map:
       `the ${characterName('fisherman')} at the river bend still sits ` +
       'with an empty line',
@@ -49,17 +59,17 @@ const ROAD_LEADS: RoadLead[] = [
       'with an empty line.',
   },
   {
-    quest: 'Let there be light',
+    isFor: (quest) => quest instanceof LetThereBeLightQuest,
     map: `the ${characterName('priest')} in the chapel has not had his say`,
     hint: `the ${characterName('priest')} in the chapel has not had his say.`,
   },
   {
-    quest: 'Magnet fishing expedition',
+    isFor: (quest) => quest instanceof MagnetFishingExpeditionQuest,
     map: 'something still glints far down in the village [item_name]well[/item_name]',
     hint: 'far down in the [item_name]well[/item_name], something still glints.',
   },
   {
-    quest: 'Oh deer, oh deer',
+    isFor: (quest) => quest instanceof OhDeerOhDeerQuest,
     map:
       `${characterName('Borin')} at the forge still has a story about the ` +
       '[room_name]Hidden Glade[/room_name] to tell',
@@ -68,7 +78,7 @@ const ROAD_LEADS: RoadLead[] = [
       '[room_name]Hidden Glade[/room_name] to tell.',
   },
   {
-    quest: 'The faded photograph',
+    isFor: (quest) => quest instanceof FadedPhotographQuest,
     map: 'a drawer at home still holds something you have not seen',
     hint: 'a drawer at home still holds something you have not seen.',
   },
@@ -257,8 +267,7 @@ export class GameMap extends Item {
       quest.name !== PREPARING_FOR_THE_ROAD &&
       quest.name !== except
     const unknownUnstarted = gameState.nonActivatedQuests.some(
-      (quest) =>
-        isSide(quest) && !ROAD_LEADS.some((lead) => lead.quest === quest.name),
+      (quest) => isSide(quest) && !ROAD_LEADS.some((lead) => lead.isFor(quest)),
     )
     return unknownUnstarted || gameState.activatedQuests.some(isSide)
   }
@@ -290,8 +299,8 @@ export class GameMap extends Item {
    * meets them: each in the words of the map's refusal and of the hint.
    */
   static unstartedLeads(gameState: GameState): RoadLead[] {
-    return ROAD_LEADS.filter(({ quest }) =>
-      gameState.nonActivatedQuests.some((open) => open.name === quest),
+    return ROAD_LEADS.filter((lead) =>
+      gameState.nonActivatedQuests.some((open) => lead.isFor(open)),
     )
   }
 
