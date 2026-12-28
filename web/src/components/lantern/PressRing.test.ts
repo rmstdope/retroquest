@@ -182,7 +182,14 @@ describe('PressRing', () => {
       (w.get('.lq-ring-fan').element as HTMLElement).style.top,
     )
     expect(fanTop).toBeLessThan(ringTop)
-    expect(w.emitted<[RingEdges]>('edges')!.at(-1)![0].top).toBe(fanTop)
+    const open = w.emitted<[RingEdges]>('edges')!.at(-1)![0]
+    expect(open.top).toBe(fanTop)
+    // The sides take in the fan too: its discs (96 wide) stand out past the ring.
+    const style = (w.get('.lq-ring-fan').element as HTMLElement).style
+    if (style.left)
+      expect(open.right).toBeGreaterThanOrEqual(parseFloat(style.left) + 96)
+    else
+      expect(open.left).toBeLessThanOrEqual(568 - parseFloat(style.right) - 96)
   })
 
   it('cuts its name short only on a picture too short for the ring to grow round it (rq-v29l.6)', async () => {

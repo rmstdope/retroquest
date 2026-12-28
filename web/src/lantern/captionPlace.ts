@@ -21,7 +21,8 @@ export interface CaptionBeside {
 /**
  * Where a bag thing's caption goes while its ring is open: above the ring
  * (null) if it fits in the window there, else beside it, on the side with
- * more room (rq-d6en).
+ * more room (rq-d6en). The height beside it is not checked: in a window
+ * narrow enough to squeeze the caption there, it grows taller.
  */
 export function captionPlace(space: CaptionSpace): CaptionBeside | null {
   if (space.ringTop - CAPTION_GAP - space.height >= CAPTION_GAP) return null

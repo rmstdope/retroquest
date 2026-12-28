@@ -1865,7 +1865,7 @@ watch(ring, (open) => {
 })
 /** The side of the ring a bag thing's caption is moved to, null where it is not (`captionPlace`). */
 const captionBeside = ref<CaptionBeside | null>(null)
-/** How far above the foot of the ring's picture a caption beside the ring ends, clear of the line beneath the ring. */
+/** How far above the foot of the ring's picture a caption beside the ring ends, clear of the line beneath the ring (`NOTE_GAP` in `PressRing`, and that line's height). */
 const NOTE_ROOM = 52
 /**
  * Where the caption lies: centred over the belt, just above it; while

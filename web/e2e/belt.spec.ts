@@ -861,7 +861,7 @@ test("in a low window the letter's whole caption shows beside its open ring, wit
         .getBoundingClientRect()
       const over = [
         ...document.querySelectorAll(
-          '.lq-ring-coin, .lq-ring-word, .lq-ring-name, .lq-belt',
+          '.lq-ring-coin, .lq-ring-word, .lq-ring-name, .lq-ring-pill, .lq-belt',
         ),
       ]
         .filter((part) => {
@@ -888,5 +888,11 @@ test("in a low window the letter's whole caption shows beside its open ring, wit
     if ((await box.isVisible()) !== shown) await page.keyboard.press('F1')
     await expect(box).toBeVisible({ visible: shown })
     await expect.poll(faults).toEqual({ outside: 0, over: [] })
+    // The fan of spells opens on a side of the ring, where the caption stands.
+    await page.getByRole('menuitem', { name: /Cast on/ }).click()
+    await expect(page.locator('.lq-ring-pill').first()).toBeVisible()
+    await expect.poll(faults).toEqual({ outside: 0, over: [] })
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.lq-ring-pill')).toHaveCount(0)
   }
 })
