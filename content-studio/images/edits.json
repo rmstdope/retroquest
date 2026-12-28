@@ -11881,6 +11881,8 @@
       }
     },
     "act4-parents-vault": {
+      "text": "A small, quiet room. Nothing here is threatening. Memories hang in the air like lanterns, warm and still. It is the saddest and warmest room in the fortress.",
+      "gameWas": "A small, quiet room. Nothing here is threatening. Memories hang in the air like lanterns, warm and still, and every one of them has your parents in it. It is the saddest and warmest room in the fortress.",
       "patches": {
         "exit-north-open": {
           "text": "Remove the wooden door from its arched doorway in the back wall: the arch stands open, a dark way through the wall. The lantern, the wall and the basket stay as they are.",
@@ -11916,6 +11918,52 @@
             "y": 75,
             "width": 488,
             "height": 356
+          }
+        },
+        "19": {
+          "exit-north": {
+            "x": 905,
+            "y": 330,
+            "width": 287,
+            "height": 568,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "exit-west": {
+            "x": 0,
+            "y": 340,
+            "width": 124,
+            "height": 657,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "memories": {
+            "x": 425,
+            "y": 174,
+            "width": 1101,
+            "height": 309,
+            "point": {
+              "x": 1019,
+              "y": 264
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "memory-echoes": {
+            "x": 1228,
+            "y": 141,
+            "width": 268,
+            "height": 260,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
           }
         }
       },
@@ -12062,7 +12110,11 @@
                 0.37
               ]
             ]
-          ]
+          ],
+          "of": {
+            "width": 1920,
+            "height": 1080
+          }
         }
       }
     },
@@ -12076,20 +12128,40 @@
           "text": "The dark archway on the right is lit from beyond by a soft pale daylight, the way through it clear and open. The pillars and the small stone table stay as they are.",
           "gameWas": "Show the way north open and passable."
         },
+        "king-alden-at-throne": {
+          "text": "Remove the man with the red clothes.\nAnother king in red clothes is standing at the far left next to the throne.",
+          "gameWas": "Show King Alden standing at the black throne, no longer among the broken crystal."
+        },
+        "king-alden-at-throne-sealed": {
+          "text": "Remove the man with the red clothes.\nAnother king in red clothes is standing at the far left next to the throne.",
+          "gameWas": "Show King Alden standing at the black throne, no longer among the broken crystal."
+        },
+        "malakar-gone": {
+          "text": "Remove the grey man",
+          "gameWas": "Remove Malakar from the floor: only the chamber where he stood."
+        },
         "malakar-healed": {
           "text": "The bald bearded man now sits on the floor with his back against nothing, knees drawn up, tired; the grey is gone from his face and skin, which have a living warm colour again. He is no bigger than before.",
           "gameWas": "Show Malakar sitting, the grey gone from his face."
         },
         "malakar-kneeling": {
-          "text": "The bald bearded man kneels on the floor facing the hanging king, head bowed, grey and powerless, his cloak spread on the stones behind him. He is no bigger than before, kneeling.",
-          "gameWas": "Show Malakar kneeling before the king, grey and powerless."
+          "text": "The man standing is now kneeling instead.",
+          "gameWas": "Show Malakar kneeling towards the throne, before the king standing there, grey and powerless."
+        },
+        "malakar-redeemed": {
+          "text": "Show the man sitting, the color is back on him again.",
+          "gameWas": "Show Malakar sitting, the grey gone from his face."
+        },
+        "malakar-waiting": {
+          "text": "The man standing is now kneeling instead.",
+          "gameWas": "Show Malakar waiting on his knees between the king and the wound."
         },
         "wound-closed": {
-          "text": "Remove the jagged glowing tear from the air and the beam of light running into it: only the plain dim air and the stone vault behind. The cage and the grey man stay as they are.",
+          "text": "Remove the jagged glowing tear from the air and the beam of light running into it: only the plain dim air and the stone vault behind. The cage, the crystals and the grey man stay as they are.",
           "gameWas": "Close the wound in the air: only clear air where it was."
         },
         "wound-sealed": {
-          "text": "In place of the jagged tear, a round seal of gold and pale light hangs in the air, like a disc of glowing golden runes, with the small dim shape of a man held inside it. It is no wider than the tear was tall.",
+          "text": "In place of the jagged tear, a round seal of gold and pale light hovers freely in the air, like a disc of glowing golden runes, with the small dim shape of a man held inside it.",
           "gameWas": "Replace the wound with a seal of gold and pale light hanging in the air, Malakar held inside it."
         }
       },
@@ -12267,17 +12339,21 @@
           "gameWas": "Show the way up open and passable."
         },
         "whispers-gone": {
-          "text": "Remove every dark wisp of shadow and every faint face from the stair and the walls: only bare cold stone steps and plain stone walls. The steps, the handrail and the walls stay as they are.",
+          "text": "Remove every dark wisp of shadow and every faint face from the stair and the walls.",
           "gameWas": "Remove Whispers from the picture."
         }
       },
       "takeAreas": {
         "9": {
           "exit-up": {
-            "x": 788,
-            "y": 112,
+            "x": 708,
+            "y": 0,
             "width": 338,
-            "height": 356
+            "height": 356,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
           },
           "exit-west": {
             "x": 0,

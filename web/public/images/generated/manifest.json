@@ -10094,28 +10094,32 @@
     },
     "areas": {
       "memories": {
-        "x": 0.166146,
-        "y": 0,
-        "width": 0.585938,
-        "height": 0.451852
+        "x": 0.221354,
+        "y": 0.161111,
+        "width": 0.573438,
+        "height": 0.286111,
+        "mark": {
+          "x": 0.530729,
+          "y": 0.244444
+        }
       },
       "memory-echoes": {
-        "x": 0.488542,
-        "y": 0.069444,
-        "width": 0.254167,
-        "height": 0.32963
+        "x": 0.639583,
+        "y": 0.130556,
+        "width": 0.139583,
+        "height": 0.240741
       },
       "exit-west": {
         "x": 0,
-        "y": 0.868519,
-        "width": 0.410417,
-        "height": 0.131481
+        "y": 0.314815,
+        "width": 0.064583,
+        "height": 0.608333
       },
       "exit-north": {
-        "x": 0.429688,
-        "y": 0.312963,
-        "width": 0.102604,
-        "height": 0.416667
+        "x": 0.471354,
+        "y": 0.305556,
+        "width": 0.149479,
+        "height": 0.525926
       }
     },
     "effects": [
@@ -10335,6 +10339,21 @@
         "width": 3840,
         "height": 2160
       },
+      "king-alden-at-throne": {
+        "file": "act4-throne-chamber.king-alden-at-throne.png",
+        "width": 3840,
+        "height": 2160
+      },
+      "king-alden-at-throne-sealed": {
+        "file": "act4-throne-chamber.king-alden-at-throne-sealed.png",
+        "width": 3840,
+        "height": 2160
+      },
+      "malakar-gone": {
+        "file": "act4-throne-chamber.malakar-gone.png",
+        "width": 3840,
+        "height": 2160
+      },
       "malakar-healed": {
         "file": "act4-throne-chamber.malakar-healed.png",
         "width": 3840,
@@ -10347,6 +10366,11 @@
       },
       "malakar-redeemed": {
         "file": "act4-throne-chamber.malakar-redeemed.png",
+        "width": 3840,
+        "height": 2160
+      },
+      "malakar-waiting": {
+        "file": "act4-throne-chamber.malakar-waiting.png",
         "width": 3840,
         "height": 2160
       },
@@ -10516,8 +10540,8 @@
         "height": 0.17037
       },
       "exit-up": {
-        "x": 0.410417,
-        "y": 0.103704,
+        "x": 0.36875,
+        "y": 0,
         "width": 0.176042,
         "height": 0.32963
       }
