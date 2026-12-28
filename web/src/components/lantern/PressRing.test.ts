@@ -7,7 +7,12 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import PressRing from './PressRing.vue'
 import type { ActionContext } from '@/lantern/actions'
 import type { AreaThing } from '@/lantern/areaThings'
-import { plain, ringActions, type RingSubject } from '@/lantern/pressRing'
+import {
+  plain,
+  ringActions,
+  type RingEdges,
+  type RingSubject,
+} from '@/lantern/pressRing'
 import { carriedRing } from '@/lantern/belt'
 
 const ctx: ActionContext = {
@@ -162,7 +167,14 @@ describe('PressRing', () => {
     })
     wrappers.push(w)
     await nextTick()
-    const ringTop = w.emitted<[number]>('top')!.at(-1)![0]
+    const edges = w.emitted<[RingEdges]>('edges')!.at(-1)![0]
+    const ringTop = edges.top
+    // The sides take in the words beneath the outermost discs, 84 wide.
+    const xs = w
+      .findAll('.lq-ring-coin')
+      .map((c) => parseFloat((c.element as HTMLElement).style.left))
+    expect(edges.left).toBeCloseTo(Math.min(...xs) - 42, 2)
+    expect(edges.right).toBeCloseTo(Math.max(...xs) + 42, 2)
     expect(ringTop).toBeGreaterThan(0)
     await coin(w, 'usewith').trigger('click')
     await nextTick()
@@ -170,7 +182,14 @@ describe('PressRing', () => {
       (w.get('.lq-ring-fan').element as HTMLElement).style.top,
     )
     expect(fanTop).toBeLessThan(ringTop)
-    expect(w.emitted<[number]>('top')!.at(-1)![0]).toBe(fanTop)
+    const open = w.emitted<[RingEdges]>('edges')!.at(-1)![0]
+    expect(open.top).toBe(fanTop)
+    // The sides take in the fan too: its discs (96 wide) stand out past the ring.
+    const style = (w.get('.lq-ring-fan').element as HTMLElement).style
+    if (style.left)
+      expect(open.right).toBeGreaterThanOrEqual(parseFloat(style.left) + 96)
+    else
+      expect(open.left).toBeLessThanOrEqual(568 - parseFloat(style.right) - 96)
   })
 
   it('cuts its name short only on a picture too short for the ring to grow round it (rq-v29l.6)', async () => {

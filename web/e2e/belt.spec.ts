@@ -14,7 +14,9 @@ import {
   enterCommand,
   closeTypingBox,
   keepWords,
+  sendToGame,
 } from './fixtures'
+import { ACT1_GOLDEN } from '../src/act1/Act1GoldenPath'
 import { ARRIVAL_CLEAR_AFTER_MS } from '../src/lantern/stageArrival'
 
 /** Stand in the cottage with a few things placed on its picture (and `more`), the bread taken. */
@@ -835,3 +837,62 @@ async function unreadableOnRing(page: Page): Promise<string[]> {
       .map(({ name }) => name)
   })
 }
+
+test("in a low window the letter's whole caption shows beside its open ring, with the typing box hidden or shown (rq-d6en)", async ({
+  page,
+}): Promise<void> => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 1280, height: 580 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await page.locator('.lq-chapter-button').click()
+  const steps = ACT1_GOLDEN.commands
+  for (const command of steps.slice(0, steps.indexOf('examine letter') + 1))
+    await sendToGame(page, command)
+  await skipTelling(page)
+  await page.locator('[data-belt-pic="item:mother\'s letter"]').click()
+  await expect(page.locator('.lq-belt-caption')).toContainText('blurred away')
+
+  /** Which parts of the ring the caption lies over, and how far it runs outside the window. */
+  const faults = (): Promise<{ outside: number; over: string[] }> =>
+    page.evaluate(() => {
+      const cap = document
+        .querySelector('.lq-belt-caption')!
+        .getBoundingClientRect()
+      const over = [
+        ...document.querySelectorAll(
+          '.lq-ring-coin, .lq-ring-word, .lq-ring-name, .lq-ring-pill, .lq-belt',
+        ),
+      ]
+        .filter((part) => {
+          const r = part.getBoundingClientRect()
+          return (
+            r.left < cap.right &&
+            r.right > cap.left &&
+            r.top < cap.bottom &&
+            r.bottom > cap.top
+          )
+        })
+        .map((part) => part.className)
+      const outside = Math.max(
+        0,
+        -cap.top,
+        -cap.left,
+        cap.right - innerWidth,
+        cap.bottom - innerHeight,
+      )
+      return { outside, over }
+    })
+  const box = page.getByLabel('Command', { exact: true })
+  for (const shown of [false, true, false]) {
+    if ((await box.isVisible()) !== shown) await page.keyboard.press('F1')
+    await expect(box).toBeVisible({ visible: shown })
+    await expect.poll(faults).toEqual({ outside: 0, over: [] })
+    // The fan of spells opens on a side of the ring, where the caption stands.
+    await page.getByRole('menuitem', { name: /Cast on/ }).click()
+    await expect(page.locator('.lq-ring-pill').first()).toBeVisible()
+    await expect.poll(faults).toEqual({ outside: 0, over: [] })
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.lq-ring-pill')).toHaveCount(0)
+  }
+})

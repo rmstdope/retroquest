@@ -231,6 +231,13 @@ const WORD_BELOW = 20
 /** The least gap kept between a button and the name in the middle. */
 const NAME_GAP = 4
 
+/** Where an open ring reaches, in its layer's pixels. */
+export interface RingEdges {
+  top: number
+  left: number
+  right: number
+}
+
 /**
  * Where the buttons of a ring of `count` sit, in the picture's pixels: evenly
  * round the centre, the first at the top and the rest clockwise, on a circle
