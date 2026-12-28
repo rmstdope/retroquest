@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { Game, dialogue } from '@/engine'
+import { areaThingsOf } from '@/lantern/areaThings'
+import { declaredAreas } from '@/lantern/roomAreas'
 import { appliedPatchIds } from '@/lantern/roomPatchState'
 import { Act4 } from '../Act4'
 import { ACT4_GOLDEN_PATH } from '../Act4GoldenPath'
@@ -153,6 +155,54 @@ describe('ThroneChamber picture', () => {
     reload(game)
     expect(picture(game).at(-1)?.[0]).toBe('malakar-gone')
   })
+})
+
+/** The area of the picture King Alden's name and ring are on now. */
+function kingsArea(game: Game): string | undefined {
+  return areaThingsOf(new Act4(), 'ThroneChamber', game.state).find(
+    (thing) => thing.name === 'King Alden',
+  )?.areaId
+}
+
+describe("King Alden's place in the picture", () => {
+  it('is the crystal prison until an ending', () => {
+    expect(kingsArea(opened())).toBe('king-alden')
+    expect(kingsArea(shattered())).toBe('king-alden')
+  })
+
+  it.each([
+    [
+      'redemption',
+      healed,
+      ['say forgiveness to malakar', 'cast forgiveness on wound'],
+      'king-alden',
+    ],
+    [
+      'justice',
+      shattered,
+      ['say justice to malakar', 'use ancient amulet on wound'],
+      'king-alden-at-throne',
+    ],
+    [
+      'sacrifice',
+      shattered,
+      ['say sacrifice to malakar', 'use ancient amulet on wound'],
+      'king-alden-at-throne',
+    ],
+  ])(
+    'follows where the picture paints him after the %s ending',
+    (_ending, make, commands, area) => {
+      const game = make()
+      executeCommands(game, commands)
+
+      expect(kingsArea(game)).toBe(area)
+      expect(declaredAreas('Act4', 'ThroneChamber').map((a) => a.id)).toContain(
+        area,
+      )
+      reload(game)
+      expect(kingsArea(game)).toBe(area)
+    },
+  )
 })
 
 /** The four speech blocks of the first talk, in order. */

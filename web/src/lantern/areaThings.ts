@@ -8,6 +8,7 @@
 import type { Act, Character, GameState, Item } from '@/engine'
 import { displayName } from './displayName'
 import { exitArrow } from './exitArrow'
+import { appliedPatchIds } from './roomPatchState'
 import { declaredAreas, exitAreaId, thingAreaId } from './roomAreas'
 
 /** One thing in the room that its picture may mark. */
@@ -36,11 +37,35 @@ function areaIdOrNull(act: Act, thing: Item | Character): string | null {
 }
 
 /**
+ * Where the applied patches of the picture have moved things to (see
+ * `ImagePatch.movesTo`): the new area id by the id the thing has of itself.
+ */
+function movedAreas(
+  act: Act,
+  roomKey: string,
+  state: GameState,
+  variant: string,
+): ReadonlyMap<string, string> {
+  const moving = act
+    .roomPatches(roomKey, variant)
+    .filter((patch) => patch.movesTo !== undefined)
+  const moved = new Map<string, string>()
+  // Most rooms move nothing, and need no look at what applies.
+  if (moving.length === 0) return moved
+  const applied = new Set(appliedPatchIds(act, roomKey, state, variant))
+  for (const patch of moving)
+    if (patch.area && patch.movesTo && applied.has(patch.id))
+      moved.set(patch.area, patch.movesTo)
+  return moved
+}
+
+/**
  * The things and ways out in room `roomKey` now, for the picture of the room
  * (with a `variant`, that other picture's titles); none for a room the state
  * does not hold. Each area is listed once: several of the same thing (three
  * vent stones) share one area of the picture, and the last stands for them,
- * as it does for the picture's patches (`appliedPatchIds`).
+ * as it does for the picture's patches (`appliedPatchIds`). A thing the
+ * picture has moved is listed under the area it was moved to.
  */
 export function areaThingsOf(
   act: Act,
@@ -56,12 +81,13 @@ export function areaThingsOf(
       area.title,
     ]),
   )
+  const moved = movedAreas(act, roomKey, state, variant)
   const things: AreaThing[] = []
   for (const character of room.characters) {
     const areaId = areaIdOrNull(act, character)
     if (areaId === null) continue
     things.push({
-      areaId,
+      areaId: moved.get(areaId) ?? areaId,
       name: character.name,
       label: displayName(character.name),
       kind: 'character',

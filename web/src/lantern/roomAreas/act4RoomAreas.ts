@@ -77,6 +77,11 @@ export const ACT4_ROOM_AREAS: Record<string, ImageArea[]> = {
     { id: 'throne', title: 'Throne' },
     { id: 'malakar', title: 'Malakar' },
     { id: 'king-alden', title: 'King Alden' },
+    {
+      id: 'king-alden-at-throne',
+      title: 'King Alden at the throne',
+      unpatched: 'the patches that take him from the prison paint him here',
+    },
     { id: 'exit-south', title: 'Way south' },
     { id: 'exit-north', title: 'Way north' },
   ],
