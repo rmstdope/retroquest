@@ -1794,7 +1794,7 @@ function pressOn(
   return action
 }
 
-/** Where a ring pressed at `at` (in the window) is drawn: in the part of the picture the typing box, phone plate and open bag leave, so no button, word or name hides under or lies on them (rq-aqlp, rq-o0fn). A bag that is put away cuts nothing from a ring opened in the room. */
+/** Where a ring pressed at `at` (in the window) is drawn: in the part of the picture the typing box, phone plate and open bag leave, so no button, word or name hides under or lies on them (rq-aqlp, rq-o0fn). The open bag cuts the picture's whole width (`visibleBox`), so a low ring stands above it even where the bag is short and off to the side. A bag that is put away cuts nothing from a ring opened in the room. */
 function ringPlacement(
   stage: DOMRect,
   at: { x: number; y: number },

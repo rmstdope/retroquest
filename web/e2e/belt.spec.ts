@@ -888,6 +888,28 @@ for (const [size, spot] of [
   })
 }
 
+test('with the bag put away, a ring pressed low keeps its place, down where the open bag would lie (rq-o0fn)', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1030, height: 597 })
+  await toTheCottageWithBread(page, {
+    grandmother: { x: 0.6, y: 0.5, width: 0.1, height: 0.5 },
+  })
+  await fillBagAndSpells(page)
+  const bag = (await page.locator('.lq-belt-bar').boundingBox())!
+  await page.locator('[data-belt-switch="bag"]').click()
+  await expect(page.locator('[data-belt-pic="item:Thing 1"]')).toBeHidden()
+  const person = (await page
+    .locator('[data-area-press="grandmother"]')
+    .boundingBox())!
+  await page.mouse.click(person.x + person.width / 2, bag.y - 4)
+  const ring = page.getByRole('menu', { name: 'Grandmother' })
+  const castOn = ring.getByRole('menuitem', { name: 'Cast on…' })
+  await expect(castOn).toBeVisible()
+  const disc = (await castOn.boundingBox())!
+  expect(disc.y + disc.height).toBeGreaterThan(bag.y)
+})
+
 test('a ring opened from the bag moves up with the bag when the typing box comes up, and back (rq-l42n)', async ({
   page,
 }): Promise<void> => {
