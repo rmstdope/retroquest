@@ -1814,7 +1814,9 @@ function ringPlacement(
   }
 }
 
-// The typing box coming or going moves the bag and changes what of the picture is seen, so an open ring is placed again: round the same spot, or on a bag ring one that moves with the bag (rq-l42n).
+// The typing box coming or going moves the bag and changes how much of the
+// picture is seen, so an open ring is placed again (rq-l42n): round the spot
+// pressed, which on a bag ring moves up and down with the bag.
 watch(typingOpen, async () => {
   const open = ring.value
   const stage = stageEl.value?.getBoundingClientRect()
