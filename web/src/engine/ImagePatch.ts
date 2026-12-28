@@ -38,6 +38,12 @@ export interface ImagePatch {
   text: string
   /** The id of the named area of the same image this patch is about; absent for a patch about no one thing. */
   area?: string
+  /**
+   * The id of another area of the same image where the thing of `area` stands
+   * while this patch applies (a king who walks to his throne): its name and
+   * ring go there, since a picture has one box per area.
+   */
+  movesTo?: string
   /** When the patch applies; every patch says, so none exists without its rule. */
   when: PatchWhen
   /**

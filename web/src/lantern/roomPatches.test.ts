@@ -162,6 +162,13 @@ describe('room image patches', () => {
           expect(patch.text.length).toBeGreaterThan(0)
           if (patch.area !== undefined)
             expect(areas, `${room} ${patch.id}`).toContain(patch.area)
+          if (patch.movesTo !== undefined) {
+            expect(
+              patch.area,
+              `${room} ${patch.id} moves no thing`,
+            ).toBeDefined()
+            expect(areas, `${room} ${patch.id}`).toContain(patch.movesTo)
+          }
         }
       }
       expect(total).toBeGreaterThan(0)
