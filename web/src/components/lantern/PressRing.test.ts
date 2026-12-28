@@ -192,6 +192,32 @@ describe('PressRing', () => {
       expect(open.left).toBeLessThanOrEqual(568 - parseFloat(style.right) - 96)
   })
 
+  it('keeps an open fan above the floor, showing fewer choices and scrolling for the rest (rq-vwdz)', async () => {
+    const many: ActionContext = {
+      ...ctx,
+      inventory: Array.from({ length: 12 }, (_, i) => `thing ${i}`),
+    }
+    const w = mount(PressRing, {
+      attachTo: document.body,
+      props: {
+        thing: tilda,
+        actions: ringActions(tilda, many),
+        at: { x: 300, y: 520 },
+        bounds: { w: 568, h: 600 },
+        floor: 400,
+      },
+    })
+    wrappers.push(w)
+    await nextTick()
+    await coin(w, 'usewith').trigger('click')
+    const fan = w.get('.lq-ring-fan')
+    const style = (fan.element as HTMLElement).style
+    expect(
+      parseFloat(style.top) + parseFloat(style.maxHeight),
+    ).toBeLessThanOrEqual(400)
+    expect(fan.classes()).toContain('lq-ring-scrolls')
+  })
+
   it('cuts its name short only on a picture too short for the ring to grow round it (rq-v29l.6)', async () => {
     const at = (h: number) => ({
       thing: tilda,
