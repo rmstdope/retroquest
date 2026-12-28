@@ -236,3 +236,56 @@ test('moving the mouse shows the names in full while the title is still up', asy
   })
   await expect(title).toBeVisible()
 })
+
+test('in a very low window no story card lies over the name of the room walked into', async ({
+  page,
+}): Promise<void> => {
+  await playedAct(page)
+  await page.setViewportSize({ width: 1280, height: 510 })
+  // Note, after every frame painted with the title up, whether a card's shown part meets its words.
+  await page.evaluate(() => {
+    const seen = { frames: 0, covered: 0 }
+    ;(window as unknown as { titleSeen: typeof seen }).titleSeen = seen
+    const look = (): void => {
+      const words = [
+        ...document.querySelectorAll('[data-testid="room-title"] > span'),
+      ].map((span) => span.getBoundingClientRect())
+      const story = document
+        .querySelector('[data-lq-clip]')
+        ?.getBoundingClientRect()
+      const cards = [
+        ...document.querySelectorAll('[data-lq-obstacle="card"]'),
+      ].map((card) => card.getBoundingClientRect())
+      if (words.length && story && cards.length) {
+        seen.frames++
+        const over = words.some((word) =>
+          cards.some(
+            (card) =>
+              word.left < card.right &&
+              card.left < word.right &&
+              word.top < Math.min(card.bottom, story.bottom) &&
+              Math.max(card.top, story.top) < word.bottom,
+          ),
+        )
+        if (over) seen.covered++
+      }
+      requestAnimationFrame(painted)
+    }
+    // Read after the frame is painted, when every frame callback has had its say.
+    const painted = (): void => {
+      setTimeout(look)
+    }
+    requestAnimationFrame(painted)
+  })
+  await walkBack(page)
+  const title = page.getByTestId('room-title')
+  await expect(title).toBeVisible()
+  await expect(title).toHaveCount(0, { timeout: 8000 })
+  const seen = await page.evaluate(
+    () =>
+      (window as unknown as { titleSeen: { frames: number; covered: number } })
+        .titleSeen,
+  )
+  expect(seen.frames).toBeGreaterThan(0)
+  expect(seen.covered).toBe(0)
+})
