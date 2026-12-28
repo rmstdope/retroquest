@@ -192,7 +192,7 @@ describe('PressRing', () => {
       expect(open.left).toBeLessThanOrEqual(568 - parseFloat(style.right) - 96)
   })
 
-  it('keeps an open fan above the floor, showing fewer choices and scrolling for the rest (rq-vwdz)', async () => {
+  it('keeps an open fan inside bounds cut short by the bag, showing fewer choices and scrolling for the rest (rq-vwdz)', async () => {
     const many: ActionContext = {
       ...ctx,
       inventory: Array.from({ length: 12 }, (_, i) => `thing ${i}`),
@@ -202,9 +202,8 @@ describe('PressRing', () => {
       props: {
         thing: tilda,
         actions: ringActions(tilda, many),
-        at: { x: 300, y: 520 },
-        bounds: { w: 568, h: 600 },
-        floor: 400,
+        at: { x: 300, y: 380 },
+        bounds: { w: 568, h: 400 },
       },
     })
     wrappers.push(w)

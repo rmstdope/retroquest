@@ -775,6 +775,45 @@ for (const size of [
   }
 }
 
+/** Sixteen things in the bag and seven spells known, as far on as the story goes: the bag lies across the picture. */
+async function fillBagAndSpells(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    type Entry = { name: string }
+    const root = document.querySelector('#app') as unknown as {
+      __vue_app__: {
+        config: {
+          globalProperties: {
+            $pinia: {
+              _s: Map<
+                string,
+                {
+                  rawInventory: Entry[]
+                  rawSpells: Entry[]
+                  bagEntries: string[]
+                  spellEntries: string[]
+                }
+              >
+            }
+          }
+        }
+      }
+    }
+    const game = root.__vue_app__.config.globalProperties.$pinia._s.get('game')!
+    const many = (word: string, count: number): Entry[] =>
+      Array.from({ length: count }, (_, i) => ({
+        ...game.rawInventory[0],
+        name: `${word} ${i + 1}`,
+      }))
+    const things = many('Thing', 16)
+    const spells = many('Spell', 7)
+    game.rawInventory = things
+    game.rawSpells = spells
+    game.bagEntries = things.map((entry) => entry.name)
+    game.spellEntries = spells.map((entry) => entry.name)
+  })
+  await expect(page.locator('[data-belt-pic^="item:"]')).toHaveCount(16)
+}
+
 // A person standing low in the picture: her fans are centred on buttons close to the bag (rq-vwdz).
 for (const size of [
   { width: 1512, height: 862 },
@@ -787,26 +826,7 @@ for (const size of [
     await toTheCottageWithBread(page, {
       grandmother: { x: 0.6, y: 0.65, width: 0.1, height: 0.35 },
     })
-    await page.evaluate(() => {
-      const root = document.querySelector('#app') as unknown as {
-        __vue_app__: {
-          config: {
-            globalProperties: {
-              $pinia: {
-                _s: Map<
-                  string,
-                  { bagEntries: string[]; spellEntries: string[] }
-                >
-              }
-            }
-          }
-        }
-      }
-      const game =
-        root.__vue_app__.config.globalProperties.$pinia._s.get('game')!
-      game.bagEntries = Array.from({ length: 16 }, (_, i) => `Thing ${i + 1}`)
-      game.spellEntries = Array.from({ length: 7 }, (_, i) => `Spell ${i + 1}`)
-    })
+    await fillBagAndSpells(page)
     await expect(page.locator('.lq-belt-bar')).toBeVisible()
     await page.locator('[data-area-press="grandmother"]').focus()
     await page.keyboard.press('Enter')
@@ -835,6 +855,36 @@ for (const size of [
       expect(pill.y + pill.height).toBeLessThanOrEqual(bag.y)
       await page.keyboard.press('Escape')
     }
+  })
+}
+
+// The ring's own buttons, not only its fans, keep off the bag (rq-o0fn): pressed at the boots, and at the waist in a lower window.
+for (const [size, spot] of [
+  [{ width: 1030, height: 597 }, 'boots'],
+  [{ width: 1030, height: 541 }, 'waist'],
+] as const) {
+  test(`no button of the ring of a person pressed at the ${spot} lies on the open bag, at ${size.width}x${size.height} (rq-o0fn)`, async ({
+    page,
+  }): Promise<void> => {
+    await page.setViewportSize(size)
+    await toTheCottageWithBread(page, {
+      grandmother: { x: 0.6, y: 0.5, width: 0.1, height: 0.5 },
+    })
+    await fillBagAndSpells(page)
+    const bag = (await page.locator('.lq-belt-bar').boundingBox())!
+    const person = (await page
+      .locator('[data-area-press="grandmother"]')
+      .boundingBox())!
+    // The boots are the lowest of her to be seen: just above the bag.
+    const y =
+      spot === 'boots'
+        ? Math.min(person.y + person.height, bag.y) - 4
+        : person.y + person.height / 2
+    await page.mouse.click(person.x + person.width / 2, y)
+    const ring = page.getByRole('menu', { name: 'Grandmother' })
+    await expect(ring.getByRole('menuitem', { name: 'Cast on…' })).toBeVisible()
+    await expect.poll(() => unreadableOnRing(page)).toEqual([])
+    await page.screenshot({ path: `test-results/ring-over-bag-${spot}.png` })
   })
 }
 

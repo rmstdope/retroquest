@@ -29,8 +29,8 @@ import {
  * words and name, an open fan's included, so a caption can stand clear of it.
  * Pressing an action that has second choices
  * (Use with…, Cast on…, Buy…) lights it, dims the others and fans the
- * choices out as small discs with their name beneath, on its outer side, never
- * lower than `floor` (the top of the open bag, rq-vwdz)
+ * choices out as small discs with their name beneath, on its outer side, kept
+ * inside `bounds`
  * (a choice of an item or spell shows its picture in its disc; Say… fans out its words the
  * same way, a new word and the button carrying a small dot). A
  * command is sent with `pick` and nothing else is sent or saved. Escape steps
@@ -51,8 +51,6 @@ const props = defineProps<{
   actions: RingAction[]
   at: Point
   bounds: { w: number; h: number }
-  /** How far down the picture a fan may reach, in the layer's pixels: the top of the open bag (rq-vwdz). The whole picture without it. */
-  floor?: number
   /** A press the game refused: the command, and why (rq-doxb). Its button is marked red. */
   failed?: { command: string; reason: string }
 }>()
@@ -93,7 +91,7 @@ const fan = computed(() => {
   return fanLayout(
     from,
     action.choices?.length ?? 0,
-    { w: props.bounds.w, h: props.floor ?? props.bounds.h },
+    props.bounds,
     layout.value.center,
   )
 })
