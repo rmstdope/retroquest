@@ -307,6 +307,8 @@ export const FAN_PILL = 62
 export const FAN_PITCH = 66
 /** The gap between the pressed button and its fan. */
 const FAN_GAP = 10
+/** The room a fan's focus frame takes round its choices, kept clear at the picture's top and foot (rq-1i5j). */
+const FAN_FRAME = 5
 /** The room a fan wants on its outer side before it bends toward the other. */
 const FAN_ROOM = 150
 
@@ -350,12 +352,12 @@ export function fanLayout(
   const other = outward === 'right' ? 'left' : 'right'
   const side =
     room(outward) < FAN_ROOM && room(other) > room(outward) ? other : outward
-  const fits = Math.max(1, Math.floor((bounds.h - 2 * EDGE) / FAN_PITCH))
+  const fits = Math.max(1, Math.floor((bounds.h - 2 * FAN_FRAME) / FAN_PITCH))
   const visible = Math.min(count, fits)
   const height = visible * FAN_PITCH
   const top = Math.max(
-    EDGE,
-    Math.min(bounds.h - height - EDGE, from.y - height / 2),
+    FAN_FRAME,
+    Math.min(bounds.h - height - FAN_FRAME, from.y - height / 2),
   )
   const offset = RING_BUTTON / 2 + FAN_GAP
   return {

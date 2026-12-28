@@ -474,6 +474,17 @@ describe('fanLayout', () => {
     expect(many.top).toBeGreaterThanOrEqual(0)
     expect(many.top + many.height).toBeLessThanOrEqual(bounds.h)
   })
+
+  it('keeps room for a focus frame at the picture’s top and foot (rq-1i5j)', () => {
+    for (let h = 140; h <= 600; h++) {
+      const size = { w: 568, h }
+      for (const y of [0, h]) {
+        const fan = fanLayout({ x: 100, y }, 40, size)
+        expect(fan.top).toBeGreaterThanOrEqual(5)
+        expect(fan.top + fan.height).toBeLessThanOrEqual(h - 5)
+      }
+    }
+  })
 })
 
 describe('visibleBox', () => {

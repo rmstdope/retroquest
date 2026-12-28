@@ -674,10 +674,22 @@ onBeforeUnmount(() => {
   overflow-y: auto;
   scrollbar-width: thin;
   pointer-events: auto;
+  /*
+   * A scrolling box cuts off what lies outside it, so it keeps room round the
+   * choices for their focus frame (3px, 2px off: `FAN_FRAME`), and stands that
+   * much further out so they stay where they are (rq-1i5j). Its height is that
+   * of the choices alone.
+   */
+  box-sizing: content-box;
+  margin: -5px;
+  padding: 5px;
+  scroll-padding-block: 5px;
 }
 /* A fan with more below fades over its last 40 pixels, onto the picture (rq-a69v). */
 .lq-ring-more {
   mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+  /* A choice the keys move to is scrolled clear of the fade, frame and all. */
+  scroll-padding-bottom: 45px;
 }
 .lq-ring-fan-right {
   align-items: flex-start;

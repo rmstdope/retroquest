@@ -896,3 +896,113 @@ test("in a low window the letter's whole caption shows beside its open ring, wit
     await expect(page.locator('.lq-ring-pill')).toHaveCount(0)
   }
 })
+
+/**
+ * Walk the open fan by arrow keys, past its end and round to its start, and
+ * say which choices have a focus frame cut off or faded, and on which sides.
+ */
+async function cutFrames(page: Page): Promise<string[]> {
+  const pills = page.locator('.lq-ring-pill')
+  await expect(pills.first()).toBeFocused()
+  const count = await pills.count()
+  const cut: string[] = []
+  for (const key of ['ArrowDown', 'ArrowUp']) {
+    for (let step = 0; step < count; step++) {
+      // A move that scrolls the fan redraws its arc and fade a frame later.
+      await page.evaluate(
+        () =>
+          new Promise((drawn) =>
+            requestAnimationFrame(() => requestAnimationFrame(drawn)),
+          ),
+      )
+      cut.push(
+        ...(await page.evaluate(() => {
+          const pill = document.activeElement as HTMLElement
+          const fan = pill.closest<HTMLElement>('.lq-ring-fan')!
+          const style = getComputedStyle(pill)
+          const name = pill.textContent!.trim()
+          if (style.outlineStyle === 'none') return [`${name}: no frame`]
+          const reach =
+            parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+          const r = pill.getBoundingClientRect()
+          const f = fan.getBoundingClientRect()
+          // What the fan shows: its scrollport, less the fade at its foot.
+          const fade = fan.classList.contains('lq-ring-more') ? 40 : 0
+          // The ring's layer cuts off too, at the picture's edges.
+          const ring = fan.parentElement!.getBoundingClientRect()
+          const x = f.left + fan.clientLeft
+          const y = f.top + fan.clientTop
+          const over = {
+            left: Math.max(ring.left, x) - (r.left - reach),
+            top: Math.max(ring.top, y) - (r.top - reach),
+            right: r.right + reach - Math.min(ring.right, x + fan.clientWidth),
+            bottom:
+              r.bottom +
+              reach -
+              Math.min(ring.bottom, y + fan.clientHeight - fade),
+          }
+          return Object.entries(over)
+            .filter(([, by]) => by > 0.5)
+            .map(([side]) => `${name}: ${side}`)
+        })),
+      )
+      await page.keyboard.press(key)
+    }
+  }
+  return cut
+}
+
+/** Open the fan of `action` on the open ring from the keyboard. */
+async function openFanByKey(page: Page, action: RegExp): Promise<void> {
+  await page.getByRole('menuitem', { name: action }).focus()
+  await page.keyboard.press('Enter')
+}
+
+test('the whole focus frame shows round every choice of a fan, on either side of the ring (rq-1i5j)', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1024, height: 580 })
+  // The hearth lies at the picture's top, so its fan stands against that edge.
+  await toTheCottageWithBread(page, {
+    hearth: { x: 0.3, y: 0, width: 0.1, height: 0.1 },
+  })
+  // More spells than the picture has room for, so the fan of spells scrolls.
+  await page.evaluate(() => {
+    const root = document.querySelector('#app') as unknown as {
+      __vue_app__: {
+        config: {
+          globalProperties: {
+            $pinia: { _s: Map<string, { spellEntries: string[] }> }
+          }
+        }
+      }
+    }
+    root.__vue_app__.config.globalProperties.$pinia._s.get(
+      'game',
+    )!.spellEntries = Array.from({ length: 12 }, (_, i) => `Spell ${i + 1}`)
+  })
+  const sides = new Set<string>()
+  const check = async (action: RegExp): Promise<void> => {
+    await openFanByKey(page, action)
+    const fan = page.locator('.lq-ring-fan')
+    sides.add((await fan.getAttribute('class'))!.match(/lq-ring-fan-(\w+)/)![1])
+    expect(await cutFrames(page)).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(fan).toHaveCount(0)
+  }
+
+  await page.locator('[data-belt-pic="item:bread"]').click()
+  await check(/Cast on/)
+  await page.keyboard.press('Escape')
+
+  await page.locator('[data-area-press="grandmother"]').focus()
+  await page.keyboard.press('Enter')
+  await check(/Use with/)
+  await check(/Cast on/)
+  await page.keyboard.press('Escape')
+
+  await page.locator('[data-area-press="hearth"]').focus()
+  await page.keyboard.press('Enter')
+  await check(/Cast on/)
+  expect([...sides].sort()).toEqual(['left', 'right'])
+})
