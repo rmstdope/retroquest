@@ -68,6 +68,15 @@ describe('RoomTitle among the story cards', () => {
     expect(title?.style.translate).toBe('0px -64px')
   })
 
+  it('starts another room from its resting place', async () => {
+    const title = await titled(153)
+    await wrapper?.setProps({ cardTop: 300 })
+    useRoomTitleStore().greet('Village Square')
+    await nextTick()
+    vi.advanceTimersToNextFrame()
+    expect(title?.style.translate).toMatch(/^0px( 0px)?$/)
+  })
+
   it('goes at once, settling into the corner, where there is no room above the card', async () => {
     const title = await titled(60)
     expect(title?.style.visibility).toBe('hidden')

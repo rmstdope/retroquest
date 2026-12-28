@@ -13,9 +13,10 @@ import { titleRise } from '@/lantern/titlePlace'
  * Presses pass through it to what is beneath, and it is not read aloud: the
  * room's name is read in the story. `useRoomTitleStore` says when it is up.
  *
- * No story card lies over its words (rq-5oep): while it is on the page it
- * rises above any that reaches them, and never sinks back. Where there is no
- * room above the cards it goes at once, and the corner names the room.
+ * No story card, or other words over the picture (the `words` of
+ * `readObstacles`), lies over it (rq-5oep): while it is on the page it rises
+ * above any that reaches it, and does not sink back for the same name. Where
+ * there is no room above them it goes at once, and the corner names the room.
  */
 const props = defineProps<{ bare?: boolean; small?: boolean }>()
 const title = useRoomTitleStore()
