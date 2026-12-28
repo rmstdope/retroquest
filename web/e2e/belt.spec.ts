@@ -773,11 +773,38 @@ for (const size of [
   }
 }
 
+test('a ring opened from the bag moves up with the bag when the typing box comes up, and back (rq-l42n)', async ({
+  page,
+}): Promise<void> => {
+  await page.setViewportSize({ width: 1280, height: 580 })
+  await toTheCottageWithBread(page)
+  await page.locator('[data-belt-pic="item:bread"]').click()
+  const ring = page.getByRole('menu', { name: 'Bread' })
+  await expect(ring.getByRole('menuitem').first()).toBeVisible()
+  const coins = async (): Promise<number[]> =>
+    page
+      .locator('.lq-ring-coin')
+      .evaluateAll((els) =>
+        els.map((el) => Math.round(el.getBoundingClientRect().top)),
+      )
+  const before = await coins()
+
+  await page.keyboard.press('F1')
+  await expect(page.locator('.lq-stage-box')).toBeVisible()
+  await expect.poll(() => unreadableOnRing(page)).toEqual([])
+
+  // Away again, the ring is where the press put it.
+  await page.keyboard.press('F1')
+  await expect(page.locator('.lq-stage-box')).toHaveCount(0)
+  await expect.poll(coins).toEqual(before)
+})
+
 /** The ring's discs and words that lie on the bag or reach outside the window. */
 async function unreadableOnRing(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const bag = document.querySelector('.lq-belt-bar')!.getBoundingClientRect()
-    const parts = [...document.querySelectorAll('.lq-ring-coin')].flatMap(
+    const banner = document.querySelector('.lq-ring-name')!
+    const coins = [...document.querySelectorAll('.lq-ring-coin')].flatMap(
       (coin) => {
         const word = coin.querySelector('.lq-ring-word')!
         const range = document.createRange()
@@ -789,6 +816,10 @@ async function unreadableOnRing(page: Page): Promise<string[]> {
         ]
       },
     )
+    const parts = [
+      ...coins,
+      { name: 'name banner', r: banner.getBoundingClientRect() },
+    ]
     return parts
       .filter(
         ({ r }) =>

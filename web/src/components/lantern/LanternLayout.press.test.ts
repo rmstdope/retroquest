@@ -282,6 +282,41 @@ describe('LanternLayout: pressing a thing on the picture', () => {
     expect(ring().exists()).toBe(true)
   })
 
+  it('places an open ring again as the typing box comes and goes (rq-l42n)', async () => {
+    await cottage()
+    const box = (top: number, height: number): DOMRect =>
+      ({
+        left: 0,
+        top,
+        width: 960,
+        height,
+        right: 960,
+        bottom: top + height,
+        x: 0,
+        y: top,
+        toJSON: () => ({}),
+      }) as DOMRect
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: HTMLElement) {
+        return this.classList.contains('lq-stage-box')
+          ? box(440, 100)
+          : box(0, 540)
+      },
+    )
+    await press('bread')
+    const layer = (): string =>
+      w.get('.lq-ring-layer').attributes('style') ?? ''
+    expect(layer()).toContain('height: 540px')
+    const f1 = async (): Promise<void> => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F1' }))
+      await flushPromises()
+    }
+    await f1()
+    expect(layer()).toContain('height: 440px')
+    await f1()
+    expect(layer()).toContain('height: 540px')
+  })
+
   it('opens for a person with Talk to and the rest', async () => {
     await cottage()
     await press('grandmother')
