@@ -9463,23 +9463,6 @@
     "file": "act4-memory-vault.png",
     "width": 3840,
     "height": 2160,
-    "patches": {
-      "exit-east-open": {
-        "file": "act4-memory-vault.exit-east-open.png",
-        "width": 3840,
-        "height": 2160
-      },
-      "memory-orbs-whole": {
-        "file": "act4-memory-vault.memory-orbs-whole.png",
-        "width": 3840,
-        "height": 2160
-      },
-      "shadow-of-the-past-revealed": {
-        "file": "act4-memory-vault.shadow-of-the-past-revealed.png",
-        "width": 3840,
-        "height": 2160
-      }
-    },
     "areas": {
       "memory-orbs": {
         "x": 0.058333,
@@ -9657,7 +9640,24 @@
           ]
         ]
       }
-    ]
+    ],
+    "patches": {
+      "exit-east-open": {
+        "file": "act4-memory-vault.exit-east-open.png",
+        "width": 3840,
+        "height": 2160
+      },
+      "memory-orbs-whole": {
+        "file": "act4-memory-vault.memory-orbs-whole.png",
+        "width": 3840,
+        "height": 2160
+      },
+      "shadow-of-the-past-revealed": {
+        "file": "act4-memory-vault.shadow-of-the-past-revealed.png",
+        "width": 3840,
+        "height": 2160
+      }
+    }
   },
   "act4-mirror-labyrinth": {
     "file": "act4-mirror-labyrinth.png",
@@ -9928,10 +9928,10 @@
         "height": 0.238889
       },
       "servants-pendant": {
-        "x": 0.24375,
-        "y": 0.655556,
-        "width": 0.11875,
-        "height": 0.140741
+        "x": 0.470313,
+        "y": 0.850926,
+        "width": 0.063542,
+        "height": 0.087037
       },
       "exit-north": {
         "x": 0.715625,

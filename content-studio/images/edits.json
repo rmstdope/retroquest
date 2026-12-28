@@ -11253,7 +11253,7 @@
           "gameWas": "Show the glass orbs whole and still, not cracked."
         },
         "shadow-of-the-past-revealed": {
-          "text": "The same dark figure is now almost solid, a man made of shadow turned a little towards you, his face visible in profile: kind and very tired. Same size and place; the round door and the orbs stay as they are.",
+          "text": "The dark figure can now be seen. He is turned a little towards you, his face visible in profile: kind and very tired. He is dressed in a traveling cloak.",
           "gameWas": "Show the shadow of the past in its full shape."
         }
       },
@@ -11453,7 +11453,7 @@
           "gameWas": "Show the way west closed off."
         },
         "true-self-appears": {
-          "text": "In place of the figure walking away, a plain tall mirror without ornament stands in the middle of the corridor, and in it a farm boy of about nineteen, sun-browned and freckled, with untidy brown hair and a homespun shirt, faces you calmly, watching. The mirror is no taller than the figure was. The floor and the corridor stay as they are.",
+          "text": "In place of the figure walking away, a plain tall mirror without ornament stands in the middle of the corridor, reflecting back on the corridor, and in it a farm boy of about nineteen, sun-browned and freckled, with untidy brown hair and a homespun shirt, faces you calmly, watching. The mirror is no taller than the figure was.",
           "gameWas": "Add True Self to the picture."
         }
       },
@@ -11668,8 +11668,12 @@
           "gameWas": "Show the way north open and passable."
         },
         "servants-pendant-appears": {
-          "text": "Add a small pale blue crystal on a fine silver chain.",
-          "gameWas": "Add the servant's pendant to the picture."
+          "text": "Add a small key on a silver chain to the ground.",
+          "gameWas": "Add the servant's pendant to the picture.",
+          "like": {
+            "image": "item-servants-pendant",
+            "title": "Servant's Pendant"
+          }
         },
         "trapped-servants-freed": {
           "text": "Remove every dark chain from the ground and from the ankles of the grey figures: the paving is clean and the figures stand free, each exactly where it is. The figures, the fountains, the soldier and the trees stay as they are.",
@@ -11697,10 +11701,20 @@
             "height": 255
           },
           "servants-pendant": {
-            "x": 469,
-            "y": 712,
-            "width": 225,
-            "height": 150
+            "x": 903,
+            "y": 919,
+            "width": 122,
+            "height": 94,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            },
+            "cut": {
+              "x": 3,
+              "y": 6,
+              "width": 1014,
+              "height": 570
+            }
           },
           "trapped-servants": {
             "x": 165,
