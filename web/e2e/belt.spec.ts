@@ -775,6 +775,69 @@ for (const size of [
   }
 }
 
+// A person standing low in the picture: her fans are centred on buttons close to the bag (rq-vwdz).
+for (const size of [
+  { width: 1512, height: 862 },
+  { width: 1030, height: 597 },
+]) {
+  test(`no Cast on or Use with choice of a person standing low lies on the open bag, and all are reached, at ${size.width}x${size.height} (rq-vwdz)`, async ({
+    page,
+  }): Promise<void> => {
+    await page.setViewportSize(size)
+    await toTheCottageWithBread(page, {
+      grandmother: { x: 0.6, y: 0.65, width: 0.1, height: 0.35 },
+    })
+    await page.evaluate(() => {
+      const root = document.querySelector('#app') as unknown as {
+        __vue_app__: {
+          config: {
+            globalProperties: {
+              $pinia: {
+                _s: Map<
+                  string,
+                  { bagEntries: string[]; spellEntries: string[] }
+                >
+              }
+            }
+          }
+        }
+      }
+      const game =
+        root.__vue_app__.config.globalProperties.$pinia._s.get('game')!
+      game.bagEntries = Array.from({ length: 16 }, (_, i) => `Thing ${i + 1}`)
+      game.spellEntries = Array.from({ length: 7 }, (_, i) => `Spell ${i + 1}`)
+    })
+    await expect(page.locator('.lq-belt-bar')).toBeVisible()
+    await page.locator('[data-area-press="grandmother"]').focus()
+    await page.keyboard.press('Enter')
+    for (const [action, count] of [
+      ['Cast on…', 7],
+      ['Use with…', 16],
+    ] as const) {
+      await page
+        .locator('.lq-press-ring')
+        .getByRole('menuitem', { name: action })
+        .click()
+      const fan = page.getByRole('menu', { name: action.replace('…', '') })
+      await expect(fan.getByRole('menuitem')).toHaveCount(count)
+      const lowest = async (): Promise<number> => {
+        const box = (await fan.boundingBox())!
+        return box.y + box.height
+      }
+      const bag = (await page.locator('.lq-belt-bar').boundingBox())!
+      expect(await lowest()).toBeLessThanOrEqual(bag.y)
+      // Up from the first choice is the last: it is scrolled into the fan, above the bag.
+      await page.keyboard.press('ArrowUp')
+      const last = fan.getByRole('menuitem').last()
+      await expect(last).toBeFocused()
+      await expect(last).toBeInViewport({ ratio: 1 })
+      const pill = (await last.boundingBox())!
+      expect(pill.y + pill.height).toBeLessThanOrEqual(bag.y)
+      await page.keyboard.press('Escape')
+    }
+  })
+}
+
 test('a ring opened from the bag moves up with the bag when the typing box comes up, and back (rq-l42n)', async ({
   page,
 }): Promise<void> => {
