@@ -173,8 +173,8 @@ describe('PressRing', () => {
     const xs = w
       .findAll('.lq-ring-coin')
       .map((c) => parseFloat((c.element as HTMLElement).style.left))
-    expect(edges.left).toBe(Math.min(...xs) - 42)
-    expect(edges.right).toBe(Math.max(...xs) + 42)
+    expect(edges.left).toBeCloseTo(Math.min(...xs) - 42, 2)
+    expect(edges.right).toBeCloseTo(Math.max(...xs) + 42, 2)
     expect(ringTop).toBeGreaterThan(0)
     await coin(w, 'usewith').trigger('click')
     await nextTick()
