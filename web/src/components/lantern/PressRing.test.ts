@@ -7,7 +7,12 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import PressRing from './PressRing.vue'
 import type { ActionContext } from '@/lantern/actions'
 import type { AreaThing } from '@/lantern/areaThings'
-import { plain, ringActions, type RingSubject } from '@/lantern/pressRing'
+import {
+  plain,
+  ringActions,
+  type RingEdges,
+  type RingSubject,
+} from '@/lantern/pressRing'
 import { carriedRing } from '@/lantern/belt'
 
 const ctx: ActionContext = {
