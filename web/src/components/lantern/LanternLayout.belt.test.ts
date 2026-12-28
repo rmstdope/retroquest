@@ -230,6 +230,29 @@ describe('LanternLayout: the belt of pictures', () => {
     expect(discs()).toEqual(before.map(([x, y]) => [x, y! + 64]))
   })
 
+  it('closes a bag ring with Escape after F1 has shown and hidden the typing box (rq-r4n1)', async () => {
+    await cottage()
+    await click(tile('item:bread').element)
+    await key('F1')
+    await key('F1')
+    expect(ring().exists()).toBe(true)
+    await key('Escape')
+    expect(ring().exists()).toBe(false)
+    expect(document.activeElement).toBe(tile('item:bread').element)
+    expect(w.find('.lq-dialog-layer').exists()).toBe(false)
+  })
+
+  it('closes a bag ring on a second Escape, the first having hidden the typing box (rq-r4n1)', async () => {
+    await cottage()
+    await click(tile('item:bread').element)
+    await key('F1')
+    await key('Escape')
+    expect(w.find('.lq-type-input').exists()).toBe(false)
+    expect(ring().exists()).toBe(true)
+    await key('Escape')
+    expect(ring().exists()).toBe(false)
+  })
+
   it('draws the caption over the words, outside the picture that lies beneath them, and drops it when focus leaves', async () => {
     await cottage()
     expect(w.find('.lq-belt-caption').exists()).toBe(false)
