@@ -12874,6 +12874,33 @@
    }
   ]
  },
+ "0445287d065915": {
+  "file": "0445287d065915.mp3",
+  "speaker": "narrator",
+  "duration": 2.136,
+  "words": [
+   {
+    "word": "You",
+    "start": 0.0,
+    "end": 0.18
+   },
+   {
+    "word": "have",
+    "start": 0.18,
+    "end": 0.38
+   },
+   {
+    "word": "learned",
+    "start": 0.38,
+    "end": 0.84
+   },
+   {
+    "word": "Dispel.",
+    "start": 0.84,
+    "end": 1.78
+   }
+  ]
+ },
  "0449ca4fe85857": {
   "file": "0449ca4fe85857.mp3",
   "speaker": "narrator",
@@ -15971,6 +15998,33 @@
     "word": "Quarter",
     "start": 0.76,
     "end": 1.14
+   }
+  ]
+ },
+ "057ab9619ba710": {
+  "file": "057ab9619ba710.mp3",
+  "speaker": "narrator",
+  "duration": 1.533,
+  "words": [
+   {
+    "word": "You",
+    "start": 0.0,
+    "end": 0.22
+   },
+   {
+    "word": "have",
+    "start": 0.22,
+    "end": 0.46
+   },
+   {
+    "word": "learned",
+    "start": 0.46,
+    "end": 0.88
+   },
+   {
+    "word": "Mend.",
+    "start": 0.88,
+    "end": 1.18
    }
   ]
  },
@@ -65279,6 +65333,38 @@
    }
   ]
  },
+ "19fb32f581306f": {
+  "file": "19fb32f581306f.mp3",
+  "speaker": "narrator",
+  "duration": 2.276,
+  "words": [
+   {
+    "word": "You",
+    "start": 0.0,
+    "end": 0.18
+   },
+   {
+    "word": "have",
+    "start": 0.18,
+    "end": 0.42
+   },
+   {
+    "word": "learned",
+    "start": 0.42,
+    "end": 0.84
+   },
+   {
+    "word": "Nature",
+    "start": 0.84,
+    "end": 1.52
+   },
+   {
+    "word": "Sense.",
+    "start": 1.52,
+    "end": 1.96
+   }
+  ]
+ },
  "19feb8cc2694be": {
   "file": "19feb8cc2694be.mp3",
   "speaker": "town crier",
@@ -73541,6 +73627,38 @@
     "word": "ravine.",
     "start": 28.28,
     "end": 28.84
+   }
+  ]
+ },
+ "1d3c390a524ca1": {
+  "file": "1d3c390a524ca1.mp3",
+  "speaker": "narrator",
+  "duration": 2.554,
+  "words": [
+   {
+    "word": "You",
+    "start": 0.0,
+    "end": 0.28
+   },
+   {
+    "word": "have",
+    "start": 0.28,
+    "end": 0.58
+   },
+   {
+    "word": "learned",
+    "start": 0.58,
+    "end": 1.04
+   },
+   {
+    "word": "Greater",
+    "start": 1.04,
+    "end": 1.84
+   },
+   {
+    "word": "Heal.",
+    "start": 1.84,
+    "end": 2.38
    }
   ]
  },

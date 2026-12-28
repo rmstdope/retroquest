@@ -4744,6 +4744,38 @@
    }
   ]
  },
+ "0288de69b7dbcc": {
+  "file": "0288de69b7dbcc.mp3",
+  "speaker": "narrator",
+  "duration": 2.368,
+  "words": [
+   {
+    "word": "You",
+    "start": 0.0,
+    "end": 0.16
+   },
+   {
+    "word": "have",
+    "start": 0.16,
+    "end": 0.36
+   },
+   {
+    "word": "learned",
+    "start": 0.36,
+    "end": 0.8
+   },
+   {
+    "word": "Redemption's",
+    "start": 0.8,
+    "end": 1.9
+   },
+   {
+    "word": "Light.",
+    "start": 1.9,
+    "end": 2.14
+   }
+  ]
+ },
  "028beb17fc1272": {
   "file": "028beb17fc1272.mp3",
   "speaker": "narrator",
@@ -14638,6 +14670,33 @@
    }
   ]
  },
+ "06d6d2a70bb2f5": {
+  "file": "06d6d2a70bb2f5.mp3",
+  "speaker": "narrator",
+  "duration": 1.625,
+  "words": [
+   {
+    "word": "You",
+    "start": 0.0,
+    "end": 0.22
+   },
+   {
+    "word": "have",
+    "start": 0.22,
+    "end": 0.44
+   },
+   {
+    "word": "learned",
+    "start": 0.44,
+    "end": 0.8
+   },
+   {
+    "word": "Grow.",
+    "start": 0.8,
+    "end": 1.14
+   }
+  ]
+ },
  "06e268d9f75af8": {
   "file": "06e268d9f75af8.mp3",
   "speaker": "narrator",
@@ -24153,6 +24212,38 @@
     "word": "alone.",
     "start": 7.7,
     "end": 7.96
+   }
+  ]
+ },
+ "0c634847b45288": {
+  "file": "0c634847b45288.mp3",
+  "speaker": "narrator",
+  "duration": 2.368,
+  "words": [
+   {
+    "word": "You",
+    "start": 0.0,
+    "end": 0.24
+   },
+   {
+    "word": "have",
+    "start": 0.24,
+    "end": 0.5
+   },
+   {
+    "word": "learned",
+    "start": 0.5,
+    "end": 0.98
+   },
+   {
+    "word": "Heart's",
+    "start": 0.98,
+    "end": 1.94
+   },
+   {
+    "word": "Truth.",
+    "start": 1.94,
+    "end": 2.06
    }
   ]
  },
@@ -46263,6 +46354,33 @@
     "word": "is.",
     "start": 8.24,
     "end": 8.56
+   }
+  ]
+ },
+ "179112dfa465cb": {
+  "file": "179112dfa465cb.mp3",
+  "speaker": "narrator",
+  "duration": 1.95,
+  "words": [
+   {
+    "word": "You",
+    "start": 0.0,
+    "end": 0.3
+   },
+   {
+    "word": "have",
+    "start": 0.3,
+    "end": 0.56
+   },
+   {
+    "word": "learned",
+    "start": 0.56,
+    "end": 0.98
+   },
+   {
+    "word": "Forgiveness.",
+    "start": 0.98,
+    "end": 1.2
    }
   ]
  },

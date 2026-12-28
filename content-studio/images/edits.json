@@ -10248,7 +10248,7 @@
       "gameWas": "You stand just inside the fortress gates. The ways on, north and east, are barred by a thin wall of violet light, and three ward stones, left, middle and right, swell and fade with it. Guardians made of shadow drift between the stones, watching you. On the arch behind you, under the black, an older carving shows through: a sun rising over three linked rings. Just inside the threshold Mira keeps the way out, her back to the gatepost. Sir Cedric stands beside her, his eyes on the guardians. South of the ridge the moor runs to the edge of sight. Its pools hold no moon tonight.",
       "patches": {
         "exit-east-open": {
-          "text": "remove the shimmering in the doorway",
+          "text": "Remove the violet light and lightning in the image. from the doorway on the right: only a dark, empty stone doorway leading into shadow. The standing stone in front and the wall stay as they are.",
           "gameWas": "Show the way east open and passable."
         },
         "exit-north-open": {
@@ -10256,8 +10256,12 @@
           "gameWas": "Show the way north open and passable."
         },
         "guardians-chain-appears": {
-          "text": "A thin silver chain set with small pale crystals lies coiled on the floor in the foreground, small, about the length of a forearm. The grass and stones stay as they are.",
-          "gameWas": "Add the guardian's chain to the picture."
+          "text": "A chain lies coiled on the floor, small, about the length of a forearm.",
+          "gameWas": "Add the guardian's chain to the picture.",
+          "like": {
+            "image": "item-guardians-chain",
+            "title": "Guardian's Chain"
+          }
         },
         "guardians-essence-appears": {
           "text": "A faint will-o-the-wisp: a small fuzzy mote of warm golden light with soft blurred edges floats low over the flagstones, painted as a soft dab of glowing colour with a gentle haze around it. It has no shape and no stem; it is not a fruit, not a candle, not a lamp. The path stays as it is.",
@@ -10268,7 +10272,7 @@
           "gameWas": "Add the ward stone fragment to the picture."
         },
         "ward-stones-dark": {
-          "text": "change nothing",
+          "text": "remove all purple lightning and shimmering.",
           "gameWas": "Darken the three ward stones: no violet glow."
         }
       },
@@ -10537,6 +10541,164 @@
             "y": 950,
             "width": 85,
             "height": 78,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "mira-at-the-gate": {
+            "x": 0,
+            "y": 622,
+            "width": 217,
+            "height": 458,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stone-fragment": {
+            "x": 1013,
+            "y": 812,
+            "width": 176,
+            "height": 211,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stone-left": {
+            "x": 584,
+            "y": 519,
+            "width": 182,
+            "height": 331,
+            "point": {
+              "x": 673,
+              "y": 564
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stone-middle": {
+            "x": 862,
+            "y": 475,
+            "width": 198,
+            "height": 409,
+            "point": {
+              "x": 951,
+              "y": 563
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stone-right": {
+            "x": 1149,
+            "y": 533,
+            "width": 185,
+            "height": 324,
+            "point": {
+              "x": 1233,
+              "y": 576
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "ward-stones": {
+            "x": 551,
+            "y": 397,
+            "width": 803,
+            "height": 497,
+            "point": {
+              "x": 1075,
+              "y": 440
+            },
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          }
+        },
+        "22": {
+          "barriers": {
+            "x": 258,
+            "y": 209,
+            "width": 286,
+            "height": 624,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "exit-east": {
+            "x": 1365,
+            "y": 187,
+            "width": 336,
+            "height": 651,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "exit-north": {
+            "x": 251,
+            "y": 218,
+            "width": 295,
+            "height": 632,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "guardians": {
+            "x": 629,
+            "y": 580,
+            "width": 194,
+            "height": 282,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "guardians-chain": {
+            "x": 474,
+            "y": 922,
+            "width": 170,
+            "height": 112,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "guardians-essence": {
+            "x": 1515,
+            "y": 950,
+            "width": 85,
+            "height": 78,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "mira-at-the-gate": {
+            "x": 0,
+            "y": 622,
+            "width": 217,
+            "height": 458,
+            "of": {
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "sir-cedric-at-the-gate": {
+            "x": 1609,
+            "y": 502,
+            "width": 311,
+            "height": 576,
             "of": {
               "width": 1920,
               "height": 1080

@@ -22718,6 +22718,33 @@
    }
   ]
  },
+ "06d6d2a70bb2f5": {
+  "file": "06d6d2a70bb2f5.mp3",
+  "speaker": "narrator",
+  "duration": 1.858,
+  "words": [
+   {
+    "word": "You",
+    "start": 0.0,
+    "end": 0.2
+   },
+   {
+    "word": "have",
+    "start": 0.2,
+    "end": 0.42
+   },
+   {
+    "word": "learned",
+    "start": 0.42,
+    "end": 0.86
+   },
+   {
+    "word": "Grow.",
+    "start": 0.86,
+    "end": 1.38
+   }
+  ]
+ },
  "06da398409b0c9": {
   "file": "06da398409b0c9.mp3",
   "speaker": "narrator",
