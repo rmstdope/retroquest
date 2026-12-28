@@ -248,6 +248,43 @@ describe('PressRing', () => {
     expect(w.emitted('close')).toEqual([[true]])
   })
 
+  it('steps back and closes with Escape when focus has left the ring (rq-r4n1)', async () => {
+    const w = await ring()
+    await coin(w, 'usewith').trigger('click')
+    const escape = async (repeat = false): Promise<void> => {
+      ;(document.activeElement as HTMLElement | null)?.blur()
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Escape',
+          repeat,
+          bubbles: true,
+          cancelable: true,
+        }),
+      )
+      await w.vm.$nextTick()
+    }
+    await escape()
+    expect(w.find('.lq-ring-fan').exists()).toBe(false)
+    expect(w.emitted('close')).toBeUndefined()
+    await escape(true)
+    expect(w.emitted('close')).toBeUndefined()
+    await escape()
+    expect(w.emitted('close')).toEqual([[true]])
+  })
+
+  it('leaves an Escape from outside the ring to a window that is up over it (rq-r4n1)', async () => {
+    const w = await ring()
+    const layer = document.createElement('div')
+    layer.className = 'lq-dialog-layer'
+    document.body.append(layer)
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+    layer.remove()
+    expect(w.emitted('close')).toBeUndefined()
+  })
+
   it('goes round the ring with the arrow keys and up and down a fan', async () => {
     const w = await ring()
     key(w, 'ArrowRight')

@@ -32,7 +32,8 @@ import {
  * (a choice of an item or spell shows its picture in its disc; Say… fans out its words the
  * same way, a new word and the button carrying a small dot). A
  * command is sent with `pick` and nothing else is sent or saved. Escape steps
- * back (fan to the ring, ring closed, with `close(true)`);
+ * back (fan to the ring, ring closed, with `close(true)`), also when focus has
+ * left the ring (rq-r4n1: the typing box it went to is gone);
  * a press anywhere outside closes and nothing else happens with it. A dimmed action (nothing to
  * choose from, rq-doxb) closes an open fan and shows its reason beneath the ring, sending nothing.
  * A press the game refused (`failed`) keeps the ring open with that button marked red
@@ -225,13 +226,25 @@ function wordOf(action: RingAction): string {
   return action.label.replace('…', '')
 }
 
+/** Escape is the ring's: it steps back from a fan, else closes the ring. */
+function escape(event: KeyboardEvent): void {
+  event.preventDefault()
+  event.stopPropagation()
+  event.stopImmediatePropagation()
+  if (opened.value) stepBack()
+  else emit('close', true)
+}
+
+/** Escape pressed outside the ring, as when focus is left on nothing (rq-r4n1). One already taken, a held key and a window over the ring are left alone. */
+function onOutsideEscape(event: KeyboardEvent): void {
+  if (event.key !== 'Escape' || event.defaultPrevented || event.repeat) return
+  if (document.querySelector('.lq-dialog-layer')) return
+  escape(event)
+}
+
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
-    event.preventDefault()
-    event.stopPropagation()
-    event.stopImmediatePropagation()
-    if (opened.value) stepBack()
-    else emit('close', true)
+    escape(event)
     return
   }
   // Nothing typed or pressed in the ring reaches the keys of the game (S, the words key).
@@ -273,6 +286,7 @@ onMounted(() => {
       height: nameEl.value.offsetHeight,
     }
   document.addEventListener('pointerdown', onOutside, true)
+  document.addEventListener('keydown', onOutsideEscape)
   // A ring that opens already refused (its press waited for a gain to land, rq-pj11) focuses the refused button.
   void nextTick(() => {
     const refused = failedId.value
@@ -283,9 +297,10 @@ onMounted(() => {
     ;(refused ?? stops()[0])?.focus({ preventScroll: true })
   })
 })
-onBeforeUnmount(() =>
-  document.removeEventListener('pointerdown', onOutside, true),
-)
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onOutside, true)
+  document.removeEventListener('keydown', onOutsideEscape)
+})
 </script>
 
 <template>
