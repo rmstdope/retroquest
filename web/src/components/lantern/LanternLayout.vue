@@ -1814,6 +1814,34 @@ function ringPlacement(
   }
 }
 
+// The typing box coming or going moves the bag and changes how much of the
+// picture is seen, so an open ring is placed again (rq-l42n): round the spot
+// pressed, which on a bag ring moves up and down with the bag.
+watch(typingOpen, async () => {
+  const open = ring.value
+  const stage = stageEl.value?.getBoundingClientRect()
+  if (!open || !stage) return
+  // Read before the page is redrawn: the pressed spot and the bag are where they were.
+  const spot = {
+    x: stage.left + open.layer.left + open.at.x,
+    y: stage.top + open.layer.top + open.at.y,
+  }
+  const bagTop = beltEl.value?.root?.getBoundingClientRect().top ?? 0
+  await nextTick()
+  const box = stageEl.value?.getBoundingClientRect()
+  if (ring.value !== open || !box) return
+  const bagRise =
+    open.from === 'belt'
+      ? (beltEl.value?.root?.getBoundingClientRect().top ?? 0) - bagTop
+      : 0
+  ring.value = {
+    ...open,
+    ...ringPlacement(box, { x: spot.x, y: spot.y + bagRise }, open.from),
+  }
+  // A bag ring's caption rises with it, to where the story's foot was: the story stays at its foot above it.
+  if (open.from === 'belt') keepAtFoot()
+})
+
 /** Bumped when the window is resized, so the caption is placed again. */
 const windowTick = ref(0)
 /** The window changed size: the caption follows the belt. */
@@ -1858,9 +1886,10 @@ function measureCaption(): void {
   const belt = beltEl.value?.root?.getBoundingClientRect()
   captionAboveBag.value = caption && belt ? belt.top - caption.top : null
 }
-// Deliberately not when the bag moves under an open ring: re-reading the lift
-// then slid the scrolled story down under the caption. Until the next of these
-// the foot's height errs high, so the words only stand further clear.
+// Deliberately not on the bag's move itself (an open ring placed again for the
+// typing box does bring one): re-reading the lift then slid the scrolled story
+// down under the caption. Until the next of these the foot's height errs high,
+// so the words only stand further clear.
 watch([beltCaption, ring, ringTop, windowTick], measureCaption, {
   flush: 'post',
 })

@@ -192,6 +192,44 @@ describe('LanternLayout: the belt of pictures', () => {
     expect(w.get('.lq-belt-caption').text()).toContain('Bread')
   })
 
+  it('keeps a bag ring as it lies on the bag when the typing box goes, the spot moving with it (rq-l42n)', async () => {
+    await cottage()
+    // The bag stands higher while the typing box is up.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: HTMLElement) {
+        const bagTop = document.querySelector('.lq-stage-box') ? 380 : 444
+        const [top, height] = this.matches('.lq-belt, .lq-belt-bar')
+          ? [bagTop, 90]
+          : this.matches('.lq-stage-box')
+            ? [476, 64]
+            : [0, 540]
+        return {
+          left: 0,
+          top,
+          width: 960,
+          height,
+          right: 960,
+          bottom: top + height,
+          x: 0,
+          y: top,
+          toJSON: () => ({}),
+        }
+      },
+    )
+    const discs = (): number[][] =>
+      w.findAll('.lq-press-ring .lq-ring-coin').map((c) => {
+        const style = (c.element as HTMLElement).style
+        return [parseFloat(style.left), parseFloat(style.top)]
+      })
+    await key('F1')
+    // Near the picture's left edge the ring is slid sideways, so a spot left behind would turn it.
+    await click(tile('item:bread').element, { x: 41, y: 390 })
+    const before = discs()
+    expect(before).toHaveLength(3)
+    await key('F1')
+    expect(discs()).toEqual(before.map(([x, y]) => [x, y! + 64]))
+  })
+
   it('draws the caption over the words, outside the picture that lies beneath them, and drops it when focus leaves', async () => {
     await cottage()
     expect(w.find('.lq-belt-caption').exists()).toBe(false)
