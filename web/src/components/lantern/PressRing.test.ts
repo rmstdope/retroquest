@@ -162,7 +162,14 @@ describe('PressRing', () => {
     })
     wrappers.push(w)
     await nextTick()
-    const ringTop = w.emitted<[number]>('top')!.at(-1)![0]
+    const edges = w.emitted<[RingEdges]>('edges')!.at(-1)![0]
+    const ringTop = edges.top
+    // The sides take in the words beneath the outermost discs, 84 wide.
+    const xs = w
+      .findAll('.lq-ring-coin')
+      .map((c) => parseFloat((c.element as HTMLElement).style.left))
+    expect(edges.left).toBe(Math.min(...xs) - 42)
+    expect(edges.right).toBe(Math.max(...xs) + 42)
     expect(ringTop).toBeGreaterThan(0)
     await coin(w, 'usewith').trigger('click')
     await nextTick()
@@ -170,7 +177,7 @@ describe('PressRing', () => {
       (w.get('.lq-ring-fan').element as HTMLElement).style.top,
     )
     expect(fanTop).toBeLessThan(ringTop)
-    expect(w.emitted<[number]>('top')!.at(-1)![0]).toBe(fanTop)
+    expect(w.emitted<[RingEdges]>('edges')!.at(-1)![0].top).toBe(fanTop)
   })
 
   it('cuts its name short only on a picture too short for the ring to grow round it (rq-v29l.6)', async () => {

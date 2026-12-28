@@ -107,8 +107,14 @@ import {
   ringActions,
   visibleBox,
   type HandVerb,
+  type RingEdges,
   type RingSubject,
 } from '@/lantern/pressRing'
+import {
+  CAPTION_GAP,
+  captionPlace,
+  type CaptionBeside,
+} from '@/lantern/captionPlace'
 import AutosaveMark from './AutosaveMark.vue'
 import BeltOfPictures from './BeltOfPictures.vue'
 import HandStrip from './HandStrip.vue'
@@ -1852,15 +1858,19 @@ onMounted(() => window.addEventListener('resize', onWindowResize))
 onUnmounted(() => window.removeEventListener('resize', onWindowResize))
 /** The belt picture whose caption shows, as the belt says. */
 const beltCaption = ref<BeltPicture | null>(null)
-/** The top of the open ring's highest button, in its layer's pixels, as the ring says. */
-const ringTop = ref<number | null>(null)
+/** Where the open ring reaches, in its layer's pixels, as the ring says. */
+const ringEdges = ref<RingEdges | null>(null)
 watch(ring, (open) => {
-  if (!open) ringTop.value = null
+  if (!open) ringEdges.value = null
 })
+/** The side of the ring a bag thing's caption is moved to, null where it is not (`captionPlace`). */
+const captionBeside = ref<CaptionBeside | null>(null)
+/** How far above the foot of the ring's picture a caption beside the ring ends, clear of the line beneath the ring. */
+const NOTE_ROOM = 52
 /**
  * Where the caption lies: centred over the belt, just above it; while
- * a ring opened from the belt is up, above that ring's top, so it never lies
- * over the ring.
+ * a ring opened from the belt is up, above that ring's top, or beside the ring
+ * where the window is too low for that, so it never lies over the ring.
  */
 function captionStyle(): Record<string, string> {
   void windowTick.value
@@ -1869,11 +1879,49 @@ function captionStyle(): Record<string, string> {
   if (!parent || !belt) return { visibility: 'hidden' }
   const left = `${belt.left + belt.width / 2 - parent.left}px`
   const stage = stageEl.value?.getBoundingClientRect()
-  if (ring.value?.from === 'belt' && ringTop.value !== null && stage) {
-    const top = stage.top + ring.value.layer.top + ringTop.value
-    return { left, bottom: `${parent.bottom - top + 6}px` }
+  const open = ring.value
+  const edges = ringEdges.value
+  if (open?.from === 'belt' && edges && stage) {
+    const beside = captionBeside.value
+    if (beside) {
+      const x = stage.left + open.layer.left - parent.left
+      const foot = stage.top + open.layer.top + open.layer.height
+      return {
+        ...(beside.side === 'left'
+          ? {
+              left: 'auto',
+              right: `${parent.width - (x + edges.left) + CAPTION_GAP}px`,
+            }
+          : { left: `${x + edges.right + CAPTION_GAP}px` }),
+        bottom: `${parent.bottom - foot + NOTE_ROOM}px`,
+        maxWidth: `min(520px, ${beside.width}px)`,
+        transform: 'none',
+      }
+    }
+    const top = stage.top + open.layer.top + edges.top
+    return { left, bottom: `${parent.bottom - top + CAPTION_GAP}px` }
   }
-  return { left, bottom: `${parent.bottom - belt.top + 6}px` }
+  return { left, bottom: `${parent.bottom - belt.top + CAPTION_GAP}px` }
+}
+
+/** Where a caption over an open bag ring has to go beside it, from its height as it lies above the ring. */
+function besideRing(): CaptionBeside | null {
+  const open = ring.value
+  const edges = ringEdges.value
+  const caption = captionEl.value
+  const parent = stageEl.value?.parentElement?.getBoundingClientRect()
+  const stage = stageEl.value?.getBoundingClientRect()
+  if (open?.from !== 'belt' || !edges || !caption || !parent || !stage)
+    return null
+  const x = stage.left + open.layer.left
+  return captionPlace({
+    height: caption.offsetHeight,
+    ringTop: stage.top + open.layer.top + edges.top,
+    ringLeft: x + edges.left,
+    ringRight: x + edges.right,
+    areaLeft: parent.left,
+    areaRight: parent.right,
+  })
 }
 
 /** The caption on screen, to measure how far above the bag it reaches. */
@@ -1886,11 +1934,21 @@ function measureCaption(): void {
   const belt = beltEl.value?.root?.getBoundingClientRect()
   captionAboveBag.value = caption && belt ? belt.top - caption.top : null
 }
+/** Place the caption, then measure it: above the ring first, so its height is read there. */
+async function placeCaption(): Promise<void> {
+  if (captionBeside.value) {
+    captionBeside.value = null
+    await nextTick()
+  }
+  captionBeside.value = besideRing()
+  if (captionBeside.value) await nextTick()
+  measureCaption()
+}
 // Deliberately not on the bag's move itself (an open ring placed again for the
 // typing box does bring one): re-reading the lift then slid the scrolled story
 // down under the caption. Until the next of these the foot's height errs high,
 // so the words only stand further clear.
-watch([beltCaption, ring, ringTop, windowTick], measureCaption, {
+watch([beltCaption, ring, ringEdges, windowTick], placeCaption, {
   flush: 'post',
 })
 /** What stands at the foot of the picture, for all the words on it (`footOfPicture`). */
@@ -3288,7 +3346,7 @@ watch(namesBlocked, (blocked) => {
               @pick="runRing"
               @hand="takeInHand"
               @close="closeRing"
-              @top="ringTop = $event"
+              @edges="ringEdges = $event"
             />
           </div>
           <!-- Over the picture, and over the words beside it (the stage isolates its own layers). -->

@@ -11,6 +11,7 @@ import {
   type Point,
   type HandVerb,
   type RingAction,
+  type RingEdges,
   type RingSubject,
 } from '@/lantern/pressRing'
 
@@ -23,9 +24,9 @@ import {
  * pressed and `bounds` the picture, both in the layer's pixels; the ring
  * slides inward to stay inside, turned off the spot when it had to slide, and
  * grows so its name shows in full with no button over it (on a picture too
- * short for that, the name is cut short to what fits). It says where its top
- * is, an open fan's included (`top`, in the layer's pixels), so a caption can
- * stand above it.
+ * short for that, the name is cut short to what fits). It says where its edges
+ * are (`edges`, in the layer's pixels): the top, an open fan's included, and
+ * the sides of its discs, words and name, so a caption can stand clear of it.
  * Pressing an action that has second choices
  * (Use with…, Cast on…, Buy…) lights it, dims the others and fans the
  * choices out as small discs with their name beneath, on its outer side
@@ -55,8 +56,8 @@ const emit = defineEmits<{
   pick: [command: string]
   hand: [verb: HandVerb]
   close: [byKey: boolean]
-  /** The top of the ring's highest button, or of its open fan if higher, in the layer's pixels. */
-  top: [y: number]
+  /** The top of the ring's highest button, or of its open fan if higher, and the ring's two sides, in the layer's pixels. */
+  edges: [edges: RingEdges]
 }>()
 
 const root = ref<HTMLElement | null>(null)
@@ -104,11 +105,25 @@ const fanStyle = computed(() => {
   }
 })
 
+/** How wide the word beneath a disc is (`.lq-ring-word`): it stands out past the disc. */
+const WORD_WIDTH = 84
 watch(
   [layout, fan],
   ([ring, open]) => {
     const top = ring.center.y - ring.radius - RING_BUTTON / 2
-    emit('top', open ? Math.min(top, open.top) : top)
+    const xs = ring.buttons.map((b) => b.x)
+    const name = Math.min(nameSize.value.width, ring.nameWidth) / 2
+    emit('edges', {
+      top: open ? Math.min(top, open.top) : top,
+      left: Math.min(
+        ring.center.x - name,
+        ...xs.map((x) => x - WORD_WIDTH / 2),
+      ),
+      right: Math.max(
+        ring.center.x + name,
+        ...xs.map((x) => x + WORD_WIDTH / 2),
+      ),
+    })
   },
   { immediate: true },
 )
