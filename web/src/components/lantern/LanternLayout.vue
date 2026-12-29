@@ -1602,8 +1602,6 @@ const ring = ref<{
   from: 'room' | 'belt'
   at: { x: number; y: number }
   bounds: { w: number; h: number }
-  /** On a room ring with the bag open: how far down the picture its fan may reach (rq-vwdz). */
-  floor?: number
   /** A press the game refused, with its command and why: the ring stays open with that button marked (rq-doxb). */
   failed?: { command: string; reason: string }
   /** The part of the picture that can be seen, in the stage's pixels: the layer the ring is drawn in. */
@@ -1796,28 +1794,21 @@ function pressOn(
   return action
 }
 
-/** Where a ring pressed at `at` (in the window) is drawn: in the part of the picture the typing box and phone plate leave, so no button or name hides under them. A ring opened from the bag (`from`) stays above the bag too, so none of its buttons or words lies on it (rq-aqlp). A ring opened in the room keeps its place, but while the bag is open its fans stay above it (`floor`, rq-vwdz). */
+/** Where a ring pressed at `at` (in the window) is drawn: in the part of the picture the typing box, phone plate and open bag leave, so no button, word or name hides under or lies on them (rq-aqlp, rq-o0fn). The open bag cuts the picture's whole width (`visibleBox`), so a low ring stands above it even where the bag is short and off to the side. A bag that is put away cuts nothing from a ring opened in the room. */
 function ringPlacement(
   stage: DOMRect,
   at: { x: number; y: number },
   from: 'room' | 'belt',
-): Pick<NonNullable<typeof ring.value>, 'at' | 'bounds' | 'floor' | 'layer'> {
+): Pick<NonNullable<typeof ring.value>, 'at' | 'bounds' | 'layer'> {
   const covers = [
     ...(stageEl.value?.parentElement?.querySelectorAll<HTMLElement>(
-      from === 'belt'
+      from === 'belt' || !belt.away
         ? '.lq-stage-box, .lq-phone-plate, .lq-belt-bar'
         : '.lq-stage-box, .lq-phone-plate',
     ) ?? []),
   ].map((el) => el.getBoundingClientRect())
   const seen = visibleBox(stage, covers)
-  const bag =
-    from === 'room' && !belt.away
-      ? stageEl.value?.parentElement?.querySelector('.lq-belt-bar')
-      : null
   return {
-    floor: bag
-      ? visibleBox(seen, [bag.getBoundingClientRect()]).height
-      : undefined,
     at: { x: at.x - seen.left, y: at.y - seen.top },
     bounds: { w: seen.width, h: seen.height },
     layer: {
@@ -3351,7 +3342,6 @@ watch(namesBlocked, (blocked) => {
               :actions="ringItems"
               :at="ring.at"
               :bounds="ring.bounds"
-              :floor="ring.floor"
               :failed="ring.failed"
               @pick="runRing"
               @hand="takeInHand"
