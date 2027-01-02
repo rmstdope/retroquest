@@ -442,8 +442,9 @@ export function actScript(
       for (const step of branch.commands) {
         addBranchTurn(branch, step)
         settle(tryOut)
-        // The room as the scene leaves it, which the path may never show.
-        if (probe.isActRunning())
+        // The room as the scene leaves it, which the path may never show; a
+        // finished game loads back into it, so the last room counts too.
+        if (probe.isActRunning() || probe.isGameOver())
           add(arrivalBlocks(tryOut.getRoomName(), tryOut.getRoomDescription()))
       }
     }

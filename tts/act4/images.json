@@ -671,6 +671,14 @@
         "id": "nyx",
         "title": "Nyx"
       }
+    ],
+    "patches": [
+      {
+        "id": "field-green",
+        "title": "Field green",
+        "text": "Show the rows of crops green and thriving, the earth dark and soft.",
+        "area": "field"
+      }
     ]
   },
   {

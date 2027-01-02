@@ -421,5 +421,9 @@
         "commands": [
             "cast light on memory orbs"
         ]
+    },
+    {
+        "after": "cast-grow",
+        "commands": ["examine field"]
     }
 ]

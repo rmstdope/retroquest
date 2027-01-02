@@ -9,6 +9,7 @@ import {
 } from './rooms/throneDescriptions'
 import { PARENTS_VAULT_AFTER } from './rooms/vaultDescriptions'
 import {
+  FLAG_ACT4_FIELD_GREEN,
   FLAG_ACT4_KNIGHT_OF_DESPAIR_COMPLETED,
   FLAG_ACT4_MEMORY_ORBS_MENDED,
   FLAG_ACT4_SERVANTS_FREED,
@@ -250,6 +251,15 @@ export const ACT4_ROOM_PATCHES: Record<string, ImagePatch[]> = {
       text: 'Dim the memory lanterns hanging in the air.',
       area: 'memories',
       when: (c) => roomSays(c, 'ParentsVault', [PARENTS_VAULT_AFTER]),
+    },
+  ],
+  WillowbrookField: [
+    {
+      id: 'field-green',
+      title: 'Field green',
+      text: 'Show the rows of crops green and thriving, the earth dark and soft.',
+      area: 'field',
+      when: (c) => c.state.getStoryFlag(FLAG_ACT4_FIELD_GREEN),
     },
   ],
   ThroneChamber: [
