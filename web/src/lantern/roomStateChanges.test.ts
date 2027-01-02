@@ -161,6 +161,7 @@ const STATE_CHANGES: Record<string, Record<string, StateChange>> = {
         'exit-north-open',
       ],
     },
+    'WillowbrookField after "cast grow"': { patches: ['field-green'] },
   },
 }
 
