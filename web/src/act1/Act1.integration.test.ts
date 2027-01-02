@@ -650,9 +650,10 @@ describe('Act 1 golden path', () => {
     )
     const fresh = new Game([new Act1()])
     expect(fresh.loadSaveData(game.toSaveData())).toContain('loaded')
-    // A loaded, finished act shows its complete page on the next turn.
     for (let turn = 0; turn < 3; turn++) fresh.newTurn()
-    expect(fresh.getActCompleteText()).toBe(game.getActCompleteText())
+    // A loaded finished game plays on; its hook is still in the state.
+    expect(fresh.getActCompleteText()).toBeNull()
+    expect(fresh.acts[0].getCompletionHook(fresh.state)).toBe(hook)
   })
 
   it('survives a save and load round-trip at the end', () => {
