@@ -19,7 +19,12 @@ import {
   GAME_NAME_WORDMARK,
   GAME_SUBTITLE,
 } from '@/engine'
-import { continueCard, filled, newestLoadable } from '@/lantern/saveCard'
+import {
+  continueCard,
+  DEMO_UNREAD,
+  filled,
+  newestLoadable,
+} from '@/lantern/saveCard'
 import type { SaveSlot } from '@/types/bridge'
 import { useDialogFocus } from '@/composables/useDialogFocus'
 import { useReducedMotion } from '@/composables/useReducedMotion'
@@ -69,7 +74,9 @@ import SaveThumb from './SaveThumb.vue'
  * made under a name): the page then offers Continue (a card naming the newest
  * save that can be loaded), New game and Load game, and Escape does nothing. When every
  * save is from an older version there is no Continue and New game is the
- * main button. `error` is why the last load from here failed.
+ * main button. `error` is why the last load from here failed. With
+ * `demoUnread` and no such failure, the page says with its buttons that the
+ * demo's progress could not be read.
  *
  * The picture is the title picture Content Studio makes, or the opening
  * dream's picture until it is made; while neither has loaded the page's plain
@@ -89,6 +96,7 @@ const props = withDefaults(
   defineProps<{
     saves?: SaveSlot[]
     error?: string
+    demoUnread?: boolean
     motion?: MotionSpec[]
     zoom?: ImageZoom | null
     pictureSize?: PictureSize
@@ -96,6 +104,7 @@ const props = withDefaults(
   {
     saves: () => [],
     error: '',
+    demoUnread: false,
     motion: () => [],
     zoom: () => DEFAULT_TITLE_ZOOM,
     pictureSize: () => ({ ...PICTURE_SPACE }),
@@ -290,6 +299,13 @@ onBeforeUnmount(() => {
         >
       </div>
       <p v-if="error" class="lq-title-error" role="alert">{{ error }}</p>
+      <p
+        v-else-if="demoUnread && opened"
+        class="lq-title-error lq-title-unread"
+        role="alert"
+      >
+        {{ DEMO_UNREAD }}
+      </p>
       <div
         class="lq-title-buttons lq-title-dock"
         :class="{
@@ -487,6 +503,15 @@ onBeforeUnmount(() => {
   background: var(--lq-failure-soft);
   color: var(--lq-failure);
   font-size: 14px;
+}
+/* The demo's line comes up with the buttons. */
+.lq-title-unread {
+  opacity: 0;
+  animation: lq-title-fade 0.5s ease forwards;
+}
+.is-still .lq-title-unread {
+  opacity: 1;
+  animation: none;
 }
 /* The dock: one pane of frosted glass holding every choice. */
 .lq-title-dock {

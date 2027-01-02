@@ -22,6 +22,9 @@ export function installIdleShell(system: DesktopSystem): DesktopShell {
     openStore: () => Promise.resolve(false),
     onSteamOverlay: () => () => undefined,
     saves: localStorage,
+    // No demo, unless a spec put one in the page's storage under `demo:`.
+    demoProgress: { getItem: (key) => localStorage.getItem(`demo:${key}`) },
+    keepSetting: () => undefined,
     note: () => undefined,
   }
   window.desktopShell = shell

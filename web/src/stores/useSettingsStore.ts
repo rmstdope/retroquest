@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import { LANTERN_TEXT_SCALE, type LanternTextSize } from '@/lantern/tokens'
 import { appStorage } from '@/storage/appStorage'
+import { SETTINGS_KEY } from '@/storage/saveKeys'
 
 /**
  * Player settings for the Lantern UI, saved in the browser's storage (`appStorage`).
@@ -28,7 +29,7 @@ export interface Settings {
   menuClicks: boolean
 }
 
-export const SETTINGS_STORAGE_KEY = 'retroquest_settings'
+export const SETTINGS_STORAGE_KEY = SETTINGS_KEY
 
 /** Mute flag written by useMusic before settings existed. */
 export const LEGACY_MUTED_KEY = 'retroquest_music_muted'

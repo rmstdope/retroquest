@@ -4,10 +4,21 @@
  * player's computers; settings, the belt and the rest stay in the browser's
  * storage of this computer. The web game keeps everything in its browser's
  * storage, as before.
+ *
+ * The demo also keeps a copy of its settings for the full game, which takes
+ * them over the first time it opens.
  */
+import { isDemo } from '../demo'
 import { setAppStorage, type AppStorage } from '../storage/appStorage'
-import { isSaveKey, SAVE_GROUPS } from '../storage/saveKeys'
-import { desktopShell } from './shell'
+import {
+  isSaveKey,
+  SAVE_GROUPS,
+  SHARED_SETTING_KEYS,
+} from '../storage/saveKeys'
+import { desktopShell, type DesktopShell } from './shell'
+
+/** Kept once the full game has had its one chance at the demo's settings. */
+const SETTINGS_TAKEN_KEY = 'retroquest_demo_settings_taken'
 
 /** Storage that sends the save keys to `files` and every other key to `local`. */
 export function desktopStorage(
@@ -71,6 +82,64 @@ function undo(files: AppStorage, written: readonly string[]): void {
 }
 
 /**
+ * The full game's first start: with no settings of its own, it takes over
+ * those the demo kept. Later starts take nothing. A setting that cannot be
+ * read is left as it is, and nothing is said.
+ */
+function takeDemoSettings(
+  local: AppStorage,
+  demo: Pick<AppStorage, 'getItem'>,
+): void {
+  try {
+    if (local.getItem(SETTINGS_TAKEN_KEY) !== null) return
+    local.setItem(SETTINGS_TAKEN_KEY, 'yes')
+    if (SHARED_SETTING_KEYS.some((key) => local.getItem(key) !== null)) return
+  } catch (error) {
+    console.error(error)
+    return
+  }
+  for (const key of SHARED_SETTING_KEYS) {
+    try {
+      const value = demo.getItem(key)
+      if (value !== null) local.setItem(key, value)
+    } catch (error) {
+      console.error(error)
+    }
+  }
+}
+
+/**
+ * Copy the demo's setting `key`, as `value` reads it, to where the full game
+ * reads it; best effort.
+ */
+function copySetting(
+  shell: DesktopShell,
+  key: string,
+  value: () => string | null,
+): void {
+  try {
+    const kept = value()
+    if (kept !== null) shell.keepSetting(key, kept)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+/** The demo's storage: `storage`, with every change of a setting copied. */
+function copyingSettings(storage: AppStorage, shell: DesktopShell): AppStorage {
+  for (const key of SHARED_SETTING_KEYS)
+    copySetting(shell, key, () => storage.getItem(key))
+  return {
+    ...storage,
+    setItem: (key: string, value: string): void => {
+      storage.setItem(key, value)
+      if (SHARED_SETTING_KEYS.includes(key))
+        copySetting(shell, key, () => value)
+    },
+  }
+}
+
+/**
  * In the desktop game, move the saves into their files and keep them there
  * from now on; in a browser, change nothing. Called once, before the game
  * starts.
@@ -81,5 +150,11 @@ export function installDesktopSaves(
   const shell = desktopShell()
   if (!shell) return
   moveSavesToFiles(shell.saves, local)
-  setAppStorage(desktopStorage(shell.saves, local))
+  const storage = desktopStorage(shell.saves, local)
+  if (isDemo()) {
+    setAppStorage(copyingSettings(storage, shell))
+    return
+  }
+  takeDemoSettings(local, shell.demoProgress)
+  setAppStorage(storage)
 }

@@ -25,6 +25,7 @@ into place:
 | `retroquest_autosave.json` | the autosave, written each time the player walks into a room |
 
 Only the saves are there. The settings, the belt and the window's size stay on each computer.
+
 The first start of a build with this folder moves any saves an older build kept into it.
 The code is in `web/src/desktop/saveFiles.ts` (the folder and the files) and
 `web/src/desktop/desktopStorage.ts` (which keys go there). The folder's name comes from the
@@ -32,6 +33,14 @@ game's name (`GAME_NAME`), so renaming the game moves the folder, and this page 
 must change with it.
 
 The web game is not part of this: its saves stay in its browser.
+
+## The demo's saves
+
+The demo keeps its saves the same way in a folder of its own (`Tales of Twinmoor Demo/saves/`), and
+a copy of its settings and tutorial switch in `Tales of Twinmoor Demo/settings/`. The full game
+reads both on the same computer and never changes them: it offers the demo's saves beside its own,
+and takes the settings over the first time it opens with none of its own
+(`web/src/desktop/demoFiles.ts`).
 
 ## What to enter in Steamworks
 

@@ -17,6 +17,20 @@ export const NAMED_KEY = 'retroquest_named_saves'
 /** The autosave: its data, details and story in one, so it is written whole or not at all. */
 export const AUTOSAVE_KEY = 'retroquest_autosave'
 
+/** The player's settings (look, text size, volumes, motion, menu clicks). */
+export const SETTINGS_KEY = 'retroquest_settings'
+/** Whether the tutorial is on. */
+export const TUTORIAL_KEY = 'retroquest_tutorial'
+
+/**
+ * The settings the demo hands on to the full game, which takes them over the
+ * first time it opens.
+ */
+export const SHARED_SETTING_KEYS: readonly string[] = [
+  SETTINGS_KEY,
+  TUTORIAL_KEY,
+]
+
 /**
  * The save keys, in the groups that hold one save between them: the quick
  * save's data, details and story belong together, and must never be mixed

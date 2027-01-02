@@ -25,6 +25,7 @@ describe('SaveLoadDialog', () => {
   let wrapper: VueWrapper | undefined
   let slots: SaveSlot[]
   let named: SaveSlot[]
+  let demo: { cards: SaveSlot[]; unreadable: boolean }
 
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -38,6 +39,8 @@ describe('SaveLoadDialog', () => {
       room: 'Village Square',
     })
     vi.spyOn(game, 'getAutosave').mockReturnValue(null)
+    demo = { cards: [], unreadable: false }
+    vi.spyOn(game, 'getDemoSaves').mockImplementation(() => demo)
     vi.spyOn(game, 'saveToSlot').mockImplementation((n: number) => {
       slots[n - 1] = slot(n, true)
       return true
@@ -740,5 +743,100 @@ describe('SaveLoadDialog', () => {
         /\. Made by an older version · can't be loaded$/,
       )
     })
+  })
+
+  describe("the demo's saves", () => {
+    const finished: SaveSlot = {
+      slot: -2,
+      act: 'Act 1',
+      room: 'Act I complete',
+      timestamp: '2026-10-18T21:14:00.000Z',
+      quests: { completed: 11, total: 11 },
+      demo: true,
+      finished: true,
+    }
+    const first: SaveSlot = {
+      slot: 1,
+      act: 'Act 1',
+      room: "Blacksmith's Forge",
+      timestamp: '2026-10-17T20:02:00.000Z',
+      quests: null,
+      demo: true,
+    }
+
+    /** The headings of the window's groups, top to bottom. */
+    const headings = (w: VueWrapper): string[] =>
+      w.findAll('h3').map((h) => h.text())
+
+    it('come last, under their own heading', () => {
+      named = [{ ...slot(-1, true), name: 'mine' }]
+      demo.cards = [finished, first]
+      const w = mountDialog('load')
+
+      expect(headings(w)).toEqual(['Saves you named', 'From the demo'])
+      const cards = w.findAll('ul').at(-1)!.findAll('.lq-slot')
+      expect(cards.map((c) => c.get('.lq-slot-badge').text())).toEqual([
+        'A',
+        '1',
+      ])
+      expect(cards[0].get('.lq-slot-act').text()).toBe('Autosave')
+      expect(cards[0].get('.lq-slot-room').text()).toBe('Act I complete')
+      expect(cards[1].text()).not.toContain('From the demo')
+    })
+
+    it('are told apart from the own saves by a screen reader', () => {
+      demo.cards = [first]
+      const w = mountDialog('load')
+
+      const labels = w
+        .findAll('.lq-slot-btn')
+        .map((b) => b.attributes('aria-label'))
+      expect(labels.at(-1)).toContain('Load slot 1 from the demo:')
+      expect(labels.filter((l) => l?.includes('from the demo'))).toHaveLength(1)
+      expect(w.findAll('ul').at(-1)!.attributes('aria-label')).toBe(
+        'From the demo',
+      )
+    })
+
+    it('load as the demo card they are', async () => {
+      demo.cards = [first]
+      const w = mountDialog('load')
+
+      await w.findAll('.lq-slot-btn').at(-1)!.trigger('click')
+      expect(w.get('.lq-ask').attributes('aria-label')).toBe(
+        'Load slot 1 from the demo',
+      )
+      await w.get('.lq-ask-ok').trigger('click')
+
+      expect(useGameStore().loadSave).toHaveBeenCalledWith(first)
+    })
+
+    it('are never offered to be saved over', () => {
+      demo = { cards: [first], unreadable: true }
+      const w = mountDialog('save')
+
+      expect(headings(w)).toEqual([])
+      expect(w.text()).not.toContain('demo')
+    })
+
+    it('say nothing when there are none', () => {
+      const w = mountDialog('load')
+
+      expect(headings(w)).toEqual([])
+    })
+
+    it.each([[[]], [[first]]])(
+      'say under the heading that something could not be read',
+      (cards: SaveSlot[]) => {
+        demo = { cards, unreadable: true }
+        const w = mountDialog('load')
+
+        expect(headings(w)).toEqual(['From the demo'])
+        expect(w.get('h3 + p').text()).toBe(
+          "The demo's progress could not be read.",
+        )
+        expect(w.findAll('.lq-slot')).toHaveLength(9 + cards.length)
+      },
+    )
   })
 })

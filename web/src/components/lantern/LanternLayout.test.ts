@@ -673,6 +673,40 @@ describe('LanternLayout', () => {
     expect(wrapper.find('.lq-chapter-button').exists()).toBe(false)
   })
 
+  it.each([
+    ['with no save of its own', [], true],
+    [
+      'with a save of its own',
+      [
+        {
+          slot: 1,
+          act: 'Act 2',
+          room: 'The Old Mill',
+          timestamp: '2026-11-03T21:14:00',
+          quests: null,
+        },
+      ],
+      false,
+    ],
+  ])(
+    "tells on the title that the demo's progress cannot be read only %s",
+    async (_when, slots, told) => {
+      wrapper = mount(LanternLayout, { attachTo: document.body })
+      const game = useGameStore()
+      vi.spyOn(game, 'getSaveSlots').mockReturnValue(slots)
+      vi.spyOn(game, 'getDemoSaves').mockReturnValue({
+        cards: [],
+        unreadable: true,
+      })
+      game.showTitle = true
+      await flushPromises()
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift' }))
+      await flushPromises()
+
+      expect(wrapper.text().includes("The demo's progress")).toBe(told)
+    },
+  )
+
   it('Continue offers the autosave when it is the newest, and says it is the autosave', async () => {
     wrapper = mount(LanternLayout, { attachTo: document.body })
     const game = useGameStore()

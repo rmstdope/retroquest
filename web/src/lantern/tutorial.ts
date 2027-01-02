@@ -9,6 +9,7 @@
  * Things and ways out are named by the ids of their areas in the room's
  * picture (`roomAreas`), so no act class is imported.
  */
+import { TUTORIAL_KEY } from '@/storage/saveKeys'
 import type { BeltList } from './belt'
 import { figurelessAreas, outlineOr } from './roomAreas'
 import type { TutorialGate } from './tutorialGate'
@@ -56,7 +57,7 @@ export const DREAM_ROOM = 'The Dream'
 export const COTTAGE_ROOM = "Elior's Cottage"
 
 /** The stored on/off choice; anything but `off` is on. */
-export const TUTORIAL_STORAGE_KEY = 'retroquest_tutorial'
+export const TUTORIAL_STORAGE_KEY = TUTORIAL_KEY
 /** The stored value that turns the tutorial off. */
 export const TUTORIAL_OFF = 'off'
 

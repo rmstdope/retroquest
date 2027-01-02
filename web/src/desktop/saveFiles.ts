@@ -29,15 +29,30 @@ function saveFile(folder: string, key: string): string {
   return join(folder, `${key}.json`)
 }
 
-/** The save kept under `key`, or null when there is none. */
-export function readSaveFile(folder: string, key: string): string | null {
-  const file = saveFile(folder, key)
+/** What `file` holds, or null when there is no such file. */
+export function readIfThere(file: string): string | null {
   try {
     return readFileSync(file, 'utf8')
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
     throw error
   }
+}
+
+/** The save kept under `key`, or null when there is none. */
+export function readSaveFile(folder: string, key: string): string | null {
+  return readIfThere(saveFile(folder, key))
+}
+
+/**
+ * Write `value` to `file` in `folder`, beside it first and renamed into place,
+ * so the file is always whole.
+ */
+export function writeWhole(folder: string, file: string, value: string): void {
+  mkdirSync(folder, { recursive: true })
+  const partial = `${file}.tmp`
+  writeFileSync(partial, value, 'utf8')
+  renameSync(partial, file)
 }
 
 /**
@@ -49,11 +64,7 @@ export function writeSaveFile(
   key: string,
   value: string,
 ): void {
-  const file = saveFile(folder, key)
-  mkdirSync(folder, { recursive: true })
-  const partial = `${file}.tmp`
-  writeFileSync(partial, value, 'utf8')
-  renameSync(partial, file)
+  writeWhole(folder, saveFile(folder, key), value)
 }
 
 /** Remove the save kept under `key`; none there is no failure. */
@@ -66,7 +77,7 @@ export type SaveReply =
   { ok: true; value?: string | null } | { ok: false; error: string }
 
 /** Something that tells of its events, as Electron's `ipcMain` does. */
-interface Emitter {
+export interface Emitter {
   on(
     event: string,
     listener: (event: { returnValue: unknown }, ...args: unknown[]) => void,
@@ -74,7 +85,7 @@ interface Emitter {
 }
 
 /** The reply for `act`: its result, or the failure it threw. */
-function reply(act: () => string | null | void): SaveReply {
+export function reply(act: () => string | null | void): SaveReply {
   try {
     const value = act()
     return value === undefined ? { ok: true } : { ok: true, value }
@@ -84,7 +95,7 @@ function reply(act: () => string | null | void): SaveReply {
 }
 
 /** The text `value` must be, or a throw. */
-function text(value: unknown): string {
+export function text(value: unknown): string {
   if (typeof value !== 'string') throw new Error('A save must be text')
   return value
 }

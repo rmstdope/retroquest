@@ -57,22 +57,36 @@ export interface SaveSource {
   getQuickSave: () => SaveSlot | null
   getSaveSlots: () => SaveSlot[]
   getNamedSaves: () => SaveSlot[]
+  getDemoSaves: () => { cards: SaveSlot[]; unreadable: boolean }
 }
+
+/** What marks progress that was made in the demo. */
+export const FROM_THE_DEMO = 'From the demo'
+
+/** What is said when some, or all, of the demo's saves cannot be read. */
+export const DEMO_UNREAD = "The demo's progress could not be read."
 
 /**
  * The saves offered for loading, in the order they are listed: the autosave
- * and the quick save when there is one, every slot, then the named saves.
+ * and the quick save when there is one, every slot, then the named saves, and
+ * last the demo's.
  */
 export function loadableSaves(source: SaveSource): SaveSlot[] {
   const own = [source.getAutosave(), source.getQuickSave()].filter(
     (card) => card !== null,
   )
-  return [...own, ...source.getSaveSlots(), ...source.getNamedSaves()]
+  return [
+    ...own,
+    ...source.getSaveSlots(),
+    ...source.getNamedSaves(),
+    ...source.getDemoSaves().cards,
+  ]
 }
 
 /** What identifies a card in the list: its name for a named save, else its slot number. */
 export function cardKey(card: SaveSlot): string | number {
-  return saveKind(card) === 'named' ? `name:${card.name}` : card.slot
+  const key = saveKind(card) === 'named' ? `name:${card.name}` : card.slot
+  return card.demo ? `demo:${key}` : key
 }
 
 /**
@@ -125,14 +139,21 @@ export interface ContinueCard {
  * "Act II · Yesterday · 21:14"; for a demo played to its end, only when it was
  * saved. A named save starts the line with its name, or
  * is titled by it when it has no place; a quick save with no place is "Quick
- * save". The autosave starts the line with "Autosave".
+ * save". The autosave starts the line with "Autosave". A save from the demo
+ * says "From the demo" there instead, and keeps a name after it.
  */
 export function continueCard(card: SaveSlot, now = new Date()): ContinueCard {
   const { tag, headline } = saveFacts(card)
   const title = card.room ?? card.name ?? headline
-  if (card.finished) return { title, line: savedWhen(card.timestamp, now) }
+  const from = card.demo ? FROM_THE_DEMO : null
+  const name = card.room === null ? null : card.name
+  if (card.finished) {
+    const line = [from, savedWhen(card.timestamp, now)]
+    return { title, line: line.filter(Boolean).join(' · ') }
+  }
   const line = [
-    tag || (card.room === null ? null : card.name),
+    from,
+    card.demo ? name : tag || name,
     actLabel(card.act),
     savedWhen(card.timestamp, now),
   ]

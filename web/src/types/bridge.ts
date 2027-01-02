@@ -37,6 +37,8 @@ export interface SaveSlot {
   outdated?: boolean
   /** True for a demo played to its end; `room` then says so. */
   finished?: boolean
+  /** True for a save the demo on this computer made; the full game only reads it. */
+  demo?: boolean
 }
 
 /** Direction → destination room name. */

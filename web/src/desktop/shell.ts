@@ -48,6 +48,17 @@ export interface DesktopShell {
    */
   readonly saves: AppStorage
   /**
+   * What the demo on this computer has kept, its saves and its settings, for
+   * the full game to read; null for what is not there, a throw for what cannot
+   * be read. Never written through.
+   */
+  readonly demoProgress: Pick<AppStorage, 'getItem'>
+  /**
+   * Keep a copy of a setting for the full game to take over (the demo). A
+   * failure throws.
+   */
+  keepSetting(key: string, value: string): void
+  /**
    * Tell the game's shell what the player has reached; the Steam copy counts
    * it toward its achievements, any other copy ignores it.
    */

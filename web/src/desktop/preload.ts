@@ -49,6 +49,10 @@ const shell: DesktopShell = {
   onSteamOverlay: (heard) =>
     listen(CHANNELS.steamOverlay, (open) => heard(open === true)),
   saves,
+  demoProgress: { getItem: (key) => askSaves(CHANNELS.demoRead, key) },
+  keepSetting: (key, value) => {
+    askSaves(CHANNELS.settingKeep, key, value)
+  },
   note: (progress) => ipcRenderer.send(CHANNELS.progress, progress),
 }
 

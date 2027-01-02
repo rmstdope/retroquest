@@ -169,7 +169,7 @@ import StoryNameMenu from './StoryNameMenu.vue'
 import StoryTurn from './StoryTurn.vue'
 import TitlePage from './TitlePage.vue'
 import TurnPage from './TurnPage.vue'
-import { loadableSaves, newestLoadable } from '@/lantern/saveCard'
+import { filled, loadableSaves, newestLoadable } from '@/lantern/saveCard'
 import type { SaveSlot } from '@/types/bridge'
 
 /**
@@ -3049,13 +3049,19 @@ const titlePage = ref<InstanceType<typeof TitlePage> | null>(null)
 const titleLoad = ref(false)
 /** The saves the title page offers (autosave, quick save, slots, named saves), read each time it opens. */
 const titleSaves = ref<SaveSlot[]>([])
+/** The title page says the demo's progress cannot be read: only until there is a save of one's own. */
+const demoUnread = ref(false)
 watch(
   () => game.showTitle,
   (shown) => {
     titleLoad.value = false
     if (!shown) return
+    demoUnread.value = false
     try {
       titleSaves.value = loadableSaves(game)
+      demoUnread.value =
+        game.getDemoSaves().unreadable &&
+        !titleSaves.value.some((card) => !card.demo && filled(card))
     } catch {
       // Saves that cannot be read count as none: the title page offers Start.
       titleSaves.value = []
@@ -3578,6 +3584,7 @@ watch(namesBlocked, (blocked) => {
           ref="titlePage"
           :saves="titleSaves"
           :error="game.titleLoadError"
+          :demo-unread="demoUnread"
           :motion="game.titleMotion"
           :zoom="game.titleZoom"
           :picture-size="game.titlePictureSize"

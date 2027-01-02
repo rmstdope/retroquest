@@ -46,7 +46,7 @@ The first run of each downloads Electron for that platform. To play a packaged c
 
 #### The demo
 
-The demo holds Act I only, is named **Tales of Twinmoor Demo**, keeps its own saves and ends on a page that opens the full game's store page in Steam. `npm run demo --prefix web` builds and starts it; `npm run demo:mac` and `npm run demo:windows` package it into a `Tales of Twinmoor Demo` folder beside the full game's. Its Steam copy needs both the demo's own App ID and the full game's, and is refused without the second:
+The demo holds Act I only, is named **Tales of Twinmoor Demo**, keeps its own saves and ends on a page that opens the full game's store page in Steam. The full game on the same computer offers the demo's saves beside its own and goes on from them. `npm run demo --prefix web` builds and starts it; `npm run demo:mac` and `npm run demo:windows` package it into a `Tales of Twinmoor Demo` folder beside the full game's. Its Steam copy needs both the demo's own App ID and the full game's, and is refused without the second:
 
 ```bash
 STEAM_APP_ID=<the demo's App ID> FULL_GAME_STEAM_APP_ID=<the full game's App ID> npm run demo:mac --prefix web

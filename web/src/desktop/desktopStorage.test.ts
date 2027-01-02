@@ -1,7 +1,9 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   appStorage,
   createMemoryStorage,
+  setAppStorage,
   type AppStorage,
 } from '@/storage/appStorage'
 import {
@@ -9,8 +11,12 @@ import {
   QUICK_KEY,
   QUICK_META_KEY,
   QUICK_STORY_KEY,
+  SETTINGS_KEY,
   SLOTS_KEY,
+  TUTORIAL_KEY,
 } from '@/storage/saveKeys'
+import { fakeShell } from '@/testing/fakeShell'
+import * as demo from '@/demo'
 import {
   desktopStorage,
   installDesktopSaves,
@@ -185,5 +191,113 @@ describe('installDesktopSaves', () => {
     expect(files.getItem(NAMED_KEY)).toBe('named')
     expect(files.getItem(QUICK_KEY)).toBe('data')
     expect(local.getItem('retroquest_belt')).toBe('belt')
+  })
+})
+
+describe("the demo's settings", () => {
+  afterEach(() => {
+    delete window.desktopShell
+    setAppStorage(null)
+    vi.restoreAllMocks()
+  })
+
+  /** A desktop shell whose demo kept `kept`. */
+  function withDemo(kept: Record<string, string>) {
+    const { shell } = fakeShell()
+    for (const [key, value] of Object.entries(kept))
+      shell.demoProgress.setItem(key, value)
+    return shell
+  }
+
+  it('are taken over the first time the full game opens with none of its own', () => {
+    withDemo({ [SETTINGS_KEY]: 'loud', [TUTORIAL_KEY]: 'off' })
+    const local = createMemoryStorage()
+
+    installDesktopSaves(local)
+
+    expect(appStorage.getItem(SETTINGS_KEY)).toBe('loud')
+    expect(appStorage.getItem(TUTORIAL_KEY)).toBe('off')
+  })
+
+  it("leave the full game's own settings alone", () => {
+    withDemo({ [SETTINGS_KEY]: 'loud', [TUTORIAL_KEY]: 'off' })
+    const local = createMemoryStorage()
+    local.setItem(TUTORIAL_KEY, 'on')
+
+    installDesktopSaves(local)
+
+    expect(local.getItem(SETTINGS_KEY)).toBeNull()
+    expect(local.getItem(TUTORIAL_KEY)).toBe('on')
+  })
+
+  it('are not taken at a later start, whether or not there was a demo', () => {
+    const shell = withDemo({})
+    const local = createMemoryStorage()
+    installDesktopSaves(local)
+    shell.demoProgress.setItem(SETTINGS_KEY, 'loud')
+
+    installDesktopSaves(local)
+
+    expect(local.getItem(SETTINGS_KEY)).toBeNull()
+  })
+
+  it('are left standard, saying nothing, when they cannot be read', () => {
+    const shell = withDemo({})
+    shell.demoProgress = {
+      ...createMemoryStorage(),
+      getItem: () => {
+        throw new Error('blocked')
+      },
+    }
+    const local = createMemoryStorage()
+
+    expect(() => installDesktopSaves(local)).not.toThrow()
+    expect(local.getItem(SETTINGS_KEY)).toBeNull()
+  })
+
+  it('are copied by the demo, what it has and what it changes', () => {
+    vi.spyOn(demo, 'isDemo').mockReturnValue(true)
+    const shell = withDemo({})
+    const local = createMemoryStorage()
+    local.setItem(SETTINGS_KEY, 'before')
+
+    installDesktopSaves(local)
+    appStorage.setItem(TUTORIAL_KEY, 'off')
+    appStorage.setItem(SLOTS_KEY, 'slots')
+
+    expect(shell.keepSetting.mock.calls).toEqual([
+      [SETTINGS_KEY, 'before'],
+      [TUTORIAL_KEY, 'off'],
+    ])
+    expect(local.getItem(TUTORIAL_KEY)).toBe('off')
+  })
+
+  it('do not stop the demo when they cannot be read at its start', () => {
+    vi.spyOn(demo, 'isDemo').mockReturnValue(true)
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    withDemo({})
+    const local: AppStorage = {
+      ...createMemoryStorage(),
+      getItem: () => {
+        throw new Error('blocked')
+      },
+    }
+
+    expect(() => installDesktopSaves(local)).not.toThrow()
+  })
+
+  it('stay in the demo when the copy fails', () => {
+    vi.spyOn(demo, 'isDemo').mockReturnValue(true)
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const shell = withDemo({})
+    shell.keepSetting.mockImplementation(() => {
+      throw new Error('disk full')
+    })
+    const local = createMemoryStorage()
+
+    installDesktopSaves(local)
+    appStorage.setItem(SETTINGS_KEY, 'loud')
+
+    expect(local.getItem(SETTINGS_KEY)).toBe('loud')
   })
 })
