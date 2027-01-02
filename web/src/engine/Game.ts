@@ -70,6 +70,11 @@ export class MemorySaveStorage implements SaveStorage {
 
 export interface GameOptions {
   saveStorage?: SaveStorage
+  /**
+   * The story has acts after the last one given (the demo): the last act
+   * closes with the words of an act that has a successor.
+   */
+  storyContinues?: boolean
 }
 
 /** The JSON a save holds. */
@@ -113,6 +118,7 @@ export class Game implements CommandTarget {
   /** Every class a save may contain: the engine's and each act's (`Act1.Bread`). */
   readonly registry: ClassRegistry
   private readonly saveStorage: SaveStorage
+  private readonly storyContinues: boolean
   /**
    * Each later act's rooms and quests as they were before its first start,
    * by act index, so every start of it begins from them however far an
@@ -120,8 +126,12 @@ export class Game implements CommandTarget {
    */
   private readonly untouchedActs: Partial<Record<number, SerializedGraph>> = {}
 
-  constructor(acts: Act[], { saveStorage }: GameOptions = {}) {
+  constructor(
+    acts: Act[],
+    { saveStorage, storyContinues = false }: GameOptions = {},
+  ) {
     this.acts = acts
+    this.storyContinues = storyContinues
     this.state = this.freshState(this.currentAct)
     this.commandParser = new CommandParser(this)
     this.saveStorage = saveStorage ?? new MemorySaveStorage()
@@ -288,7 +298,7 @@ export class Game implements CommandTarget {
   private sharedActCompleteWords(): string {
     const finished = ACT_NUMERALS[this.currentAct]
     const next = ACT_NUMERALS[this.currentAct + 1]
-    return this.runState === GameRunState.GameOver
+    return this.runState === GameRunState.GameOver && !this.storyContinues
       ? `Act ${finished} ends here, and the road ends with it.`
       : `Act ${finished} ends here.\n\n` + `The road goes on, into Act ${next}.`
   }

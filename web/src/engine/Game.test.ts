@@ -549,6 +549,25 @@ describe('Game', () => {
       expect(game.state.takeFiredSounds()).toEqual([])
     })
 
+    it('closes with the words of an act that has a successor when the story goes on elsewhere', () => {
+      const only = new Act({
+        name: 'Only',
+        rooms: basicRooms(),
+        quests: [],
+        musicFile: 'a.mp3',
+        musicInfo: 'A',
+      })
+      only.isCompleted = () => true
+      const game = new Game([only], { storyContinues: true })
+      game.newTurn()
+      game.newTurn()
+      game.newTurn()
+      expect(game.isGameOver()).toBe(true)
+      expect(game.getActCompleteText()).toBe(
+        'Act I ends here.\n\nThe road goes on, into Act II.',
+      )
+    })
+
     it('enters game over when the last act completes, staying in that act', () => {
       const only = new Act({
         name: 'Only',
