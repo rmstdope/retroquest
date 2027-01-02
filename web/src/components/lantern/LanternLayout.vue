@@ -105,7 +105,6 @@ import AreaPress from './AreaPress.vue'
 import PressRing from './PressRing.vue'
 import {
   ringActions,
-  visibleBox,
   type HandVerb,
   type RingEdges,
   type RingSubject,
@@ -115,6 +114,11 @@ import {
   captionPlace,
   type CaptionBeside,
 } from '@/lantern/captionPlace'
+import {
+  coversUp,
+  ringPlacement,
+  type RingPlacement,
+} from '@/lantern/pictureCovers'
 import AutosaveMark from './AutosaveMark.vue'
 import BeltOfPictures from './BeltOfPictures.vue'
 import HandStrip from './HandStrip.vue'
@@ -1796,36 +1800,34 @@ function pressOn(
   return action
 }
 
-/** Where a ring pressed at `at` (in the window) is drawn: in the part of the picture the typing box, phone plate and open bag leave, so no button, word or name hides under or lies on them (rq-aqlp, rq-o0fn). The open bag cuts the picture's whole width (`visibleBox`), so a low ring stands above it even where the bag is short and off to the side. A bag that is put away cuts nothing from a ring opened in the room. */
-function ringPlacement(
+/** The covers over the picture now (`OVER_PICTURE`), as a selector. */
+const coversNow = computed(() =>
+  coversUp({
+    typingBox: typingOpen.value,
+    phonePlate: phoneStage.value,
+    bag: !belt.away,
+  }),
+)
+
+/** Where a ring pressed at `at` (in the window) is drawn, clear of what covers the picture now (`ringPlacement`). */
+function placeRing(
   stage: DOMRect,
   at: { x: number; y: number },
-  from: 'room' | 'belt',
-): Pick<NonNullable<typeof ring.value>, 'at' | 'bounds' | 'layer'> {
-  const covers = [
-    ...(stageEl.value?.parentElement?.querySelectorAll<HTMLElement>(
-      from === 'belt' || !belt.away
-        ? '.lq-stage-box, .lq-phone-plate, .lq-belt-bar'
-        : '.lq-stage-box, .lq-phone-plate',
-    ) ?? []),
-  ].map((el) => el.getBoundingClientRect())
-  const seen = visibleBox(stage, covers)
-  return {
-    at: { x: at.x - seen.left, y: at.y - seen.top },
-    bounds: { w: seen.width, h: seen.height },
-    layer: {
-      left: seen.left - stage.left,
-      top: seen.top - stage.top,
-      width: seen.width,
-      height: seen.height,
-    },
-  }
+): RingPlacement {
+  const covers = coversNow.value
+    ? [
+        ...(stageEl.value?.parentElement?.querySelectorAll<HTMLElement>(
+          coversNow.value,
+        ) ?? []),
+      ].map((el) => el.getBoundingClientRect())
+    : []
+  return ringPlacement(stage, at, covers)
 }
 
-// The typing box coming or going moves the bag and changes how much of the
-// picture is seen, so an open ring is placed again (rq-l42n): round the spot
-// pressed, which on a bag ring moves up and down with the bag.
-watch(typingOpen, async () => {
+// A cover coming or going changes how much of the picture is seen, and the
+// typing box moves the bag too, so an open ring is placed again (rq-l42n): round
+// the spot pressed, which on a bag ring moves up and down with the bag.
+watch(coversNow, async () => {
   const open = ring.value
   const stage = stageEl.value?.getBoundingClientRect()
   if (!open || !stage) return
@@ -1844,7 +1846,7 @@ watch(typingOpen, async () => {
       : 0
   ring.value = {
     ...open,
-    ...ringPlacement(box, { x: spot.x, y: spot.y + bagRise }, open.from),
+    ...placeRing(box, { x: spot.x, y: spot.y + bagRise }),
   }
   // A bag ring's caption rises with it, to where the story's foot was: the story stays at its foot above it.
   if (open.from === 'belt') keepAtFoot()
@@ -1978,7 +1980,7 @@ function onAreaPress(
     ring.value = {
       thing,
       from: 'room',
-      ...ringPlacement(box, at, 'room'),
+      ...placeRing(box, at),
     }
   }
 }
@@ -2150,7 +2152,7 @@ function onBeltPress(picture: BeltPicture, at: { x: number; y: number }): void {
     ring.value = {
       thing: subjectOf(picture),
       from: 'belt',
-      ...ringPlacement(box, at, 'belt'),
+      ...placeRing(box, at),
     }
   }
 }
