@@ -16,6 +16,7 @@ import {
 } from 'electron'
 import { aboutPanel } from './aboutPanel'
 import { CHANNELS } from './channels'
+import { demoFolder, serveDemoFiles, serveSettingsCopy } from './demoFiles'
 import { openStorePage } from './storePage'
 import { serveProgress } from './serveProgress'
 import {
@@ -124,8 +125,12 @@ if (
     // The saves live in a folder of their own, for Steam Cloud to carry.
     serveSaveFiles(ipcMain, saveFolder(app.getPath('appData')))
     // The player's progress earns the Steam achievements, in the Steam copy.
-    // The demo earns none; it opens the full game's store page instead.
+    // The demo earns none; it opens the full game's store page instead, and
+    // keeps a copy of its settings for the full game, which reads them and
+    // the demo's saves.
+    const demo = demoFolder(app.getPath('appData'))
     if (__DEMO__) {
+      serveSettingsCopy(ipcMain, demo)
       ipcMain.handle(CHANNELS.openStore, () =>
         openStorePage(__FULL_GAME_APP_ID__, {
           getApplicationNameForProtocol: (url) =>
@@ -133,7 +138,10 @@ if (
           openExternal: (url) => shell.openExternal(url),
         }),
       )
-    } else serveProgress(ipcMain, steamClient)
+    } else {
+      serveProgress(ipcMain, steamClient)
+      serveDemoFiles(ipcMain, demo)
+    }
     const root = join(import.meta.dirname, '../dist')
     protocol.handle(APP_SCHEME, (request) => appFileResponse(root, request))
     // The packaged app's version is the game's; `npm run desktop` has no

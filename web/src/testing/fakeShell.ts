@@ -42,6 +42,8 @@ export function fakeShell({
       }
     },
     saves: createMemoryStorage(),
+    demoProgress: createMemoryStorage(),
+    keepSetting: vi.fn(),
     note: vi.fn(),
   } satisfies DesktopShell
   window.desktopShell = shell

@@ -11,5 +11,7 @@ export const CHANNELS = {
   saveWrite: 'save-write',
   saveRemove: 'save-remove',
   progress: 'progress',
+  demoRead: 'demo-read',
+  settingKeep: 'setting-keep',
   steamOverlay: 'steam-overlay',
 } as const
