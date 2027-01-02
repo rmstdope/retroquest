@@ -5,7 +5,9 @@ import { useGameStore } from '@/stores/useGameStore'
 import {
   actLabel,
   cardKey,
+  DEMO_UNREAD,
   filled,
+  FROM_THE_DEMO,
   loadableSaves,
   newestLoadable,
   oldestFilled,
@@ -35,6 +37,8 @@ import { saveWords } from '@/desktop/saveWords'
  * When loading, the saves the player made under a name (`save <name>`) follow
  * the slots under "Saves you named", newest first, as cards with a pencil
  * mark, the name as the headline and the same details; they load like a slot.
+ * Last come the saves of the demo on this computer, under "From the demo",
+ * and under that heading a line when some of them cannot be read.
  * Opened from the title page (`fromTitle`) no game is in play, so a picked
  * save loads at once, with no question, and a failed load stays here with
  * the engine's line.
@@ -74,23 +78,50 @@ const loadable = computed<SaveSlot[]>(() => {
   return saving.value ? [] : loadableSaves(game)
 })
 
+/** The demo's saves that cannot all be read; never said when saving. */
+const demoUnread = computed(() => {
+  void version.value
+  return !saving.value && game.getDemoSaves().unreadable
+})
+
 /** The cards above the named saves: the slots, after the game's own saves when loading. */
 const cards = computed<SaveSlot[]>(() => {
   void version.value
   return saving.value
     ? game.getSaveSlots()
-    : loadable.value.filter((card) => saveKind(card) !== 'named')
+    : loadable.value.filter((card) => !card.demo && saveKind(card) !== 'named')
 })
 
 /** The named saves, newest first; none when saving (a name is typed). */
 const namedCards = computed<SaveSlot[]>(() =>
-  loadable.value.filter((card) => saveKind(card) === 'named'),
+  loadable.value.filter((card) => !card.demo && saveKind(card) === 'named'),
+)
+
+const demoCards = computed<SaveSlot[]>(() =>
+  loadable.value.filter((card) => card.demo),
 )
 
 const groups = computed(() => [
-  { id: 'slots', heading: '', cards: cards.value },
+  { id: 'slots', heading: '', note: '', cards: cards.value },
   ...(namedCards.value.length > 0
-    ? [{ id: 'named', heading: NAMED_HEADING, cards: namedCards.value }]
+    ? [
+        {
+          id: 'named',
+          heading: NAMED_HEADING,
+          note: '',
+          cards: namedCards.value,
+        },
+      ]
+    : []),
+  ...(demoCards.value.length > 0 || demoUnread.value
+    ? [
+        {
+          id: 'demo',
+          heading: FROM_THE_DEMO,
+          note: demoUnread.value ? DEMO_UNREAD : '',
+          cards: demoCards.value,
+        },
+      ]
     : []),
 ])
 
@@ -101,7 +132,7 @@ const startKey = computed<string | number | null>(() => {
     const start = empty ?? oldestFilled(cards.value)
     return start ? cardKey(start) : null
   }
-  const start = newestLoadable([...cards.value, ...namedCards.value])
+  const start = newestLoadable(loadable.value)
   return start ? cardKey(start) : null
 })
 
@@ -227,7 +258,11 @@ function confirm(card: SaveSlot): void {
   else load(card)
 }
 
-const slotName = (card: SaveSlot) => saveFacts(card).name(card)
+/** What the card is called, the demo's said to be the demo's. */
+const slotName = (card: SaveSlot) =>
+  card.demo
+    ? `${saveFacts(card).name(card)} from the demo`
+    : saveFacts(card).name(card)
 
 /** The card's name: what it does, then what the card shows (if known). */
 function cardLabel(card: SaveSlot): string {
@@ -281,7 +316,13 @@ const words = saveWords()
         <h3 v-if="group.heading" class="lq-named-heading">
           {{ group.heading }}
         </h3>
-        <ul class="lq-slots" :class="{ 'lq-named': group.id === 'named' }">
+        <p v-if="group.note" class="lq-save-error">{{ group.note }}</p>
+        <ul
+          v-if="group.cards.length > 0"
+          class="lq-slots"
+          :class="{ 'lq-named': group.id === 'named' }"
+          :aria-label="group.heading || undefined"
+        >
           <li
             v-for="card in group.cards"
             :key="cardKey(card)"

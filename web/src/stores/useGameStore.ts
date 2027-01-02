@@ -2064,7 +2064,8 @@ export const useGameStore = defineStore('game', () => {
 
   /** The demo's saves on this computer, and whether any cannot be read. */
   function getDemoSaves(): ReturnType<GameBridge['getDemoSaves']> {
-    return requireBridge().getDemoSaves()
+    // Asked of a window opened before the game started: there is nothing yet.
+    return bridge?.getDemoSaves() ?? { cards: [], unreadable: false }
   }
 
   /** The autosave as a card, or null when there is none. */
