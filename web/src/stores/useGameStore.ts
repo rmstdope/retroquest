@@ -1296,7 +1296,7 @@ export const useGameStore = defineStore('game', () => {
           !demoEnd.value && !showModal.value && b.controller.isAcceptingInput()
         dismissTitle()
       },
-      () => noteLoaded(result, text),
+      () => noteLoaded(result, text, goesOnToNextAct(save)),
     )
     return true
   }
@@ -1928,7 +1928,7 @@ export const useGameStore = defineStore('game', () => {
     }
     passInto(
       () => applyLoad(b, command, onward),
-      () => noteLoaded(result, text),
+      () => noteLoaded(result, text, onward),
     )
   }
 
@@ -1936,8 +1936,8 @@ export const useGameStore = defineStore('game', () => {
    * Tell of a load, but not over the demo's last page or an act's opening page,
    * which say enough.
    */
-  function noteLoaded(result: string, text: string): void {
-    if (!demoEnd.value && !showModal.value) showNotice(result, text)
+  function noteLoaded(result: string, text: string, onward: boolean): void {
+    if (!demoEnd.value && !onward) showNotice(result, text)
   }
 
   /** The saved game goes in, in the dark: the story, panels and dots are the save's. */
