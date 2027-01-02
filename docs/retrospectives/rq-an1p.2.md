@@ -1,33 +1,27 @@
-# rq-an1p.2 — retrospective
+# rq-an1p.2: an in-view check passed with a sliver of the card showing
 
-- **Implementer:** Cyclops
-- **Date:** 2027-01-02
-- **PR:** #1734
+## What happened
 
-## The Axis guard refused a `sed` edit with a pattern in it, and the gate's start command
+The acceptance said Load game opens with the ring on the newest save, scrolled to it.
+`e2e/fromDemo.spec.ts` checked the ringed card with `toBeInViewport()` and passed, though the
+dialog never scrolled. Verification found it: at 1280x800 41 of the card's 116 px showed, at
+1024x640 none.
 
-**What happened.** A command holding a `sed` edit (`^\(\s*\)…`) and two reads was refused twice
-with "Axis guard could not safely evaluate this call: Pattern syntax error near position 141:
-invalid range pattern". The message said not to work around it, so the producer asked the navigator
-and waited, about 19 minutes. The same work then went through Read and Edit. Later the
-`nohup … & echo $!` form that `produce-bead`, *Waiting, without ending your run*, gives for a long
-gate was refused ("Dynamic shell argument cannot be resolved safely"); a script file run with
-literal paths passed.
-**Why.** For the first, not established; the `sed` pattern is the likely cause. The second is the
-guard's command analysis, which refuses `$!` and `$?`.
-**Cost.** About 19 minutes waiting and one question to the navigator.
-**Prevent by.** In `produce-bead`, give the long-gate form as a script file plus
-`run_in_background`, with no shell variable on the command line, and say in the builders' notes to
-edit files with Edit rather than `sed`.
-**Seen before.** rq-6qia, rq-vf46, rq-x8ku.
+## Why
 
-## A test that played a whole act per case passed alone and timed out in the gate
+`toBeInViewport()` without a `ratio` passes when any part of the element is visible. The spec also
+ran at one window size with one demo save, so there was nothing to scroll.
 
-**What happened.** `useGameStore.fromDemo.test.ts` played Act I to its end in each of three cases.
-Run by itself it passed; in the full run one case took 5.7 s and failed on the 5 s limit, so the
-gate ran twice.
-**Why.** The golden path was replayed in every case instead of once for the file.
-**Cost.** One full gate run.
-**Prevent by.** In a store test that needs a finished act, play it in `beforeAll` and copy the
-saves into each case, as that file now does.
-**Seen before.** none found
+## Cost
+
+A failed verification, a P0 rework pass and a second pull request (#1735).
+
+## Prevent by
+
+A spec proving that something is scrolled to uses `toBeInViewport({ ratio: 1 })`, at a window
+size and with enough content that it fails without the scroll. Run it once with the scroll
+removed.
+
+## Seen before
+
+No.
