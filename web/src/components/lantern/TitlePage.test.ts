@@ -733,3 +733,40 @@ describe('TitlePage in the desktop game', () => {
     w.unmount()
   })
 })
+
+describe("TitlePage when the demo's progress cannot be read", () => {
+  const LINE = "The demo's progress could not be read."
+
+  /** The page, told so, before and after the press that brings the menu. */
+  function mountUnread(error = '') {
+    setActivePinia(createPinia())
+    return mount(TitlePage, {
+      props: { demoUnread: true, error },
+      attachTo: document.body,
+    })
+  }
+
+  it('says so once the buttons are up, and offers Start as usual', async () => {
+    const w = mountUnread()
+    expect(w.find('[role="alert"]').exists()).toBe(false)
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift' }))
+    await flushPromises()
+
+    expect(w.get('[role="alert"]').text()).toBe(LINE)
+    expect(w.find('.lq-title-start').exists()).toBe(true)
+    w.unmount()
+  })
+
+  it('gives way to the reason a load failed', async () => {
+    const w = mountUnread('Failed to load game.')
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift' }))
+    await flushPromises()
+
+    expect(w.findAll('[role="alert"]').map((a) => a.text())).toEqual([
+      'Failed to load game.',
+    ])
+    w.unmount()
+  })
+})
