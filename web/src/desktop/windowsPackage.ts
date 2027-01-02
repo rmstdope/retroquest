@@ -7,6 +7,10 @@
  * With `STEAM_APP_ID` set (`STEAM_APP_ID=<id> npm run desktop:windows`) the
  * package is the Steam copy: it carries Steam's library and the App ID, and
  * connects to Steam (`steam.ts`). Without it, the copy knows nothing of Steam.
+ *
+ * `npm run demo:windows` packages the demo instead (`--demo`), under the
+ * demo's name. Its web build and shell are made in `demo` mode; a Steam copy of
+ * it also needs `FULL_GAME_STEAM_APP_ID`, the store page it leads to.
  */
 import {
   cpSync,
@@ -20,7 +24,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { packager, type Options } from '@electron/packager'
 // With their extensions: `node` runs this file as it is.
-import { GAME_FULL_NAME, GAME_NAME } from '../engine/gameName.ts'
+import { DEMO_NAME, GAME_FULL_NAME, GAME_NAME } from '../engine/gameName.ts'
 import { SMALL_FOLDER } from '../lantern/pictureFiles.ts'
 import { AUTHOR, COPYRIGHT } from './gameCredits.ts'
 import { steamAppIdOf } from './steam.ts'
@@ -41,9 +45,13 @@ export interface SteamPackage {
 }
 
 /** What the program is called and what its Properties say, for `version`. */
-export function packagerOptions(version: string): Omit<Options, 'dir'> {
+export function packagerOptions(
+  version: string,
+  demo = false,
+): Omit<Options, 'dir'> {
+  const name = demo ? DEMO_NAME : GAME_NAME
   return {
-    name: GAME_NAME,
+    name,
     platform: 'win32',
     arch: 'x64',
     appVersion: version,
@@ -51,10 +59,10 @@ export function packagerOptions(version: string): Omit<Options, 'dir'> {
     appCopyright: COPYRIGHT,
     win32metadata: {
       CompanyName: AUTHOR,
-      FileDescription: GAME_FULL_NAME,
-      ProductName: GAME_FULL_NAME,
-      InternalName: GAME_NAME,
-      OriginalFilename: `${GAME_NAME}.exe`,
+      FileDescription: demo ? name : GAME_FULL_NAME,
+      ProductName: demo ? name : GAME_FULL_NAME,
+      InternalName: name,
+      OriginalFilename: `${name}.exe`,
     },
     asar: { unpack: STEAM_NATIVE_FILES },
     // The staged app is already exactly what runs: the shell's two built files
@@ -77,6 +85,7 @@ export function stageApp(
   stage: string,
   version: string,
   steam?: SteamPackage,
+  demo = false,
 ): void {
   rmSync(stage, { recursive: true, force: true })
   mkdirSync(join(stage, 'dist-desktop'), { recursive: true })
@@ -91,7 +100,7 @@ export function stageApp(
   writeFileSync(
     join(stage, 'package.json'),
     JSON.stringify({
-      name: 'tales-of-twinmoor',
+      name: demo ? 'tales-of-twinmoor-demo' : 'tales-of-twinmoor',
       version,
       type: 'module',
       main: 'dist-desktop/main.js',
@@ -126,6 +135,28 @@ export function steamPackageOf(
   return appId === null ? undefined : { appId, platform }
 }
 
+/** Whether this run packages the demo (`--demo`). */
+export function demoAsked(args: readonly string[] = process.argv): boolean {
+  return args.includes('--demo')
+}
+
+/**
+ * Refuses a Steam copy of the demo made without the full game's App ID
+ * (`fullGame`): its way to the store page would lead nowhere.
+ */
+export function checkDemo(
+  demo: boolean,
+  steam: SteamPackage | undefined,
+  fullGame: string | undefined,
+): void {
+  if (demo && steam && !fullGame?.trim()) {
+    throw new Error(
+      'A Steam copy of the demo needs FULL_GAME_STEAM_APP_ID, ' +
+        "the full game's App ID",
+    )
+  }
+}
+
 /** The `version` a `package.json` declares. */
 export function versionOf(manifest: string): string {
   return (JSON.parse(readFileSync(manifest, 'utf8')) as { version: string })
@@ -138,13 +169,17 @@ async function packageWindows(): Promise<string> {
   const work = join(web, 'dist-desktop/windows-work')
   const stage = join(work, 'app')
   const version = versionOf(join(web, 'package.json'))
-  const folder = join(web, 'dist-desktop/windows', GAME_NAME)
+  const demo = demoAsked()
+  const name = demo ? DEMO_NAME : GAME_NAME
+  const folder = join(web, 'dist-desktop/windows', name)
+  const steam = steamPackageOf('win64')
+  checkDemo(demo, steam, process.env.FULL_GAME_STEAM_APP_ID)
   try {
-    stageApp(web, stage, version, steamPackageOf('win64'))
+    stageApp(web, stage, version, steam, demo)
     const icon = join(work, 'icon.ico')
     writeFileSync(icon, await windowsIcon(join(web, 'desktop-icon/cover.jpg')))
     const [packed] = await packager({
-      ...packagerOptions(version),
+      ...packagerOptions(version, demo),
       dir: stage,
       out: work,
       icon,

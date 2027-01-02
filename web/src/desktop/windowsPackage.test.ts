@@ -11,7 +11,12 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-import { packagerOptions, stageApp } from './windowsPackage'
+import {
+  checkDemo,
+  demoAsked,
+  packagerOptions,
+  stageApp,
+} from './windowsPackage'
 
 const web = mkdtempSync(join(tmpdir(), 'rq-package-'))
 mkdirSync(join(web, 'dist'))
@@ -128,5 +133,37 @@ describe('stageApp', () => {
       'steam_api64.dll',
       'steamworksjs.win32-x64-msvc.node',
     ])
+  })
+})
+
+describe('the demo', () => {
+  it('is packaged under its own name', () => {
+    expect(packagerOptions('1.0.0', true)).toMatchObject({
+      name: 'Tales of Twinmoor Demo',
+      win32metadata: {
+        ProductName: 'Tales of Twinmoor Demo',
+        OriginalFilename: 'Tales of Twinmoor Demo.exe',
+      },
+    })
+    const stage = join(web, 'demo-stage')
+    stageApp(web, stage, '1.0.0', undefined, true)
+    expect(readFileSync(join(stage, 'package.json'), 'utf8')).toContain(
+      '"name":"tales-of-twinmoor-demo"',
+    )
+  })
+
+  it('is asked for with --demo', () => {
+    expect(demoAsked(['node', 'package.ts', '--demo'])).toBe(true)
+    expect(demoAsked(['node', 'package.ts'])).toBe(false)
+  })
+
+  it("needs the full game's App ID for its Steam copy", () => {
+    const steam = { appId: 480, platform: 'win64' as const }
+    expect(() => checkDemo(true, steam, undefined)).toThrow(
+      'FULL_GAME_STEAM_APP_ID',
+    )
+    expect(() => checkDemo(true, steam, '481')).not.toThrow()
+    expect(() => checkDemo(true, undefined, undefined)).not.toThrow()
+    expect(() => checkDemo(false, steam, undefined)).not.toThrow()
   })
 })

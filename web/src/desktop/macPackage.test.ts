@@ -25,3 +25,12 @@ describe('macPackagerOptions', () => {
     })
   })
 })
+
+describe('macPackagerOptions for the demo', () => {
+  it('is an app of its own', () => {
+    expect(macPackagerOptions('1.0.0', true)).toMatchObject({
+      name: 'Tales of Twinmoor Demo',
+      appBundleId: 'se.kurelid.talesoftwinmoor.demo',
+    })
+  })
+})
