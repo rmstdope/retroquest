@@ -11,3 +11,6 @@ declare const __APP_VERSION__: string
 
 /** True in the demo build (`--mode demo`), set by the Vite configs. */
 declare const __DEMO__: boolean
+
+/** The full game's Steam App ID in the demo's desktop shell, or null; set by `desktop.config.ts`. */
+declare const __FULL_GAME_APP_ID__: number | null

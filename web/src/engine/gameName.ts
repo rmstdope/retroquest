@@ -16,5 +16,8 @@ export const GAME_NAME = `${GAME_NAME_EYEBROW} ${GAME_NAME_WORDMARK}`
 /** The subtitle that follows the short name in the full name. */
 export const GAME_SUBTITLE = 'Wardens of the Dawn'
 
+/** What the demo is called on the computer: its window, Dock, app and save folder. */
+export const DEMO_NAME = `${GAME_NAME} Demo`
+
 /** The full name: the browser tab, the installed app and the title page for screen readers. */
 export const GAME_FULL_NAME = `${GAME_NAME}: ${GAME_SUBTITLE}`

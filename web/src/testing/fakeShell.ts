@@ -34,6 +34,7 @@ export function fakeShell({
       }
     },
     quit: vi.fn(),
+    openStore: vi.fn(() => Promise.resolve(false)),
     onSteamOverlay: (heard: (open: boolean) => void) => {
       heardOverlay.add(heard)
       return () => {
