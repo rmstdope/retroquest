@@ -78,7 +78,8 @@ function saveAndFinish(): void {
 .lq-finish-plain {
   flex: 1 1 140px;
   min-height: 48px;
-  padding: 0 16px;
+  /* Narrow sides: at 16px the longer label barely fits and wraps on Linux. */
+  padding: 0 8px;
   border-radius: var(--lq-radius);
   font: inherit;
   font-size: 15px;
