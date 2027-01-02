@@ -36,11 +36,19 @@ export class Grow extends Spell {
     this.description = new Grow().description
   }
 
-  /** Greens the field when cast at home; otherwise the plants answer. */
+  /**
+   * Greens the field when cast at home; elsewhere, and on a field already
+   * green, the plants answer.
+   */
   override castSpell(gameState: GameState): string {
     if (gameState.getStoryFlag(FLAG_ACT4_HOME_REACHED)) {
       return this.greenTheField(gameState)
     }
+    return this.nothingWaiting()
+  }
+
+  /** The plants' answer where there is nothing for the spell to do. */
+  private nothingWaiting(): string {
     return (
       'The grass at your feet stands a little taller. ' +
       'Nothing here was waiting for it.'
@@ -79,9 +87,13 @@ export class Grow extends Spell {
   /**
    * The last cast of the game: the field turns green, the chapel bell rings
    * a third time, Nyx says the refrain once, and the act ends on
-   * Grandmother's welcome.
+   * Grandmother's welcome. It happens once: on the green field of a loaded
+   * finished game the ending is not told again.
    */
   private greenTheField(gameState: GameState): string {
+    if (gameState.getStoryFlag(FLAG_ACT4_FIELD_GREEN)) {
+      return this.nothingWaiting()
+    }
     gameState.setStoryFlag(FLAG_ACT4_FIELD_GREEN, true)
     gameState.recordMoment(MOMENT_LORE_MOOR)
     return [

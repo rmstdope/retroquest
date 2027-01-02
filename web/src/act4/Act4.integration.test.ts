@@ -994,4 +994,19 @@ describe('Act 4 throne room', () => {
     game.handleInput('examine field')
     expect(game.getResultText()).toContain('Row after row of green leaves')
   })
+
+  it('does not play the ending again for grow on the green field', () => {
+    const finished = new Game([new Act4()])
+    executeCommands(finished, ACT4_GOLDEN_PATH)
+    const game = new Game([new Act4()])
+    game.loadSaveData(finished.toSaveData())
+
+    for (const command of ['cast grow', 'cast grow on field']) {
+      game.handleInput(command)
+      expect(game.getResultText(), command).not.toContain('Welcome home')
+      expect(game.getResultText(), command).toContain(
+        'Nothing here was waiting for it.',
+      )
+    }
+  })
 })
