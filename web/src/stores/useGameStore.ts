@@ -443,6 +443,8 @@ export const useGameStore = defineStore('game', () => {
   const ending = ref<{ text: string; saved: boolean } | null>(null)
   /** The demo's last page, after Act I: nothing is played any more. */
   const demoEnd = ref<DemoEnd | null>(null)
+  /** Play is over: the end screen or the demo's last page shows. */
+  const over = computed(() => !!ending.value || !!demoEnd.value)
 
   /** The running act's heading label ("Act I"), empty before an act has started. */
   const actLabel = ref('')
@@ -2353,6 +2355,7 @@ export const useGameStore = defineStore('game', () => {
     finishAsked,
     ending,
     demoEnd,
+    over,
     continueChapter,
     cancelFinish,
     finishGame,

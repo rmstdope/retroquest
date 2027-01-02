@@ -133,6 +133,7 @@ import type { ActionContext } from '@/lantern/actions'
 import type { AreaThing } from '@/lantern/areaThings'
 import AcquiredFlight from './AcquiredFlight.vue'
 import ChapterPage from './ChapterPage.vue'
+import DemoEndPage from './DemoEndPage.vue'
 import CompassPanel from './CompassPanel.vue'
 import BiggerMapDialog from './BiggerMapDialog.vue'
 import EndScreen from './EndScreen.vue'
@@ -609,7 +610,7 @@ function onBeltKey(event: KeyboardEvent): void {
   if (event.key !== 'b' && event.key !== 'B') return
   if (event.defaultPrevented || event.repeat) return
   if (event.ctrlKey || event.metaKey || event.altKey) return
-  if (!staged.value || dialogOpen() || ring.value || game.ending) return
+  if (!staged.value || dialogOpen() || ring.value || game.over) return
   if (tutorialBlocks(event.key)) return
   const target = event.target instanceof Element ? event.target : null
   if (target?.closest('input, textarea, select, [contenteditable]')) return
@@ -928,6 +929,7 @@ function dialogOpen(): boolean {
   return !!(
     game.showModal ||
     game.showTitle ||
+    game.demoEnd ||
     game.quitAsked ||
     game.shownQuest ||
     gameDialog.value ||
@@ -1658,7 +1660,7 @@ function namesBlocked(): boolean {
     !staged.value ||
     game.roomAreas.things.length === 0 ||
     scene.phase !== 'idle' ||
-    !!game.ending ||
+    game.over ||
     dialogOpen() ||
     !!ring.value
   )
@@ -2472,7 +2474,7 @@ function onJourneyKey(event: KeyboardEvent): void {
   if (event.ctrlKey || event.metaKey || event.altKey) return
   const target = event.target instanceof Element ? event.target : null
   if (target?.closest('input, textarea, select, [contenteditable]')) return
-  if (ring.value || game.ending || game.showModal || game.showTitle) return
+  if (ring.value || game.over || game.showModal || game.showTitle) return
   if (game.quitAsked || game.shownQuest || nameMenu.value) return
   if (feedback.open || tutorialBlocks(event.key)) return
   if (gameDialog.value === 'menu') {
@@ -2510,7 +2512,7 @@ watch(
       return
     }
     if (kind !== 'map') return
-    if (ring.value || game.ending || game.showModal || game.showTitle) return
+    if (ring.value || game.over || game.showModal || game.showTitle) return
     if (game.quitAsked || game.shownQuest || nameMenu.value) return
     if (gameDialog.value) return
     openJourney('map')
@@ -2624,7 +2626,7 @@ function onMenuKey(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
     if (tutorialBlocks(event.key)) return
     if (
-      game.ending ||
+      game.over ||
       turnPage.value ||
       dialogOpen() ||
       ring.value ||
@@ -2647,7 +2649,7 @@ function onMenuKey(event: KeyboardEvent): void {
  * same moment, so it shows the game as it looked at the press, and fills in when it is ready.
  */
 function openFeedback(): void {
-  if (game.showTitle || game.ending || turnPage.value) return
+  if (game.showTitle || game.over || turnPage.value) return
   if (feedback.open || quittingGame.value) return
   feedback.begin(captureScreen(rootEl.value ?? document.body))
 }
@@ -2844,7 +2846,7 @@ const tutorial = useTutorial({
     quittingGame.value ||
     game.showTitle ||
     game.showModal ||
-    !!game.ending ||
+    game.over ||
     passage.phase !== 'idle' ||
     // A change of scene and words told on the picture take the note down until they are over.
     scene.turn !== null ||
@@ -2963,7 +2965,7 @@ function startGame(): void {
 
 /** The first press on the fading screen only brings the new one up; a press on the title, the intro or the picture does nothing more. */
 const PASSAGE_ONLY_SKIPS =
-  '.lq-title-page, .lq-chapter-dialog, .lq-stage-picture'
+  '.lq-title-page, .lq-demo-end, .lq-chapter-dialog, .lq-stage-picture'
 
 /** Stop a press from reaching what is under it. */
 function swallow(event: Event): void {
@@ -3173,6 +3175,7 @@ watch(namesBlocked, (blocked) => {
             'lq-with-figure': speakerRoom > 0,
             'lq-make-way': foot.lift > 0,
           }"
+          :inert="game.demoEnd ? true : undefined"
           :style="{
             ...(phoneStage ? { '--lq-plate-h': `${plateHeight}px` } : {}),
             '--lq-belt-h': `${beltHeight}px`,
@@ -3557,6 +3560,16 @@ watch(namesBlocked, (blocked) => {
           :bottom="nameMenu.bottom"
           @pick="runNameAction"
           @close="closeNameMenu"
+        />
+
+        <!-- The demo's last page, over the game Act I left. -->
+        <DemoEndPage
+          v-if="game.demoEnd"
+          :saved="game.demoEnd.saved"
+          :motion="game.titleMotion"
+          :zoom="game.titleZoom"
+          :picture-size="game.titlePictureSize"
+          @menu="game.restartGame()"
         />
 
         <!-- The game's title page, over the first act's chapter page. -->
