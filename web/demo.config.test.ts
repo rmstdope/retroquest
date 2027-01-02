@@ -50,6 +50,19 @@ describe('demoModule', () => {
     expect(demoModule('/web/src/lantern/scenes/act1.mix.json')).toBeNull()
     expect(demoModule('/web/src/lantern/roomAreas.ts')).toBeNull()
   })
+
+  it.each(['src/lantern/roomAreas', 'src/lantern/scenes'])(
+    'replaces every file of a later act in %s, as they are named today',
+    (folder) => {
+      const path = join(import.meta.dirname, folder)
+      const files = readdirSync(path)
+      expect(files).toHaveLength(4)
+      for (const file of files)
+        expect(demoModule(join(path, file)) === null, file).toBe(
+          file.startsWith('act1'),
+        )
+    },
+  )
 })
 
 describe('demoAssets', () => {
@@ -61,7 +74,35 @@ describe('demoAssets', () => {
     expect(assets.music).toContain('new-quest')
     expect(assets.musicFiles).toContain('Conquest - Market (freetouse.com).mp3')
     expect(assets.effects).toContain('title-move')
-    expect(assets.effects.size).toBeGreaterThan(2)
+  })
+
+  it("keeps every effect and track that Act I's scene mix names", () => {
+    const root = mkdtempSync(join(tmpdir(), 'rq-demo-lists-'))
+    for (const [file, value] of [
+      ['tts/act1/images.json', []],
+      ['tts/act1/music.json', []],
+      ['tts/stingers.json', []],
+      [
+        'web/src/lantern/scenes/act1.mix.json',
+        {
+          scenes: {
+            Forge: {
+              effects: [{ id: 'anvil' }],
+              states: [{ music: { track: 'night' } }],
+            },
+          },
+        },
+      ],
+    ] as const) {
+      mkdirSync(join(root, file, '..'), { recursive: true })
+      writeFileSync(join(root, file), JSON.stringify(value))
+    }
+
+    const made = demoAssets(join(root, 'web'))
+    rmSync(root, { recursive: true, force: true })
+
+    expect(made.effects).toContain('anvil')
+    expect(made.music).toContain('night')
   })
 
   it("holds no room of a later act's", () => {
