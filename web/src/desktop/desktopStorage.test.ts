@@ -11,9 +11,10 @@ import {
   QUICK_KEY,
   QUICK_META_KEY,
   QUICK_STORY_KEY,
+  SETTINGS_KEY,
   SLOTS_KEY,
+  TUTORIAL_KEY,
 } from '@/storage/saveKeys'
-import { SETTINGS_KEY, TUTORIAL_KEY } from '@/storage/saveKeys'
 import { fakeShell } from '@/testing/fakeShell'
 import * as demo from '@/demo'
 import {
@@ -269,6 +270,20 @@ describe("the demo's settings", () => {
       [TUTORIAL_KEY, 'off'],
     ])
     expect(local.getItem(TUTORIAL_KEY)).toBe('off')
+  })
+
+  it('do not stop the demo when they cannot be read at its start', () => {
+    vi.spyOn(demo, 'isDemo').mockReturnValue(true)
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    withDemo({})
+    const local: AppStorage = {
+      ...createMemoryStorage(),
+      getItem: () => {
+        throw new Error('blocked')
+      },
+    }
+
+    expect(() => installDesktopSaves(local)).not.toThrow()
   })
 
   it('stay in the demo when the copy fails', () => {

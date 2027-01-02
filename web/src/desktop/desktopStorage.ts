@@ -108,10 +108,18 @@ function takeDemoSettings(
   }
 }
 
-/** Copy the demo's setting `value` to where the full game reads it; best effort. */
-function copySetting(shell: DesktopShell, key: string, value: string): void {
+/**
+ * Copy the demo's setting `key`, as `value` reads it, to where the full game
+ * reads it; best effort.
+ */
+function copySetting(
+  shell: DesktopShell,
+  key: string,
+  value: () => string | null,
+): void {
   try {
-    shell.keepSetting(key, value)
+    const kept = value()
+    if (kept !== null) shell.keepSetting(key, kept)
   } catch (error) {
     console.error(error)
   }
@@ -119,15 +127,14 @@ function copySetting(shell: DesktopShell, key: string, value: string): void {
 
 /** The demo's storage: `storage`, with every change of a setting copied. */
 function copyingSettings(storage: AppStorage, shell: DesktopShell): AppStorage {
-  for (const key of SHARED_SETTING_KEYS) {
-    const value = storage.getItem(key)
-    if (value !== null) copySetting(shell, key, value)
-  }
+  for (const key of SHARED_SETTING_KEYS)
+    copySetting(shell, key, () => storage.getItem(key))
   return {
     ...storage,
     setItem: (key: string, value: string): void => {
       storage.setItem(key, value)
-      if (SHARED_SETTING_KEYS.includes(key)) copySetting(shell, key, value)
+      if (SHARED_SETTING_KEYS.includes(key))
+        copySetting(shell, key, () => value)
     },
   }
 }

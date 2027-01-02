@@ -331,10 +331,23 @@ function damaged(storage: SaveStore): boolean {
 }
 
 /**
- * The demo's saves in `storage`, only those that are there and can be read,
- * and whether any cannot.
+ * `storage` with each key read from it once: on the desktop a read is a file,
+ * asked of the main process. A failed read is asked again, and fails again.
  */
-export function demoSavesOf(storage: SaveStore): DemoSaves {
+function readOnce(storage: SaveStore): SaveStore {
+  const read: Record<string, string | null> = {}
+  return {
+    getItem: (key: string): string | null =>
+      key in read ? read[key] : (read[key] = storage.getItem(key)),
+  }
+}
+
+/**
+ * The demo's saves in `kept`, only those that are there and can be read, and
+ * whether any cannot.
+ */
+export function demoSavesOf(kept: SaveStore): DemoSaves {
+  const storage = readOnce(kept)
   const cards = [
     autosaveCard(storage),
     quickSaveCard(storage),

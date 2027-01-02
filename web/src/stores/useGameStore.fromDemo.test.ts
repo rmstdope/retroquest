@@ -166,7 +166,16 @@ describe('the full game after the demo', () => {
     expect(store.acceptInput).toBe(false)
   })
 
-  it('finds nothing of a demo in the demo itself, or in a browser', async () => {
+  it('never looks for a demo in the demo itself', async () => {
+    copySaves(partPlayed, shell.demoProgress)
+    setAppStorage(own)
+    vi.spyOn(demo, 'isDemo').mockReturnValue(true)
+    const { store } = await started([Act1])
+
+    expect(store.getDemoSaves()).toEqual({ cards: [], unreadable: false })
+  })
+
+  it('finds nothing of a demo in a browser', async () => {
     copySaves(partPlayed, shell.demoProgress)
     setAppStorage(own)
     delete window.desktopShell

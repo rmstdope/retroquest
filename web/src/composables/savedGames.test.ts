@@ -72,6 +72,20 @@ describe("the demo's saves", () => {
     expect(demoSavesOf(storage)).toEqual({ cards: [], unreadable: true })
   })
 
+  it('reads each of its files once, however many saves they hold', () => {
+    const kept = fullDemo()
+    const read: string[] = []
+
+    demoSavesOf({
+      getItem: (key) => {
+        read.push(key)
+        return kept.getItem(key)
+      },
+    })
+
+    expect(read).toEqual([...new Set(read)])
+  })
+
   it('counts a file that cannot be read', () => {
     const storage: AppStorage = {
       ...createMemoryStorage(),
