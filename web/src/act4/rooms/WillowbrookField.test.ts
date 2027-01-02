@@ -510,7 +510,7 @@ describe('more of the field', () => {
     )
   })
 
-  it('keeps the ending for Mira and the last page through a reload', () => {
+  it('keeps the ending for Mira and the last page through a reload before it', () => {
     for (const ending of ['redemption', 'sacrifice'] as const) {
       const game = home(ending)
       reload(game)
@@ -520,7 +520,6 @@ describe('more of the field', () => {
         ending === 'redemption' ? 'see him, one day' : 'teach you herbs',
       )
       executeCommands(game, ['cast grow'])
-      reload(game)
       game.newTurn()
       expect(game.getActCompleteText()).toContain('is home.')
     }

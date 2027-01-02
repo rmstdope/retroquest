@@ -114,6 +114,11 @@ export class Game implements CommandTarget {
   readonly registry: ClassRegistry
   private readonly saveStorage: SaveStorage
   /**
+   * True while playing on in a finished game loaded from a save: the last act
+   * was already complete, so its ending has played and no turn plays it again.
+   */
+  private endingPlayed = false
+  /**
    * Each later act's rooms and quests as they were before its first start,
    * by act index, so every start of it begins from them however far an
    * earlier start was played (a save of an earlier act loaded in this game).
@@ -188,7 +193,10 @@ export class Game implements CommandTarget {
         this.hasChangedRoom = true
         break
       case GameRunState.ActRunning:
-        if (this.acts[this.currentAct].isCompleted(this.state)) {
+        if (
+          !this.endingPlayed &&
+          this.acts[this.currentAct].isCompleted(this.state)
+        ) {
           if (this.currentAct + 1 < this.acts.length) {
             // The finished act stays the current one while its closing pages
             // show; the next act begins when the transition is passed.
@@ -986,7 +994,10 @@ Welcome to
     return JSON.stringify(payload)
   }
 
-  /** Restore the state and act from save data made by `toSaveData`, and play on in that act. */
+  /**
+   * Restore the state and act from save data made by `toSaveData`, and play on
+   * in that act. A finished game (its last act complete) does not end again.
+   */
   loadSaveData(data: string): string {
     if (isOutdatedSave(data)) return OUTDATED_SAVE
     try {
@@ -1011,6 +1022,9 @@ Welcome to
       state.firedSounds = undefined
       this.state = state
       this.currentAct = payload.actIndex
+      this.endingPlayed =
+        payload.actIndex === this.acts.length - 1 &&
+        this.acts[payload.actIndex].isCompleted(state)
       // Play on in the loaded act, even when the load comes between acts or
       // after the last one.
       this.runState = GameRunState.ActRunning

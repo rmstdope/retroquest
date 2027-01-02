@@ -1901,10 +1901,53 @@ describe('Game', () => {
       expect(fresh.currentAct).toBe(1)
       expect(fresh.isActRunning()).toBe(true)
       expect(fresh.state.currentRoom.name).toBe('Second Room')
-      // The finished act is complete again: the next turn ends the game.
+      // Not complete as loaded, so completing it ends the game.
       ;(fresh.acts[1] as StateAct).done = true
       fresh.newTurn()
       expect(fresh.isGameOver()).toBe(true)
+    })
+
+    it('does not end a loaded finished game again', () => {
+      const game = twoActGame()
+      advanceToSecondAct(game)
+      const data = game.toSaveData()
+      const fresh = twoActGame()
+      ;(fresh.acts[1] as StateAct).done = true
+
+      fresh.loadSaveData(data)
+      fresh.newTurn()
+
+      expect(fresh.isActRunning()).toBe(true)
+      expect(fresh.getActCompleteText()).toBeNull()
+    })
+
+    it('ends the last act again once an unfinished save is loaded', () => {
+      const game = twoActGame()
+      advanceToSecondAct(game)
+      const unfinished = game.toSaveData()
+      const last = game.acts[1] as StateAct
+      last.done = true
+      game.loadSaveData(unfinished)
+      last.done = false
+      game.loadSaveData(unfinished)
+      last.done = true
+
+      game.newTurn()
+
+      expect(game.isGameOver()).toBe(true)
+    })
+
+    it('moves on from a loaded earlier act that is already complete', () => {
+      const game = twoActGame()
+      game.newTurn()
+      game.newTurn()
+      const data = game.toSaveData()
+      ;(game.acts[0] as StateAct).done = true
+
+      game.loadSaveData(data)
+      game.newTurn()
+
+      expect(game.isActTransitioning()).toBe(true)
     })
 
     it('saves the next act, as it will begin, when the save comes between acts', () => {

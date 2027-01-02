@@ -1123,7 +1123,9 @@ describe('Act 2 complete page', () => {
     const fresh = new Game([new Act2()])
     expect(fresh.loadSaveData(game.toSaveData())).toContain('loaded')
     for (let turn = 0; turn < 3; turn++) fresh.newTurn()
-    expect(fresh.getActCompleteText()).toBe(game.getActCompleteText())
+    // A loaded finished game plays on; its hook is still in the state.
+    expect(fresh.getActCompleteText()).toBeNull()
+    expect(fresh.acts[0].getCompletionHook(fresh.state)).toBe(hook)
   })
 })
 
