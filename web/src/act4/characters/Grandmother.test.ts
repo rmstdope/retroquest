@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { Game } from '@/engine'
 import { Act4 } from '../Act4'
-import { FLAG_ACT4_REDEMPTION_ENDING } from '../Act4StoryFlags'
+import {
+  FLAG_ACT4_FIELD_GREEN,
+  FLAG_ACT4_REDEMPTION_ENDING,
+} from '../Act4StoryFlags'
 import { AncientAmulet } from '../items/AncientAmulet'
 import { NyxToken } from '../items/NyxToken'
 import {
@@ -60,5 +63,36 @@ describe('Grandmother at the gate', () => {
       true,
     )
     expect(game.state.inventory.some((i) => i instanceof NyxToken)).toBe(true)
+  })
+})
+
+describe('Grandmother once the field is green', () => {
+  /** A finished game: Elior in the field, and the field green. */
+  function inGreenField(): Game {
+    const game = inField()
+    game.state.setStoryFlag(FLAG_ACT4_FIELD_GREEN, true)
+    return game
+  }
+
+  it('gives the message without sending Elior to the field', () => {
+    const game = inGreenField()
+    const first = executeCommands(game, ['talk to grandmother'])
+    expect(first).toContain(
+      'Resting. Good. Then so can we. Go on, dear. The bread will keep.',
+    )
+    expect(first).not.toContain('The field first')
+    const later = executeCommands(game, ['talk to grandmother'])
+    expect(later).toContain('Go on, dear. The bread will keep.')
+    expect(later).not.toContain('The field first')
+    expectDialogueSpeaker(later, 'Grandmother')
+  })
+
+  it('has only the table to put off other words to', () => {
+    const game = inGreenField()
+    for (let turn = 0; turn < 3; turn++) {
+      const answer = executeCommands(game, ['say thank you to grandmother'])
+      expect(answer).toContain('Tell me at the table, dear.')
+      expect(answer).not.toContain('The field first')
+    }
   })
 })

@@ -120,6 +120,11 @@
     "text": "parents"
   },
   {
+    "id": "012a12765f805e",
+    "speaker": "grandmother",
+    "text": "Go on, dear. The bread will keep."
+  },
+  {
     "id": "013a9eee6952cb",
     "speaker": "shadow of the past",
     "text": "Elior. I tore the world to keep them, and I lost them anyway. Be patient where I was not. Close what I opened, and let them rest."
@@ -2178,6 +2183,11 @@
     "id": "179112dfa465cb",
     "speaker": "narrator",
     "text": "You have learned Forgiveness."
+  },
+  {
+    "id": "17a78af2ad3fe3",
+    "speaker": "grandmother",
+    "text": "Resting. Good. Then so can we. Go on, dear. The bread will keep."
   },
   {
     "id": "17c43d0dcec9ed",
