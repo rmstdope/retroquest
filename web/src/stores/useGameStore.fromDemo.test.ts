@@ -4,7 +4,15 @@
  * played on a bridge of its own, and what it saved is handed to the full game
  * as the desktop shell's `demoProgress`.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { Act1 } from '@/act1/Act1'
 import { ACT1_COMPLETING_COMMANDS } from '@/act1/Act1GoldenPath'
@@ -61,8 +69,18 @@ async function playDemo(kept: AppStorage, finish: boolean): Promise<void> {
 }
 
 describe('the full game after the demo', () => {
+  /** What a part-played and a finished demo saved; each is played once. */
+  const partPlayed = createMemoryStorage()
+  const finished = createMemoryStorage()
   let shell: ReturnType<typeof fakeShell>['shell']
   let own: AppStorage
+
+  // A whole act is played here: more than a test's time on a busy machine.
+  beforeAll(async () => {
+    await playDemo(partPlayed, false)
+    await playDemo(finished, true)
+    setAppStorage(null)
+  }, 60_000)
 
   beforeEach(() => {
     shell = fakeShell().shell
@@ -77,7 +95,7 @@ describe('the full game after the demo', () => {
 
   /** The full game on its title page, after a demo. */
   async function afterDemo(finish: boolean) {
-    await playDemo(shell.demoProgress, finish)
+    copySaves(finish ? finished : partPlayed, shell.demoProgress)
     setAppStorage(own)
     shell.note.mockClear()
     return started([Act1, Act2])
@@ -149,7 +167,7 @@ describe('the full game after the demo', () => {
   })
 
   it('finds nothing of a demo in the demo itself, or in a browser', async () => {
-    await playDemo(shell.demoProgress, false)
+    copySaves(partPlayed, shell.demoProgress)
     setAppStorage(own)
     delete window.desktopShell
     const { store } = await started([Act1, Act2])
