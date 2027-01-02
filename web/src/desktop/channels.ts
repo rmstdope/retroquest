@@ -3,6 +3,7 @@ export const CHANNELS = {
   askBeforeClose: 'ask-before-close',
   closeRequest: 'close-request',
   quit: 'quit',
+  openStore: 'open-store',
   isFullscreen: 'is-fullscreen',
   toggleFullscreen: 'toggle-fullscreen',
   fullscreen: 'fullscreen',

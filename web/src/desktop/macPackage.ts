@@ -4,7 +4,8 @@
  * `dist-desktop/mac/`, is what Steam uploads as a depot: the app at the top, for
  * Apple-chip and Intel Macs alike, and no installer. It is not signed with
  * Apple. With `STEAM_APP_ID` set it is the Steam copy, as on Windows
- * (`windowsPackage.ts`).
+ * (`windowsPackage.ts`). `npm run demo:mac` packages the demo the same way
+ * (`--demo`), as an app of its own.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -12,23 +13,28 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { packager, type Options } from '@electron/packager'
 // With their extensions: `node` runs this file as it is.
-import { GAME_NAME } from '../engine/gameName.ts'
+import { DEMO_NAME, GAME_NAME } from '../engine/gameName.ts'
 import { COPYRIGHT } from './gameCredits.ts'
 import { macIconset } from './macIcon.ts'
 import {
   STEAM_NATIVE_FILES,
+  checkDemo,
+  demoAsked,
   stageApp,
   steamPackageOf,
   versionOf,
 } from './windowsPackage.ts'
 
 /** What the app is called and what Finder's Get Info says, for `version`. */
-export function macPackagerOptions(version: string): Omit<Options, 'dir'> {
+export function macPackagerOptions(
+  version: string,
+  demo = false,
+): Omit<Options, 'dir'> {
   return {
-    name: GAME_NAME,
+    name: demo ? DEMO_NAME : GAME_NAME,
     platform: 'darwin',
     arch: 'universal',
-    appBundleId: 'se.kurelid.talesoftwinmoor',
+    appBundleId: `se.kurelid.talesoftwinmoor${demo ? '.demo' : ''}`,
     appCategoryType: 'public.app-category.adventure-games',
     appVersion: version,
     buildVersion: version,
@@ -61,11 +67,15 @@ async function packageMac(): Promise<string> {
   const work = join(web, 'dist-desktop/mac-work')
   const stage = join(work, 'app')
   const version = versionOf(join(web, 'package.json'))
-  const folder = join(web, 'dist-desktop/mac', GAME_NAME)
+  const demo = demoAsked()
+  const name = demo ? DEMO_NAME : GAME_NAME
+  const folder = join(web, 'dist-desktop/mac', name)
+  const steam = steamPackageOf('osx')
+  checkDemo(demo, steam, process.env.FULL_GAME_STEAM_APP_ID)
   try {
-    stageApp(web, stage, version, steamPackageOf('osx'))
+    stageApp(web, stage, version, steam, demo)
     const [packed] = await packager({
-      ...macPackagerOptions(version),
+      ...macPackagerOptions(version, demo),
       dir: stage,
       out: work,
       icon: await macIcon(join(web, 'desktop-icon/cover.jpg'), work),
@@ -80,7 +90,7 @@ async function packageMac(): Promise<string> {
       '--deep',
       '--sign',
       '-',
-      join(packed!, `${GAME_NAME}.app`),
+      join(packed!, `${name}.app`),
     ])
     // Steam's folder carries the game's name alone.
     rmSync(folder, { recursive: true, force: true })

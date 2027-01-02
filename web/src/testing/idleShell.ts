@@ -19,6 +19,7 @@ export function installIdleShell(system: DesktopSystem): DesktopShell {
     setAskBeforeClose: () => undefined,
     onCloseRequest: () => () => undefined,
     quit: () => undefined,
+    openStore: () => Promise.resolve(false),
     onSteamOverlay: () => () => undefined,
     saves: localStorage,
     note: () => undefined,

@@ -14,6 +14,10 @@
     "format:check": "prettier --check \"src/**/*.{ts,vue}\" \"*.config.*\"",
     "test:e2e": "playwright test",
     "desktop": "npm run build && vite build --config desktop.config.ts && vite build --config desktop.config.ts --mode preload && node src/desktop/devBundle.ts",
+    "build:demo": "vue-tsc --noEmit && vite build --mode demo",
+    "demo": "npm run build:demo && vite build --config desktop.config.ts --mode demo && vite build --config desktop.config.ts --mode preload && node src/desktop/devBundle.ts --demo",
+    "demo:windows": "npm run build:demo && vite build --config desktop.config.ts --mode demo && vite build --config desktop.config.ts --mode preload && node src/desktop/windowsPackage.ts --demo",
+    "demo:mac": "npm run build:demo && vite build --config desktop.config.ts --mode demo && vite build --config desktop.config.ts --mode preload && node src/desktop/macPackage.ts --demo",
     "desktop:windows": "npm run build && vite build --config desktop.config.ts && vite build --config desktop.config.ts --mode preload && node src/desktop/windowsPackage.ts",
     "desktop:mac": "npm run build && vite build --config desktop.config.ts && vite build --config desktop.config.ts --mode preload && node src/desktop/macPackage.ts"
   },

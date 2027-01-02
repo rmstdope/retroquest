@@ -11,6 +11,8 @@ const SRC = join(__dirname)
 const ACT_REFERENCE =
   /(?:from|import\()\s*'(?:@\/|(?:\.\.?\/)+)(?:.*\/)?act\d\b/
 const BRIDGE = 'composables/useBridge.ts'
+/** A line that loads a module by dynamic `import()`. */
+const DYNAMIC_IMPORT = /^\s*import\(|\bawait import\(/
 
 /** The relative paths of every non-test source file outside the act directories. */
 function sources(dir: string): string[] {
@@ -32,7 +34,7 @@ describe('the act boundary', () => {
       return lines.some(
         (line) =>
           ACT_REFERENCE.test(line) &&
-          !(file === BRIDGE && line.trim().startsWith('import(')),
+          !(file === BRIDGE && DYNAMIC_IMPORT.test(line)),
       )
     })
     expect(offenders).toEqual([])

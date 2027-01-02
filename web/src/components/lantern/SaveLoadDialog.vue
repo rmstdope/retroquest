@@ -150,14 +150,19 @@ function onKeydown(event: KeyboardEvent): void {
   if (to) ring.ringTo(to)
 }
 
+/** The act a card names; a finished demo says it in its place's line instead. */
+function cardAct(card: SaveSlot): string {
+  return card.finished ? '' : actLabel(card.act)
+}
+
 /** The top line of an unnamed card: its act, after its kind's tag if it has one. */
 function topLine(card: SaveSlot): string {
-  return [saveFacts(card).tag, actLabel(card.act)].filter(Boolean).join(' · ')
+  return [saveFacts(card).tag, cardAct(card)].filter(Boolean).join(' · ')
 }
 
 /** "Act III · Mount Ember" for a named card, or '' when it has neither. */
 function whereLine(card: SaveSlot): string {
-  return [actLabel(card.act), card.room].filter(Boolean).join(' · ')
+  return [cardAct(card), card.room].filter(Boolean).join(' · ')
 }
 
 function percent(card: SaveSlot): number {
@@ -231,12 +236,7 @@ function cardLabel(card: SaveSlot): string {
   const quests = card.quests
     ? `${card.quests.completed} of ${card.quests.total} quests`
     : ''
-  const details = [
-    actLabel(card.act),
-    card.room,
-    quests,
-    savedWhen(card.timestamp),
-  ]
+  const details = [cardAct(card), card.room, quests, savedWhen(card.timestamp)]
     .filter(Boolean)
     .join(', ')
   const action = `${saving.value ? 'Save to' : 'Load'} ${name}`

@@ -78,6 +78,22 @@ describe('SaveLoadDialog', () => {
     expect(card(w, '1').text()).toContain('Empty slot · tap to save here')
   })
 
+  it('lists a finished demo as Act I complete, without the act over it', () => {
+    slots[1] = {
+      ...slot(2, true),
+      act: 'Act 1',
+      room: 'Act I complete',
+      finished: true,
+    }
+    const filled = card(mountDialog('load'), '2')
+
+    expect(filled.get('.lq-slot-room').text()).toBe('Act I complete')
+    expect(filled.get('.lq-slot-act').text()).toBe('')
+    expect(filled.get('button').attributes('aria-label')).not.toContain(
+      'Act I, ',
+    )
+  })
+
   it('is a pane of frosted glass, saving or loading', () => {
     for (const mode of ['save', 'load'] as const) {
       const layer = mountDialog(mode).get('.lq-dialog-layer')

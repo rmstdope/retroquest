@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { PICTURE_SPACE } from '@/lantern/pictureFiles'
 import { desktopShell } from '@/desktop/shell'
+import { isDemo } from '@/demo'
 import { takeFocusStops } from '@/composables/canTakeFocus'
 import { isGridKey, ringTarget, type GridKey } from '@/lantern/ringGrid'
 import {
@@ -19,11 +20,6 @@ import {
   GAME_SUBTITLE,
 } from '@/engine'
 import { continueCard, filled, newestLoadable } from '@/lantern/saveCard'
-import {
-  pictureExists,
-  roomPictureUrl,
-  titlePictureUrl,
-} from '@/lantern/roomPicture'
 import type { SaveSlot } from '@/types/bridge'
 import { useDialogFocus } from '@/composables/useDialogFocus'
 import { useReducedMotion } from '@/composables/useReducedMotion'
@@ -32,7 +28,7 @@ import { TOUCH_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
 import { DEFAULT_TITLE_ZOOM } from '@/lantern/roomMotion'
 import type { ImageZoom, MotionSpec } from '@/lantern/roomMotion'
 import type { PictureSize } from '@/lantern/roomMotionScene'
-import TitleMotion from './TitleMotion.vue'
+import TitlePainting from './TitlePainting.vue'
 import SaveThumb from './SaveThumb.vue'
 
 /**
@@ -54,7 +50,8 @@ import SaveThumb from './SaveThumb.vue'
  * screen is still: the picture and the name are there at once, the hint
  * appears 5 seconds after the page shows, and a press shows the menu at once.
  * Focus then lands on the main button. Enter on Start or Escape goes on. The
- * desktop game's page ends with Quit.
+ * desktop game's page ends with Quit. The demo says "· Demo" after the
+ * subtitle.
  *
  * The ring (a cream outline) is the focus on a choice. Each arrow moves it to
  * the choice lying that way as the page is drawn (its own layout on a phone,
@@ -129,6 +126,9 @@ function focusLoad(): void {
 }
 defineExpose({ focusLoad })
 const titleId = useId()
+const demo = isDemo()
+/** The page's name for a screen reader, which hears the demo named too. */
+const spokenName = demo ? `${GAME_FULL_NAME} · Demo` : GAME_FULL_NAME
 const page = ref<HTMLElement | null>(null)
 const trap = useDialogFocus(page)
 
@@ -162,19 +162,6 @@ function startHintTimer(): void {
 watch(opened, (now) => {
   if (now) void nextTick(trap.focusFirst)
 })
-
-/** The picture's URL: the title picture, or the dream's until it is made; '' until one has loaded. */
-const picture = ref('')
-/** Whether the picture up is the title picture itself, not the dream that stands in. */
-const isTitlePicture = computed(() => picture.value === titlePictureUrl())
-void (async (): Promise<void> => {
-  for (const url of [titlePictureUrl(), roomPictureUrl('Act1', 'TheDream')]) {
-    if (await pictureExists(url)) {
-      picture.value = url
-      return
-    }
-  }
-})()
 
 /** The key press that finished the opening, which no other handler of the page answers. */
 let skippedBy: Event | null = null
@@ -284,35 +271,12 @@ onBeforeUnmount(() => {
     tabindex="-1"
     @keydown="onKeydown"
   >
-    <div v-if="picture" class="lq-title-art" aria-hidden="true">
-      <div
-        class="lq-title-drift"
-        :class="{ 'lq-title-drift-on': zoom && !reduced }"
-        :style="
-          zoom
-            ? {
-                '--lq-title-zoom-seconds': `${zoom.seconds}s`,
-                '--lq-title-zoom-percent': zoom.percent,
-              }
-            : undefined
-        "
-      >
-        <div
-          class="lq-title-picture"
-          :style="{ backgroundImage: `url('${picture}')` }"
-        ></div>
-        <TitleMotion
-          :motion="isTitlePicture ? motion : []"
-          :src="picture"
-          :picture-size="pictureSize"
-        />
-      </div>
-    </div>
+    <TitlePainting :motion="motion" :zoom="zoom" :picture-size="pictureSize" />
     <div class="lq-title-shade" aria-hidden="true"></div>
     <div class="lq-title-inner">
       <div class="lq-title-name">
         <h2 :id="titleId" class="lq-sr-only">
-          {{ GAME_FULL_NAME }}
+          {{ spokenName }}
         </h2>
         <span class="lq-title-eyebrow" aria-hidden="true">{{
           GAME_NAME_EYEBROW
@@ -320,7 +284,10 @@ onBeforeUnmount(() => {
         <span class="lq-wordmark" aria-hidden="true">{{
           GAME_NAME_WORDMARK
         }}</span>
-        <span class="lq-subtitle" aria-hidden="true">{{ GAME_SUBTITLE }}</span>
+        <span class="lq-subtitle" aria-hidden="true"
+          >{{ GAME_SUBTITLE
+          }}<span v-if="demo" class="lq-demo-mark"> · Demo</span></span
+        >
       </div>
       <p v-if="error" class="lq-title-error" role="alert">{{ error }}</p>
       <div
@@ -439,25 +406,6 @@ onBeforeUnmount(() => {
 .lq-title-page:focus {
   outline: none;
 }
-.lq-title-art {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  opacity: 0;
-}
-.lq-title-drift {
-  position: absolute;
-  inset: 0;
-}
-.lq-title-drift-on {
-  animation: lq-title-drift var(--lq-title-zoom-seconds) ease-in-out infinite
-    alternate;
-}
-.lq-title-picture {
-  position: absolute;
-  inset: 0;
-  background: center / cover no-repeat;
-}
 /* Darker at the top behind the name, at the foot behind the dock, and towards the corners. */
 .lq-title-shade {
   position: fixed;
@@ -525,6 +473,11 @@ onBeforeUnmount(() => {
   line-height: 1.15;
   color: #ece6d6;
   text-shadow: 0 1px 6px #000;
+}
+.lq-demo-mark {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--lq-accent-text);
 }
 .lq-title-error {
   margin: 0 0 14px;
@@ -768,19 +721,6 @@ onBeforeUnmount(() => {
 @keyframes lq-title-fade {
   to {
     opacity: 1;
-  }
-}
-/* The size is the team's, in percent; the shift is the rooms' (a sixth, and a tenth, of it). */
-@keyframes lq-title-drift {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(calc(1 + var(--lq-title-zoom-percent) / 100))
-      translate(
-        calc(var(--lq-title-zoom-percent) * -0.1667%),
-        calc(var(--lq-title-zoom-percent) * -0.1%)
-      );
   }
 }
 @keyframes lq-title-breathe {

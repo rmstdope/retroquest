@@ -44,6 +44,16 @@ STEAM_APP_ID=<the game's App ID> npm run desktop:windows --prefix web
 
 The first run of each downloads Electron for that platform. To play a packaged copy, open `Tales of Twinmoor.app` on the Mac, or run `Tales of Twinmoor.exe` on Windows.
 
+#### The demo
+
+The demo holds Act I only, is named **Tales of Twinmoor Demo**, keeps its own saves and ends on a page that opens the full game's store page in Steam. `npm run demo --prefix web` builds and starts it; `npm run demo:mac` and `npm run demo:windows` package it into a `Tales of Twinmoor Demo` folder beside the full game's. Its Steam copy needs both the demo's own App ID and the full game's, and is refused without the second:
+
+```bash
+STEAM_APP_ID=<the demo's App ID> FULL_GAME_STEAM_APP_ID=<the full game's App ID> npm run demo:mac --prefix web
+```
+
+Without `FULL_GAME_STEAM_APP_ID` a copy says that Steam could not be opened.
+
 Steam Cloud carries the desktop game's saves between a player's computers; [docs/steam-cloud.md](docs/steam-cloud.md) says where they are kept and what to enter in Steamworks.
 
 The Steam copy unlocks Steam achievements; [docs/steam-achievements.md](docs/steam-achievements.md) lists them and says what to enter in Steamworks.

@@ -2,6 +2,7 @@
  * Vue composable wrapping the TypeScript game engine. Provides typed access
  * to the game and its controller, and keeps saves in the browser's storage.
  */
+import { isDemo } from '@/demo'
 import { saveWords } from '@/desktop/saveWords'
 import { Game, GameController, isOutdatedSave, type Act } from '@/engine'
 import type { SaveSlot } from '@/types/bridge'
@@ -43,6 +44,8 @@ type StoredSave = {
   picture?: SaveSlot['picture']
   /** The story so far as the UI kept it; missing in saves made before it was kept. */
   story?: unknown
+  /** True for a demo played to its end; `room` then says so. */
+  finished?: true
 }
 
 /** A save made under a name: a stored save and the name it is filed under. */
@@ -52,6 +55,9 @@ type StoredNamedSave = StoredSave & { name: string }
 type StoredSaveSlot = StoredSave & { slot: number }
 
 const SLOT_COUNT = 8
+
+/** What a demo played to its end is filed under, where a place's name would stand. */
+const FINISHED_DEMO_PLACE = 'Act I complete'
 
 /** The story's line for a save that could not be kept (storage full or blocked). */
 function saveFailedLine(): string {
@@ -165,14 +171,23 @@ function cardOf(stored: StoredSave, slot: number, name?: string): SaveSlot {
     quests: stored.quests ?? null,
     ...(stored.picture ? { picture: readSavedPicture(stored.picture) } : {}),
     outdated: isOutdatedSave(stored.data),
+    ...(stored.finished ? { finished: true } : {}),
   }
 }
 
 /** An act the bridge can play. */
 export type ActClass = new () => Act
 
-/** The acts, loaded on demand so each is its own chunk of the build. */
+/**
+ * The acts, loaded on demand so each is its own chunk of the build. The demo
+ * has Act I only: `__DEMO__` is tested here, and not `isDemo()`, so that the
+ * build drops the other acts altogether.
+ */
 async function loadActs(): Promise<ActClass[]> {
+  if (__DEMO__) {
+    const { Act1 } = await import('@/act1/Act1')
+    return [Act1]
+  }
   const [{ Act1 }, { Act2 }, { Act3 }, { Act4 }] = await Promise.all([
     import('@/act1/Act1'),
     import('@/act2/Act2'),
@@ -218,7 +233,10 @@ export function useBridge(loader: () => Promise<ActClass[]> = loadActs) {
   /** Throw the running game away and start a fresh one from Act I. */
   function newGame(): void {
     if (acts.length === 0) throw new Error('Game not started')
-    game = new Game(acts.map((ActClass) => new ActClass()))
+    game = new Game(
+      acts.map((ActClass) => new ActClass()),
+      { storyContinues: isDemo() },
+    )
     controller = new GameController(game)
   }
 
@@ -237,9 +255,11 @@ export function useBridge(loader: () => Promise<ActClass[]> = loadActs) {
     const { controller, game } = requireGame()
     const { actName } = game.currentMusicPlace()
     const picture = pictureState()
+    const finished = isDemo() && controller.finishedActs() > 0
     return {
       act: controller.getActName(),
-      room: controller.getRoomName(),
+      room: finished ? FINISHED_DEMO_PLACE : controller.getRoomName(),
+      ...(finished ? { finished: true as const } : {}),
       timestamp: new Date().toISOString(),
       quests: readQuests(),
       ...(picture.roomKey ? { picture: savedPictureOf(actName, picture) } : {}),

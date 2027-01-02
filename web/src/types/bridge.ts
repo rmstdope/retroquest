@@ -35,6 +35,8 @@ export interface SaveSlot {
   picture?: SavePicture
   /** True for a save made by an older version of the game, which can no longer be loaded. */
   outdated?: boolean
+  /** True for a demo played to its end; `room` then says so. */
+  finished?: boolean
 }
 
 /** Direction → destination room name. */

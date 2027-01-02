@@ -33,6 +33,11 @@ export interface DesktopShell {
   /** Close the game at once. */
   quit(): void
   /**
+   * Open the full game's store page in Steam (the demo); false when it cannot
+   * be opened.
+   */
+  openStore(): Promise<boolean>
+  /**
    * Hear of Steam's overlay opening (`true`) or closing over the window, in
    * the Steam copy; returns what stops the hearing.
    */

@@ -38,15 +38,18 @@ export type SteamStart = 'not-steam' | 'restart' | 'connected' | 'unreachable'
 let client: SteamAchievements | null = null
 
 /**
- * The App ID a package is made with, from the `STEAM_APP_ID` setting: `null`
- * when none is given (a copy without Steam). Anything but a positive whole
- * number throws, so a typo never quietly packages a copy without Steam.
+ * An App ID given to a build, from the setting `setting` (`STEAM_APP_ID` unless
+ * named): `null` when none is given (a copy without Steam). Anything but a
+ * positive whole number throws, so a typo never quietly packages a copy without Steam.
  */
-export function steamAppIdOf(value: string | undefined): number | null {
+export function steamAppIdOf(
+  value: string | undefined,
+  setting = 'STEAM_APP_ID',
+): number | null {
   const text = value?.trim() ?? ''
   if (text === '') return null
   if (!/^[1-9]\d*$/.test(text)) {
-    throw new Error(`STEAM_APP_ID must be a Steam App ID, not "${text}"`)
+    throw new Error(`${setting} must be a Steam App ID, not "${text}"`)
   }
   return Number(text)
 }

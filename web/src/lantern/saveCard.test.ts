@@ -104,6 +104,19 @@ describe('continueCard', () => {
     })
   })
 
+  it('shows only when a finished demo was saved under its words', () => {
+    const now = new Date(2026, 10, 4, 12, 0)
+    const finished = card(AUTOSAVE_SLOT, {
+      act: 'Act 1',
+      room: 'Act I complete',
+      finished: true,
+    })
+    expect(continueCard(finished, now)).toEqual({
+      title: 'Act I complete',
+      line: 'Yesterday · 21:14',
+    })
+  })
+
   it('calls a quick save with no place Quick save', () => {
     const now = new Date(2026, 10, 4, 12, 0)
     expect(continueCard(card(0, { room: null }), now)).toEqual({
