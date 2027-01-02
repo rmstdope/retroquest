@@ -230,6 +230,51 @@ describe('LanternLayout: the belt of pictures', () => {
     expect(discs()).toEqual(before.map(([x, y]) => [x, y! + 64]))
   })
 
+  /** The bag's bar across the foot of a 540px picture, and everything else the whole picture. */
+  function bagAtTheFoot(): void {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: HTMLElement) {
+        const [top, height] = this.matches('.lq-belt, .lq-belt-bar')
+          ? [450, 90]
+          : [0, 540]
+        return {
+          left: 0,
+          top,
+          width: 960,
+          height,
+          right: 960,
+          bottom: top + height,
+          x: 0,
+          y: top,
+          toJSON: () => ({}),
+        }
+      },
+    )
+  }
+  const layerHeight = (): string =>
+    (w.find('.lq-ring-layer').element as HTMLElement).style.height
+
+  it('keeps a ring opened from the bag above it while the strap is still folding (rq-qq00)', async () => {
+    await cottage()
+    bagAtTheFoot()
+    await click(w.get('.lq-belt-bar [aria-pressed="true"]').element)
+    expect(useBeltStore().away).toBe(true)
+    await click(tile('item:bread').element, { x: 100, y: 500 })
+    expect(layerHeight()).toBe('450px')
+  })
+
+  it('moves an open room ring above the bag when the bag comes back under it (rq-qq00)', async () => {
+    await cottage()
+    bagAtTheFoot()
+    useBeltStore().putAway()
+    await flushPromises()
+    await click(hit('grandmother').element, { x: 400, y: 300 })
+    expect(layerHeight()).toBe('540px')
+    useBeltStore().bringBack()
+    await flushPromises()
+    expect(layerHeight()).toBe('450px')
+  })
+
   it('closes a bag ring with Escape after F1 has shown and hidden the typing box (rq-r4n1)', async () => {
     await cottage()
     await click(tile('item:bread').element)

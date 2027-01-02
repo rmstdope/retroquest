@@ -1800,24 +1800,31 @@ function pressOn(
   return action
 }
 
-/** The covers over the picture now (`OVER_PICTURE`), as a selector. */
-const coversNow = computed(() =>
-  coversUp({
-    typingBox: typingOpen.value,
-    phonePlate: phoneStage.value,
-    bag: !belt.away,
-  }),
-)
+/** Which covers are over the picture now, as the game's state has it. */
+const coversNow = computed(() => ({
+  typingBox: typingOpen.value,
+  phonePlate: phoneStage.value,
+  bag: !belt.away,
+}))
 
-/** Where a ring pressed at `at` (in the window) is drawn, clear of what covers the picture now (`ringPlacement`). */
+/**
+ * Where a ring pressed at `at` (in the window) is drawn, clear of what covers
+ * the picture (`ringPlacement`). A ring round a picture on the bag has the bag
+ * under it even while the strap is folding away, its pictures still pressable.
+ */
 function placeRing(
   stage: DOMRect,
   at: { x: number; y: number },
+  from: 'room' | 'belt',
 ): RingPlacement {
-  const covers = coversNow.value
+  const selector = coversUp({
+    ...coversNow.value,
+    bag: coversNow.value.bag || from === 'belt',
+  })
+  const covers = selector
     ? [
         ...(stageEl.value?.parentElement?.querySelectorAll<HTMLElement>(
-          coversNow.value,
+          selector,
         ) ?? []),
       ].map((el) => el.getBoundingClientRect())
     : []
@@ -1827,30 +1834,33 @@ function placeRing(
 // A cover coming or going changes how much of the picture is seen, and the
 // typing box moves the bag too, so an open ring is placed again (rq-l42n): round
 // the spot pressed, which on a bag ring moves up and down with the bag.
-watch(coversNow, async () => {
-  const open = ring.value
-  const stage = stageEl.value?.getBoundingClientRect()
-  if (!open || !stage) return
-  // Read before the page is redrawn: the pressed spot and the bag are where they were.
-  const spot = {
-    x: stage.left + open.layer.left + open.at.x,
-    y: stage.top + open.layer.top + open.at.y,
-  }
-  const bagTop = beltEl.value?.root?.getBoundingClientRect().top ?? 0
-  await nextTick()
-  const box = stageEl.value?.getBoundingClientRect()
-  if (ring.value !== open || !box) return
-  const bagRise =
-    open.from === 'belt'
-      ? (beltEl.value?.root?.getBoundingClientRect().top ?? 0) - bagTop
-      : 0
-  ring.value = {
-    ...open,
-    ...placeRing(box, { x: spot.x, y: spot.y + bagRise }),
-  }
-  // A bag ring's caption rises with it, to where the story's foot was: the story stays at its foot above it.
-  if (open.from === 'belt') keepAtFoot()
-})
+watch(
+  () => coversUp(coversNow.value),
+  async () => {
+    const open = ring.value
+    const stage = stageEl.value?.getBoundingClientRect()
+    if (!open || !stage) return
+    // Read before the page is redrawn: the pressed spot and the bag are where they were.
+    const spot = {
+      x: stage.left + open.layer.left + open.at.x,
+      y: stage.top + open.layer.top + open.at.y,
+    }
+    const bagTop = beltEl.value?.root?.getBoundingClientRect().top ?? 0
+    await nextTick()
+    const box = stageEl.value?.getBoundingClientRect()
+    if (ring.value !== open || !box) return
+    const bagRise =
+      open.from === 'belt'
+        ? (beltEl.value?.root?.getBoundingClientRect().top ?? 0) - bagTop
+        : 0
+    ring.value = {
+      ...open,
+      ...placeRing(box, { x: spot.x, y: spot.y + bagRise }, open.from),
+    }
+    // A bag ring's caption rises with it, to where the story's foot was: the story stays at its foot above it.
+    if (open.from === 'belt') keepAtFoot()
+  },
+)
 
 /** Bumped when the window is resized, so the caption is placed again. */
 const windowTick = ref(0)
@@ -1980,7 +1990,7 @@ function onAreaPress(
     ring.value = {
       thing,
       from: 'room',
-      ...placeRing(box, at),
+      ...placeRing(box, at, 'room'),
     }
   }
 }
@@ -2152,7 +2162,7 @@ function onBeltPress(picture: BeltPicture, at: { x: number; y: number }): void {
     ring.value = {
       thing: subjectOf(picture),
       from: 'belt',
-      ...placeRing(box, at),
+      ...placeRing(box, at, 'belt'),
     }
   }
 }

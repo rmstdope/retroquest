@@ -12,13 +12,18 @@ function declaredOverPicture(): string[] {
     .filter((file) => file.endsWith('.vue'))
     .flatMap((file) => {
       const source = readFileSync(resolve(COMPONENTS, file), 'utf8')
-      const tags = source.match(/<[a-zA-Z][^<>]*?>/gs) ?? []
-      return tags
-        .filter((tag) => tag.includes('data-lq-obstacle='))
-        .map((tag) => {
-          const cls = /\sclass="([^" ]+)/.exec(tag)
-          return cls?.[1] ?? `${file}: ${tag}`
-        })
+      // Quoted values are taken whole: a `>` in a `v-if` does not end the tag.
+      const tags = (
+        source.match(/<[a-zA-Z](?:"[^"]*"|'[^']*'|[^<>"'])*>/g) ?? []
+      ).filter((tag) => tag.includes('data-lq-obstacle='))
+      // A declaration the tags miss would leave its element unchecked.
+      expect(tags.length, file).toBe(
+        source.split('data-lq-obstacle=').length - 1,
+      )
+      return tags.map((tag) => {
+        const cls = /\sclass="([^" ]+)/.exec(tag)
+        return cls?.[1] ?? `${file}: ${tag}`
+      })
     })
 }
 
