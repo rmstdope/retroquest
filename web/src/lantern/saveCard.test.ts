@@ -274,6 +274,7 @@ describe('loadableSaves', () => {
       getQuickSave: () => card(0),
       getSaveSlots: () => [card(1), card(2)],
       getNamedSaves: () => [card(-1, { name: 'n' })],
+      getDemoSaves: () => ({ cards: [], unreadable: false }),
     })
     expect(saves.map((s) => s.slot)).toEqual([-2, 0, 1, 2, -1])
   })
@@ -284,7 +285,65 @@ describe('loadableSaves', () => {
       getQuickSave: () => null,
       getSaveSlots: () => [card(1)],
       getNamedSaves: () => [],
+      getDemoSaves: () => ({ cards: [], unreadable: false }),
     })
     expect(saves.map((s) => s.slot)).toEqual([1])
+  })
+})
+
+describe('saves from the demo', () => {
+  const NOW = new Date(2026, 9, 19, 15, 0)
+  const yesterday = new Date(2026, 9, 18, 21, 14).toISOString()
+  const demo = (slot: number, over: Partial<SaveSlot> = {}): SaveSlot =>
+    card(slot, { demo: true, timestamp: yesterday, ...over })
+
+  it('names a finished demo, from the demo, with when', () => {
+    expect(
+      continueCard(
+        demo(AUTOSAVE_SLOT, {
+          act: 'Act 1',
+          room: 'Act I complete',
+          finished: true,
+        }),
+        NOW,
+      ),
+    ).toEqual({
+      title: 'Act I complete',
+      line: 'From the demo · Yesterday · 21:14',
+    })
+  })
+
+  it.each([
+    [demo(AUTOSAVE_SLOT, { act: 'Act 1', room: 'Road to Greendale' }), ''],
+    [demo(0, { act: 'Act 1', room: 'Road to Greendale' }), ''],
+    [demo(2, { act: 'Act 1', room: 'Road to Greendale' }), ''],
+    [
+      demo(-1, { name: 'Bridge', act: 'Act 1', room: 'Road to Greendale' }),
+      'Bridge · ',
+    ],
+  ])('says From the demo where Autosave would stand', (save, name) => {
+    expect(continueCard(save, NOW)).toEqual({
+      title: 'Road to Greendale',
+      line: `From the demo · ${name}Act I · Yesterday · 21:14`,
+    })
+  })
+
+  it('lists them last, and tells them from the saves of the same place', () => {
+    const own = card(1, { room: 'Here' })
+    const fromDemo = demo(1, { room: 'There' })
+
+    const saves = loadableSaves({
+      getAutosave: () => null,
+      getQuickSave: () => null,
+      getSaveSlots: () => [own],
+      getNamedSaves: () => [],
+      getDemoSaves: () => ({ cards: [fromDemo], unreadable: false }),
+    })
+
+    expect(saves).toEqual([own, fromDemo])
+    expect(cardKey(fromDemo)).not.toBe(cardKey(own))
+    expect(cardKey(demo(-1, { name: 'a' }))).not.toBe(
+      cardKey(card(-1, { name: 'a' })),
+    )
   })
 })

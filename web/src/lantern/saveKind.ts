@@ -17,7 +17,7 @@ export const AUTOSAVE_SLOT = -2
 export type SaveKind = 'autosave' | 'quick' | 'slot' | 'named'
 
 /** What picks out one save: its slot and, for a named save, its name. */
-export type SaveRef = Pick<SaveSlot, 'slot' | 'name'>
+export type SaveRef = Pick<SaveSlot, 'slot' | 'name' | 'demo' | 'finished'>
 
 /** The loads a save can ask for; each answers with the engine's line. */
 export interface SaveLoader {

@@ -1275,7 +1275,7 @@ export const useGameStore = defineStore('game', () => {
     titleLoadError.value = ''
     let result: string
     try {
-      result = facts.load(b, save)
+      result = readAndLoad(b, save)
     } catch {
       titleLoadError.value = saveWords().readFailed
       return false
@@ -1291,8 +1291,9 @@ export const useGameStore = defineStore('game', () => {
         showModal.value = false
         modalChapter.value = null
         pendingLookOnDismiss = null
-        applyLoad(b, null)
-        acceptInput.value = !demoEnd.value && b.controller.isAcceptingInput()
+        applyLoad(b, null, goesOnToNextAct(save))
+        acceptInput.value =
+          !demoEnd.value && !showModal.value && b.controller.isAcceptingInput()
         dismissTitle()
       },
       () => noteLoaded(result, text),
@@ -1306,6 +1307,19 @@ export const useGameStore = defineStore('game', () => {
    */
   function startFromTitle(up: () => void): void {
     passInto(dismissTitle, up)
+  }
+
+  /** Load `save`, from the demo's storage when it is the demo's. */
+  function readAndLoad(b: GameBridge, save: SaveRef): string {
+    return save.demo ? b.loadDemoSave(save) : saveFacts(save).load(b, save)
+  }
+
+  /**
+   * Whether loading `save` goes on past its act: a demo played to its end, in
+   * the full game.
+   */
+  function goesOnToNextAct(save: SaveRef): boolean {
+    return !!save.finished && !isDemo()
   }
 
   /** From the game's logo to the first act's intro pop-up (input waits for it). */
@@ -1839,16 +1853,6 @@ export const useGameStore = defineStore('game', () => {
     return saved(result)
   }
 
-  /** The one load path: `read` answers as the bridge does, then `afterLoad`. */
-  function loadWith(
-    read: (b: GameBridge) => string,
-    notice: string,
-    command: string | null,
-  ): void {
-    const b = requireBridge()
-    afterLoad(b, command, read(b), notice)
-  }
-
   /** The running game as save data (JSON), for a feedback report. */
   function saveData(): string {
     return requireBridge().saveData()
@@ -1874,8 +1878,10 @@ export const useGameStore = defineStore('game', () => {
    * typed to ask for it, if anything.
    */
   function loadSave(save: SaveRef, command: string | null = null): void {
-    const facts = saveFacts(save)
-    loadWith((b) => facts.load(b, save), facts.loadedNote(save), command)
+    const b = requireBridge()
+    const result = readAndLoad(b, save)
+    const note = saveFacts(save).loadedNote(save)
+    afterLoad(b, command, result, note, goesOnToNextAct(save))
   }
 
   /** Load the quick save. */
@@ -1906,31 +1912,40 @@ export const useGameStore = defineStore('game', () => {
    * room told as a first visit is (rq-fl1v). A save made before the story was
    * kept has only that, under the command when one was typed. It plays on in
    * the loaded act, so an act-complete page still held for narration is
-   * dropped.
+   * dropped. With `onward` the loaded act is over and the next one opens
+   * instead (`openNextAct`).
    */
   function afterLoad(
     b: GameBridge,
     command: string | null,
     result: string,
     text: string,
+    onward: boolean,
   ): void {
     if (result.includes('[failure]')) {
       showOutput(command, result, { chips: false })
       return
     }
     passInto(
-      () => applyLoad(b, command),
+      () => applyLoad(b, command, onward),
       () => noteLoaded(result, text),
     )
   }
 
-  /** Tell of a load, but not over the demo's last page, which says enough. */
+  /**
+   * Tell of a load, but not over the demo's last page or an act's opening page,
+   * which say enough.
+   */
   function noteLoaded(result: string, text: string): void {
-    if (!demoEnd.value) showNotice(result, text)
+    if (!demoEnd.value && !showModal.value) showNotice(result, text)
   }
 
   /** The saved game goes in, in the dark: the story, panels and dots are the save's. */
-  function applyLoad(b: GameBridge, command: string | null): void {
+  function applyLoad(
+    b: GameBridge,
+    command: string | null,
+    onward: boolean,
+  ): void {
     dropHold()
     rememberLoadedAct(b)
     // The desktop game unlocks what the save has already earned (Steam).
@@ -1956,6 +1971,10 @@ export const useGameStore = defineStore('game', () => {
       showDemoEnd({ saved: true })
       return
     }
+    if (onward) {
+      openNextAct(b, story)
+      return
+    }
     // The room is told as a first visit is, narrated, whether the save kept
     // its story or not; the typed word stays on the turn (the narration card's command line).
     const told = { chips: false, description: LOADED_ROOM, narrate: true }
@@ -1967,6 +1986,25 @@ export const useGameStore = defineStore('game', () => {
       showOutput(command, '', told)
     }
     refreshPanels()
+  }
+
+  /**
+   * A loaded demo played to its end: the story so far is its story, and the
+   * next act opens on its page, as when the act ends in play, with neither the
+   * act's complete page nor the demo's last page again.
+   */
+  function openNextAct(b: GameBridge, story: unknown): void {
+    if (isStory(story)) restoreStory(b, story)
+    else turns.value = []
+    refreshPanels()
+    // The finished act's turn passes, leaving the game between the acts.
+    b.controller.advanceTurn()
+    const intro = b.controller.getNextActIntro()
+    if (intro === null) return
+    pendingLookOnDismiss = 'nextAct'
+    acceptInput.value = false
+    queueActIntro(intro)
+    showNextModal()
   }
 
   /**
@@ -2022,6 +2060,11 @@ export const useGameStore = defineStore('game', () => {
       `Game saved · Slot ${slot}`,
       null,
     )
+  }
+
+  /** The demo's saves on this computer, and whether any cannot be read. */
+  function getDemoSaves(): ReturnType<GameBridge['getDemoSaves']> {
+    return requireBridge().getDemoSaves()
   }
 
   /** The autosave as a card, or null when there is none. */
@@ -2377,6 +2420,7 @@ export const useGameStore = defineStore('game', () => {
     actEndPending,
     getQuickSave,
     getAutosave,
+    getDemoSaves,
     autosaved,
     notice,
     announce,
