@@ -122,13 +122,15 @@ export interface ContinueCard {
 
 /**
  * The Continue card for a save: the place it was made ("The Old Mill") over
- * "Act II · Yesterday · 21:14". A named save starts the line with its name, or
+ * "Act II · Yesterday · 21:14"; for a demo played to its end, only when it was
+ * saved. A named save starts the line with its name, or
  * is titled by it when it has no place; a quick save with no place is "Quick
  * save". The autosave starts the line with "Autosave".
  */
 export function continueCard(card: SaveSlot, now = new Date()): ContinueCard {
   const { tag, headline } = saveFacts(card)
   const title = card.room ?? card.name ?? headline
+  if (card.finished) return { title, line: savedWhen(card.timestamp, now) }
   const line = [
     tag || (card.room === null ? null : card.name),
     actLabel(card.act),

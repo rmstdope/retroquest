@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
+import { isDemo } from '@/demo'
 import { desktopShell } from '@/desktop/shell'
 import { saveWords } from '@/desktop/saveWords'
 import type {
@@ -72,7 +73,7 @@ import { TITLE_IMAGE_ID } from '@/lantern/imageLists'
 import { usePassageStore } from './usePassageStore'
 import { useSettingsStore } from './useSettingsStore'
 import { ELIOR } from '@/lantern/stageSpeech'
-import type { Chapter } from '@/lantern/chapter'
+import type { Chapter, DemoEnd } from '@/lantern/chapter'
 
 /**
  * The bridge injected via setBridge(): the type `useBridge()` returns, so a new
@@ -440,6 +441,8 @@ export const useGameStore = defineStore('game', () => {
   const finishAsked = ref(false)
   /** The end screen: the final answer and whether the game was saved. */
   const ending = ref<{ text: string; saved: boolean } | null>(null)
+  /** The demo's last page, after Act I: nothing is played any more. */
+  const demoEnd = ref<DemoEnd | null>(null)
 
   /** The running act's heading label ("Act I"), empty before an act has started. */
   const actLabel = ref('')
@@ -1287,10 +1290,10 @@ export const useGameStore = defineStore('game', () => {
         modalChapter.value = null
         pendingLookOnDismiss = null
         applyLoad(b, null)
-        acceptInput.value = b.controller.isAcceptingInput()
+        acceptInput.value = !demoEnd.value && b.controller.isAcceptingInput()
         dismissTitle()
       },
-      () => showNotice(result, text),
+      () => noteLoaded(result, text),
     )
     return true
   }
@@ -1398,6 +1401,7 @@ export const useGameStore = defineStore('game', () => {
     finishAsked.value = false
     actEndPending.value = false
     ending.value = null
+    demoEnd.value = null
     lastAnswer = ''
     gameNumber.value++
     b.newGame()
@@ -1594,7 +1598,11 @@ export const useGameStore = defineStore('game', () => {
     else triggerActTransitionModals()
   }
 
-  /** The last act's chapter page, whose button finishes the game. */
+  /**
+   * The last act's chapter page, whose button finishes the game. In the demo
+   * the act is not the story's last: the finished game is saved by itself,
+   * with no word about it, and the button goes on to the demo's last page.
+   */
   function queueGameOver(): void {
     const b = requireBridge()
     modalQueue.value.push({
@@ -1603,15 +1611,37 @@ export const useGameStore = defineStore('game', () => {
       title: currentAct?.title ?? '',
       body: b.controller.getActCompleteText() ?? '',
       stats: b.controller.getActStats(),
-      final: true,
+      ...(isDemo()
+        ? {
+            demoEnd: {
+              saved: saved(
+                writeSave((bridge, story) => bridge.autosaveGame(story)),
+              ),
+            },
+          }
+        : { final: true }),
     })
     if (!showModal.value) showNextModal()
   }
 
-  /** A chapter page's button: the final one asks to save, others go on. */
+  /**
+   * A chapter page's button: the final one asks to save, the demo's leads to
+   * its last page, others go on.
+   */
   function continueChapter(): void {
-    if (modalChapter.value?.final) finishAsked.value = true
+    const chapter = modalChapter.value
+    if (chapter?.final) finishAsked.value = true
+    else if (chapter?.demoEnd) showDemoEnd(chapter.demoEnd)
     else dismissModal()
+  }
+
+  /** Leave whatever is open for the demo's last page. */
+  function showDemoEnd(end: DemoEnd): void {
+    modalQueue.value = []
+    showModal.value = false
+    modalChapter.value = null
+    demoEnd.value = end
+    acceptInput.value = false
   }
 
   /** Close the save dialog: back to the last act's chapter page. */
@@ -1888,8 +1918,13 @@ export const useGameStore = defineStore('game', () => {
     }
     passInto(
       () => applyLoad(b, command),
-      () => showNotice(result, text),
+      () => noteLoaded(result, text),
     )
+  }
+
+  /** Tell of a load, but not over the demo's last page, which says enough. */
+  function noteLoaded(result: string, text: string): void {
+    if (!demoEnd.value) showNotice(result, text)
   }
 
   /** The saved game goes in, in the dark: the story, panels and dots are the save's. */
@@ -1910,6 +1945,15 @@ export const useGameStore = defineStore('game', () => {
     clearNewDots()
     actEndPending.value = false
     const story = b.takeLoadedStory()
+    // A demo played to its end has nothing left to play: straight to the
+    // last page, which also leaves any open last page behind otherwise.
+    demoEnd.value = null
+    if (isDemo() && b.controller.finishedActs() > 0) {
+      turns.value = []
+      refreshPanels()
+      showDemoEnd({ saved: true })
+      return
+    }
     // The room is told as a first visit is, narrated, whether the save kept
     // its story or not; the typed word stays on the turn (the narration card's command line).
     const told = { chips: false, description: LOADED_ROOM, narrate: true }
@@ -2308,6 +2352,7 @@ export const useGameStore = defineStore('game', () => {
     askQuit,
     finishAsked,
     ending,
+    demoEnd,
     continueChapter,
     cancelFinish,
     finishGame,

@@ -25,8 +25,11 @@ function appVersion(): string {
   }
 }
 
-export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
+export default defineConfig(({ mode }) => ({
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion()),
+    __DEMO__: JSON.stringify(mode === 'demo'),
+  },
   plugins: [
     vue(),
     debugScriptsPlugin(resolve(import.meta.dirname, 'debug-scripts')),
@@ -44,4 +47,4 @@ export default defineConfig({
   server: {
     open: shouldOpenBrowser(process.env, process.stdout.isTTY),
   },
-})
+}))
