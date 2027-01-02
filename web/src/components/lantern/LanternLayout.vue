@@ -105,7 +105,6 @@ import AreaPress from './AreaPress.vue'
 import PressRing from './PressRing.vue'
 import {
   ringActions,
-  visibleBox,
   type HandVerb,
   type RingEdges,
   type RingSubject,
@@ -115,6 +114,11 @@ import {
   captionPlace,
   type CaptionBeside,
 } from '@/lantern/captionPlace'
+import {
+  coversUp,
+  ringPlacement,
+  type RingPlacement,
+} from '@/lantern/pictureCovers'
 import AutosaveMark from './AutosaveMark.vue'
 import BeltOfPictures from './BeltOfPictures.vue'
 import HandStrip from './HandStrip.vue'
@@ -1796,59 +1800,67 @@ function pressOn(
   return action
 }
 
-/** Where a ring pressed at `at` (in the window) is drawn: in the part of the picture the typing box, phone plate and open bag leave, so no button, word or name hides under or lies on them (rq-aqlp, rq-o0fn). The open bag cuts the picture's whole width (`visibleBox`), so a low ring stands above it even where the bag is short and off to the side. A bag that is put away cuts nothing from a ring opened in the room. */
-function ringPlacement(
+/** Which covers are over the picture now, as the game's state has it. */
+const coversNow = computed(() => ({
+  typingBox: typingOpen.value,
+  phonePlate: phoneStage.value,
+  bag: !belt.away,
+}))
+
+/**
+ * Where a ring pressed at `at` (in the window) is drawn, clear of what covers
+ * the picture (`ringPlacement`). A ring round a picture on the bag has the bag
+ * under it even while the strap is folding away, its pictures still pressable.
+ */
+function placeRing(
   stage: DOMRect,
   at: { x: number; y: number },
   from: 'room' | 'belt',
-): Pick<NonNullable<typeof ring.value>, 'at' | 'bounds' | 'layer'> {
-  const covers = [
-    ...(stageEl.value?.parentElement?.querySelectorAll<HTMLElement>(
-      from === 'belt' || !belt.away
-        ? '.lq-stage-box, .lq-phone-plate, .lq-belt-bar'
-        : '.lq-stage-box, .lq-phone-plate',
-    ) ?? []),
-  ].map((el) => el.getBoundingClientRect())
-  const seen = visibleBox(stage, covers)
-  return {
-    at: { x: at.x - seen.left, y: at.y - seen.top },
-    bounds: { w: seen.width, h: seen.height },
-    layer: {
-      left: seen.left - stage.left,
-      top: seen.top - stage.top,
-      width: seen.width,
-      height: seen.height,
-    },
-  }
+): RingPlacement {
+  const selector = coversUp({
+    ...coversNow.value,
+    bag: coversNow.value.bag || from === 'belt',
+  })
+  const covers = selector
+    ? [
+        ...(stageEl.value?.parentElement?.querySelectorAll<HTMLElement>(
+          selector,
+        ) ?? []),
+      ].map((el) => el.getBoundingClientRect())
+    : []
+  return ringPlacement(stage, at, covers)
 }
 
-// The typing box coming or going moves the bag and changes how much of the
-// picture is seen, so an open ring is placed again (rq-l42n): round the spot
-// pressed, which on a bag ring moves up and down with the bag.
-watch(typingOpen, async () => {
-  const open = ring.value
-  const stage = stageEl.value?.getBoundingClientRect()
-  if (!open || !stage) return
-  // Read before the page is redrawn: the pressed spot and the bag are where they were.
-  const spot = {
-    x: stage.left + open.layer.left + open.at.x,
-    y: stage.top + open.layer.top + open.at.y,
-  }
-  const bagTop = beltEl.value?.root?.getBoundingClientRect().top ?? 0
-  await nextTick()
-  const box = stageEl.value?.getBoundingClientRect()
-  if (ring.value !== open || !box) return
-  const bagRise =
-    open.from === 'belt'
-      ? (beltEl.value?.root?.getBoundingClientRect().top ?? 0) - bagTop
-      : 0
-  ring.value = {
-    ...open,
-    ...ringPlacement(box, { x: spot.x, y: spot.y + bagRise }, open.from),
-  }
-  // A bag ring's caption rises with it, to where the story's foot was: the story stays at its foot above it.
-  if (open.from === 'belt') keepAtFoot()
-})
+// A cover coming or going changes how much of the picture is seen, and the
+// typing box moves the bag too, so an open ring is placed again (rq-l42n): round
+// the spot pressed, which on a bag ring moves up and down with the bag.
+watch(
+  () => coversUp(coversNow.value),
+  async () => {
+    const open = ring.value
+    const stage = stageEl.value?.getBoundingClientRect()
+    if (!open || !stage) return
+    // Read before the page is redrawn: the pressed spot and the bag are where they were.
+    const spot = {
+      x: stage.left + open.layer.left + open.at.x,
+      y: stage.top + open.layer.top + open.at.y,
+    }
+    const bagTop = beltEl.value?.root?.getBoundingClientRect().top ?? 0
+    await nextTick()
+    const box = stageEl.value?.getBoundingClientRect()
+    if (ring.value !== open || !box) return
+    const bagRise =
+      open.from === 'belt'
+        ? (beltEl.value?.root?.getBoundingClientRect().top ?? 0) - bagTop
+        : 0
+    ring.value = {
+      ...open,
+      ...placeRing(box, { x: spot.x, y: spot.y + bagRise }, open.from),
+    }
+    // A bag ring's caption rises with it, to where the story's foot was: the story stays at its foot above it.
+    if (open.from === 'belt') keepAtFoot()
+  },
+)
 
 /** Bumped when the window is resized, so the caption is placed again. */
 const windowTick = ref(0)
@@ -1978,7 +1990,7 @@ function onAreaPress(
     ring.value = {
       thing,
       from: 'room',
-      ...ringPlacement(box, at, 'room'),
+      ...placeRing(box, at, 'room'),
     }
   }
 }
@@ -2150,7 +2162,7 @@ function onBeltPress(picture: BeltPicture, at: { x: number; y: number }): void {
     ring.value = {
       thing: subjectOf(picture),
       from: 'belt',
-      ...ringPlacement(box, at, 'belt'),
+      ...placeRing(box, at, 'belt'),
     }
   }
 }
