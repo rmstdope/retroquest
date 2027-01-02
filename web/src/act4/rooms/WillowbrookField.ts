@@ -13,7 +13,7 @@ import { Grow } from '../spells/Grow'
 import { Field } from '../items/Field'
 
 /** The field once grow has greened it: what a finished game's save shows. */
-export const FIELD_GREEN_DESCRIPTION =
+const FIELD_GREEN_DESCRIPTION =
   'The field behind your home: rows of green crops under a pale sky, ' +
   'the earth dark and soft. Grandmother waits at the open gate. Mira ' +
   'stands beside her, and Sir Cedric leans on the fence. In the hedge a ' +
