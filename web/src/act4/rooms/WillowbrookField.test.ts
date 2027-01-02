@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { Game, GameRunState, dialogue } from '@/engine'
+import { appliedPatchIds } from '@/lantern/roomPatchState'
 import { Act4 } from '../Act4'
 import { Grow } from '../spells/Grow'
 import { ACT4_GOLDEN_PATH } from '../Act4GoldenPath'
@@ -549,5 +550,33 @@ describe('the field itself (rq-xrtb)', () => {
     game.state.currentRoom.removeItem('field')
     reload(game)
     expect(executeCommands(game, ['examine field'])).toBe(WITHERED)
+  })
+})
+
+describe('the field after the story (rq-9t0c)', () => {
+  const GREEN_ROOM = 'rows of green crops under a pale sky'
+  const GREEN_FIELD =
+    'Row after row of green leaves, the earth between them dark and soft. You have worked these rows since you could walk.'
+
+  for (const cast of ['cast grow', 'cast grow on field']) {
+    it(`shows the field green when a game finished with "${cast}" is loaded`, () => {
+      const game = home('redemption')
+      executeCommands(game, [cast])
+      reload(game)
+      const look = game.state.currentRoom.describe(game.state)
+      expect(look).toContain(GREEN_ROOM)
+      expect(look).not.toContain('withered')
+      expect(executeCommands(game, ['examine field'])).toBe(GREEN_FIELD)
+    })
+  }
+
+  it('lays the green field patch over the picture only once grow is cast', () => {
+    const game = home('redemption')
+    const applied = (): string[] =>
+      appliedPatchIds(new Act4(), 'WillowbrookField', game.state)
+    expect(applied()).not.toContain('field-green')
+    executeCommands(game, ['cast grow'])
+    reload(game)
+    expect(applied()).toContain('field-green')
   })
 })

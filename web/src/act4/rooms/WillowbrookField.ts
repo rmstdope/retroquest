@@ -4,12 +4,20 @@ import { Mira } from '../characters/Mira'
 import { Nyx } from '../characters/Nyx'
 import { SirCedric } from '../characters/SirCedric'
 import {
+  FLAG_ACT4_FIELD_GREEN,
   FLAG_ACT4_HOME_REACHED,
   FLAG_FIELD_WATERED_IN_ACT1,
 } from '../Act4StoryFlags'
 import { endingPlayed } from '../endings'
 import { Grow } from '../spells/Grow'
 import { Field } from '../items/Field'
+
+/** The field once grow has greened it: what a finished game's save shows. */
+export const FIELD_GREEN_DESCRIPTION =
+  'The field behind your home: rows of green crops under a pale sky, ' +
+  'the earth dark and soft. Grandmother waits at the open gate. Mira ' +
+  'stands beside her, and Sir Cedric leans on the fence. In the hedge a ' +
+  'small light flickers: Nyx, keeping close. The air is quiet.'
 
 /** The walk home, shown after the move line. */
 const WALK_HOME =
@@ -71,6 +79,14 @@ export class WillowbrookField extends Room {
     if (!this.items.some((item) => item instanceof Field)) {
       this.addItem(new Field())
     }
+  }
+
+  /** Once grow has been cast on it, the field is green. */
+  override descriptionFor(gameState: GameState): string {
+    if (gameState.getStoryFlag(FLAG_ACT4_FIELD_GREEN)) {
+      return FIELD_GREEN_DESCRIPTION
+    }
+    return super.descriptionFor(gameState)
   }
 
   /** Marks Elior as home and gives back grow if the ending took it. */
