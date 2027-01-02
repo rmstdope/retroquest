@@ -54,6 +54,8 @@ STEAM_APP_ID=<the demo's App ID> FULL_GAME_STEAM_APP_ID=<the full game's App ID>
 
 Without `FULL_GAME_STEAM_APP_ID` a copy says that Steam could not be opened.
 
+To put the demo on Steam, `STEAM_ACCOUNT=<account> npm run demo:upload --prefix web` packages both copies and uploads them to a beta branch; [docs/steam-demo.md](docs/steam-demo.md) says what to enter in Steamworks first.
+
 Steam Cloud carries the desktop game's saves between a player's computers; [docs/steam-cloud.md](docs/steam-cloud.md) says where they are kept and what to enter in Steamworks.
 
 The Steam copy unlocks Steam achievements; [docs/steam-achievements.md](docs/steam-achievements.md) lists them and says what to enter in Steamworks.

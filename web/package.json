@@ -19,7 +19,8 @@
     "demo:windows": "npm run build:demo && vite build --config desktop.config.ts --mode demo && vite build --config desktop.config.ts --mode preload && node src/desktop/windowsPackage.ts --demo",
     "demo:mac": "npm run build:demo && vite build --config desktop.config.ts --mode demo && vite build --config desktop.config.ts --mode preload && node src/desktop/macPackage.ts --demo",
     "desktop:windows": "npm run build && vite build --config desktop.config.ts && vite build --config desktop.config.ts --mode preload && node src/desktop/windowsPackage.ts",
-    "desktop:mac": "npm run build && vite build --config desktop.config.ts && vite build --config desktop.config.ts --mode preload && node src/desktop/macPackage.ts"
+    "desktop:mac": "npm run build && vite build --config desktop.config.ts && vite build --config desktop.config.ts --mode preload && node src/desktop/macPackage.ts",
+    "demo:upload": "node src/desktop/demoUpload.ts"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",
