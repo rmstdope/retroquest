@@ -989,6 +989,22 @@ test.describe('Lantern UI (the default)', () => {
         })
       expect(await lines('Save and finish')).toBe(1)
       expect(await lines('Finish without saving')).toBe(1)
+      // Platforms draw the same font a few pixels apart, so a label that only
+      // just fits here wraps somewhere else.
+      const spare = (name: string): Promise<number> =>
+        dialog.getByRole('button', { name }).evaluate((el) => {
+          const style = getComputedStyle(el)
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          return (
+            el.clientWidth -
+            parseFloat(style.paddingLeft) -
+            parseFloat(style.paddingRight) -
+            range.getBoundingClientRect().width
+          )
+        })
+      expect(await spare('Save and finish')).toBeGreaterThan(8)
+      expect(await spare('Finish without saving')).toBeGreaterThan(8)
     })
   }
 
