@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId } from 'vue'
 import { desktopShell } from '@/desktop/shell'
+import { GAME_NAME } from '@/engine'
 import { saveWords } from '@/desktop/saveWords'
 import { takeFocusStops } from '@/composables/canTakeFocus'
 import { useDialogFocus } from '@/composables/useDialogFocus'
@@ -150,7 +151,7 @@ onMounted(trap.focusFirst)
           </button>
         </div>
         <p v-if="steamFailed" class="lq-demo-end-error" role="alert">
-          Steam could not be opened. Look for Tales of Twinmoor in the Steam
+          Steam could not be opened. Look for {{ GAME_NAME }} in the Steam
           store.
         </p>
       </div>
