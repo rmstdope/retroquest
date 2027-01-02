@@ -424,6 +424,10 @@
     },
     {
         "after": "cast-grow",
-        "commands": ["examine field"]
+        "commands": [
+            "examine field",
+            "talk to grandmother",
+            "talk to grandmother"
+        ]
     }
 ]

@@ -6,6 +6,7 @@ import {
   dialogue,
   speech,
 } from '@/engine'
+import { FLAG_ACT4_FIELD_GREEN } from '../Act4StoryFlags'
 import { AncientAmulet } from '../items/AncientAmulet'
 import { NyxToken } from '../items/NyxToken'
 
@@ -44,10 +45,14 @@ const ANSWERS: readonly { words: readonly string[]; answer: string }[] = [
   },
 ]
 
+/** What she puts other words off with, whether or not the field is green. */
+const AT_THE_TABLE = 'Tell me at the table, dear. The bread will keep.'
+
 /**
  * Grandmother at the gate of Willowbrook Field. The first talk names the
  * cradle song, answers for having known all along, then carries the
- * parents' message; later talks only send Elior on to the field.
+ * parents' message; later talks only send Elior on to the field. Once the
+ * field is green, nothing she says sends him there.
  */
 export class Grandmother extends Character {
   /** How she looks; a constant, so old saves get the current words. */
@@ -68,8 +73,10 @@ export class Grandmother extends Character {
   }
 
   /** The message the first time, her short line after. */
-  override talkTo(_gameState: GameState): string {
-    const send = 'Go on, dear. The field first. The bread will keep.'
+  override talkTo(gameState: GameState): string {
+    const send = gameState.getStoryFlag(FLAG_ACT4_FIELD_GREEN)
+      ? 'Go on, dear. The bread will keep.'
+      : 'Go on, dear. The field first. The bread will keep.'
     if (this.talked) return dialogue('Grandmother', send)
     this.talked = true
     return [
@@ -90,18 +97,18 @@ export class Grandmother extends Character {
 
   /** The things he came home to say get her own answer; the rest her deflection. */
   override sayTo(gameState: GameState, words: string): string {
-    return (
-      ANSWERS.find((entry) => affirms(words, entry.words))?.answer ??
-      super.sayTo(gameState, words)
-    )
+    const own = ANSWERS.find((entry) => affirms(words, entry.words))?.answer
+    if (own !== undefined) return own
+    // Her other deflection names the field, so a green one leaves only this.
+    if (gameState.getStoryFlag(FLAG_ACT4_FIELD_GREEN)) {
+      return dialogue('Grandmother', AT_THE_TABLE)
+    }
+    return super.sayTo(gameState, words)
   }
 
   /** Anything else said to her waits for the table. */
   protected override unknownWordAnswers(): readonly string[] {
-    return [
-      speech('Tell me at the table, dear. The bread will keep.'),
-      speech('Later, dear. The field first.'),
-    ]
+    return [speech(AT_THE_TABLE), speech('Later, dear. The field first.')]
   }
 
   /** The amulet and the token are not hers to take, and she says whose they are. */
