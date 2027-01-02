@@ -86,6 +86,14 @@ describe('the demo settings', () => {
     }
   })
 
+  it('refuse two IDs that are the same number', () => {
+    for (const twice of [{ macDepotId: 112 }, { fullGameAppId: 111 }]) {
+      expect(() =>
+        readDemoSettings(JSON.stringify({ ...settings, ...twice })),
+      ).toThrow('different')
+    }
+  })
+
   it('refuse a file that holds no settings', () => {
     expect(() => readDemoSettings('[]')).toThrow('appId')
     expect(() => readDemoSettings('null')).toThrow('appId')

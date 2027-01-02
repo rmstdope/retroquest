@@ -18,6 +18,9 @@ menu names are as Steamworks had them on 2027-01-02.
    tools**, then **Add Demo**. The demo gets an App ID of its own.
 2. In the demo's app admin, under **General Application Settings**, check that the application type
    is **Demo** and that the full game's App ID is entered as its base game.
+3. On the same page, under **Supported Operating Systems**, tick **Windows** and **macOS** with
+   **64 Bit Binaries Included**. Leave **App Bundles Are Notarized** unticked: the Mac copy is not
+   notarized. Valve asks for notarization of new Mac apps, so check that it starts on a Mac (below).
 
 ### 2. Add the two depots
 
@@ -69,8 +72,9 @@ Steam Cloud and achievements are not set up for the demo.
    | `branch` | the beta branch; `beta` unless you named it otherwise |
 
 2. Install `steamcmd`. It is in the Steamworks SDK, at
-   `tools/ContentBuilder/builder_osx/steamcmd.sh` (run `chmod +x` on the `steamcmd` beside it). If
-   `steamcmd` is not on your path, say where it is: `STEAMCMD=<SDK>/tools/ContentBuilder/builder_osx/steamcmd.sh`.
+   `tools/ContentBuilder/builder_osx/steamcmd.sh`; in that folder run `chmod +x steamcmd steamcmd.sh`.
+   If `steamcmd` is not on your path, give its full path:
+   `STEAMCMD=/path/to/sdk/tools/ContentBuilder/builder_osx/steamcmd.sh`.
 3. The account in `STEAM_ACCOUNT` needs the **Edit App Metadata** and **Publish App Changes To
    Steam** permissions for the demo. The first time, `steamcmd` asks for its password and a Steam
    Guard code, and remembers them.
@@ -80,11 +84,15 @@ Steam Cloud and achievements are not set up for the demo.
 Run the command at the top from a Mac. It signs in, packages both demos with the App IDs from
 `steam/demo.json` (which takes a while), and uploads them. When it is done, look under **SteamPipe →
 Builds**: the new build, named `Tales of Twinmoor Demo <version> (<commit>)`, should be live on the
-branch. If it is not, the text `steamcmd` printed says why; `status = 6` means the account lacks a
-permission or a depot is not in a package.
+branch. If it is not, the text `steamcmd` printed says why; `status = 6` usually means the account
+lacks a permission, or `steamcmd` could not find the packaged files.
 
 The upload never sets Steam's **default** branch, the one players get. To release a build, set it
-live on **default** by hand under **SteamPipe → Builds**.
+live on **default** by hand under **SteamPipe → Builds**. Once the demo is released, Steam asks
+the account for a phone number or the Steam Mobile App to confirm that.
+
+At release, the demo is also linked from the full game's store page: in the full game's store admin,
+**Special Settings → Associated Demos**. The upload does not need it.
 
 ## Checking it
 

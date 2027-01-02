@@ -91,6 +91,9 @@ export function readDemoSettings(json: string): DemoSettings {
       `Fill in ${wrong.join(', ')} in steam/demo.json (docs/steam-demo.md)`,
     )
   }
+  if (new Set(IDS.map((id) => fields[id])).size < IDS.length) {
+    throw new Error('The four IDs in steam/demo.json must all be different')
+  }
   const { branch } = fields
   if (
     typeof branch !== 'string' ||
